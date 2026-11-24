@@ -22,10 +22,14 @@ class SettingsPlainScaffold extends StatelessWidget {
     required this.title,
     required this.children,
     super.key,
+    this.cacheExtent,
   });
 
   final String title;
   final List<Widget> children;
+
+  /// See [PremiumPageScaffold.cacheExtent] (pages with a guided tour).
+  final double? cacheExtent;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +39,7 @@ class SettingsPlainScaffold extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
+          cacheExtent: cacheExtent,
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.md,
             AppSpacing.sm,

@@ -29,6 +29,12 @@ import 'widgets/notification_settings_card.dart';
 import 'widgets/full_screen_reminder_settings_card.dart';
 import 'widgets/hijri_date_settings_card.dart';
 import 'widgets/dhikr_interval_settings_card.dart';
+import 'widgets/dhikr_interval_showcase.dart';
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../core/onboarding/domain/showcase_tour_id.dart';
+import '../../../core/onboarding/presentation/showcase_tour_helpers.dart';
+import '../../reminders/data/dhikr_interval_settings.dart';
+import '../../reminders/presentation/providers/dhikr_interval_providers.dart';
 import 'widgets/prayer_settings_summary_card.dart';
 import 'widgets/settings_detail_scaffold.dart';
 import 'widgets/sign_out_flow.dart';
@@ -185,19 +191,64 @@ class PrayerTimeSettingsPage extends StatelessWidget {
   }
 }
 
-class RemindersSettingsPage extends StatelessWidget {
+class RemindersSettingsPage extends ConsumerStatefulWidget {
   const RemindersSettingsPage({super.key});
+
+  @override
+  ConsumerState<RemindersSettingsPage> createState() =>
+      _RemindersSettingsPageState();
+}
+
+class _RemindersSettingsPageState extends ConsumerState<RemindersSettingsPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startTour());
+  }
+
+  /// The Durood/Istighfar tour (2.3.1), once its settings are read.
+  void _startTour() {
+    if (!mounted) return;
+    final durood = ref.read(
+      dhikrIntervalSettingsProvider(DhikrIntervalKind.durood),
+    );
+    if (!durood.hasValue) return;
+    startShowcaseTour(
+      context,
+      ref,
+      DhikrRemindersShowcase.config(
+        context,
+        enabled: durood.value!.enabled,
+        android: hasAndroidNativeFeatures,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
+    ref.listen(dhikrIntervalSettingsProvider(DhikrIntervalKind.durood), (
+      previous,
+      next,
+    ) {
+      if (previous?.hasValue != true && next.hasValue) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _startTour());
+      }
+    });
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
+      if (next == ShowcaseTourId.dhikrReminders) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _startTour());
+      }
+    });
 
     return SettingsDetailScaffold(
       title: l10n.settingsRemindersTitle,
       subtitle: l10n.settingsRemindersSubtitle,
       icon: Icons.notifications_active_rounded,
       accent: tokens.warningColor,
+      // The tour reaches the Durood rows at the bottom.
+      cacheExtent: 4000,
       children: [
         const NotificationSettingsCard(),
         // Full-screen reminders run on Android-native code only.
@@ -206,7 +257,7 @@ class RemindersSettingsPage extends StatelessWidget {
           FullScreenReminderSettingsCard(),
         ],
         const SizedBox(height: AppSpacing.lg),
-        const DhikrIntervalSettingsCard(),
+        const DhikrIntervalSettingsCard(showcase: true),
       ],
     );
   }

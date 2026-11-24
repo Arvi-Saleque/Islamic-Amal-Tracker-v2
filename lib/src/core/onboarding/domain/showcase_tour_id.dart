@@ -19,7 +19,17 @@ enum ShowcaseTourId {
   sharing('showcase_tour_sharing_completed'),
   settings('showcase_tour_settings_completed'),
   appGuide('showcase_tour_app_guide_completed'),
-  duaBookIndex('showcase_tour_dua_book_index_completed');
+  duaBookIndex('showcase_tour_dua_book_index_completed'),
+  // 2.3.1: the Routine page's other tabs, the Durood/Istighfar reminders
+  // and the locks.
+  routineGoals('showcase_tour_routine_goals_completed'),
+  routineTime('showcase_tour_routine_time_completed'),
+  dhikrReminders('showcase_tour_dhikr_reminders_completed'),
+  locks('showcase_tour_locks_completed'),
+  salahLock('showcase_tour_salah_lock_completed'),
+  focusLock('showcase_tour_focus_lock_completed'),
+  sleepLock('showcase_tour_sleep_lock_completed'),
+  dailyLimits('showcase_tour_daily_limits_completed');
 
   const ShowcaseTourId(this.storageKey);
 

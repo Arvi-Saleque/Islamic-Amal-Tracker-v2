@@ -13,6 +13,10 @@ import '../domain/focus_lock.dart';
 import 'daily_limits_providers.dart';
 import 'salah_lock_providers.dart';
 import 'strict_widgets.dart';
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../core/onboarding/domain/showcase_tour_id.dart';
+import '../../../core/onboarding/presentation/showcase_tour_helpers.dart';
+import 'strict_showcase.dart';
 
 String _minutes(AppLocalizations l10n, int minutes) => minutes <= 0
     ? l10n.salahLockMinutes(focusDigits(l10n, 0))
@@ -33,6 +37,15 @@ class _DailyLimitsScreenState extends ConsumerState<DailyLimitsScreen>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        startShowcaseTour(
+          context,
+          ref,
+          StrictShowcase.config(context, ShowcaseTourId.dailyLimits),
+        );
+      }
+    });
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -55,6 +68,18 @@ class _DailyLimitsScreenState extends ConsumerState<DailyLimitsScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
+      if (next != ShowcaseTourId.dailyLimits) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          startShowcaseTour(
+            context,
+            ref,
+            StrictShowcase.config(context, ShowcaseTourId.dailyLimits),
+          );
+        }
+      });
+    });
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
@@ -75,58 +100,75 @@ class _DailyLimitsScreenState extends ConsumerState<DailyLimitsScreen>
     }
 
     return SettingsDetailScaffold(
+      // The lock's tour reaches rows below the screen.
+      cacheExtent: 4000,
       title: l10n.dailyLimitTitle,
       subtitle: l10n.dailyLimitSubtitle,
       icon: Icons.hourglass_bottom_rounded,
       accent: accent,
       children: [
-        PremiumCard(
-          accent: accent,
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.dailyLimitIntro,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: tokens.textSecondary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                value: settings.on,
-                activeThumbColor: accent,
-                title: Text(
-                  l10n.dailyLimitMasterSwitch,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                onChanged: (on) async {
-                  if (!on &&
-                      settings.difficulty == StrictDifficulty.hard &&
-                      !await confirmLeaveHardMode(context)) {
-                    return;
-                  }
-                  await _save(settings.copyWith(on: on));
-                },
-              ),
-              if (settings.on && !granted)
+        StrictShowcase.target(
+          context,
+          ShowcaseTourId.dailyLimits,
+          StrictTourStep.intro,
+          PremiumCard(
+            accent: accent,
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Text(
-                  l10n.salahLockNeedsPermission,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: tokens.warningColor,
-                    fontWeight: FontWeight.w600,
+                  l10n.dailyLimitIntro,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: tokens.textSecondary,
                   ),
                 ),
-            ],
+                const SizedBox(height: AppSpacing.sm),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  value: settings.on,
+                  activeThumbColor: accent,
+                  title: Text(
+                    l10n.dailyLimitMasterSwitch,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  onChanged: (on) async {
+                    if (!on &&
+                        settings.difficulty == StrictDifficulty.hard &&
+                        !await confirmLeaveHardMode(context)) {
+                      return;
+                    }
+                    await _save(settings.copyWith(on: on));
+                  },
+                ),
+                if (settings.on && !granted)
+                  Text(
+                    l10n.salahLockNeedsPermission,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: tokens.warningColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        StrictPermissionSection(accent: accent),
+        StrictShowcase.target(
+          context,
+          ShowcaseTourId.dailyLimits,
+          StrictTourStep.permissions,
+          StrictPermissionSection(accent: accent),
+        ),
         const SizedBox(height: AppSpacing.lg),
-        PremiumSectionTitle(label: l10n.dailyLimitTotalTitle),
+        StrictShowcase.target(
+          context,
+          ShowcaseTourId.dailyLimits,
+          StrictTourStep.when,
+          PremiumSectionTitle(label: l10n.dailyLimitTotalTitle),
+        ),
         const SizedBox(height: AppSpacing.sm),
         PremiumCard(
           padding: const EdgeInsets.all(AppSpacing.md),
@@ -166,7 +208,12 @@ class _DailyLimitsScreenState extends ConsumerState<DailyLimitsScreen>
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        PremiumSectionTitle(label: l10n.dailyLimitAppsTitle),
+        StrictShowcase.target(
+          context,
+          ShowcaseTourId.dailyLimits,
+          StrictTourStep.apps,
+          PremiumSectionTitle(label: l10n.dailyLimitAppsTitle),
+        ),
         const SizedBox(height: AppSpacing.sm),
         for (final entry in settings.apps.entries) ...[
           PremiumCard(
@@ -221,10 +268,15 @@ class _DailyLimitsScreenState extends ConsumerState<DailyLimitsScreen>
         const SizedBox(height: AppSpacing.lg),
         PremiumSectionTitle(label: l10n.focusLockDifficultyTitle),
         const SizedBox(height: AppSpacing.sm),
-        StrictDifficultyPicker(
-          value: settings.difficulty,
-          accent: accent,
-          onChanged: (d) => _save(settings.copyWith(difficulty: d)),
+        StrictShowcase.target(
+          context,
+          ShowcaseTourId.dailyLimits,
+          StrictTourStep.difficulty,
+          StrictDifficultyPicker(
+            value: settings.difficulty,
+            accent: accent,
+            onChanged: (d) => _save(settings.copyWith(difficulty: d)),
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         PremiumInfoStrip(

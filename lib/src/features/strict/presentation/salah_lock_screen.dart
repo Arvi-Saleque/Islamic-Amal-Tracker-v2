@@ -13,6 +13,10 @@ import '../domain/focus_lock.dart';
 import '../domain/salah_lock.dart';
 import 'salah_lock_providers.dart';
 import 'strict_widgets.dart';
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../core/onboarding/domain/showcase_tour_id.dart';
+import '../../../core/onboarding/presentation/showcase_tour_helpers.dart';
+import 'strict_showcase.dart';
 
 /// Salah lock settings (phase 5a): master switch, the two permissions,
 /// each prayer's range and the locked apps.
@@ -28,6 +32,15 @@ class _SalahLockScreenState extends ConsumerState<SalahLockScreen>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        startShowcaseTour(
+          context,
+          ref,
+          StrictShowcase.config(context, ShowcaseTourId.salahLock),
+        );
+      }
+    });
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -50,6 +63,18 @@ class _SalahLockScreenState extends ConsumerState<SalahLockScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
+      if (next != ShowcaseTourId.salahLock) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          startShowcaseTour(
+            context,
+            ref,
+            StrictShowcase.config(context, ShowcaseTourId.salahLock),
+          );
+        }
+      });
+    });
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
@@ -60,141 +85,159 @@ class _SalahLockScreenState extends ConsumerState<SalahLockScreen>
     final paused = settings.isPausedOn(today);
 
     return SettingsDetailScaffold(
+      // The lock's tour reaches rows below the screen.
+      cacheExtent: 4000,
       title: l10n.salahLockTitle,
       subtitle: l10n.salahLockSubtitle,
       icon: Icons.mosque_rounded,
       accent: tokens.prayerAccent,
       children: [
-        PremiumCard(
-          accent: tokens.prayerAccent,
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.salahLockIntro,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: tokens.textSecondary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                value: settings.on,
-                activeThumbColor: tokens.prayerAccent,
-                title: Text(
-                  l10n.salahLockMasterSwitch,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                onChanged: (on) async {
-                  if (!on &&
-                      settings.difficulty == StrictDifficulty.hard &&
-                      !await confirmLeaveHardMode(context)) {
-                    return;
-                  }
-                  await _save(settings.copyWith(on: on));
-                },
-              ),
-              if (settings.on && !granted)
+        StrictShowcase.target(
+          context,
+          ShowcaseTourId.salahLock,
+          StrictTourStep.intro,
+          PremiumCard(
+            accent: tokens.prayerAccent,
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Text(
-                  l10n.salahLockNeedsPermission,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: tokens.warningColor,
-                    fontWeight: FontWeight.w600,
+                  l10n.salahLockIntro,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: tokens.textSecondary,
                   ),
                 ),
-              // Days off (e.g. menses): pause through a day, or resume.
-              if (settings.on) ...[
                 const SizedBox(height: AppSpacing.sm),
-                if (paused)
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.pause_circle_rounded,
-                        color: tokens.warningColor,
-                        size: 20,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          l10n.salahLockPausedUntil(
-                            MaterialLocalizations.of(context).formatMediumDate(
-                              DateTime.parse(settings.pausedUntil!),
-                            ),
-                          ),
-                          style: textTheme.bodyMedium,
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  value: settings.on,
+                  activeThumbColor: tokens.prayerAccent,
+                  title: Text(
+                    l10n.salahLockMasterSwitch,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  onChanged: (on) async {
+                    if (!on &&
+                        settings.difficulty == StrictDifficulty.hard &&
+                        !await confirmLeaveHardMode(context)) {
+                      return;
+                    }
+                    await _save(settings.copyWith(on: on));
+                  },
+                ),
+                if (settings.on && !granted)
+                  Text(
+                    l10n.salahLockNeedsPermission,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: tokens.warningColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                // Days off (e.g. menses): pause through a day, or resume.
+                if (settings.on) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  if (paused)
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.pause_circle_rounded,
+                          color: tokens.warningColor,
+                          size: 20,
                         ),
-                      ),
-                      TextButton(
-                        onPressed: () => _save(settings.pausedThrough(null)),
-                        child: Text(l10n.salahLockResume),
-                      ),
-                    ],
-                  )
-                else
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: PopupMenuButton<int>(
-                      tooltip: l10n.salahLockPause,
-                      onSelected: (days) => _save(
-                        settings.pausedThrough(
-                          DateTime(
-                            today.year,
-                            today.month,
-                            today.day + days - 1,
-                          ),
-                        ),
-                      ),
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: 1,
-                          child: Text(l10n.salahLockPauseToday),
-                        ),
-                        for (final days in const [3, 7])
-                          PopupMenuItem(
-                            value: days,
-                            child: Text(
-                              l10n.salahLockPauseDays(focusDigits(l10n, days)),
-                            ),
-                          ),
-                      ],
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.xs,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.pause_rounded,
-                              color: tokens.prayerAccent,
-                              size: 20,
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Text(
-                              l10n.salahLockPause,
-                              style: textTheme.labelLarge?.copyWith(
-                                color: tokens.prayerAccent,
-                                fontWeight: FontWeight.w700,
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            l10n.salahLockPausedUntil(
+                              MaterialLocalizations.of(
+                                context,
+                              ).formatMediumDate(
+                                DateTime.parse(settings.pausedUntil!),
                               ),
                             ),
-                          ],
+                            style: textTheme.bodyMedium,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => _save(settings.pausedThrough(null)),
+                          child: Text(l10n.salahLockResume),
+                        ),
+                      ],
+                    )
+                  else
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: PopupMenuButton<int>(
+                        tooltip: l10n.salahLockPause,
+                        onSelected: (days) => _save(
+                          settings.pausedThrough(
+                            DateTime(
+                              today.year,
+                              today.month,
+                              today.day + days - 1,
+                            ),
+                          ),
+                        ),
+                        itemBuilder: (context) => [
+                          PopupMenuItem(
+                            value: 1,
+                            child: Text(l10n.salahLockPauseToday),
+                          ),
+                          for (final days in const [3, 7])
+                            PopupMenuItem(
+                              value: days,
+                              child: Text(
+                                l10n.salahLockPauseDays(
+                                  focusDigits(l10n, days),
+                                ),
+                              ),
+                            ),
+                        ],
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.xs,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.pause_rounded,
+                                color: tokens.prayerAccent,
+                                size: 20,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Text(
+                                l10n.salahLockPause,
+                                style: textTheme.labelLarge?.copyWith(
+                                  color: tokens.prayerAccent,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
+                  Text(
+                    l10n.salahLockExcusedHint,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: tokens.textMuted,
+                    ),
                   ),
-                Text(
-                  l10n.salahLockExcusedHint,
-                  style: textTheme.bodySmall?.copyWith(color: tokens.textMuted),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        StrictPermissionSection(accent: tokens.prayerAccent),
+        StrictShowcase.target(
+          context,
+          ShowcaseTourId.salahLock,
+          StrictTourStep.permissions,
+          StrictPermissionSection(accent: tokens.prayerAccent),
+        ),
         const SizedBox(height: AppSpacing.sm),
         StrictDndTile(
           value: settings.dnd,
@@ -202,7 +245,12 @@ class _SalahLockScreenState extends ConsumerState<SalahLockScreen>
           onChanged: (on) => _save(settings.copyWith(dnd: on)),
         ),
         const SizedBox(height: AppSpacing.lg),
-        PremiumSectionTitle(label: l10n.salahLockPrayersTitle),
+        StrictShowcase.target(
+          context,
+          ShowcaseTourId.salahLock,
+          StrictTourStep.when,
+          PremiumSectionTitle(label: l10n.salahLockPrayersTitle),
+        ),
         const SizedBox(height: AppSpacing.sm),
         for (final prayer in salahLockPrayers) ...[
           _PrayerRuleCard(
@@ -216,20 +264,30 @@ class _SalahLockScreenState extends ConsumerState<SalahLockScreen>
         const SizedBox(height: AppSpacing.md),
         PremiumSectionTitle(label: l10n.salahLockAppsTitle),
         const SizedBox(height: AppSpacing.sm),
-        StrictLockedAppsCard(
-          blockedProvider: salahLockBlockedProvider,
-          choiceProvider: salahLockAppsProvider,
-          accent: tokens.prayerAccent,
+        StrictShowcase.target(
+          context,
+          ShowcaseTourId.salahLock,
+          StrictTourStep.apps,
+          StrictLockedAppsCard(
+            blockedProvider: salahLockBlockedProvider,
+            choiceProvider: salahLockAppsProvider,
+            accent: tokens.prayerAccent,
+          ),
         ),
         const SizedBox(height: AppSpacing.lg),
         PremiumSectionTitle(label: l10n.focusLockDifficultyTitle),
         const SizedBox(height: AppSpacing.sm),
-        StrictDifficultyPicker(
-          value: settings.difficulty,
-          accent: tokens.prayerAccent,
-          levels: const [StrictDifficulty.medium, StrictDifficulty.hard],
-          mediumRule: l10n.salahLockUnlockRule,
-          onChanged: (d) => _save(settings.copyWith(difficulty: d)),
+        StrictShowcase.target(
+          context,
+          ShowcaseTourId.salahLock,
+          StrictTourStep.difficulty,
+          StrictDifficultyPicker(
+            value: settings.difficulty,
+            accent: tokens.prayerAccent,
+            levels: const [StrictDifficulty.medium, StrictDifficulty.hard],
+            mediumRule: l10n.salahLockUnlockRule,
+            onChanged: (d) => _save(settings.copyWith(difficulty: d)),
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         PremiumInfoStrip(

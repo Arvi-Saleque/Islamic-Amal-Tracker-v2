@@ -24,6 +24,15 @@ import '../../../tracker/presentation/reading/providers/selected_reading_date_co
 import '../../../tracker/presentation/reflection/reflection_screen.dart';
 import '../../../dua/presentation/providers/selected_dua_filter_controller.dart';
 import '../app_guide_showcase.dart';
+import '../../../../core/utils/app_links.dart';
+import '../../../focus/presentation/time_stats_providers.dart';
+import '../../../goals/presentation/providers/goals_providers.dart';
+import '../../../settings/presentation/locks_hub_page.dart';
+import '../../../settings/presentation/settings_detail_pages.dart';
+import '../../../strict/presentation/daily_limits_screen.dart';
+import '../../../strict/presentation/focus_lock_screen.dart';
+import '../../../strict/presentation/salah_lock_screen.dart';
+import '../../../strict/presentation/sleep_lock_screen.dart';
 
 class TutorialsTab extends ConsumerStatefulWidget {
   const TutorialsTab({super.key, this.onPreviousTab});
@@ -246,18 +255,21 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: FilledButton.icon(
-                            onPressed: () {
-                              final url =
-                                  tutorial.videoUrl ??
-                                  'https://www.youtube.com/watch?v=Kxksq4ZrDtQ';
-                              launchUrl(Uri.parse(url));
-                            },
-                            icon: const Icon(
-                              Icons.play_arrow_rounded,
+                            // A tour with no video yet: the web guide.
+                            onPressed: tutorial.videoUrl == null
+                                ? () => openWebGuide(context)
+                                : () =>
+                                      launchUrl(Uri.parse(tutorial.videoUrl!)),
+                            icon: Icon(
+                              tutorial.videoUrl == null
+                                  ? Icons.menu_book_rounded
+                                  : Icons.play_arrow_rounded,
                               size: 14,
                             ),
                             label: Text(
-                              l10n.appGuideWatchVideo,
+                              tutorial.videoUrl == null
+                                  ? l10n.appGuideReadGuide
+                                  : l10n.appGuideWatchVideo,
                               style: const TextStyle(fontSize: 11),
                             ),
                             style: FilledButton.styleFrom(
@@ -283,6 +295,23 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
   }
 
   Widget _buildThumbnail(AppThemeTokens tokens, TutorialVideo tutorial) {
+    if (tutorial.videoUrl == null) {
+      // No video yet: a guide tile that opens the web guide.
+      return InkWell(
+        onTap: () => openWebGuide(context),
+        child: Container(
+          width: 120,
+          color: tokens.primaryAccent.withValues(alpha: 0.1),
+          child: Center(
+            child: Icon(
+              Icons.menu_book_rounded,
+              size: 40,
+              color: tokens.primaryAccent,
+            ),
+          ),
+        ),
+      );
+    }
     final videoUrl =
         tutorial.videoUrl ?? 'https://www.youtube.com/watch?v=Kxksq4ZrDtQ';
     final uri = Uri.parse(videoUrl);
@@ -417,6 +446,16 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
         ref.read(selectedStatsDateProvider.notifier).select(DateTime.now());
         ref.read(selectedStatsFriendConnectionIdProvider.notifier).select(null);
         break;
+      case ShowcaseTourId.routineTime:
+        ref.read(timeViewProvider.notifier).setPeriod(TimePeriod.day);
+        break;
+      case ShowcaseTourId.routineGoals:
+      case ShowcaseTourId.dhikrReminders:
+      case ShowcaseTourId.locks:
+      case ShowcaseTourId.salahLock:
+      case ShowcaseTourId.focusLock:
+      case ShowcaseTourId.sleepLock:
+      case ShowcaseTourId.dailyLimits:
       case ShowcaseTourId.home:
       case ShowcaseTourId.kazaMonthlySummary:
       case ShowcaseTourId.reminders:
@@ -537,6 +576,40 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
           break;
         case ShowcaseTourId.duaBookIndex:
           context.go('/dua');
+          break;
+        case ShowcaseTourId.routineGoals:
+        case ShowcaseTourId.routineTime:
+          ref
+              .read(routinePageTabProvider.notifier)
+              .show(
+                tourId == ShowcaseTourId.routineGoals
+                    ? RoutinePageTab.goals
+                    : RoutinePageTab.time,
+              );
+          context.go('/routines');
+          break;
+        case ShowcaseTourId.dhikrReminders:
+        case ShowcaseTourId.locks:
+        case ShowcaseTourId.salahLock:
+        case ShowcaseTourId.focusLock:
+        case ShowcaseTourId.sleepLock:
+        case ShowcaseTourId.dailyLimits:
+          final Widget page = switch (tourId) {
+            ShowcaseTourId.dhikrReminders => const RemindersSettingsPage(),
+            ShowcaseTourId.salahLock => const SalahLockScreen(),
+            ShowcaseTourId.focusLock => const FocusLockScreen(),
+            ShowcaseTourId.sleepLock => const SleepLockScreen(),
+            ShowcaseTourId.dailyLimits => const DailyLimitsScreen(),
+            _ => const LocksHubPage(),
+          };
+          context.go('/settings');
+          Future.microtask(() {
+            if (context.mounted) {
+              Navigator.of(
+                context,
+              ).push(MaterialPageRoute<void>(builder: (_) => page));
+            }
+          });
           break;
       }
     }

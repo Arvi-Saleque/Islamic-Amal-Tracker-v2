@@ -20,6 +20,8 @@ import '../domain/time_stats.dart';
 import 'focus_start_sheet.dart';
 import 'focus_text.dart';
 import 'time_stats_providers.dart';
+import '../../../core/onboarding/presentation/showcase_tour_helpers.dart';
+import '../../routines/presentation/routine_tabs_showcase.dart';
 
 /// The routine page's Time tab (phase 3b): focused time by category for a
 /// day, week or month, planned vs actual, the user's daily targets, the
@@ -57,26 +59,34 @@ class TimeTab extends ConsumerWidget {
         : '${material.formatShortMonthDay(days.first)} – '
               '${material.formatShortMonthDay(days.last)}';
     final atToday = days.isNotEmpty && !days.last.isBefore(today);
+    final tour = RoutineTimeShowcase.config(
+      context,
+      hasScore: view.period == TimePeriod.day && days.isNotEmpty,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: AppSpacing.sm,
-          children: [
-            for (final p in TimePeriod.values)
-              PremiumSelectablePill(
-                label: switch (p) {
-                  TimePeriod.day => l10n.timePeriodDay,
-                  TimePeriod.week => l10n.timePeriodWeek,
-                  TimePeriod.month => l10n.timePeriodMonth,
-                },
-                selected: view.period == p,
-                dense: true,
-                filledWhenSelected: true,
-                onTap: () => ref.read(timeViewProvider.notifier).setPeriod(p),
-              ),
-          ],
+        showcaseStepTarget(
+          config: tour,
+          key: RoutineTimeShowcase.periodKey,
+          child: Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              for (final p in TimePeriod.values)
+                PremiumSelectablePill(
+                  label: switch (p) {
+                    TimePeriod.day => l10n.timePeriodDay,
+                    TimePeriod.week => l10n.timePeriodWeek,
+                    TimePeriod.month => l10n.timePeriodMonth,
+                  },
+                  selected: view.period == p,
+                  dense: true,
+                  filledWhenSelected: true,
+                  onTap: () => ref.read(timeViewProvider.notifier).setPeriod(p),
+                ),
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         Row(
@@ -106,57 +116,69 @@ class TimeTab extends ConsumerWidget {
         if (stats == null)
           PremiumLoadingCard(accentColor: tokens.primaryAccent)
         else ...[
-          Row(
-            children: [
-              Expanded(
-                child: PremiumStatTile(
-                  icon: Icons.timer_rounded,
-                  title: l10n.timeFocused,
-                  value: stats.totalSeconds == 0
-                      ? focusDigits(l10n, 0)
-                      : focusDuration(l10n, stats.totalSeconds),
-                  subtitle: stats.plannedMinutes == 0
-                      ? null
-                      : l10n.timePlannedValue(
-                          plannerDuration(l10n, stats.plannedMinutes),
-                        ),
-                  accent: tokens.primaryAccent,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: PremiumStatTile(
-                  icon: Icons.local_fire_department_rounded,
-                  title: l10n.timeStreak,
-                  value: l10n.timeStreakDays(focusDigits(l10n, stats.streak)),
-                  subtitle: stats.bestHour == null
-                      ? null
-                      : l10n.timeBestHour(
-                          AppTimeFormatter.formatTimeOfDay(
-                            TimeOfDay(hour: stats.bestHour!, minute: 0),
-                            l10n.localeName,
+          showcaseStepTarget(
+            config: tour,
+            key: RoutineTimeShowcase.tilesKey,
+            child: Row(
+              children: [
+                Expanded(
+                  child: PremiumStatTile(
+                    icon: Icons.timer_rounded,
+                    title: l10n.timeFocused,
+                    value: stats.totalSeconds == 0
+                        ? focusDigits(l10n, 0)
+                        : focusDuration(l10n, stats.totalSeconds),
+                    subtitle: stats.plannedMinutes == 0
+                        ? null
+                        : l10n.timePlannedValue(
+                            plannerDuration(l10n, stats.plannedMinutes),
                           ),
-                        ),
-                  accent: tokens.warningColor,
+                    accent: tokens.primaryAccent,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: PremiumStatTile(
+                    icon: Icons.local_fire_department_rounded,
+                    title: l10n.timeStreak,
+                    value: l10n.timeStreakDays(focusDigits(l10n, stats.streak)),
+                    subtitle: stats.bestHour == null
+                        ? null
+                        : l10n.timeBestHour(
+                            AppTimeFormatter.formatTimeOfDay(
+                              TimeOfDay(hour: stats.bestHour!, minute: 0),
+                              l10n.localeName,
+                            ),
+                          ),
+                    accent: tokens.warningColor,
+                  ),
+                ),
+              ],
+            ),
           ),
           if (view.period == TimePeriod.day && days.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
-            _RoutineScoreCard(day: days.first),
+            showcaseStepTarget(
+              config: tour,
+              key: RoutineTimeShowcase.scoreKey,
+              child: _RoutineScoreCard(day: days.first),
+            ),
           ],
           if (view.period != TimePeriod.day && stats.totalSeconds > 0) ...[
             const SizedBox(height: AppSpacing.lg),
             _DayBars(stats: stats, colorOf: colorOf),
           ],
           const SizedBox(height: AppSpacing.lg),
-          PremiumSectionTitle(
-            label: l10n.timeByCategory,
-            trailing: TextButton.icon(
-              onPressed: () => showFocusTargetsSheet(context),
-              icon: const Icon(Icons.flag_outlined, size: 18),
-              label: Text(l10n.timeTargets),
+          showcaseStepTarget(
+            config: tour,
+            key: RoutineTimeShowcase.categoriesKey,
+            child: PremiumSectionTitle(
+              label: l10n.timeByCategory,
+              trailing: TextButton.icon(
+                onPressed: () => showFocusTargetsSheet(context),
+                icon: const Icon(Icons.flag_outlined, size: 18),
+                label: Text(l10n.timeTargets),
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),

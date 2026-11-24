@@ -104,4 +104,54 @@ void main() {
       );
     });
   });
+
+  group('last night after midnight (Tahajjud at 3 am)', () {
+    // Last night's Tahajjud, carried past midnight: 2:50 to 4:50.
+    final lastNight = DhikrTapWindow(
+      time(RoutineSlot.tahajjud),
+      at(2, 50),
+      at(4, 50),
+      lastNight: true,
+    );
+    // Tonight's Tahajjud (on today's plan, after midnight again).
+    final tonight = DhikrTapWindow(
+      time(RoutineSlot.tahajjud),
+      at(26, 50),
+      at(28, 50),
+    );
+    final windows = [lastNight, tonight, fajr];
+
+    DhikrTapTarget resolveNight(int now, {int lastNightRoom = 7}) =>
+        resolveDhikrTapTarget(
+          windows: windows,
+          roomIn: (key) => 7,
+          lastNightRoomIn: (key) => lastNightRoom,
+          nowMinute: now,
+        );
+
+    test('at 3 am it counts on last night\'s Tahajjud', () {
+      final target = resolveNight(at(3));
+      expect(target.slot, lastNight.key);
+      expect(target.lastNight, isTrue);
+    });
+
+    test('last night\'s Tahajjud full: nothing, no spill', () {
+      final target = resolveNight(at(3), lastNightRoom: 0);
+      expect(target.blocked, DhikrTapBlock.timeFull);
+      expect(target.next, fajr);
+    });
+
+    test('once it is over it is not made up', () {
+      // 4:55: between Tahajjud and Fajr's time.
+      final target = resolveNight(at(4, 55));
+      expect(target.blocked, DhikrTapBlock.notStarted);
+      expect(target.next, fajr);
+    });
+
+    test('during the day it counts today as before', () {
+      final target = resolveNight(at(5, 30));
+      expect(target.slot, fajr.key);
+      expect(target.lastNight, isFalse);
+    });
+  });
 }

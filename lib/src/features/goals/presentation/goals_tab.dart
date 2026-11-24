@@ -17,6 +17,8 @@ import 'sheets/weekly_review_hub_sheet.dart';
 import 'sheets/weekly_review_sheet.dart';
 import 'widgets/goal_widgets.dart';
 import 'widgets/weekly_review_card.dart';
+import '../../../core/onboarding/presentation/showcase_tour_helpers.dart';
+import '../../routines/presentation/routine_tabs_showcase.dart';
 
 /// How many days ahead "Coming up" lists tasks.
 const _upcomingDays = 14;
@@ -82,35 +84,39 @@ class _GoalsTabState extends ConsumerState<GoalsTab> {
       }),
     );
 
-    final actions = Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
-      children: [
-        PremiumPillButton(
-          label: l10n.goalsNewGoal,
-          leadingIcon: Icons.flag_rounded,
-          accentColor: tokens.primaryAccent,
-          onPressed: () => showGoalEditorSheet(context),
-        ),
-        PremiumPillButton(
-          label: l10n.goalsTemplates,
-          leadingIcon: Icons.dashboard_customize_rounded,
-          accentColor: tokens.primaryAccent,
-          onPressed: () => showGoalTemplateSheet(context),
-        ),
-        PremiumPillButton(
-          label: l10n.goalsNewTask,
-          leadingIcon: Icons.add_task_rounded,
-          accentColor: tokens.primaryAccent,
-          onPressed: () => showTaskEditorSheet(context),
-        ),
-        PremiumPillButton(
-          label: l10n.weeklyReviewButton,
-          leadingIcon: Icons.fact_check_rounded,
-          accentColor: tokens.primaryAccent,
-          onPressed: () => showWeeklyReviewHubSheet(context),
-        ),
-      ],
+    final actions = showcaseStepTarget(
+      config: RoutineGoalsShowcase.config(context),
+      key: RoutineGoalsShowcase.actionsKey,
+      child: Wrap(
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.sm,
+        children: [
+          PremiumPillButton(
+            label: l10n.goalsNewGoal,
+            leadingIcon: Icons.flag_rounded,
+            accentColor: tokens.primaryAccent,
+            onPressed: () => showGoalEditorSheet(context),
+          ),
+          PremiumPillButton(
+            label: l10n.goalsTemplates,
+            leadingIcon: Icons.dashboard_customize_rounded,
+            accentColor: tokens.primaryAccent,
+            onPressed: () => showGoalTemplateSheet(context),
+          ),
+          PremiumPillButton(
+            label: l10n.goalsNewTask,
+            leadingIcon: Icons.add_task_rounded,
+            accentColor: tokens.primaryAccent,
+            onPressed: () => showTaskEditorSheet(context),
+          ),
+          PremiumPillButton(
+            label: l10n.weeklyReviewButton,
+            leadingIcon: Icons.fact_check_rounded,
+            accentColor: tokens.primaryAccent,
+            onPressed: () => showWeeklyReviewHubSheet(context),
+          ),
+        ],
+      ),
     );
 
     if (goalsAsync.isLoading && goals.isEmpty) {

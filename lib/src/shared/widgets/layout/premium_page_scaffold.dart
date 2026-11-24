@@ -18,6 +18,7 @@ class PremiumPageScaffold extends StatelessWidget {
     this.scrollController,
     this.floatingActionButton,
     this.floatingActionButtonLocation,
+    this.cacheExtent,
   }) : assert(
          children != null || child != null,
          'PremiumPageScaffold needs children or child.',
@@ -35,6 +36,11 @@ class PremiumPageScaffold extends StatelessWidget {
   final ScrollController? scrollController;
   final Widget? floatingActionButton;
   final FloatingActionButtonLocation? floatingActionButtonLocation;
+
+  /// How far past the screen the [children] list builds. A page with a
+  /// guided tour sets it high so every step's target exists (the tour
+  /// scrolls to it).
+  final double? cacheExtent;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +67,7 @@ class PremiumPageScaffold extends StatelessWidget {
     } else {
       body = ListView(
         controller: scrollController,
+        cacheExtent: cacheExtent,
         physics: onRefresh != null
             ? const AlwaysScrollableScrollPhysics()
             : null,

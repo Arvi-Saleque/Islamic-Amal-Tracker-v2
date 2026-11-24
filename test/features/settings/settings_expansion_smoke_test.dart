@@ -15,12 +15,22 @@ Widget _testApp(Widget child, {Locale locale = const Locale('en')}) {
   );
 }
 
+/// A tall screen, so every row of a page is built.
+void _tallView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 3000);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+}
+
 void main() {
   testWidgets('Help & Support exposes FAQ questions', (tester) async {
+    _tallView(tester);
     await tester.pumpWidget(_testApp(const HelpSupportPage()));
     await tester.pumpAndSettle();
 
     expect(find.text('Frequently Asked Questions'), findsOneWidget);
+    // The full guide on the website sits above the questions.
+    expect(find.text('How to use (full guide)'), findsOneWidget);
   });
 
   testWidgets('Support page exposes share, rating and copy-link actions', (
@@ -35,6 +45,7 @@ void main() {
   });
 
   testWidgets('Bangla help page renders Bangla FAQ content', (tester) async {
+    _tallView(tester);
     await tester.pumpWidget(
       _testApp(const HelpSupportPage(), locale: const Locale('bn')),
     );
@@ -44,14 +55,25 @@ void main() {
   });
 
   testWidgets(
-    'Contact & Feedback page exposes issue, feedback and email actions',
+    'Contact & Feedback page lists every channel on its own row',
     (tester) async {
+      _tallView(tester);
       await tester.pumpWidget(_testApp(const ContactFeedbackPage()));
       await tester.pumpAndSettle();
 
       expect(find.text('Report an Issue'), findsOneWidget);
       expect(find.text('Send Feedback'), findsOneWidget);
-      expect(find.text('Contact Us'), findsOneWidget);
+      for (final row in [
+        'WhatsApp',
+        'Facebook page',
+        'Instagram',
+        'Facebook group',
+        'Email',
+      ]) {
+        expect(find.text(row), findsOneWidget, reason: row);
+      }
+      // The old row: an email icon that opened Facebook.
+      expect(find.text('Contact Us'), findsNothing);
     },
   );
 }

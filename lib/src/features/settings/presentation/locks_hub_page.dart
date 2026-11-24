@@ -18,6 +18,10 @@ import '../../strict/presentation/sleep_lock_providers.dart';
 import '../../strict/presentation/sleep_lock_screen.dart';
 import '../../strict/presentation/strict_widgets.dart';
 import 'widgets/settings_list.dart';
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../core/onboarding/domain/showcase_tour_id.dart';
+import '../../../core/onboarding/presentation/showcase_tour_helpers.dart';
+import '../../strict/presentation/strict_showcase.dart';
 
 /// How many of the four locks are on.
 int locksOnCount(WidgetRef ref) => [
@@ -74,6 +78,11 @@ class _LocksHubPageState extends ConsumerState<LocksHubPage> {
     _lifecycle = AppLifecycleListener(
       onResume: () => refreshStrictPermissions(ref),
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        startShowcaseTour(context, ref, LocksHubShowcase.config(context));
+      }
+    });
   }
 
   @override
@@ -93,6 +102,14 @@ class _LocksHubPageState extends ConsumerState<LocksHubPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
+      if (next != ShowcaseTourId.locks) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          startShowcaseTour(context, ref, LocksHubShowcase.config(context));
+        }
+      });
+    });
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
@@ -131,83 +148,106 @@ class _LocksHubPageState extends ConsumerState<LocksHubPage> {
             ),
     );
 
+    final tour = LocksHubShowcase.config(context);
     return SettingsPlainScaffold(
       title: l10n.settingsLocksTitle,
+      // The tour reaches the permissions below the screen.
+      cacheExtent: 4000,
       children: [
         SettingsGroup(
           children: [
-            SettingsSwitchRow(
-              icon: Icons.mosque_rounded,
-              iconColor: tokens.prayerAccent,
-              title: l10n.salahLockTitle,
-              subtitle: salah.on
-                  ? '${l10n.lockStatusOn} · ${strictLevelLabel(l10n, salah.difficulty)}'
-                  : l10n.salahLockSubtitle,
-              value: salah.on,
-              onTap: () => _open(const SalahLockScreen()),
-              onChanged: (on) async {
-                if (!await _mayTurnOff(on, salah.difficulty)) return;
-                await saveSalahLockSettings(ref, salah.copyWith(on: on));
-              },
+            showcaseStepTarget(
+              config: tour,
+              key: LocksHubShowcase.salahKey,
+              child: SettingsSwitchRow(
+                icon: Icons.mosque_rounded,
+                iconColor: tokens.prayerAccent,
+                title: l10n.salahLockTitle,
+                subtitle: salah.on
+                    ? '${l10n.lockStatusOn} · ${strictLevelLabel(l10n, salah.difficulty)}'
+                    : l10n.salahLockSubtitle,
+                value: salah.on,
+                onTap: () => _open(const SalahLockScreen()),
+                onChanged: (on) async {
+                  if (!await _mayTurnOff(on, salah.difficulty)) return;
+                  await saveSalahLockSettings(ref, salah.copyWith(on: on));
+                },
+              ),
             ),
-            SettingsSwitchRow(
-              icon: Icons.center_focus_strong_rounded,
-              iconColor: tokens.primaryAccent,
-              title: l10n.focusLockTitle,
-              subtitle: l10n.focusLockSubtitle,
-              value: focus.on,
-              onTap: () => _open(const FocusLockScreen()),
-              onChanged: (on) async {
-                if (!await _mayTurnOff(on, focus.difficulty)) return;
-                await saveFocusLockSettings(ref, focus.copyWith(on: on));
-              },
+            showcaseStepTarget(
+              config: tour,
+              key: LocksHubShowcase.focusKey,
+              child: SettingsSwitchRow(
+                icon: Icons.center_focus_strong_rounded,
+                iconColor: tokens.primaryAccent,
+                title: l10n.focusLockTitle,
+                subtitle: l10n.focusLockSubtitle,
+                value: focus.on,
+                onTap: () => _open(const FocusLockScreen()),
+                onChanged: (on) async {
+                  if (!await _mayTurnOff(on, focus.difficulty)) return;
+                  await saveFocusLockSettings(ref, focus.copyWith(on: on));
+                },
+              ),
             ),
-            SettingsSwitchRow(
-              icon: Icons.bedtime_rounded,
-              iconColor: tokens.infoColor,
-              title: l10n.sleepLockTitle,
-              subtitle:
-                  '${clock(sleep.start)} – ${sleep.endAtFajr ? l10n.sleepUntilFajr : clock(sleep.end)}',
-              value: sleep.on,
-              onTap: () => _open(const SleepLockScreen()),
-              onChanged: (on) async {
-                if (!await _mayTurnOff(on, sleep.difficulty)) return;
-                await saveSleepLockSettings(ref, sleep.copyWith(on: on));
-              },
+            showcaseStepTarget(
+              config: tour,
+              key: LocksHubShowcase.sleepKey,
+              child: SettingsSwitchRow(
+                icon: Icons.bedtime_rounded,
+                iconColor: tokens.infoColor,
+                title: l10n.sleepLockTitle,
+                subtitle:
+                    '${clock(sleep.start)} – ${sleep.endAtFajr ? l10n.sleepUntilFajr : clock(sleep.end)}',
+                value: sleep.on,
+                onTap: () => _open(const SleepLockScreen()),
+                onChanged: (on) async {
+                  if (!await _mayTurnOff(on, sleep.difficulty)) return;
+                  await saveSleepLockSettings(ref, sleep.copyWith(on: on));
+                },
+              ),
             ),
-            SettingsRow(
-              icon: Icons.hourglass_bottom_rounded,
-              iconColor: tokens.warningColor,
-              title: l10n.dailyLimitTitle,
-              subtitle: daily.on && daily.hasLimits
-                  ? l10n.dailyLimitAppsCount(
-                      n(daily.apps.length + (daily.total == null ? 0 : 1)),
-                    )
-                  : l10n.dailyLimitSubtitle,
-              onTap: () => _open(const DailyLimitsScreen()),
+            showcaseStepTarget(
+              config: tour,
+              key: LocksHubShowcase.dailyKey,
+              child: SettingsRow(
+                icon: Icons.hourglass_bottom_rounded,
+                iconColor: tokens.warningColor,
+                title: l10n.dailyLimitTitle,
+                subtitle: daily.on && daily.hasLimits
+                    ? l10n.dailyLimitAppsCount(
+                        n(daily.apps.length + (daily.total == null ? 0 : 1)),
+                      )
+                    : l10n.dailyLimitSubtitle,
+                onTap: () => _open(const DailyLimitsScreen()),
+              ),
             ),
           ],
         ),
         SettingsGroupLabel(l10n.settingsLocksPermissionsTitle),
-        SettingsGroup(
-          children: [
-            permission(
-              icon: Icons.bar_chart_rounded,
-              title: l10n.usageAccessTitle,
-              need: l10n.usageAccessNeeded,
-              given: usage,
-              onGive: () =>
-                  ref.read(screenTimeApiProvider).openUsageAccessSettings(),
-            ),
-            permission(
-              icon: Icons.layers_rounded,
-              title: l10n.overlayTitle,
-              need: l10n.overlayNeeded,
-              given: overlay,
-              onGive: () =>
-                  ref.read(salahLockApiProvider).openOverlaySettings(),
-            ),
-          ],
+        showcaseStepTarget(
+          config: tour,
+          key: LocksHubShowcase.permissionsKey,
+          child: SettingsGroup(
+            children: [
+              permission(
+                icon: Icons.bar_chart_rounded,
+                title: l10n.usageAccessTitle,
+                need: l10n.usageAccessNeeded,
+                given: usage,
+                onGive: () =>
+                    ref.read(screenTimeApiProvider).openUsageAccessSettings(),
+              ),
+              permission(
+                icon: Icons.layers_rounded,
+                title: l10n.overlayTitle,
+                need: l10n.overlayNeeded,
+                given: overlay,
+                onGive: () =>
+                    ref.read(salahLockApiProvider).openOverlaySettings(),
+              ),
+            ],
+          ),
         ),
         Padding(
           padding: const EdgeInsets.all(AppSpacing.md),

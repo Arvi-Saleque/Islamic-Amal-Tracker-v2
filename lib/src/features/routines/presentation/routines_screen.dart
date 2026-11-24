@@ -31,6 +31,9 @@ import 'providers/routine_focus_provider.dart';
 import 'providers/routine_progress_provider.dart';
 import 'providers/routine_view_providers.dart';
 import 'routine_showcase.dart';
+import 'routine_tabs_showcase.dart';
+import '../../../core/onboarding/presentation/showcase_tour_helpers.dart';
+import '../../focus/presentation/time_stats_providers.dart';
 import '../../focus/presentation/focus_widgets.dart';
 import '../../focus/presentation/time_tab.dart';
 import 'widgets/routine_body.dart';
@@ -54,6 +57,13 @@ class RoutinesScreen extends ConsumerStatefulWidget {
 
 class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
   bool _showcaseStarted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The page may open on the Goals or Time tab (kept from before).
+    WidgetsBinding.instance.addPostFrameCallback((_) => _tryStartTabTour());
+  }
 
   /// Which kinds of items the first routine time with items has (the tour
   /// only shows steps for those).
@@ -127,6 +137,29 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
         .firstOrNull;
   }
 
+  /// The Goals and Time tabs' own tours (2.3.1): on the first visit to the
+  /// tab, or when the App guide asks for one. The Time tab waits for its
+  /// numbers (its targets show then).
+  void _tryStartTabTour() {
+    if (!mounted) return;
+    switch (ref.read(routinePageTabProvider)) {
+      case RoutinePageTab.today:
+        return;
+      case RoutinePageTab.goals:
+        startShowcaseTour(context, ref, RoutineGoalsShowcase.config(context));
+      case RoutinePageTab.time:
+        if (!ref.read(timeStatsProvider).hasValue) return;
+        startShowcaseTour(
+          context,
+          ref,
+          RoutineTimeShowcase.config(
+            context,
+            hasScore: ref.read(timeViewProvider).period == TimePeriod.day,
+          ),
+        );
+    }
+  }
+
   void _tryStartShowcase() {
     if (_showcaseStarted || !mounted) return;
     // The tour's targets are on the Today tab only.
@@ -162,7 +195,27 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
       }
     });
 
+    ref.listen(routinePageTabProvider, (_, _) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _tryStartTabTour());
+    });
+    ref.listen(timeStatsProvider, (_, next) {
+      if (next.hasValue) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _tryStartTabTour());
+      }
+    });
+
     ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
+      if (next == ShowcaseTourId.routineGoals ||
+          next == ShowcaseTourId.routineTime) {
+        ref
+            .read(routinePageTabProvider.notifier)
+            .show(
+              next == ShowcaseTourId.routineGoals
+                  ? RoutinePageTab.goals
+                  : RoutinePageTab.time,
+            );
+        WidgetsBinding.instance.addPostFrameCallback((_) => _tryStartTabTour());
+      }
       if (next == ShowcaseTourId.routine) {
         _showcaseStarted = false;
         ref.read(routinePageTabProvider.notifier).show(RoutinePageTab.today);
@@ -232,6 +285,9 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
     );
 
     return PremiumPageScaffold(
+      // The Goals and Time tours reach rows below the screen; the Today
+      // timeline keeps building lazily.
+      cacheExtent: tab == RoutinePageTab.today ? null : 4000,
       onRefresh: () async {
         await ref.read(appSyncServiceProvider).requestSync();
         ref.invalidate(routineProgressProvider);
@@ -247,30 +303,38 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
         ),
         const SizedBox(height: AppSpacing.lg),
         // Planner phase 2: the day's timeline, or goals and tasks.
-        PremiumSegmentedControl<RoutinePageTab>(
-          value: tab,
-          accent: tokens.primaryAccent,
-          options: [
-            PremiumSegmentedOption(
-              value: RoutinePageTab.today,
-              label: l10n.goalsTabToday,
-              icon: Icons.view_timeline_outlined,
-            ),
-            PremiumSegmentedOption(
-              value: RoutinePageTab.goals,
-              label: l10n.goalsTabGoals,
-              icon: Icons.flag_outlined,
-            ),
-            PremiumSegmentedOption(
-              value: RoutinePageTab.time,
-              label: l10n.timeTab,
-              icon: Icons.insights_rounded,
-            ),
-          ],
-          onChanged: ref.read(routinePageTabProvider.notifier).show,
+        showcaseStepTarget(
+          config: RoutineGoalsShowcase.config(context),
+          key: RoutineGoalsShowcase.tabsKey,
+          child: PremiumSegmentedControl<RoutinePageTab>(
+            value: tab,
+            accent: tokens.primaryAccent,
+            options: [
+              PremiumSegmentedOption(
+                value: RoutinePageTab.today,
+                label: l10n.goalsTabToday,
+                icon: Icons.view_timeline_outlined,
+              ),
+              PremiumSegmentedOption(
+                value: RoutinePageTab.goals,
+                label: l10n.goalsTabGoals,
+                icon: Icons.flag_outlined,
+              ),
+              PremiumSegmentedOption(
+                value: RoutinePageTab.time,
+                label: l10n.timeTab,
+                icon: Icons.insights_rounded,
+              ),
+            ],
+            onChanged: ref.read(routinePageTabProvider.notifier).show,
+          ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        const FocusBar(),
+        showcaseStepTarget(
+          config: RoutineGoalsShowcase.config(context),
+          key: RoutineGoalsShowcase.focusKey,
+          child: const FocusBar(),
+        ),
         if (tab == RoutinePageTab.goals) const GoalsTab(),
         if (tab == RoutinePageTab.time) const TimeTab(),
         if (tab == RoutinePageTab.today) ...[

@@ -11,6 +11,7 @@ import '../data/app_guide_repository.dart';
 import 'app_guide_showcase.dart';
 import 'tabs/feature_guide_tab.dart';
 import 'tabs/tutorials_tab.dart';
+import 'widgets/web_guide_card.dart';
 
 enum _AppGuideTab { featureGuide, tutorials }
 
@@ -181,6 +182,16 @@ class _AppGuideScreenState extends ConsumerState<AppGuideScreen> {
         ),
       ),
       children: [
+        // The full guide on the website (pictures, PDF).
+        const Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
+          child: WebGuideCard(),
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           child: Row(
