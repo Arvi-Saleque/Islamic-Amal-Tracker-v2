@@ -56,12 +56,15 @@ void main() {
     test(
       '1. Updating locale/theme/settings updates local row and enqueues upsert outbox operation',
       () async {
-        expect(await settingsRepository.getSettingValue('app.theme'), isNull);
+        expect(
+          await settingsRepository.getSettingValue('app.week_start'),
+          isNull,
+        );
 
-        await settingsRepository.setSettingValue('app.theme', 'iam_dark');
+        await settingsRepository.setSettingValue('app.week_start', 'iam_dark');
 
         expect(
-          await settingsRepository.getSettingValue('app.theme'),
+          await settingsRepository.getSettingValue('app.week_start'),
           'iam_dark',
         );
 
@@ -76,10 +79,10 @@ void main() {
         expect(payload['remote_id'], op.recordRemoteId);
         expect(payload['updated_at'], isNotNull);
         expect(payload['version'], 1);
-        expect(payload['key'], 'app.theme');
+        expect(payload['key'], 'app.week_start');
         expect(payload['value'], 'iam_dark');
 
-        await settingsRepository.setSettingValue('app.theme', 'iam_light');
+        await settingsRepository.setSettingValue('app.week_start', 'iam_light');
 
         final ops2 = await outboxDao.getPendingOperations();
         expect(ops2, hasLength(2));
@@ -122,10 +125,10 @@ void main() {
     test(
       '3. batch settings save rolls back if an outbox enqueue fails',
       () async {
-        await settingsRepository.setSettingValue('app.theme', 'iam_dark');
+        await settingsRepository.setSettingValue('app.week_start', 'iam_dark');
         final original = await (database.select(
           database.appSettings,
-        )..where((row) => row.key.equals('app.theme'))).getSingle();
+        )..where((row) => row.key.equals('app.week_start'))).getSingle();
 
         final throwingRepository = SettingsRepository(
           database: database,
@@ -135,18 +138,18 @@ void main() {
 
         await expectLater(
           throwingRepository.setSettingValuesAtomic({
-            'app.theme': 'iam_light',
-            'app.week_start': 'bn',
+            'app.week_start': 'iam_light',
+            'app.text_scale': 'bn',
           }),
           throwsStateError,
         );
 
         final theme = await (database.select(
           database.appSettings,
-        )..where((row) => row.key.equals('app.theme'))).getSingle();
+        )..where((row) => row.key.equals('app.week_start'))).getSingle();
         final locale = await (database.select(
           database.appSettings,
-        )..where((row) => row.key.equals('app.week_start'))).getSingleOrNull();
+        )..where((row) => row.key.equals('app.text_scale'))).getSingleOrNull();
         final ops = await outboxDao.getPendingOperations();
 
         expect(theme.value, original.value);

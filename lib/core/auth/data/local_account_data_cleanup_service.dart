@@ -6,6 +6,7 @@ import '../../../src/core/database/app_database_seed.dart';
 import '../../../src/core/database/database_enums.dart';
 import '../../../src/core/database/database_provider.dart';
 import '../../sync/application/sync_retry_policy.dart';
+import '../../sync/domain/device_only_settings.dart';
 
 final localAccountDataCleanupProvider = Provider<LocalAccountDataCleanup>((
   ref,
@@ -226,7 +227,10 @@ bool isPhoneSettingKeptOnSignOut(String key) {
     'time_picker_style',
   };
   const prefixes = ['app.', 'arabic_font.', 'reading.', 'prayer.time.'];
-  return exact.contains(key) || prefixes.any(key.startsWith);
+  return exact.contains(key) ||
+      prefixes.any(key.startsWith) ||
+      // This phone's own settings (locks included) are not the account's.
+      isDeviceOnlySetting(key);
 }
 
 /// What blocks a sign-out, for the log: queued changes by table and status

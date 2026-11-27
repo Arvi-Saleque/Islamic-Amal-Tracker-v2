@@ -45,7 +45,7 @@ void main() {
             .into(database.appSettings)
             .insert(
               AppSetting(
-                key: 'app.theme',
+                key: 'app.week_start',
                 value: 'iam_light',
                 remoteId: '11111111-1111-4111-8111-111111111111',
                 userId: null,
@@ -64,7 +64,7 @@ void main() {
         );
 
         await expectLater(
-          repository.setSettingValue('app.theme', 'iam_dark'),
+          repository.setSettingValue('app.week_start', 'iam_dark'),
           throwsStateError,
         );
 

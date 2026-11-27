@@ -704,7 +704,7 @@ BootstrapRestoreResponse _response({
 
 Map<String, dynamic> _settingRow({
   String remoteId = _settingRemoteId,
-  String key = 'app.theme',
+  String key = 'app.week_start',
   String value = 'iamLight',
   int version = 3,
   DateTime? deletedAt,
@@ -914,7 +914,7 @@ Map<String, dynamic> _reminderRuleRow({
 Future<void> _insertExistingSetting(
   AppDatabase database, {
   String remoteId = _settingRemoteId,
-  String key = 'app.theme',
+  String key = 'app.week_start',
   required String value,
 }) {
   return database
