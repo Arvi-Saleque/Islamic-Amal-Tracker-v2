@@ -239,10 +239,11 @@ class CalendarStatsRepository {
       (sum, record) => sum + (record.targetValue ?? 0),
     );
 
-    final reflectionPositiveCount = reflections
+    final scoredReflections = reflections.scored;
+    final reflectionPositiveCount = scoredReflections
         .where((record) => record.isPositive)
         .length;
-    final reflectionTotalCount = reflections.length;
+    final reflectionTotalCount = scoredReflections.length;
     final kazaCompletedCount = kazaLogs.fold<int>(
       0,
       (sum, record) => sum + record.completedCount,

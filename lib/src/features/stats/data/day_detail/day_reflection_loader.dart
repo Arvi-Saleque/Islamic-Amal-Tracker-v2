@@ -14,7 +14,9 @@ Future<List<DayReflectionRecord>> _loadReflectionRecords(
   // An item can have its daily reflection and any number of self-corrections
   // on the same day. The item's row shows the daily reflection (or, for an
   // item only used for corrections, its first correction); every other log
-  // gets a row of its own.
+  // gets a row of its own. An item with nothing written that day is not a
+  // row: each self-correction used to make an item of its own, and all of
+  // them stood "not marked" every day after (2026-11).
   final dailyByItemId = <String, GunahLog>{};
   final correctionsByItemId = <String, List<GunahLog>>{};
   for (final log in logs) {
@@ -30,7 +32,8 @@ Future<List<DayReflectionRecord>> _loadReflectionRecords(
   for (final item in items) {
     final log =
         dailyByItemId[item.id] ?? correctionsByItemId[item.id]?.firstOrNull;
-    if (log != null) shownLogIds.add(log.id);
+    if (log == null) continue;
+    shownLogIds.add(log.id);
     records.add(
       _reflectionRecordFromItem(item, categories[item.categoryId], log),
     );

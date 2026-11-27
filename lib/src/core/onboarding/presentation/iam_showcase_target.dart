@@ -26,6 +26,7 @@ class IamShowcaseTarget extends ConsumerWidget {
     this.markCompletedOnFinish = true,
     this.onNext,
     this.onPrevious,
+    this.onFinish,
     this.deferNavigationUntilNextFrame = false,
     this.tooltipPosition,
     this.scrollAlignment = 0.5,
@@ -72,6 +73,10 @@ class IamShowcaseTarget extends ConsumerWidget {
 
   /// Optional callback invoked when Previous button is pressed.
   final VoidCallback? onPrevious;
+
+  /// Optional callback after the last step's finish button, once the tour
+  /// is recorded (e.g. to go on to the next tour of the page).
+  final VoidCallback? onFinish;
 
   /// Waits for callback-driven UI changes to rebuild before moving the overlay.
   final bool deferNavigationUntilNextFrame;
@@ -139,13 +144,12 @@ class IamShowcaseTarget extends ConsumerWidget {
           onComplete: () {
             // ignore: deprecated_member_use
             ShowCaseWidget.of(context).dismiss();
-            if (markCompletedOnFinish) {
-              ref.read(showcaseTourControllerProvider).completeTour(tourId);
-            } else {
-              ref
-                  .read(showcaseTourControllerProvider)
-                  .skipTour(tourId, markCompleted: false);
-            }
+            final controller = ref.read(showcaseTourControllerProvider);
+            final recorded = markCompletedOnFinish
+                ? controller.completeTour(tourId)
+                : controller.skipTour(tourId, markCompleted: false);
+            final finish = onFinish;
+            if (finish != null) recorded.then((_) => finish());
           },
           onNext: () {
             _navigateAfterCallback(

@@ -8868,32 +8868,32 @@ class AppLocalizationsBn extends AppLocalizations {
       'আজসহ সর্বশেষ ৭ দিনের রিফ্লেকশন দেখতে বা সম্পাদনা করতে তারিখ পরিবর্তন করুন।';
 
   @override
-  String get showcaseReflectionDailyTabTitle => 'দৈনিক রিফ্লেকশন';
+  String get showcaseReflectionDailyTabTitle => 'দৈনন্দিন মুহাসাবাহ';
 
   @override
   String get showcaseReflectionDailyTabDesc =>
-      'আপনার প্রতিদিনের অনুভূতি এবং কাজগুলোর হিসাব রাখুন।';
+      'দিনের শেষে নিজের হিসাব নিন। দিনে একটাই মুহাসাবাহ, আবার সেভ করলে সেটাই আপডেট হয়।';
 
   @override
-  String get showcaseReflectionMoodTitle => 'আপনার মুড';
+  String get showcaseReflectionMoodTitle => 'আজকের মেজাজ';
 
   @override
   String get showcaseReflectionMoodDesc =>
-      'আজকের দিনটি কেমন কাটছে তা নির্বাচন করুন।';
+      'আজ মনের অবস্থা কেমন, একটা চিপে ট্যাপ করে বাছুন।';
 
   @override
   String get showcaseReflectionShortNoteTitle => 'সংক্ষিপ্ত নোট';
 
   @override
   String get showcaseReflectionShortNoteDesc =>
-      'আজকের বিশেষ কোনো মুহূর্ত বা কথা লিখে রাখুন।';
+      'চাইলে আজকের বিশেষ কোনো কথা লিখে রাখুন। এটা ঐচ্ছিক।';
 
   @override
-  String get showcaseReflectionIntentionTitle => 'আগামী দিনের নিয়ত';
+  String get showcaseReflectionIntentionTitle => 'কালকের নিয়ত';
 
   @override
   String get showcaseReflectionIntentionDesc =>
-      'আগামীকালের জন্য একটি লক্ষ্য নির্ধারণ করুন।';
+      'কালকের জন্য একটা নিয়ত চিপ থেকে বাছুন বা নিজে লিখুন।';
 
   @override
   String get showcaseReflectionDeeperTitle => 'বিস্তারিত রিফ্লেকশন';
@@ -8907,28 +8907,28 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get showcaseReflectionSelfTabDesc =>
-      'নিজের ভুলগুলো শুধরানোর জন্য কাজ করুন।';
+      'কোনো ভুল হলে লিখে রাখুন আর কীভাবে শুধরাবেন ঠিক করুন। দিনে যতগুলো খুশি লেখা যায়।';
 
   @override
-  String get showcaseReflectionMistakesTitle => 'ভুল ও সংশোধনী কাজ';
+  String get showcaseReflectionMistakesTitle => 'ভুল ও সংশোধনের উপায়';
 
   @override
   String get showcaseReflectionMistakesDesc =>
-      'আপনার ভুলগুলো চিহ্নিত করে সংশোধনের উপায় লিখুন।';
+      'চিপ থেকে ভুল আর সংশোধনের উপায় বাছুন বা নিজে লিখুন, তারপর গোপনে সংরক্ষণ করুন।';
 
   @override
-  String get showcaseReflectionOngoingTitle => 'চলমান আত্মসংশোধন';
+  String get showcaseReflectionOngoingTitle => 'অপেক্ষমাণ সংশোধন';
 
   @override
   String get showcaseReflectionOngoingDesc =>
-      'যেসব সংশোধনীতে আপনি কাজ করছেন তার তালিকা।';
+      'যে সংশোধনগুলো এখনো বাকি। শেষ হলে \"সম্পন্ন\" চাপুন।';
 
   @override
   String get showcaseReflectionHistoryTitle => 'সাম্প্রতিক ইতিহাস';
 
   @override
   String get showcaseReflectionHistoryDesc =>
-      'আপনার পূর্বের আত্মসংশোধনের বিবরণ দেখুন।';
+      'আগের এন্ট্রিগুলো। ট্যাপ করলে বিস্তারিত দেখা, সম্পাদনা বা মুছে ফেলা যাবে।';
 
   @override
   String get showcaseRoutineSummaryTitle => 'আজকের রুটিন';
@@ -13543,4 +13543,43 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get appGuideReadGuide => 'গাইড পড়ুন';
+
+  @override
+  String get reflectionMoodRequired => 'আজকের মেজাজ বাছাই করুন';
+
+  @override
+  String get reflectionMistakeRequired => 'ভুল বা গুনাহটা লিখুন';
+
+  @override
+  String get reflectionSaved => 'সংরক্ষিত হয়েছে';
+
+  @override
+  String get reflectionDeleted => 'মুছে ফেলা হয়েছে';
+
+  @override
+  String get reflectionShowMore => 'আরও দেখুন';
+
+  @override
+  String get reflectionSaveChanges => 'পরিবর্তন সংরক্ষণ করুন';
+
+  @override
+  String get reflectionEditingEntry => 'আগের এন্ট্রি সম্পাদনা করছেন';
+
+  @override
+  String get reflectionShortNoteOptional => 'সংক্ষিপ্ত নোট (ঐচ্ছিক)';
+
+  @override
+  String get reflectionTooOldToChange =>
+      '৭ দিনের বেশি পুরোনো, তাই শুধু মুছে ফেলা যাবে।';
+
+  @override
+  String get reflectionChangeFailed =>
+      'পরিবর্তন সেভ হয়নি। শুধু শেষ ৭ দিনের এন্ট্রি বদলানো যায়।';
+
+  @override
+  String get reflectionDaySavedNote =>
+      'এই দিনের মুহাসাবাহ সেভ করা আছে। বদলে আবার সেভ করলে এটাই আপডেট হবে।';
+
+  @override
+  String get reflectionUpdateMuhasabah => 'মুহাসাবাহ আপডেট করুন';
 }

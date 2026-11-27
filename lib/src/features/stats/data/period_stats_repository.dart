@@ -483,10 +483,10 @@ CalendarDaySummary _calendarDaySummaryFromReport(DayDetailReport report) {
     readingCompletedPlanCount: readingCompletedPlanCount,
     readingTotalPlanCount: readingTotalPlanCount,
     readingAverageProgress: readingAverageProgress,
-    reflectionPositiveCount: reflections
+    reflectionPositiveCount: reflections.scored
         .where((record) => record.isPositive)
         .length,
-    reflectionTotalCount: reflections.length,
+    reflectionTotalCount: reflections.scored.length,
     kazaCompletedCount: kazaLogs.fold<int>(
       0,
       (sum, record) => sum + record.completedCount,

@@ -94,6 +94,7 @@ class ReflectionShowcase {
     required Widget child,
     ShowcaseTourId tourId = ShowcaseTourId.reflection,
     BorderRadius? borderRadius,
+    VoidCallback? onFinish,
   }) {
     final tourConfig = tourId == ShowcaseTourId.reflectionSelfCorrection
         ? configSelfCorrection(context)
@@ -110,6 +111,7 @@ class ReflectionShowcase {
       stepIndex: stepIndex,
       totalSteps: tourConfig.steps.length,
       targetBorderRadius: borderRadius,
+      onFinish: onFinish,
       child: child,
     );
   }

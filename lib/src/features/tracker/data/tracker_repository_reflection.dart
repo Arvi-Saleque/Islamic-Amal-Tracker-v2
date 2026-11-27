@@ -409,6 +409,98 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
     });
   }
 
+  /// Deletes one muhasabah entry (a daily reflection or a self-correction)
+  /// by id, whatever its date: it is the user's private note (Play review,
+  /// 2026-11: old test entries could not be removed).
+  Future<void> deleteReflectionLog(String logId) async {
+    final syncIdentity = await _syncIdentity();
+    await _syncTransaction.runSyncWrite(() async {
+      final existing = await _getGunahLog(logId);
+      if (existing == null || existing.deletedAt != null) return;
+
+      final now = DateTime.now().toUtc();
+      final deleted = existing.copyWith(
+        syncStatus: syncIdentity.syncStatus,
+        updatedAt: now,
+        deletedAt: Value(now),
+        version: existing.version + 1,
+        sourceDeviceId: Value(syncIdentity.deviceId),
+      );
+
+      await _database.into(_database.gunahLogs).insertOnConflictUpdate(deleted);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueReflectionLogDelete(
+          deleted,
+          baseVersion: _baseVersionForLocalSyncRow(existing),
+        );
+      }
+    });
+  }
+
+  /// Changes a saved self-correction, within the edit window of its day.
+  /// Every field is stored as given: a blank text clears it.
+  Future<void> updateSelfCorrection({
+    required String logId,
+    required String mistakeText,
+    required String correctionStatus,
+    String? mistakeType,
+    String? correctionActionType,
+    String? correctionActionText,
+    int? correctionTarget,
+    int? correctionCompletedCount,
+    String? triggerReason,
+    String? note,
+    String? preventionPlan,
+    String? extraPrivateNote,
+  }) async {
+    final syncIdentity = await _syncIdentity();
+    await _syncTransaction.runSyncWrite(() async {
+      final existing = await _getGunahLog(logId);
+      if (existing == null ||
+          existing.deletedAt != null ||
+          existing.reflectionType != _selfCorrectionReflectionType) {
+        return;
+      }
+      _requireEditableLogDate(existing.logDate);
+
+      final now = DateTime.now().toUtc();
+      await (_database.update(
+        _database.gunahLogs,
+      )..where((log) => log.id.equals(existing.id))).write(
+        GunahLogsCompanion(
+          mistakeType: Value(_blankToNull(mistakeType)),
+          mistakeText: Value(_blankToNull(mistakeText)),
+          correctionActionType: Value(_blankToNull(correctionActionType)),
+          correctionActionText: Value(_blankToNull(correctionActionText)),
+          correctionStatus: Value(correctionStatus),
+          correctionTarget: Value(correctionTarget),
+          correctionCompletedCount: Value(correctionCompletedCount),
+          correctionCompletedAt: Value(
+            correctionStatus == 'done'
+                ? existing.correctionCompletedAt ?? now
+                : null,
+          ),
+          triggerReason: Value(_blankToNull(triggerReason)),
+          note: Value(_blankToNull(note)),
+          preventionPlan: Value(_blankToNull(preventionPlan)),
+          extraPrivateNote: Value(_blankToNull(extraPrivateNote)),
+          syncStatus: Value(syncIdentity.syncStatus),
+          updatedAt: Value(now),
+          version: Value(existing.version + 1),
+          sourceDeviceId: Value(syncIdentity.deviceId),
+        ),
+      );
+
+      final updated = (await _getGunahLog(existing.id))!;
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueReflectionLogUpsert(
+          updated,
+          baseVersion: _baseVersionForLocalSyncRow(existing),
+        );
+      }
+    });
+  }
+
   Future<void> markSelfCorrectionDone(String logId) async {
     await updateSelfCorrectionStatus(logId: logId, status: 'done');
   }
