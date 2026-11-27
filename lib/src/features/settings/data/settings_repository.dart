@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:islamic_amal_tracker_v2/core/sync/domain/device_only_settings.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
@@ -132,7 +133,7 @@ class SettingsRepository {
         final updatedRow = await _upsertSettingRow(
           key: entry.key,
           value: entry.value,
-          syncIdentity: syncIdentity,
+          syncIdentity: _identityFor(entry.key, syncIdentity),
         );
 
         if (updatedRow.shouldEnqueueSync) {
@@ -148,7 +149,7 @@ class SettingsRepository {
       for (final key in clearKeySet) {
         final updatedRow = await _softDeleteSettingRow(
           key: key,
-          syncIdentity: syncIdentity,
+          syncIdentity: _identityFor(key, syncIdentity),
         );
         if (updatedRow == null) continue;
 
@@ -162,6 +163,17 @@ class SettingsRepository {
         }
       }
     });
+  }
+
+  /// A device-only setting (the app language) stays on this phone: written
+  /// local-only and never queued for sync.
+  SyncWriteIdentity _identityFor(String key, SyncWriteIdentity identity) {
+    if (!isDeviceOnlySetting(key)) return identity;
+    return SyncWriteIdentity(
+      userId: null,
+      deviceId: identity.deviceId,
+      shouldEnqueueSync: false,
+    );
   }
 
   Future<_UpdatedSettingRow> _upsertSettingRow({
@@ -183,7 +195,9 @@ class SettingsRepository {
       key: key,
       value: value,
       remoteId: existing?.remoteId ?? const Uuid().v4(),
-      userId: existing?.userId ?? syncIdentity.userId,
+      userId: isDeviceOnlySetting(key)
+          ? null
+          : existing?.userId ?? syncIdentity.userId,
       syncStatus: syncIdentity.syncStatus,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,

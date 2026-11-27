@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/sync_metadata_repository.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/device_only_settings.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_provider.dart';
@@ -298,9 +299,13 @@ class LocalDataAdoptionService {
         final duaUserStates = await (_database.select(
           _database.duaUserStates,
         )..where((t) => _adoptableUserRow(t.userId))).get();
-        final appSettings = await (_database.select(
-          _database.appSettings,
-        )..where((t) => _adoptableUserRow(t.userId))).get();
+        final appSettings =
+            await (_database.select(_database.appSettings)..where(
+                  (t) =>
+                      _adoptableUserRow(t.userId) &
+                      t.key.isNotIn(deviceOnlySettingKeys),
+                ))
+                .get();
 
         // 2. Update all tables
         final valUserId = Value(currentUserId);
@@ -435,16 +440,19 @@ class LocalDataAdoptionService {
             sourceDeviceId: valDeviceId,
           ),
         );
-        await (_database.update(
-          _database.appSettings,
-        )..where((t) => _adoptableUserRow(t.userId))).write(
-          AppSettingsCompanion(
-            userId: valUserId,
-            syncStatus: valStatus,
-            updatedAt: valUpdatedAt,
-            sourceDeviceId: valDeviceId,
-          ),
-        );
+        await (_database.update(_database.appSettings)..where(
+              (t) =>
+                  _adoptableUserRow(t.userId) &
+                  t.key.isNotIn(deviceOnlySettingKeys),
+            ))
+            .write(
+              AppSettingsCompanion(
+                userId: valUserId,
+                syncStatus: valStatus,
+                updatedAt: valUpdatedAt,
+                sourceDeviceId: valDeviceId,
+              ),
+            );
         // 3. Generate Payloads
         final pUserId = Value<String?>(currentUserId);
         final pDeviceId = Value<String?>(deviceId);
