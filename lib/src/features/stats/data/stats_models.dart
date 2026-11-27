@@ -315,6 +315,18 @@ class DayReflectionRecord {
   final DateTime? completedAt;
   final String reflectionType;
   final String? correctionStatus;
+
+  /// A self-correction is shown with the day but not scored: writing down a
+  /// mistake must not lower the day (the user's decision, 2026-11-27).
+  bool get countsInDayScore => reflectionType != 'self_correction';
+}
+
+extension DayReflectionScore on Iterable<DayReflectionRecord> {
+  /// The records that count in the day's score and totals.
+  List<DayReflectionRecord> get scored => [
+    for (final record in this)
+      if (record.countsInDayScore) record,
+  ];
 }
 
 class DayKazaRecord {

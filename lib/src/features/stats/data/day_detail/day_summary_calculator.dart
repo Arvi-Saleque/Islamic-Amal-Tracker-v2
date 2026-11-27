@@ -18,7 +18,8 @@ DayOverallSummary _buildOverallSummary({
   final readingCompleted = readings
       .where((record) => record.isCompleted)
       .length;
-  final reflectionPositive = reflections
+  final scoredReflections = reflections.scored;
+  final reflectionPositive = scoredReflections
       .where((record) => record.isPositive)
       .length;
 
@@ -33,7 +34,7 @@ DayOverallSummary _buildOverallSummary({
       amals.length +
       dhikrs.length +
       readings.length +
-      reflections.length;
+      scoredReflections.length;
 
   final prayerScore = prayerStatsScoreTotal(countedPrayers);
 
@@ -61,9 +62,9 @@ DayOverallSummary _buildOverallSummary({
       ? null
       : (readingTotalProgress / readings.length).clamp(0.0, 1.0);
 
-  final double? reflectionProgress = reflections.isEmpty
+  final double? reflectionProgress = scoredReflections.isEmpty
       ? null
-      : (reflectionPositive / reflections.length).clamp(0.0, 1.0);
+      : (reflectionPositive / scoredReflections.length).clamp(0.0, 1.0);
 
   final activeProgresses = <double>[
     ...?prayerProgress == null ? null : [prayerProgress],

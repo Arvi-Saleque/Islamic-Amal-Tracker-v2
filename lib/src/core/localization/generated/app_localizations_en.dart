@@ -8874,31 +8874,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'Switch between today and the previous 6 days to view or edit reflections.';
 
   @override
-  String get showcaseReflectionDailyTabTitle => 'Daily Reflection';
+  String get showcaseReflectionDailyTabTitle => 'Daily Muhasabah';
 
   @override
   String get showcaseReflectionDailyTabDesc =>
-      'Keep track of your daily moods and reflections.';
+      'Take account of your day at its end. There is one muhasabah a day; saving again updates it.';
 
   @override
-  String get showcaseReflectionMoodTitle => 'Your Mood';
+  String get showcaseReflectionMoodTitle => 'Today\'s mood';
 
   @override
-  String get showcaseReflectionMoodDesc => 'Select how you are feeling today.';
+  String get showcaseReflectionMoodDesc =>
+      'Tap a chip for how your heart is today.';
 
   @override
   String get showcaseReflectionShortNoteTitle => 'Short Note';
 
   @override
   String get showcaseReflectionShortNoteDesc =>
-      'Write a short note about your day.';
+      'Write down anything special about today if you like. It\'s optional.';
 
   @override
-  String get showcaseReflectionIntentionTitle => 'Tomorrow\'s Intention';
+  String get showcaseReflectionIntentionTitle => 'Tomorrow\'s intention';
 
   @override
   String get showcaseReflectionIntentionDesc =>
-      'Set an intention for tomorrow.';
+      'Pick an intention for tomorrow from the chips or write your own.';
 
   @override
   String get showcaseReflectionDeeperTitle => 'Deeper Reflection';
@@ -8912,28 +8913,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showcaseReflectionSelfTabDesc =>
-      'Work on correcting your mistakes.';
+      'Write down a mistake and decide how you\'ll correct it. Add as many as you need in a day.';
 
   @override
-  String get showcaseReflectionMistakesTitle => 'Mistakes & Actions';
+  String get showcaseReflectionMistakesTitle => 'Mistake and correction';
 
   @override
   String get showcaseReflectionMistakesDesc =>
-      'Identify mistakes and plan corrective actions.';
+      'Pick the mistake and the correction from the chips or write your own, then save privately.';
 
   @override
-  String get showcaseReflectionOngoingTitle => 'Ongoing Corrections';
+  String get showcaseReflectionOngoingTitle => 'Pending corrections';
 
   @override
   String get showcaseReflectionOngoingDesc =>
-      'List of corrections you are currently working on.';
+      'Corrections still to do. Tap \"Done\" when you\'ve finished one.';
 
   @override
   String get showcaseReflectionHistoryTitle => 'Recent History';
 
   @override
   String get showcaseReflectionHistoryDesc =>
-      'View your past self-corrections history.';
+      'Your earlier entries. Tap one to see it, edit it or delete it.';
 
   @override
   String get showcaseRoutineSummaryTitle => 'Today\'s Routine';
@@ -13560,4 +13561,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appGuideReadGuide => 'Read guide';
+
+  @override
+  String get reflectionMoodRequired => 'Pick today\'s mood';
+
+  @override
+  String get reflectionMistakeRequired => 'Write the mistake or sin';
+
+  @override
+  String get reflectionSaved => 'Saved';
+
+  @override
+  String get reflectionDeleted => 'Deleted';
+
+  @override
+  String get reflectionShowMore => 'Show more';
+
+  @override
+  String get reflectionSaveChanges => 'Save changes';
+
+  @override
+  String get reflectionEditingEntry => 'Editing a saved entry';
+
+  @override
+  String get reflectionShortNoteOptional => 'Short note (optional)';
+
+  @override
+  String get reflectionTooOldToChange =>
+      'Older than 7 days, so it can only be deleted.';
+
+  @override
+  String get reflectionChangeFailed =>
+      'Not saved. Only entries from the last 7 days can be changed.';
+
+  @override
+  String get reflectionDaySavedNote =>
+      'This day\'s muhasabah is saved. Change it and save again to update it.';
+
+  @override
+  String get reflectionUpdateMuhasabah => 'Update muhasabah';
 }

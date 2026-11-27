@@ -15297,25 +15297,25 @@ abstract class AppLocalizations {
   /// No description provided for @showcaseReflectionDailyTabTitle.
   ///
   /// In en, this message translates to:
-  /// **'Daily Reflection'**
+  /// **'Daily Muhasabah'**
   String get showcaseReflectionDailyTabTitle;
 
   /// No description provided for @showcaseReflectionDailyTabDesc.
   ///
   /// In en, this message translates to:
-  /// **'Keep track of your daily moods and reflections.'**
+  /// **'Take account of your day at its end. There is one muhasabah a day; saving again updates it.'**
   String get showcaseReflectionDailyTabDesc;
 
   /// No description provided for @showcaseReflectionMoodTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your Mood'**
+  /// **'Today\'s mood'**
   String get showcaseReflectionMoodTitle;
 
   /// No description provided for @showcaseReflectionMoodDesc.
   ///
   /// In en, this message translates to:
-  /// **'Select how you are feeling today.'**
+  /// **'Tap a chip for how your heart is today.'**
   String get showcaseReflectionMoodDesc;
 
   /// No description provided for @showcaseReflectionShortNoteTitle.
@@ -15327,19 +15327,19 @@ abstract class AppLocalizations {
   /// No description provided for @showcaseReflectionShortNoteDesc.
   ///
   /// In en, this message translates to:
-  /// **'Write a short note about your day.'**
+  /// **'Write down anything special about today if you like. It\'s optional.'**
   String get showcaseReflectionShortNoteDesc;
 
   /// No description provided for @showcaseReflectionIntentionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Tomorrow\'s Intention'**
+  /// **'Tomorrow\'s intention'**
   String get showcaseReflectionIntentionTitle;
 
   /// No description provided for @showcaseReflectionIntentionDesc.
   ///
   /// In en, this message translates to:
-  /// **'Set an intention for tomorrow.'**
+  /// **'Pick an intention for tomorrow from the chips or write your own.'**
   String get showcaseReflectionIntentionDesc;
 
   /// No description provided for @showcaseReflectionDeeperTitle.
@@ -15363,31 +15363,31 @@ abstract class AppLocalizations {
   /// No description provided for @showcaseReflectionSelfTabDesc.
   ///
   /// In en, this message translates to:
-  /// **'Work on correcting your mistakes.'**
+  /// **'Write down a mistake and decide how you\'ll correct it. Add as many as you need in a day.'**
   String get showcaseReflectionSelfTabDesc;
 
   /// No description provided for @showcaseReflectionMistakesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Mistakes & Actions'**
+  /// **'Mistake and correction'**
   String get showcaseReflectionMistakesTitle;
 
   /// No description provided for @showcaseReflectionMistakesDesc.
   ///
   /// In en, this message translates to:
-  /// **'Identify mistakes and plan corrective actions.'**
+  /// **'Pick the mistake and the correction from the chips or write your own, then save privately.'**
   String get showcaseReflectionMistakesDesc;
 
   /// No description provided for @showcaseReflectionOngoingTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ongoing Corrections'**
+  /// **'Pending corrections'**
   String get showcaseReflectionOngoingTitle;
 
   /// No description provided for @showcaseReflectionOngoingDesc.
   ///
   /// In en, this message translates to:
-  /// **'List of corrections you are currently working on.'**
+  /// **'Corrections still to do. Tap \"Done\" when you\'ve finished one.'**
   String get showcaseReflectionOngoingDesc;
 
   /// No description provided for @showcaseReflectionHistoryTitle.
@@ -15399,7 +15399,7 @@ abstract class AppLocalizations {
   /// No description provided for @showcaseReflectionHistoryDesc.
   ///
   /// In en, this message translates to:
-  /// **'View your past self-corrections history.'**
+  /// **'Your earlier entries. Tap one to see it, edit it or delete it.'**
   String get showcaseReflectionHistoryDesc;
 
   /// No description provided for @showcaseRoutineSummaryTitle.
@@ -23279,6 +23279,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read guide'**
   String get appGuideReadGuide;
+
+  /// No description provided for @reflectionMoodRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick today\'s mood'**
+  String get reflectionMoodRequired;
+
+  /// No description provided for @reflectionMistakeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the mistake or sin'**
+  String get reflectionMistakeRequired;
+
+  /// No description provided for @reflectionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get reflectionSaved;
+
+  /// No description provided for @reflectionDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get reflectionDeleted;
+
+  /// No description provided for @reflectionShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get reflectionShowMore;
+
+  /// No description provided for @reflectionSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get reflectionSaveChanges;
+
+  /// No description provided for @reflectionEditingEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing a saved entry'**
+  String get reflectionEditingEntry;
+
+  /// No description provided for @reflectionShortNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Short note (optional)'**
+  String get reflectionShortNoteOptional;
+
+  /// No description provided for @reflectionTooOldToChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Older than 7 days, so it can only be deleted.'**
+  String get reflectionTooOldToChange;
+
+  /// No description provided for @reflectionChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved. Only entries from the last 7 days can be changed.'**
+  String get reflectionChangeFailed;
+
+  /// No description provided for @reflectionDaySavedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This day\'s muhasabah is saved. Change it and save again to update it.'**
+  String get reflectionDaySavedNote;
+
+  /// No description provided for @reflectionUpdateMuhasabah.
+  ///
+  /// In en, this message translates to:
+  /// **'Update muhasabah'**
+  String get reflectionUpdateMuhasabah;
 }
 
 class _AppLocalizationsDelegate

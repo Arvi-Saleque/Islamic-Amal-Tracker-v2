@@ -21,7 +21,6 @@ import '../../../tracker/presentation/dhikr/providers/pending_dhikr_input_provid
 import '../../../tracker/presentation/dhikr/providers/selected_dhikr_date_controller.dart';
 import '../../../tracker/presentation/dhikr/providers/selected_dhikr_item_controller.dart';
 import '../../../tracker/presentation/reading/providers/selected_reading_date_controller.dart';
-import '../../../tracker/presentation/reflection/reflection_screen.dart';
 import '../../../dua/presentation/providers/selected_dua_filter_controller.dart';
 import '../app_guide_showcase.dart';
 import '../../../../core/utils/app_links.dart';
@@ -554,16 +553,11 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
           break;
         case ShowcaseTourId.reflection:
         case ShowcaseTourId.reflectionSelfCorrection:
-          context.go('/amal');
-          Future.microtask(() {
-            if (context.mounted) {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const ReflectionScreen(),
-                ),
-              );
-            }
-          });
+          // Its own tab, not a second ReflectionScreen pushed on top: once
+          // the tab has been opened its page stays alive, and two pages share
+          // the tour's keys, so the tour pointed at the wrong page and stopped
+          // on a spinner (QA 2026-11-27).
+          context.go('/reflection');
           break;
         case ShowcaseTourId.sharing:
           context.go('/friend-sharing');
