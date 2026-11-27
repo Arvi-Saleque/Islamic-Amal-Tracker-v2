@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 
 import '../../../src/core/database/app_database.dart';
 import '../../../src/core/database/database_enums.dart';
+import '../domain/device_only_settings.dart';
 import '../domain/item_metadata_sync.dart';
 import '../domain/phase7_pull_tables.dart';
 import '../domain/sync_enums.dart';
@@ -256,6 +257,11 @@ final class Phase7SyncRemoteApplier {
       fallback: lastSyncedAt,
     );
     final existing = await _findAppSettingByRemoteId(change.remoteId);
+    // The app language stays on each phone (deviceOnlySettingKeys).
+    if (isDeviceOnlySetting(existing?.key) ||
+        isDeviceOnlySetting(_stringValue(change.payload, 'key'))) {
+      return;
+    }
     if (change.operation == SyncOperationType.delete) {
       if (existing != null && _canApplyRemote(existing.syncStatus)) {
         await (_database.update(

@@ -136,7 +136,7 @@ void main() {
         await expectLater(
           throwingRepository.setSettingValuesAtomic({
             'app.theme': 'iam_light',
-            'app.locale': 'bn',
+            'app.week_start': 'bn',
           }),
           throwsStateError,
         );
@@ -146,7 +146,7 @@ void main() {
         )..where((row) => row.key.equals('app.theme'))).getSingle();
         final locale = await (database.select(
           database.appSettings,
-        )..where((row) => row.key.equals('app.locale'))).getSingleOrNull();
+        )..where((row) => row.key.equals('app.week_start'))).getSingleOrNull();
         final ops = await outboxDao.getPendingOperations();
 
         expect(theme.value, original.value);

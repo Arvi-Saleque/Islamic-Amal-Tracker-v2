@@ -7,6 +7,7 @@ import '../../../src/core/database/database_enums.dart';
 import '../../../src/core/database/database_provider.dart';
 import '../../../src/core/sync/sync_outbox_dao.dart';
 import '../../../src/core/sync/sync_outbox_writer.dart';
+import '../domain/device_only_settings.dart';
 import '../domain/item_metadata_sync.dart';
 import '../domain/sync_enums.dart';
 import '../domain/sync_push_models.dart';
@@ -291,6 +292,12 @@ class SyncConflictResolver {
     SyncPushConflict conflict,
     Map<String, dynamic> server,
   ) async {
+    // An older build pushed the app language; the server's copy is not
+    // taken (deviceOnlySettingKeys).
+    if (isDeviceOnlySetting(server['key']?.toString())) {
+      await outboxWriter.markSynced(conflict.operationId);
+      return;
+    }
     final authoritativeServer = _withAuthoritativeServerUpdatedAt(
       conflict,
       server,

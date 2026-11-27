@@ -54,26 +54,25 @@ void main() {
     expect(find.text('আমার ডেটা কোথায় রাখা হয়?'), findsOneWidget);
   });
 
-  testWidgets(
-    'Contact & Feedback page lists every channel on its own row',
-    (tester) async {
-      _tallView(tester);
-      await tester.pumpWidget(_testApp(const ContactFeedbackPage()));
-      await tester.pumpAndSettle();
+  testWidgets('Contact & Feedback page lists every channel on its own row', (
+    tester,
+  ) async {
+    _tallView(tester);
+    await tester.pumpWidget(_testApp(const ContactFeedbackPage()));
+    await tester.pumpAndSettle();
 
-      expect(find.text('Report an Issue'), findsOneWidget);
-      expect(find.text('Send Feedback'), findsOneWidget);
-      for (final row in [
-        'WhatsApp',
-        'Facebook page',
-        'Instagram',
-        'Facebook group',
-        'Email',
-      ]) {
-        expect(find.text(row), findsOneWidget, reason: row);
-      }
-      // The old row: an email icon that opened Facebook.
-      expect(find.text('Contact Us'), findsNothing);
-    },
-  );
+    expect(find.text('Report an Issue'), findsOneWidget);
+    expect(find.text('Send Feedback'), findsOneWidget);
+    for (final row in [
+      'WhatsApp',
+      'Facebook page',
+      'Instagram',
+      'Facebook group',
+      'Email',
+    ]) {
+      expect(find.text(row), findsOneWidget, reason: row);
+    }
+    // The old row: an email icon that opened Facebook.
+    expect(find.text('Contact Us'), findsNothing);
+  });
 }
