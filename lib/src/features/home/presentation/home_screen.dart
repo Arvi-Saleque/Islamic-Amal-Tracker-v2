@@ -110,7 +110,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
           child: Column(
-            children: [HomePermissionAlertCard(), HomeTutorialAlertCard()],
+            children: [
+              HomePermissionAlertCard(),
+              HomeSignInAlertCard(),
+              HomeTutorialAlertCard(),
+            ],
           ),
         ),
 

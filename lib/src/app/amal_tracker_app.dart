@@ -39,6 +39,7 @@ import '../features/strict/presentation/focus_lock_providers.dart';
 import '../features/strict/presentation/salah_lock_providers.dart';
 import '../features/strict/presentation/sleep_lock_providers.dart';
 import 'meta_app_events_startup.dart';
+import 'usage_report_startup.dart';
 
 class AmalTrackerApp extends ConsumerStatefulWidget {
   const AmalTrackerApp({super.key});
@@ -159,6 +160,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     if (state == AppLifecycleState.resumed) {
       unawaited(_syncHomeWidget());
       unawaited(_syncPartnerStatsSnapshots());
+      // Days finished while the app stayed open.
+      ref.invalidate(usageReportStartupProvider);
     }
   }
 
@@ -249,6 +252,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
       ref.watch(deviceTimeZoneRescheduleProvider);
       // Meta install-ad measurement (Android; nothing personal is sent).
       ref.watch(metaAppEventsStartupProvider);
+      // Daily usage counts, nothing personal (usage_report.dart).
+      ref.watch(usageReportStartupProvider);
       // Default reminders must not create tracker data before onboarding ends.
       if (onboardingCompleted.asData?.value == true) {
         ref.watch(dhikrIntervalNativeSyncProvider);

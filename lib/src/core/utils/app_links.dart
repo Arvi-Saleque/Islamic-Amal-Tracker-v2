@@ -17,8 +17,10 @@ abstract final class AppLinks {
   /// The app's page on the Effy Tech website.
   static const website = 'https://effytechbd.com/projects/islamic-amal-tracker';
 
+  /// On the Effy Tech website since 2.3.3 (the old Firebase page was out
+  /// of date, 2026-11-27).
   static const privacyPolicy =
-      'https://amaltrack2026.firebaseapp.com/privacy-policy.html';
+      'https://effytechbd.com/projects/islamic-amal-tracker/privacy-policy/index.html';
 
   static const facebookPage = 'https://www.facebook.com/islamicamaltracker';
   static const instagram = 'https://www.instagram.com/islamicamaltracker/';
@@ -51,7 +53,9 @@ Future<void> openAppLink(BuildContext context, String url) async {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(AppLocalizations.of(context).contactOpenFailedCopied(copied)),
+        content: Text(
+          AppLocalizations.of(context).contactOpenFailedCopied(copied),
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );

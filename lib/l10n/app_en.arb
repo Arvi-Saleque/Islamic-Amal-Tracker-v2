@@ -6275,5 +6275,8 @@
   "reflectionTooOldToChange": "Older than 7 days, so it can only be deleted.",
   "reflectionChangeFailed": "Not saved. Only entries from the last 7 days can be changed.",
   "reflectionDaySavedNote": "This day's muhasabah is saved. Change it and save again to update it.",
-  "reflectionUpdateMuhasabah": "Update muhasabah"
+  "reflectionUpdateMuhasabah": "Update muhasabah",
+  "homeSignInTitle": "Back up your record",
+  "homeSignInDesc": "Sign in and your amal record stays safe when you change phones or reinstall",
+  "homeSignInAction": "Sign in"
 }

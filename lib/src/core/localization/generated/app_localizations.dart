@@ -23351,6 +23351,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update muhasabah'**
   String get reflectionUpdateMuhasabah;
+
+  /// No description provided for @homeSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up your record'**
+  String get homeSignInTitle;
+
+  /// No description provided for @homeSignInDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in and your amal record stays safe when you change phones or reinstall'**
+  String get homeSignInDesc;
+
+  /// No description provided for @homeSignInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get homeSignInAction;
 }
 
 class _AppLocalizationsDelegate

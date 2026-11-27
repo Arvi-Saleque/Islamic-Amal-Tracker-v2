@@ -13600,4 +13600,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reflectionUpdateMuhasabah => 'Update muhasabah';
+
+  @override
+  String get homeSignInTitle => 'Back up your record';
+
+  @override
+  String get homeSignInDesc =>
+      'Sign in and your amal record stays safe when you change phones or reinstall';
+
+  @override
+  String get homeSignInAction => 'Sign in';
 }
