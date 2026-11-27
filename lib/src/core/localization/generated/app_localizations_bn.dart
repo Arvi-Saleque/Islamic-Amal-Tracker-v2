@@ -13582,4 +13582,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reflectionUpdateMuhasabah => 'মুহাসাবাহ আপডেট করুন';
+
+  @override
+  String get homeSignInTitle => 'আপনার হিসাব ব্যাকআপ রাখুন';
+
+  @override
+  String get homeSignInDesc =>
+      'সাইন ইন করলে ফোন বদলালে বা অ্যাপ আবার ইনস্টল করলেও আমলের হিসাব হারাবে না';
+
+  @override
+  String get homeSignInAction => 'সাইন ইন';
 }
