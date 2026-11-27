@@ -238,9 +238,9 @@ void main() {
     );
 
     test('app setting update enqueues app_settings upsert', () async {
-      await settingsRepository.setSettingValue('app.theme', 'iam_dark');
+      await settingsRepository.setSettingValue('app.week_start', 'iam_dark');
 
-      final setting = await _setting(database, 'app.theme');
+      final setting = await _setting(database, 'app.week_start');
       final operation = (await outboxDao.getPendingOperations()).single;
       final payload = _payload(operation);
 
@@ -252,14 +252,14 @@ void main() {
       expect(operation.recordRemoteId, setting.remoteId);
       expect(operation.baseVersion, 0);
       _expectBackendPayload(payload, setting.remoteId);
-      expect(payload['key'], 'app.theme');
+      expect(payload['key'], 'app.week_start');
       expect(payload['value'], 'iam_dark');
     });
 
     test('DB update and outbox insert are atomic', () async {
-      await settingsRepository.setSettingValue('app.theme', 'iam_light');
+      await settingsRepository.setSettingValue('app.week_start', 'iam_light');
       await _clearOutbox(database);
-      final before = await _setting(database, 'app.theme');
+      final before = await _setting(database, 'app.week_start');
       final failingRepository = SettingsRepository(
         database: database,
         outboxWriter: _ThrowingSyncOutboxWriter(outboxDao),
@@ -272,11 +272,11 @@ void main() {
       );
 
       await expectLater(
-        failingRepository.setSettingValue('app.theme', 'iam_dark'),
+        failingRepository.setSettingValue('app.week_start', 'iam_dark'),
         throwsStateError,
       );
 
-      final after = await _setting(database, 'app.theme');
+      final after = await _setting(database, 'app.week_start');
       expect(after.value, before.value);
       expect(after.updatedAt, before.updatedAt);
       expect(after.version, before.version);

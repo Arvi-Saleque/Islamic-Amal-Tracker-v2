@@ -118,10 +118,7 @@ void main() {
     test('from Maghrib on it is the next day', () {
       final day = hijriCivilDay(DateTime(2026, 11, 23, 17, 13), maghrib);
       expect(day, DateTime(2026, 11, 24));
-      expect(
-        HijriCalendar.fromGregorian(day, offsetDays: -1),
-        (1448, 6, 13),
-      );
+      expect(HijriCalendar.fromGregorian(day, offsetDays: -1), (1448, 6, 13));
       expect(
         hijriCivilDay(DateTime(2026, 11, 23, 23, 59), maghrib),
         DateTime(2026, 11, 24),

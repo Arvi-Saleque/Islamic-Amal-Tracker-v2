@@ -114,11 +114,11 @@ void main() {
   });
 
   test('app_settings write before login does not enqueue outbox', () async {
-    await settingsRepository.setSettingValue('app.theme', 'iam_dark');
+    await settingsRepository.setSettingValue('app.week_start', 'iam_dark');
 
     final setting = await (database.select(
       database.appSettings,
-    )..where((row) => row.key.equals('app.theme'))).getSingle();
+    )..where((row) => row.key.equals('app.week_start'))).getSingle();
 
     expect(setting.syncStatus, SyncRecordStatuses.localOnly);
     expect(setting.userId, isNull);
@@ -128,7 +128,7 @@ void main() {
     await adopt(userId);
     final adopted = await (database.select(
       database.appSettings,
-    )..where((row) => row.key.equals('app.theme'))).getSingle();
+    )..where((row) => row.key.equals('app.week_start'))).getSingle();
 
     expect(adopted.userId, userId);
   });
@@ -296,11 +296,11 @@ void main() {
   test('real user edit after login still enqueues outbox', () async {
     await metadataDao.setValue(SyncMetadataKeys.currentUserId, userId);
 
-    await settingsRepository.setSettingValue('app.theme', 'iam_dark');
+    await settingsRepository.setSettingValue('app.week_start', 'iam_dark');
 
     final setting = await (database.select(
       database.appSettings,
-    )..where((row) => row.key.equals('app.theme'))).getSingle();
+    )..where((row) => row.key.equals('app.week_start'))).getSingle();
     final operation = (await outboxDao.getPendingOperations()).single;
 
     expect(setting.userId, userId);

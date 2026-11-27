@@ -76,7 +76,7 @@ void main() {
   }
 
   test('the language is saved on this phone only, even signed in', () async {
-    await settings.setSettingValue('app.theme', 'iam_dark');
+    await settings.setSettingValue('app.week_start', 'iam_dark');
     await settings.setSettingValue(appLocaleSettingKey, 'bn');
 
     final row = await localeRow();
@@ -85,8 +85,8 @@ void main() {
     expect(row.userId, isNull);
 
     final ops = await outboxDao.getPendingOperations();
-    expect(ops, hasLength(1), reason: 'only the theme is pushed');
-    expect(ops.single.payloadJson, contains('app.theme'));
+    expect(ops, hasLength(1), reason: 'only the other setting is pushed');
+    expect(ops.single.payloadJson, contains('app.week_start'));
   });
 
   test('a server row does not change the language here', () async {

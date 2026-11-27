@@ -21,7 +21,10 @@ void main() {
     ]) {
       expect(Uri.parse(url).scheme, 'https', reason: url);
     }
-    expect(AppLinks.facebookPage, 'https://www.facebook.com/islamicamaltracker');
+    expect(
+      AppLinks.facebookPage,
+      'https://www.facebook.com/islamicamaltracker',
+    );
     expect(AppLinks.instagram, 'https://www.instagram.com/islamicamaltracker/');
   });
 }

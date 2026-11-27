@@ -948,7 +948,7 @@ BootstrapRestoreResponse _bootstrapResponse() {
         {
           'remote_id': _settingRemoteId,
           'server_version': 7,
-          'key': 'app.theme',
+          'key': 'app.week_start',
           'value': 'iamLight',
           'created_at': '2026-06-03T09:00:00.000Z',
           'updated_at': '2026-06-03T09:00:00.000Z',
