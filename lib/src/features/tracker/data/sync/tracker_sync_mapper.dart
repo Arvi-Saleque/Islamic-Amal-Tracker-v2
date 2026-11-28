@@ -8,9 +8,9 @@ class TrackerSyncMapper {
   Map<String, dynamic> categoryToPayload(TrackerCategory row) {
     return {
       'remote_id': row.remoteId,
-      'created_at': row.createdAt.toIso8601String(),
-      'updated_at': row.updatedAt.toIso8601String(),
-      'deleted_at': row.deletedAt?.toIso8601String(),
+      'created_at': row.createdAt.toUtc().toIso8601String(),
+      'updated_at': row.updatedAt.toUtc().toIso8601String(),
+      'deleted_at': row.deletedAt?.toUtc().toIso8601String(),
       'version': row.version,
 
       'section': row.section,
@@ -30,9 +30,9 @@ class TrackerSyncMapper {
   }) {
     return {
       'remote_id': row.remoteId,
-      'created_at': row.createdAt.toIso8601String(),
-      'updated_at': row.updatedAt.toIso8601String(),
-      'deleted_at': row.deletedAt?.toIso8601String(),
+      'created_at': row.createdAt.toUtc().toIso8601String(),
+      'updated_at': row.updatedAt.toUtc().toIso8601String(),
+      'deleted_at': row.deletedAt?.toUtc().toIso8601String(),
       'version': row.version,
 
       'section': row.section,

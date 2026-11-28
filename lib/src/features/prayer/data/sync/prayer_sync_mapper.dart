@@ -10,9 +10,9 @@ class PrayerSyncMapper implements SyncPayloadMapper<PrayerLog> {
   Map<String, dynamic> toPayload(PrayerLog row) {
     return {
       'remote_id': row.remoteId,
-      'created_at': row.createdAt.toIso8601String(),
-      'updated_at': row.updatedAt.toIso8601String(),
-      'deleted_at': row.deletedAt?.toIso8601String(),
+      'created_at': row.createdAt.toUtc().toIso8601String(),
+      'updated_at': row.updatedAt.toUtc().toIso8601String(),
+      'deleted_at': row.deletedAt?.toUtc().toIso8601String(),
       'version': row.version,
 
       'local_date': syncDateOnly(row.prayerDate),
@@ -30,8 +30,8 @@ class PrayerSyncMapper implements SyncPayloadMapper<PrayerLog> {
       'is_jumuah': row.isJumuah,
       'jumuah_status': row.jumuahStatus,
       'note': row.note,
-      'logged_at': row.loggedAt?.toIso8601String(),
-      'completed_at': row.completedAt?.toIso8601String(),
+      'logged_at': row.loggedAt?.toUtc().toIso8601String(),
+      'completed_at': row.completedAt?.toUtc().toIso8601String(),
       'is_archived': row.isArchived,
     };
   }
