@@ -12,9 +12,9 @@ class ReflectionSyncMapper implements SyncPayloadMapper<GunahLog> {
     final content = _contentForRow(row);
     return {
       'remote_id': row.remoteId,
-      'created_at': row.createdAt.toIso8601String(),
-      'updated_at': row.updatedAt.toIso8601String(),
-      'deleted_at': row.deletedAt?.toIso8601String(),
+      'created_at': row.createdAt.toUtc().toIso8601String(),
+      'updated_at': row.updatedAt.toUtc().toIso8601String(),
+      'deleted_at': row.deletedAt?.toUtc().toIso8601String(),
       'version': row.version,
       'local_date': syncDateOnly(row.logDate),
       'content': content,
@@ -25,8 +25,8 @@ class ReflectionSyncMapper implements SyncPayloadMapper<GunahLog> {
         'status': row.status,
         'resistance_count': row.resistanceCount,
         'note': row.note,
-        'logged_at': row.loggedAt?.toIso8601String(),
-        'completed_at': row.completedAt?.toIso8601String(),
+        'logged_at': row.loggedAt?.toUtc().toIso8601String(),
+        'completed_at': row.completedAt?.toUtc().toIso8601String(),
         'reflection_type': row.reflectionType,
         'mood': row.mood,
         'short_note': row.shortNote,
@@ -38,7 +38,9 @@ class ReflectionSyncMapper implements SyncPayloadMapper<GunahLog> {
         'correction_status': row.correctionStatus,
         'correction_target': row.correctionTarget,
         'correction_completed_count': row.correctionCompletedCount,
-        'correction_completed_at': row.correctionCompletedAt?.toIso8601String(),
+        'correction_completed_at': row.correctionCompletedAt
+            ?.toUtc()
+            .toIso8601String(),
         'trigger_reason': row.triggerReason,
         'prevention_plan': row.preventionPlan,
         'extra_private_note': row.extraPrivateNote,

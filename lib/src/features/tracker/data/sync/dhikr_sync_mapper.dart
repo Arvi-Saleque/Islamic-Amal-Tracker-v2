@@ -18,9 +18,9 @@ class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
     final localDate = syncDateOnly(row.logDate);
     return {
       'remote_id': row.remoteId,
-      'created_at': row.createdAt.toIso8601String(),
-      'updated_at': row.updatedAt.toIso8601String(),
-      'deleted_at': row.deletedAt?.toIso8601String(),
+      'created_at': row.createdAt.toUtc().toIso8601String(),
+      'updated_at': row.updatedAt.toUtc().toIso8601String(),
+      'deleted_at': row.deletedAt?.toUtc().toIso8601String(),
       'version': row.version,
 
       // Dhikr items are pushed to the cloud dhikr_items table.
@@ -40,8 +40,8 @@ class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
 
       'local_date': localDate,
       'log_date': localDate,
-      'logged_at': row.loggedAt?.toIso8601String(),
-      'completed_at': row.completedAt?.toIso8601String(),
+      'logged_at': row.loggedAt?.toUtc().toIso8601String(),
+      'completed_at': row.completedAt?.toUtc().toIso8601String(),
       'target_count': row.targetCount,
       'count': row.completedCount,
       'completed_count': row.completedCount,
@@ -94,9 +94,9 @@ class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
   }) {
     return {
       'remote_id': row.remoteId,
-      'created_at': row.createdAt.toIso8601String(),
-      'updated_at': row.updatedAt.toIso8601String(),
-      'deleted_at': row.deletedAt?.toIso8601String(),
+      'created_at': row.createdAt.toUtc().toIso8601String(),
+      'updated_at': row.updatedAt.toUtc().toIso8601String(),
+      'deleted_at': row.deletedAt?.toUtc().toIso8601String(),
       'version': row.version,
 
       'section': row.section,

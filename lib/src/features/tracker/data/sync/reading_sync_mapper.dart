@@ -16,17 +16,17 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
   }) {
     return {
       'remote_id': row.remoteId,
-      'created_at': row.createdAt.toIso8601String(),
-      'updated_at': row.updatedAt.toIso8601String(),
-      'deleted_at': row.deletedAt?.toIso8601String(),
+      'created_at': row.createdAt.toUtc().toIso8601String(),
+      'updated_at': row.updatedAt.toUtc().toIso8601String(),
+      'deleted_at': row.deletedAt?.toUtc().toIso8601String(),
       'version': row.version,
 
       'tracker_item_id': trackerItemRemoteId ?? row.trackerItemId,
       'tracker_item_local_id': row.trackerItemId,
       'tracker_item_remote_id': trackerItemRemoteId,
       'log_date': syncDateOnly(row.logDate),
-      'logged_at': row.loggedAt?.toIso8601String(),
-      'completed_at': row.completedAt?.toIso8601String(),
+      'logged_at': row.loggedAt?.toUtc().toIso8601String(),
+      'completed_at': row.completedAt?.toUtc().toIso8601String(),
       'reading_type': row.readingType,
       'target_value': row.targetValue,
       'completed_value': row.completedValue,
@@ -136,9 +136,9 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
   }) {
     return {
       'remote_id': row.remoteId,
-      'created_at': row.createdAt.toIso8601String(),
-      'updated_at': row.updatedAt.toIso8601String(),
-      'deleted_at': row.deletedAt?.toIso8601String(),
+      'created_at': row.createdAt.toUtc().toIso8601String(),
+      'updated_at': row.updatedAt.toUtc().toIso8601String(),
+      'deleted_at': row.deletedAt?.toUtc().toIso8601String(),
       'version': row.version,
 
       'section': row.section,

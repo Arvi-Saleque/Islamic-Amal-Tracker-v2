@@ -18,9 +18,9 @@ class DailyAmalSyncMapper implements SyncPayloadMapper<DailyAmalLog> {
 
     return {
       'remote_id': row.remoteId,
-      'created_at': row.createdAt.toIso8601String(),
-      'updated_at': row.updatedAt.toIso8601String(),
-      'deleted_at': row.deletedAt?.toIso8601String(),
+      'created_at': row.createdAt.toUtc().toIso8601String(),
+      'updated_at': row.updatedAt.toUtc().toIso8601String(),
+      'deleted_at': row.deletedAt?.toUtc().toIso8601String(),
       'version': row.version,
 
       'tracker_item_id': stableTrackerItemRemoteId,
@@ -28,8 +28,8 @@ class DailyAmalSyncMapper implements SyncPayloadMapper<DailyAmalLog> {
       'tracker_item_remote_id': stableTrackerItemRemoteId,
       'local_date': syncDateOnly(row.logDate),
       'completed_value': row.completedValue,
-      'logged_at': row.loggedAt?.toIso8601String(),
-      'completed_at': row.completedAt?.toIso8601String(),
+      'logged_at': row.loggedAt?.toUtc().toIso8601String(),
+      'completed_at': row.completedAt?.toUtc().toIso8601String(),
       'is_completed': row.isCompleted,
       'note': row.note,
     };
