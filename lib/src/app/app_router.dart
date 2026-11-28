@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/password_recovery_tracker.dart';
 import 'package:islamic_amal_tracker_v2/core/supabase/supabase_config.dart';
 
+import '../core/analytics/usage_time_provider.dart';
 import '../features/auth/presentation/auth_screens.dart';
 import '../features/auth/presentation/update_password_screen.dart';
 import '../features/home/presentation/app_shell.dart';
@@ -132,6 +133,21 @@ final appRouterProvider = Provider.autoDispose
         ],
       );
 
+      // Time on each page (usage_time_tracker.dart). Removed before the
+      // router is disposed below.
+      final usageTime = ref.read(usageTimeTrackerProvider);
+      if (usageTime != null) {
+        void trackPage() {
+          final page = usagePageName(
+            router.routerDelegate.currentConfiguration.uri.path,
+          );
+          if (page != null) usageTime.pageChanged(page);
+        }
+
+        router.routerDelegate.addListener(trackPage);
+        ref.onDispose(() => router.routerDelegate.removeListener(trackPage));
+      }
+
       if (SupabaseConfig.isValid) {
         final recovery = PasswordRecoveryTracker.instance;
         void openUpdatePassword() {
@@ -158,6 +174,19 @@ final appRouterProvider = Provider.autoDispose
 
       return router;
     });
+
+/// The page name a path counts under in the time report: the tab's name
+/// ("prayer", "dua", ...), "onboarding", "auth" or "other"; null before the
+/// first page.
+String? usagePageName(String path) {
+  if (path.isEmpty) return null;
+  for (final route in AppRoute.values) {
+    if (route.path == path) return route.name;
+  }
+  if (path == onboardingPath) return 'onboarding';
+  if (path.startsWith('/auth/')) return 'auth';
+  return 'other';
+}
 
 /// The old My Day page's path; it now opens Routines.
 const myDayLegacyPath = '/my-day';
