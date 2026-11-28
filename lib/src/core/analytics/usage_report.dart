@@ -24,10 +24,13 @@ Future<Map<String, Object?>?> buildUsageDayReport(
           ))
           .get();
   for (final log in prayerRows) {
-    if (log.fardStatus == 'not_marked') continue;
+    // On Friday the Dhuhr row carries Jumu'ah, its fard left unmarked.
+    final jumuah = log.isJumuah && log.jumuahStatus != 'not_marked';
+    if (log.fardStatus == 'not_marked' && !jumuah) continue;
     prayers[log.prayerName] = {
       'fard': log.fardStatus,
       'jamaat': log.jamaatStatus,
+      if (jumuah) 'jumuah': log.jumuahStatus,
     };
   }
 
@@ -107,6 +110,9 @@ class UsageReporter {
     required this.appVersion,
     required this.locale,
     required this.signedIn,
+    this.gender,
+    this.usageOf,
+    this.forgetUsage,
   });
 
   static const installIdKey = 'usage.install_id';
@@ -120,6 +126,14 @@ class UsageReporter {
   final String appVersion;
   final String locale;
   final bool signedIn;
+
+  /// "male" / "female" from the app's brother/sister question, or null.
+  final String? gender;
+
+  /// The day's time in the app (usage_time_tracker.dart), and forgetting it
+  /// once sent.
+  final Map<String, Object?>? Function(DateTime day)? usageOf;
+  final Future<void> Function(DateTime day)? forgetUsage;
 
   String get installId {
     final saved = prefs.getString(installIdKey);
@@ -141,17 +155,22 @@ class UsageReporter {
     final id = installId;
     while (day.isBefore(today)) {
       final report = await buildUsageDayReport(db, day);
-      if (report != null) {
+      final usage = usageOf?.call(day);
+      if (report != null || usage != null) {
         await send({
           'install_id': id,
           'app_version': appVersion,
           'locale': locale,
           'signed_in': signedIn,
-          ...report,
+          'gender': ?gender,
+          'day': _ymd(day),
+          ...?report,
+          'usage': ?usage,
         });
         sent++;
       }
       await prefs.setString(lastReportedDayKey, _ymd(day));
+      await forgetUsage?.call(day);
       day = _nextDay(day);
     }
     return sent;

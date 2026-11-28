@@ -40,6 +40,7 @@ import '../features/strict/presentation/salah_lock_providers.dart';
 import '../features/strict/presentation/sleep_lock_providers.dart';
 import 'meta_app_events_startup.dart';
 import 'usage_report_startup.dart';
+import '../core/analytics/usage_time_provider.dart';
 
 class AmalTrackerApp extends ConsumerStatefulWidget {
   const AmalTrackerApp({super.key});
@@ -56,6 +57,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Time in the app (usage_time_tracker.dart).
+    ref.read(usageTimeTrackerProvider)?.start();
     Future.microtask(_syncHomeWidget);
     _checkInitialWidgetLaunch();
 
@@ -157,7 +160,14 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    final usageTime = ref.read(usageTimeTrackerProvider);
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      usageTime?.paused();
+    }
     if (state == AppLifecycleState.resumed) {
+      usageTime?.resumed();
       unawaited(_syncHomeWidget());
       unawaited(_syncPartnerStatsSnapshots());
       // Days finished while the app stayed open.

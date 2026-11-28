@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/analytics/usage_time_provider.dart';
+import '../../../../core/analytics/usage_time_tracker.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/database/routine_time_key.dart';
@@ -88,9 +90,15 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
   late final TextEditingController _noteController;
   bool _savingNote = false;
 
+  // How long this dua is read (usage_time_tracker.dart).
+  UsageTimeTracker? _usageTime;
+  int? _usageHandle;
+
   @override
   void initState() {
     super.initState();
+    _usageTime = ref.read(usageTimeTrackerProvider);
+    _usageHandle = _usageTime?.duaOpened(widget.entry.id, widget.entry.title);
     _noteController = TextEditingController(
       text: widget.state?.personalNote ?? '',
     );
@@ -98,6 +106,8 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
 
   @override
   void dispose() {
+    final handle = _usageHandle;
+    if (handle != null) _usageTime?.duaClosed(handle);
     _noteController.dispose();
     super.dispose();
   }

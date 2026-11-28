@@ -106,6 +106,44 @@ void main() {
     expect(sent, hasLength(1));
   });
 
+  test('a day with only time in the app is sent, with gender', () async {
+    final usage = {'opens': 2, 'seconds': 300};
+    final forgotten = <DateTime>[];
+    final sent = <Map<String, Object?>>[];
+    final withTime = UsageReporter(
+      db: database,
+      prefs: prefs,
+      send: (report) async => sent.add(report),
+      now: () => DateTime(2026, 11, 27, 21),
+      appVersion: '2.3.4+1',
+      locale: 'bn',
+      signedIn: false,
+      gender: 'female',
+      usageOf: (day) => day == yesterday ? usage : null,
+      forgetUsage: (day) async => forgotten.add(day),
+    );
+
+    expect(await withTime.reportPendingDays(), 1);
+    expect(sent.single['day'], '2026-11-26');
+    expect(sent.single['usage'], usage);
+    expect(sent.single['gender'], 'female');
+    expect(sent.single.containsKey('prayers'), isFalse);
+    expect(forgotten, contains(yesterday));
+  });
+
+  test('no gender key when the question was not answered', () async {
+    final amal = await item(TrackerSection.dailyAmal, 'use miswak');
+    await repository.setDailyAmalCompletion(
+      trackerItemId: amal,
+      date: yesterday,
+      isCompleted: true,
+    );
+    final sent = <Map<String, Object?>>[];
+    await reporter(sent).reportPendingDays();
+    expect(sent.single.containsKey('gender'), isFalse);
+    expect(sent.single.containsKey('usage'), isFalse);
+  });
+
   test('a failed send is tried again', () async {
     final amal = await item(TrackerSection.dailyAmal, 'use miswak');
     await repository.setDailyAmalCompletion(
