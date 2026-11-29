@@ -6047,7 +6047,8 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই যাচাইকরণ লিঙ্কটির মেয়াদ শেষ হয়ে গেছে। দয়া করে একটি নতুন ইমেলের অনুরোধ করুন।';
 
   @override
-  String get authErrorInvalidCredentials => 'অকার্যকর ইমেল বা পাসওয়ার্ড।';
+  String get authErrorInvalidCredentials =>
+      'এই ইমেইল আর পাসওয়ার্ড কোনো অ্যাকাউন্টের সাথে মেলেনি।';
 
   @override
   String get authErrorUserAlreadyExists =>
@@ -13319,6 +13320,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get authNoAccountPrompt => 'অ্যাকাউন্ট নেই?';
+
+  @override
+  String get authInvalidCredentialsHint =>
+      'এই ইমেইলে আগে কখনো অ্যাকাউন্ট না খুলে থাকলে এখনই খুলে নিন। খোলা থাকলে পাসওয়ার্ড দেখে নিন বা রিসেট করুন।';
+
+  @override
+  String get authCreateAccountWithEmail => 'এই ইমেইলে নতুন অ্যাকাউন্ট খুলুন';
 
   @override
   String get authHaveAccountPrompt => 'আগে থেকেই অ্যাকাউন্ট আছে?';

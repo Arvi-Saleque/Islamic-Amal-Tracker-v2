@@ -180,7 +180,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           onPressed: isLoading
                               ? null
                               : () {
-                                  showForgotPasswordSheet(context);
+                                  showForgotPasswordSheet(
+                                    context,
+                                    initialEmail: _emailController.text,
+                                  );
                                 },
                           child: Text(
                             l10n.forgotPassword,
@@ -240,6 +243,54 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       errorText: (key) => _getLocalizedError(context, key),
                     ),
                   ],
+                  // Supabase gives the same answer for a wrong password and
+                  // for no account (it never tells whether an email has an
+                  // account), so both ways out are offered here.
+                  if (errorMsg == 'authErrorInvalidCredentials') ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      l10n.authInvalidCredentialsHint,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      children: [
+                        TextButton(
+                          onPressed: isLoading
+                              ? null
+                              : () => context.pushReplacement(
+                                  '/auth/signup',
+                                  extra: _emailController.text.trim(),
+                                ),
+                          child: Text(
+                            l10n.authCreateAccountWithEmail,
+                            style: TextStyle(
+                              color: tokens.primaryAccent,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: isLoading
+                              ? null
+                              : () => showForgotPasswordSheet(
+                                  context,
+                                  initialEmail: _emailController.text,
+                                ),
+                          child: Text(
+                            l10n.forgotPassword,
+                            style: TextStyle(
+                              color: tokens.primaryAccent,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
                 const SizedBox(height: AppSpacing.xl),
                 if (isLoading)
@@ -290,7 +341,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
 /// Screen allowing users to sign up for a new Supabase cloud account.
 class SignUpScreen extends ConsumerStatefulWidget {
-  const SignUpScreen({super.key});
+  const SignUpScreen({super.key, this.initialEmail});
+
+  /// Email to fill in, for example from a failed sign-in.
+  final String? initialEmail;
 
   @override
   ConsumerState<SignUpScreen> createState() => _SignUpScreenState();
@@ -318,6 +372,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   @override
   void initState() {
     super.initState();
+    final initialEmail = widget.initialEmail?.trim();
+    if (initialEmail != null && initialEmail.isNotEmpty) {
+      _emailController.text = initialEmail;
+    }
     _passwordController.addListener(_validatePassword);
     _emailController.addListener(_onEmailChanged);
   }

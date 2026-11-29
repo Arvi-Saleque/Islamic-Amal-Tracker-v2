@@ -62,6 +62,7 @@ final class Phase7SyncRemoteApplier {
     List<SyncPullChange> changes, {
     required DateTime lastSyncedAt,
   }) async {
+    await _repairBlankReadingLogIds();
     final now = DateTime.now().toUtc();
     final waiting = await _readDeferredChanges();
 
@@ -943,6 +944,19 @@ final class Phase7SyncRemoteApplier {
     await _database.into(_database.dhikrLogs).insert(companion);
   }
 
+  /// Builds before 2.3.6 could leave a reading log with an empty id (pulled
+  /// in, or updated from the server). The next one then failed on
+  /// reading_logs.id and stopped every pull. Such a row takes its server id;
+  /// nothing points at reading_logs.id (the outbox uses remote ids).
+  Future<void> _repairBlankReadingLogIds() {
+    return _database.customStatement(
+      "UPDATE reading_logs SET id = remote_id "
+      "WHERE id = '' AND remote_id <> '' "
+      "AND NOT EXISTS (SELECT 1 FROM reading_logs other "
+      "WHERE other.id = reading_logs.remote_id)",
+    );
+  }
+
   Future<void> _applyReadingLog(
     SyncPullChange change, {
     required DateTime lastSyncedAt,
@@ -992,9 +1006,9 @@ final class Phase7SyncRemoteApplier {
         );
         return;
       }
-      await (_database.update(
-        _database.readingLogs,
-      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      await (_database.update(_database.readingLogs)
+            ..where((row) => row.remoteId.equals(change.remoteId)))
+          .write(companion.copyWith(id: const Value.absent()));
       return;
     }
 
@@ -1014,9 +1028,9 @@ final class Phase7SyncRemoteApplier {
         );
         return;
       }
-      await (_database.update(
-        _database.readingLogs,
-      )..where((row) => row.id.equals(duplicate.id))).write(companion);
+      await (_database.update(_database.readingLogs)
+            ..where((row) => row.id.equals(duplicate.id)))
+          .write(companion.copyWith(id: const Value.absent()));
       return;
     }
 

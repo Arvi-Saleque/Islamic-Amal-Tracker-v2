@@ -8,17 +8,21 @@ import 'package:islamic_amal_tracker_v2/src/shared/widgets/premium_widgets.dart'
 
 import '../widgets/resend_email_button.dart';
 
-void showForgotPasswordSheet(BuildContext context) {
+/// [initialEmail]: what is already typed on the sign-in screen, so it need
+/// not be typed again.
+void showForgotPasswordSheet(BuildContext context, {String? initialEmail}) {
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (context) => const _ForgotPasswordSheet(),
+    builder: (context) => _ForgotPasswordSheet(initialEmail: initialEmail),
   );
 }
 
 class _ForgotPasswordSheet extends ConsumerStatefulWidget {
-  const _ForgotPasswordSheet();
+  const _ForgotPasswordSheet({this.initialEmail});
+
+  final String? initialEmail;
 
   @override
   ConsumerState<_ForgotPasswordSheet> createState() =>
@@ -34,6 +38,15 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
 
   /// The address the reset link went to, for "Resend email".
   String? _sentToEmail;
+
+  @override
+  void initState() {
+    super.initState();
+    final initialEmail = widget.initialEmail?.trim();
+    if (initialEmail != null && initialEmail.isNotEmpty) {
+      _emailController.text = initialEmail;
+    }
+  }
 
   @override
   void dispose() {

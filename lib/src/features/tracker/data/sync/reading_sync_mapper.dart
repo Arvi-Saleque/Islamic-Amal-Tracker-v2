@@ -96,7 +96,9 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
         : (rawVersion is String ? (int.tryParse(rawVersion) ?? 1) : 1);
 
     return ReadingLogsCompanion.insert(
-      id: '', // Will be assigned by applier if new
+      // A new row takes its server id, like dhikr logs. An empty id made the
+      // second pulled reading log fail on reading_logs.id (UNIQUE).
+      id: remoteId,
       remoteId: Value(remoteId),
       userId: Value(payload['user_id']?.toString()),
       trackerItemId: trackerItemLocalId,
