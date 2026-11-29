@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
-import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
 import 'package:islamic_amal_tracker_v2/core/supabase/supabase_client_provider.dart';
 import '../core/analytics/usage_report.dart';
 import '../core/analytics/usage_time_provider.dart';
@@ -35,7 +33,9 @@ Future<void> reportUsage(Ref ref) async {
       appVersion: '${info.version}+${info.buildNumber}',
       locale:
           (ref.read(localeControllerProvider) ?? defaultAppLocale).languageCode,
-      signedIn: ref.read(authNotifierProvider) is AuthAuthenticated,
+      // The saved session, not the auth state: at app start that is still
+      // AuthInitial, so every phone was reported as a guest.
+      signedIn: client.auth.currentSession != null,
       gender: gender,
       usageOf: usageTime?.usageFor,
       forgetUsage: usageTime?.forget,

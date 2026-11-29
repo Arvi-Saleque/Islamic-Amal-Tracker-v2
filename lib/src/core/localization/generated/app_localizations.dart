@@ -10239,7 +10239,7 @@ abstract class AppLocalizations {
   /// No description provided for @authErrorInvalidCredentials.
   ///
   /// In en, this message translates to:
-  /// **'Invalid email or password.'**
+  /// **'The email and password don\'t match an account.'**
   String get authErrorInvalidCredentials;
 
   /// No description provided for @authErrorUserAlreadyExists.
@@ -22901,6 +22901,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Don\'t have an account?'**
   String get authNoAccountPrompt;
+
+  /// No description provided for @authInvalidCredentialsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you never made an account with this email, make one now. If you did, check the password or reset it.'**
+  String get authInvalidCredentialsHint;
+
+  /// No description provided for @authCreateAccountWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Make an account with this email'**
+  String get authCreateAccountWithEmail;
 
   /// No description provided for @authHaveAccountPrompt.
   ///

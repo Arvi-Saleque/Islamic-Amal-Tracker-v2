@@ -6060,7 +6060,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'This verification link has expired. Please request a new email.';
 
   @override
-  String get authErrorInvalidCredentials => 'Invalid email or password.';
+  String get authErrorInvalidCredentials =>
+      'The email and password don\'t match an account.';
 
   @override
   String get authErrorUserAlreadyExists =>
@@ -13336,6 +13337,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authNoAccountPrompt => 'Don\'t have an account?';
+
+  @override
+  String get authInvalidCredentialsHint =>
+      'If you never made an account with this email, make one now. If you did, check the password or reset it.';
+
+  @override
+  String get authCreateAccountWithEmail => 'Make an account with this email';
 
   @override
   String get authHaveAccountPrompt => 'Already have an account?';

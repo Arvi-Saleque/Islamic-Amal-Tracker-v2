@@ -95,7 +95,11 @@ final appRouterProvider = Provider.autoDispose
           ),
           GoRoute(
             path: '/auth/signup',
-            builder: (context, state) => const SignUpScreen(),
+            builder: (context, state) => SignUpScreen(
+              initialEmail: state.extra is String
+                  ? state.extra as String
+                  : null,
+            ),
           ),
           GoRoute(
             path: '/auth/mismatch',
