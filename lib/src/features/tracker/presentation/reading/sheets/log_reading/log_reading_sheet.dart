@@ -14,6 +14,7 @@ import 'reading_duration_field.dart';
 import 'reading_log_actions.dart';
 import 'reading_note_field.dart';
 import 'reading_progress_fields.dart';
+import '../../../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class LogReadingSheet extends ConsumerStatefulWidget {
   const LogReadingSheet({
@@ -256,7 +257,7 @@ Future<void> showReadingLogSheet(
   TrackerCategory? category,
   RoutineTimeKey? routineSlot,
 ) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

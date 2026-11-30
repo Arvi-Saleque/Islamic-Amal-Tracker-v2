@@ -27,6 +27,7 @@ export 'sheets/log_reflection_sheet.dart';
 export 'widgets/reflection_date_switcher.dart';
 export 'widgets/reflection_screen_header.dart';
 export 'widgets/status_pill.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// A preset shown as a chip. [key] is stored where a stable value is needed
 /// (the mood, the mistake and correction types); the label is what the user
@@ -726,7 +727,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
       addRow(l10n.muhasabahPrivateNote, deeper.privateNote);
     }
 
-    final action = await showModalBottomSheet<String>(
+    final action = await showAppBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

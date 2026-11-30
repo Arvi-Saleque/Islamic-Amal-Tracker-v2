@@ -11,11 +11,12 @@ import '../../data/goals_repository.dart';
 import '../../domain/weekly_review_rules.dart';
 import '../providers/weekly_review_providers.dart';
 import 'weekly_review_sheet.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// The weekly review place: this week's review, the settings (review day,
 /// reminder on/off and time) and the earlier reviews.
 Future<void> showWeeklyReviewHubSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

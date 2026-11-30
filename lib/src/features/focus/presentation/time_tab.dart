@@ -22,6 +22,7 @@ import 'focus_text.dart';
 import 'time_stats_providers.dart';
 import '../../../core/onboarding/presentation/showcase_tour_helpers.dart';
 import '../../routines/presentation/routine_tabs_showcase.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// The routine page's Time tab (phase 3b): focused time by category for a
 /// day, week or month, planned vs actual, the user's daily targets, the
@@ -413,7 +414,7 @@ class _DayBars extends StatelessWidget {
 
 /// Sets a daily time target per category (0 = none).
 Future<void> showFocusTargetsSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

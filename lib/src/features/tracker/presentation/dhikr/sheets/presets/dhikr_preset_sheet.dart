@@ -11,9 +11,10 @@ import '../../models/dhikr_preset_pack.dart';
 
 import '../../utils/dhikr_l10n_helper.dart';
 import 'dhikr_preset_pack_card.dart';
+import '../../../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 Future<void> showDhikrPresetSheet({required BuildContext context}) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

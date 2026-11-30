@@ -13,6 +13,7 @@ import 'mentor_assignments.dart';
 import 'mentor_dashboard_screen.dart';
 import 'mentor_providers.dart';
 import 'mentor_unlock.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 String mentorScopeLabel(AppLocalizations l10n, MentorScope scope) =>
     switch (scope) {
@@ -394,7 +395,7 @@ class _MentorSideCard extends ConsumerWidget {
     return PremiumCard(
       padding: const EdgeInsets.all(AppSpacing.md),
       onTap: link.isAccepted
-          ? () => showModalBottomSheet<void>(
+          ? () => showAppBottomSheet<void>(
               context: context,
               isScrollControlled: true,
               useSafeArea: true,

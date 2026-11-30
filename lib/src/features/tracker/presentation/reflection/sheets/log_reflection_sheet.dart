@@ -11,6 +11,7 @@ import '../../../data/tracker_repository.dart';
 import '../utils/reflection_note_helper.dart';
 import '../utils/gratitude_note_helper.dart';
 import '../widgets/status_pill.dart';
+import '../../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class LogReflectionSheet extends ConsumerStatefulWidget {
   const LogReflectionSheet({
@@ -434,7 +435,7 @@ Future<void> showReflectionLogSheet(
   TrackerItem item,
   GunahLog? log,
 ) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

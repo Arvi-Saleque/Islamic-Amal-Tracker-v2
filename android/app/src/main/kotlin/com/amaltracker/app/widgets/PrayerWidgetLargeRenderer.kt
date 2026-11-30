@@ -237,7 +237,8 @@ object PrayerWidgetLargeRenderer {
             views.setInt(
                 id,
                 "setBackgroundResource",
-                if (selected) R.drawable.widget_action_button_primary_light else R.drawable.widget_chip_solid
+                if (selected) R.drawable.widget_action_button_primary_light
+                else WidgetThemeUtils.chipBackground(snapshot.isDark)
             )
             val fill = when {
                 !enabled -> WidgetThemeUtils.withAlpha(colors.disabled, 0x22)
@@ -366,6 +367,7 @@ object PrayerWidgetLargeRenderer {
             views.setTextColor(names[i], if (isNow) colors.primary else colors.secondary)
             views.setTextViewText(states[i], text)
             views.setTextColor(states[i], color)
+            views.setInt(cells[i], "setBackgroundResource", WidgetThemeUtils.chipBackground(snapshot.isDark))
             WidgetThemeUtils.applyViewBackgroundTint(
                 views,
                 cells[i],

@@ -7,11 +7,12 @@ import '../../../day_planner/presentation/planner_visuals.dart';
 import '../../domain/goal_templates.dart';
 import '../goal_text.dart';
 import 'goal_editor_sheet.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// Lists the ready-made goals. Picking one opens the goal editor filled
 /// with it, where every part can still be changed or removed.
 Future<void> showGoalTemplateSheet(BuildContext context) async {
-  final template = await showModalBottomSheet<GoalTemplate>(
+  final template = await showAppBottomSheet<GoalTemplate>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

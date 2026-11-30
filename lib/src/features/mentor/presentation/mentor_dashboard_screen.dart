@@ -10,6 +10,7 @@ import '../data/mentor_repository.dart';
 import '../domain/mentor.dart';
 import 'mentor_providers.dart';
 import 'mentor_screen.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 String mentorAlertText(AppLocalizations l10n, MentorAlert alert) {
   String n(int? v) => focusDigits(l10n, v ?? 0);
@@ -65,7 +66,7 @@ class _MentorDashboardScreenState extends ConsumerState<MentorDashboardScreen> {
     List<MentorGroup> groups,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final picked = await showModalBottomSheet<String>(
+    final picked = await showAppBottomSheet<String>(
       context: context,
       useRootNavigator: true,
       builder: (context) => PremiumBottomSheet(
@@ -187,7 +188,7 @@ class _MentorDashboardScreenState extends ConsumerState<MentorDashboardScreen> {
           children: [
             Expanded(child: PremiumSectionTitle(label: l10n.mentorGroups)),
             TextButton.icon(
-              onPressed: () => showModalBottomSheet<void>(
+              onPressed: () => showAppBottomSheet<void>(
                 context: context,
                 isScrollControlled: true,
                 useSafeArea: true,
@@ -307,7 +308,7 @@ class _StudentRowCard extends StatelessWidget {
     return PremiumCard(
       accent: row.alerts.isNotEmpty ? tokens.warningColor : null,
       padding: const EdgeInsets.all(AppSpacing.md),
-      onTap: () => showModalBottomSheet<void>(
+      onTap: () => showAppBottomSheet<void>(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,

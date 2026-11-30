@@ -15,13 +15,14 @@ import '../domain/focus_timer.dart';
 import 'focus_start_sheet.dart';
 import 'focus_text.dart';
 import 'focus_timer_controller.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// The focus of the last 7 days: every session (timer or written), today's
 /// total, and "add time" for a forgotten timer. Written sessions can be
 /// changed or removed while their day is in the last 7 days; timer ones can
 /// be removed.
 Future<void> showFocusLogSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -181,7 +182,7 @@ Future<void> showFocusManualSheet(
   BuildContext context, {
   FocusSession? initial,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

@@ -8,6 +8,7 @@ import '../../../dua/presentation/widgets/quran_arabic_text.dart';
 import '../../../settings/data/text_reading_settings_repository.dart';
 import '../../../settings/presentation/widgets/reading_settings_cards.dart'
     show readingBanglaStyle;
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 // Item names the user writes in Arabic (a dua or dhikr as its name): shown
 // in an Arabic font, and a tap opens them big with A-/A+ (reviewer's
@@ -158,7 +159,7 @@ Future<void> showArabicTextPopup(
   String? note,
   Color? accent,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

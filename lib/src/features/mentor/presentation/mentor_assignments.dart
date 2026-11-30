@@ -16,6 +16,7 @@ import '../domain/mentor.dart';
 import '../domain/mentor_assignment.dart';
 import 'mentor_providers.dart';
 import 'mentor_screen.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// Both sides' assignments (open ones and the last 60 days).
 final mentorAssignmentsProvider = FutureProvider<List<MentorAssignment>>((
@@ -283,7 +284,7 @@ class MentorLinkAssignments extends ConsumerWidget {
 
 /// Mentor: send a task, a daily time target or a routine time.
 Future<void> showSendAssignmentSheet(BuildContext context, MentorLink link) =>
-    showModalBottomSheet<void>(
+    showAppBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -567,7 +568,7 @@ class _SendAssignmentSheetState extends ConsumerState<_SendAssignmentSheet> {
 
 /// Both sides: a link's comments of the last 30 days, and a new one.
 Future<void> showMentorCommentsSheet(BuildContext context, MentorLink link) =>
-    showModalBottomSheet<void>(
+    showAppBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

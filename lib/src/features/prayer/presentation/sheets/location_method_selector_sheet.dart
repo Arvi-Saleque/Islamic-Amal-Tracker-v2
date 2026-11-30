@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 enum LocationSetupMethod { gps, manual }
 
 Future<LocationSetupMethod?> showLocationMethodSelector(BuildContext context) {
-  return showModalBottomSheet<LocationSetupMethod>(
+  return showAppBottomSheet<LocationSetupMethod>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,

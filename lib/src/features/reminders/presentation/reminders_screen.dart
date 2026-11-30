@@ -33,6 +33,7 @@ import 'widgets/reminder_summary_card.dart';
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
 import 'package:islamic_amal_tracker_v2/src/core/utils/app_time_formatter.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class RemindersScreen extends ConsumerStatefulWidget {
   const RemindersScreen({super.key});
@@ -1002,7 +1003,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
 
     return InkWell(
       onTap: () {
-        showModalBottomSheet(
+        showAppBottomSheet(
           context: context,
           isScrollControlled: true,
           backgroundColor: Colors.transparent,

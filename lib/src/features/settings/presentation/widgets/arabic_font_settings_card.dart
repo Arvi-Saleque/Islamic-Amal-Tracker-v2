@@ -7,6 +7,7 @@ import '../../../../core/utils/app_number_formatter.dart';
 import '../../../dua/presentation/widgets/quran_arabic_text.dart';
 import '../../data/text_reading_settings_repository.dart';
 import 'settings_list.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 // "লেখা ও পড়া" (Settings): the Arabic card. The other cards of the page
 // are in reading_settings_cards.dart.
@@ -119,7 +120,7 @@ class ArabicFontSettingsCard extends ConsumerWidget {
         SettingsValueLine(
           label: l10n.arabicFontTitle,
           value: arabicFontLabel(l10n, settings.fontMode),
-          onTap: () => showModalBottomSheet<void>(
+          onTap: () => showAppBottomSheet<void>(
             context: context,
             // Above the app's bottom bar, not under it.
             useRootNavigator: true,
@@ -206,7 +207,7 @@ Future<void> _pick<T>(
   required ValueChanged<T> onPicked,
   String? note,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     useRootNavigator: true,
     useSafeArea: true,

@@ -8,6 +8,7 @@ import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/prayer_repository.dart';
 import '../providers/prayer_mutation_controller.dart';
 import 'prayer_helpers.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class PrayerNoteCard extends ConsumerWidget {
   const PrayerNoteCard({required this.log, super.key});
@@ -70,7 +71,7 @@ Future<void> showPrayerNoteSheet(
   final controller = TextEditingController(text: log.note ?? '');
   final l10n = AppLocalizations.of(context);
 
-  await showModalBottomSheet<void>(
+  await showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useRootNavigator: true,

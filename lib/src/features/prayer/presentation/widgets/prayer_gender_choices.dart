@@ -7,6 +7,7 @@ import '../../../onboarding/presentation/widgets/onboarding_choice_card.dart';
 import '../../../settings/data/settings_repository.dart';
 import '../../data/prayer_gender_service.dart';
 import '../../domain/prayer_gender.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// "ভাই" / "বোন" as two cards, each saying what it changes. Used by the
 /// onboarding step, the one-time question on the prayer page and Profile.
@@ -77,7 +78,7 @@ Future<void> maybeAskPrayerGender(BuildContext context, WidgetRef ref) async {
   // app kill, does not ask again.
   await service.markAsked();
   if (!context.mounted) return;
-  final picked = await showModalBottomSheet<PrayerGender>(
+  final picked = await showAppBottomSheet<PrayerGender>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,

@@ -266,7 +266,8 @@ object RoutineWidgetRenderer {
             views.setInt(
                 id,
                 "setBackgroundResource",
-                if (selected) R.drawable.widget_action_button_primary_light else R.drawable.widget_chip_solid
+                if (selected) R.drawable.widget_action_button_primary_light
+                else WidgetThemeUtils.chipBackground(WidgetThemeUtils.isDarkColor(colors.bg))
             )
             val fill = when {
                 !enabled -> WidgetThemeUtils.withAlpha(colors.secondary, 0x1A)

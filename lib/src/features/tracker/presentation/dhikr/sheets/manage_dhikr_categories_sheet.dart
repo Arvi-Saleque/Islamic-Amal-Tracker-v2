@@ -8,6 +8,7 @@ import '../../../../../shared/widgets/premium_widgets.dart';
 import '../providers/selected_dhikr_date_controller.dart';
 import '../widgets/dhikr_category_management_tile.dart';
 import 'add_edit_dhikr_category_sheet.dart';
+import '../../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class ManageDhikrCategoriesSheet extends ConsumerWidget {
   const ManageDhikrCategoriesSheet({super.key});
@@ -62,7 +63,7 @@ class ManageDhikrCategoriesSheet extends ConsumerWidget {
     BuildContext context, {
     TrackerCategory? category,
   }) {
-    return showModalBottomSheet<void>(
+    return showAppBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -73,7 +74,7 @@ class ManageDhikrCategoriesSheet extends ConsumerWidget {
 }
 
 Future<void> showManageDhikrCategoriesSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

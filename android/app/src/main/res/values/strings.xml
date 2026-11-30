@@ -53,6 +53,7 @@
     <string name="fullscreen_gentle_channel_description">Full-screen reminders with one short sound.</string>
     <string name="fullscreen_reminder_badge">AMAL TRACKER REMINDER</string>
     <string name="fullscreen_reminder_fallback_title">Reminder</string>
+    <string name="fullscreen_reminder_set_for">Reminder time: %1$s</string>
     <string name="fullscreen_reminder_silent_badge">Silent · No sound or vibration</string>
     <string name="fullscreen_reminder_gentle_badge">Gentle · One short sound</string>
     <string name="fullscreen_reminder_snooze">Remind in 10 minutes</string>

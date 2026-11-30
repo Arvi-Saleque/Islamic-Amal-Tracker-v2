@@ -2,7 +2,7 @@
 
 Read this first in every new session. It sums up the work done so far, how the
 user likes to work, and what is still open. Last updated: 2026-11-30
-(2.3.6+4097, sections 104-112; see "Where things stand
+(2.3.6+4097, sections 104-112; 2.3.7+4098 in progress, section 113; see "Where things stand
 (2026-11-30)" below). Sections are numbered in order; the newest is the
 last one before "Open items".
 
@@ -3680,6 +3680,41 @@ Plan doc step 3; the user's decision: existing dhikr become per time
   account with this email" and "forgot password"; the sign-up page and
   the reset sheet start with the email filled in.
 - Phone check 2026-11-30: installed with `-NoBuild -KeepData`, opens fine.
+
+### 113. 2.3.7+4098: customer fixes (2026-11-30, branch fix/customer-feedback-2.3.7)
+From a customer (Galaxy A30, Android 11, 3-button navigation, dark theme,
+jamaat split on). Release notes: `docs/notes/release-2.3.7.md`.
+- Widget takbir-e-ula / masbuq taps were dropped: `_applyPrayerEvent` knew
+  only `fard`, `fard_jamaah`, `fard_awal`, `fard_late`, so the two split
+  types fell through and the event was removed as handled (sunnah parts
+  worked). Now `isFardWidgetPartType` (every `FardMark.widgetType`). Test:
+  `test/features/widgets/widget_fard_part_type_test.dart`.
+- Dark theme widget chips before Android 12: `widget_chip_solid` is white
+  and only Android 12+ tints it, so white text on white. New
+  `widget_chip_solid_dark` and `WidgetThemeUtils.chipBackground(isDark)` for
+  the routine widget's buttons and the prayer widget's buttons and day row.
+- Bottom sheets behind the 3-button bar: the app is edge to edge
+  (`main.dart`) and `useSafeArea` leaves the bottom out, so a sheet whose
+  content fits had its last rows and save button under the bar, with
+  nothing to scroll. `showAppBottomSheet`
+  (`lib/src/shared/widgets/layout/app_bottom_sheet.dart`) wraps every sheet
+  in `NavBarInset` (bottom padding = `MediaQuery.paddingOf.bottom`, 0 while
+  the keyboard is up; removed from the child's MediaQuery so sheets that
+  kept the room themselves don't get it twice). A sheet with a fully
+  transparent background draws its own panel and is not wrapped:
+  `PremiumBottomSheet` and the reliability sheet add `navBarBottomInset`
+  themselves. All 63 calls moved; `test/architecture/app_bottom_sheet_guard_test.dart`
+  fails on a direct `showModalBottomSheet`.
+- Full-screen reminders: `NowClockText` (ticks each minute, app digits).
+  The gentle/silent full screen shows the time now big and "রিমাইন্ডারের
+  সময়: …" under it once they differ by a minute; the Durood/Istighfar
+  screen's time ticks too. The strong alarm screen already had a clock.
+- Sync question from the same customer (checked on the server
+  2026-11-30): his prayers of 17 Jul-28 Nov and dhikr of 24 Aug-29 Nov were
+  never on the server (other users' rows kept coming every week, so not an
+  app-wide bug; 14 installs on his account). Nothing to restore. Since
+  2.3.5/2.3.6 his phone pushes normally. The user: don't dig into what
+  happened before November.
 
 ## Open items (in priority order)
 

@@ -24,6 +24,14 @@ object WidgetThemeUtils {
         return luminance < 0.45
     }
 
+    /**
+     * A chip's base: Android 12+ tints it ([applyViewBackgroundTint]), older
+     * phones show the drawable as it is, so the dark theme needs a dark one.
+     */
+    fun chipBackground(isDark: Boolean): Int =
+        if (isDark) com.amaltracker.app.R.drawable.widget_chip_solid_dark
+        else com.amaltracker.app.R.drawable.widget_chip_solid
+
     fun applyViewBackgroundTint(views: RemoteViews, viewId: Int, colorInt: Int) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             views.setColorStateList(viewId, "setBackgroundTintList", ColorStateList.valueOf(colorInt))

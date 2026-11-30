@@ -8,6 +8,7 @@ import '../../../../../shared/widgets/premium_widgets.dart';
 import '../providers/selected_daily_amal_category_controller.dart';
 import '../widgets/category_management_tile.dart';
 import 'add_edit_daily_amal_category_sheet.dart';
+import '../../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class ManageDailyAmalCategoriesSheet extends ConsumerWidget {
   const ManageDailyAmalCategoriesSheet({super.key});
@@ -62,7 +63,7 @@ class ManageDailyAmalCategoriesSheet extends ConsumerWidget {
     BuildContext context, {
     TrackerCategory? category,
   }) {
-    return showModalBottomSheet<void>(
+    return showAppBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -73,7 +74,7 @@ class ManageDailyAmalCategoriesSheet extends ConsumerWidget {
 }
 
 Future<void> showManageDailyAmalCategoriesSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

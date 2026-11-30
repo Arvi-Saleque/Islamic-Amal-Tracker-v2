@@ -10,6 +10,7 @@ import '../data/prayer_time_service.dart';
 import 'helpers/location_setup_handler.dart';
 import 'prayer_time_settings_panel.dart';
 import 'widgets/prayer_helpers.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class PrayerTimesCard extends ConsumerWidget {
   const PrayerTimesCard({required this.date, super.key, this.compact = false});
@@ -185,7 +186,7 @@ void showPrayerTimeSettings(BuildContext context) {
   final l10n = AppLocalizations.of(context);
   final tokens = context.tokens;
 
-  showModalBottomSheet<void>(
+  showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useRootNavigator: true,

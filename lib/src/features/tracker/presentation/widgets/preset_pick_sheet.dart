@@ -6,6 +6,7 @@ import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../routine_times/data/routine_amal_set.dart';
 import 'arabic_name.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// One row of [showPresetPickSheet]: a preset item and where it stands for
 /// the user (not there, there without some of its times, there).
@@ -36,7 +37,7 @@ Future<void> showPresetPickSheet({
   required List<PresetPickRow> rows,
   required Future<void> Function(List<int> picked) onApply,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

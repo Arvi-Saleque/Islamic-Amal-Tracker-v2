@@ -181,18 +181,36 @@ class FullScreenReminderActivity : Activity() {
             letterSpacing = 0.12f
             gravity = Gravity.CENTER
         })
-        root.addView(TextView(this).apply {
-            text = ReminderClock.time(
-                this@FullScreenReminderActivity,
-                value.triggerAtMillis,
-                value.localeCode
+        // The big time is the time now (the phone stays a clock while the
+        // screen is up); the reminder's own time shows under it once they
+        // differ, e.g. after a snooze or with the screen left open.
+        val setFor = TextView(this).apply {
+            text = texts.getString(
+                R.string.fullscreen_reminder_set_for,
+                ReminderClock.time(
+                    this@FullScreenReminderActivity,
+                    value.triggerAtMillis,
+                    value.localeCode
+                )
             )
+            setTextColor(Color.rgb(176, 205, 201))
+            textSize = 13f
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, dp(12))
+            visibility = View.GONE
+        }
+        root.addView(NowClockText(this, value.localeCode) { now ->
+            val differs = value.triggerAtMillis > 0L &&
+                kotlin.math.abs(now - value.triggerAtMillis) >= 60_000L
+            setFor.visibility = if (differs) View.VISIBLE else View.GONE
+        }.apply {
             setTextColor(Color.WHITE)
             textSize = 34f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setPadding(0, dp(18), 0, dp(12))
+            setPadding(0, dp(18), 0, dp(6))
         })
+        root.addView(setFor)
         root.addView(TextView(this).apply {
             text = value.title.ifBlank {
                 str(R.string.fullscreen_reminder_fallback_title)

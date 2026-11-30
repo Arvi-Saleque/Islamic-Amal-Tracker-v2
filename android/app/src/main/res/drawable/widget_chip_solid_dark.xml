@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dark theme's chip. Android 12+ tints the chip anyway; before it
+     there is no tint, and the white chip hid the white text (2.3.7). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/iam_widget_secondary_button_bg_dark" />
+    <corners android:radius="10dp" />
+</shape>

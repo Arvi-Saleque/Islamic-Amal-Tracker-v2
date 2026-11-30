@@ -43,6 +43,7 @@
     <string name="fullscreen_gentle_channel_description">একবার ছোট শব্দসহ ফুল-স্ক্রিন রিমাইন্ডার।</string>
     <string name="fullscreen_reminder_badge">আমল ট্র্যাকার রিমাইন্ডার</string>
     <string name="fullscreen_reminder_fallback_title">রিমাইন্ডার</string>
+    <string name="fullscreen_reminder_set_for">রিমাইন্ডারের সময়: %1$s</string>
     <string name="fullscreen_reminder_silent_badge">নীরব · শব্দ বা ভাইব্রেশন নেই</string>
     <string name="fullscreen_reminder_gentle_badge">মৃদু · একবার ছোট শব্দ</string>
     <string name="fullscreen_reminder_snooze">১০ মিনিট পরে মনে করান</string>

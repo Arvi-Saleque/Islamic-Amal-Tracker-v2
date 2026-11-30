@@ -31,6 +31,7 @@ import '../widgets/dua_source_section.dart';
 import '../widgets/dua_note_card.dart';
 import '../widgets/dua_detail_action_bar.dart';
 import '../widgets/dua_personal_note_field.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// Maps specific seeded Duas to recommended repetition counts.
 int getRecommendedCount(String duaId) {
@@ -538,7 +539,7 @@ Future<void> showDuaDetailSheet(
   Color? accentColor,
   String searchQuery = '',
 }) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

@@ -7,6 +7,7 @@ import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/reminder_reliability_service.dart';
 import '../settings/device_alarm_settings_card.dart';
 import 'reminders_showcase.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class ReminderReliabilityCard extends ConsumerWidget {
   const ReminderReliabilityCard({super.key});
@@ -417,7 +418,7 @@ class _ReliabilityGroupedSections extends ConsumerWidget {
 }
 
 Future<void> showReminderReliabilitySheet(BuildContext context, WidgetRef ref) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -439,6 +440,8 @@ class _ReminderReliabilitySheet extends ConsumerWidget {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.88,
       ),
+      // Its own panel: keep the 3-button navigation bar's room inside it.
+      padding: EdgeInsets.only(bottom: navBarBottomInset(context)),
       decoration: BoxDecoration(
         color: tokens.cardBackground,
         borderRadius: BorderRadius.vertical(

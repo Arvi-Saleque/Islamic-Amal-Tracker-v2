@@ -28,6 +28,7 @@ import 'widgets/privacy_data_card.dart';
 import 'widgets/settings_action_tile.dart';
 import 'widgets/settings_detail_scaffold.dart';
 import 'widgets/settings_section_card.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 const _androidPackageId = 'com.amaltracker.app';
 const _playStoreUrl =
@@ -201,7 +202,7 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
-    showModalBottomSheet<void>(
+    showAppBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: tokens.cardBackground,

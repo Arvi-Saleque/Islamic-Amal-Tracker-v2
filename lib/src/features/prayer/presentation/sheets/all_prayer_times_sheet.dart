@@ -13,6 +13,7 @@ import '../../data/prayer_time_service.dart';
 import '../../../../shared/providers/minute_ticker_provider.dart';
 import '../../domain/prayer_window_resolver.dart';
 import '../widgets/prayer_helpers.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class AllPrayerTimesSheet extends ConsumerWidget {
   const AllPrayerTimesSheet({
@@ -620,7 +621,7 @@ void showAllPrayerTimesSheet(
 ) {
   final tokens = context.tokens;
 
-  showModalBottomSheet<void>(
+  showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useRootNavigator: true,

@@ -1,7 +1,7 @@
 part of '../../stats_screen.dart';
 
 void _showDayDetailModal(BuildContext context, DateTime date) {
-  showModalBottomSheet<void>(
+  showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,

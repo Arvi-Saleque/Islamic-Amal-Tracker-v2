@@ -13,6 +13,7 @@ import '../../../routine_times/routine_times_providers.dart';
 import '../../data/goals_repository.dart';
 import '../../domain/goal_rules.dart';
 import '../providers/goals_providers.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// Opens the task editor. [initial] null adds a task, filled with [goalId],
 /// [milestoneId], [day] and [timeKey] when given (each can be changed or
@@ -27,7 +28,7 @@ Future<void> showTaskEditorSheet(
   RoutineTimeKey? timeKey,
   bool noDayByDefault = false,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

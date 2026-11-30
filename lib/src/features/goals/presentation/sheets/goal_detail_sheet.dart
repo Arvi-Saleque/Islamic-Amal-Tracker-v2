@@ -17,13 +17,14 @@ import '../../../focus/domain/focus_timer.dart';
 import '../../../focus/presentation/focus_start_sheet.dart';
 import 'goal_editor_sheet.dart';
 import 'task_editor_sheet.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// Opens one goal: how far it is, its steps and its tasks.
 Future<void> showGoalDetailSheet(
   BuildContext context, {
   required String goalId,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

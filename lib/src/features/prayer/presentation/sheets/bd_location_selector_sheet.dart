@@ -3,6 +3,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/layout/premium_bottom_sheet.dart';
 import '../../data/bangladesh_locations.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class BdLocationSelectorSheet extends StatefulWidget {
   const BdLocationSelectorSheet({required this.onSelected, super.key});
@@ -218,7 +219,7 @@ void showBdLocationSelector(
 ) {
   final tokens = context.tokens;
   final l10n = AppLocalizations.of(context);
-  showModalBottomSheet<void>(
+  showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useRootNavigator: true,

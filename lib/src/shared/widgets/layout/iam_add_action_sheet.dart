@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import 'app_bottom_sheet.dart';
 
 class IamAddActionSheet extends StatelessWidget {
   const IamAddActionSheet({
@@ -210,7 +211,7 @@ Future<void> showIamAddActionSheet({
   String? newSubtitle,
   String? presetSubtitle,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     useRootNavigator: true,
     backgroundColor: Colors.transparent,

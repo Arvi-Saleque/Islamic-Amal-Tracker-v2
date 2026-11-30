@@ -12,6 +12,7 @@ import '../../../../routine_times/presentation/item_reminder_sheet.dart';
 import '../../../../settings/presentation/widgets/dhikr_interval_settings_card.dart';
 import '../../../../settings/presentation/widgets/settings_detail_scaffold.dart';
 import '../../../data/tracker_repository.dart';
+import '../../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class DhikrItemMenu extends StatelessWidget {
   const DhikrItemMenu({required this.item, required this.reminder, super.key});
@@ -32,7 +33,7 @@ class DhikrItemMenu extends StatelessWidget {
       onSelected: (action) async {
         switch (action) {
           case DhikrItemAction.edit:
-            await showModalBottomSheet<void>(
+            await showAppBottomSheet<void>(
               context: context,
               isScrollControlled: true,
               useSafeArea: true,
@@ -67,7 +68,7 @@ class DhikrItemMenu extends StatelessWidget {
             );
           case DhikrItemAction.routine:
             if (!context.mounted) return;
-            await showModalBottomSheet<void>(
+            await showAppBottomSheet<void>(
               context: context,
               isScrollControlled: true,
               useSafeArea: true,

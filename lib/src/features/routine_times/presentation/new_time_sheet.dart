@@ -15,6 +15,7 @@ import '../data/routine_times_repository.dart';
 import '../domain/routine_time.dart';
 import '../routine_times_providers.dart';
 import 'routine_time_editor.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// "New time": add or remove a built-in routine time, make an own time
 /// (the block editor), or start from a full-day template. Changing a
@@ -23,7 +24,7 @@ Future<void> showNewRoutineTimeSheet(
   BuildContext context, {
   required DateTime day,
 }) async {
-  final next = await showModalBottomSheet<_NextSheet>(
+  final next = await showAppBottomSheet<_NextSheet>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

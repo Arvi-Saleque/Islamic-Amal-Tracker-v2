@@ -16,13 +16,14 @@ import '../../models/daily_amal_preset_pack.dart';
 import 'daily_amal_preset_pack_card.dart';
 import '../../../../../routine_times/data/routine_amal_set.dart';
 import '../../../widgets/preset_pick_sheet.dart';
+import '../../../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 Future<void> showDailyAmalPresetSheet({
   required BuildContext context,
   required List<TrackerCategory> categories,
   required List<TrackerItem> existingItems,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

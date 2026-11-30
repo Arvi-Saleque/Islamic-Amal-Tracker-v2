@@ -8,6 +8,7 @@ import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../prayer/presentation/helpers/location_setup_handler.dart';
 import '../../../prayer/presentation/prayer_time_settings_panel.dart';
 import 'settings_section_card.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class PrayerSettingsSummaryCard extends ConsumerWidget {
   const PrayerSettingsSummaryCard({super.key});
@@ -135,7 +136,7 @@ class PrayerSettingsSummaryCard extends ConsumerWidget {
   void _showManagePanel(BuildContext context) {
     final tokens = context.tokens;
 
-    showModalBottomSheet<void>(
+    showAppBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: tokens.bottomSheetBackground,
