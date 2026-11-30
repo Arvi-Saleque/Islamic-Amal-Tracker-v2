@@ -17,6 +17,7 @@ import 'reading_target_fields.dart';
 import 'reading_title_field.dart';
 import 'reading_type_selector.dart';
 import '../../../../../routine_times/presentation/routine_time_targets.dart';
+import '../../../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class AddEditReadingSheet extends ConsumerStatefulWidget {
   const AddEditReadingSheet({super.key, this.item});
@@ -312,7 +313,7 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
 }
 
 Future<void> showAddReadingSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

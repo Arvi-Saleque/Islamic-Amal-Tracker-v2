@@ -11,6 +11,7 @@ import '../../controllers/tracker_archive_controller.dart';
 import '../models/reading_item_action.dart';
 import '../sheets/add_edit_reading_sheet.dart';
 import '../../../../routine_times/presentation/item_reminder_sheet.dart';
+import '../../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class ReadingItemMenu extends StatelessWidget {
   const ReadingItemMenu({
@@ -31,7 +32,7 @@ class ReadingItemMenu extends StatelessWidget {
       onSelected: (action) async {
         switch (action) {
           case ReadingItemAction.edit:
-            await showModalBottomSheet<void>(
+            await showAppBottomSheet<void>(
               context: context,
               isScrollControlled: true,
               useSafeArea: true,

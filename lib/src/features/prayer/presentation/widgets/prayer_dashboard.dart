@@ -18,6 +18,7 @@ import 'prayer_log_card.dart';
 import 'takbir_ula_card.dart';
 import '../prayer_showcase.dart';
 import '../../data/prayer_settings_repository.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class PrayerDashboard extends ConsumerWidget {
   const PrayerDashboard({required this.logs, this.times, super.key});
@@ -481,7 +482,7 @@ void _showScoringInfoSheet(
   required bool female,
   required bool split,
 }) {
-  showModalBottomSheet<void>(
+  showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: tokens.bottomSheetBackground,

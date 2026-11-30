@@ -17,6 +17,7 @@ import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../../core/onboarding/presentation/showcase_tour_helpers.dart';
 import 'strict_showcase.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 String _minutes(AppLocalizations l10n, int minutes) => minutes <= 0
     ? l10n.salahLockMinutes(focusDigits(l10n, 0))
@@ -296,7 +297,7 @@ class _DailyLimitsScreenState extends ConsumerState<DailyLimitsScreen>
   }
 
   Future<void> _showAddApp(BuildContext context, DailyLimitSettings settings) {
-    return showModalBottomSheet<void>(
+    return showAppBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

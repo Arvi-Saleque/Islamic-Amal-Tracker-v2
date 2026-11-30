@@ -21,6 +21,7 @@ import '../dhikr_showcase.dart';
 import '../../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../daily_amal/providers/amal_view_controller.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class DhikrScreen extends ConsumerStatefulWidget {
   const DhikrScreen({super.key});
@@ -165,7 +166,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen> {
   }
 
   Future<void> _showAddDhikrSheet(BuildContext context) {
-    return showModalBottomSheet<void>(
+    return showAppBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

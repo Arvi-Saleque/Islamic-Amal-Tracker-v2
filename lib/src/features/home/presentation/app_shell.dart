@@ -12,6 +12,7 @@ import '../../focus/presentation/focus_widgets.dart';
 import '../../goals/presentation/weekly_review_sync.dart';
 import '../../routine_times/presentation/routine_nudge_open_listener.dart';
 import 'section_page.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// The 4 primary tabs always visible in the bottom bar. A dedicated "More"
 /// entry exposes the remaining sections via a polished bottom sheet so the
@@ -167,7 +168,7 @@ class _PremiumBottomBar extends StatelessWidget {
   void _openMoreSheet(BuildContext context) {
     final tokens = context.tokens;
 
-    showModalBottomSheet<void>(
+    showAppBottomSheet<void>(
       context: context,
       backgroundColor: tokens.elevatedCardBackground.withValues(alpha: 0),
       isScrollControlled: true,

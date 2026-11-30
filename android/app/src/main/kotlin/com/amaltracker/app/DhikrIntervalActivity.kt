@@ -104,12 +104,8 @@ class DhikrIntervalActivity : Activity() {
                 intArrayOf(Color.rgb(8, 35, 38), Color.rgb(15, 67, 64), Color.rgb(8, 35, 38))
             )
         }
-        root.addView(TextView(this).apply {
-            text = ReminderClock.time(
-                this@DhikrIntervalActivity,
-                System.currentTimeMillis(),
-                labels.localeCode
-            )
+        // The time now, kept current while the screen is up.
+        root.addView(NowClockText(this, labels.localeCode).apply {
             setTextColor(Color.WHITE)
             textSize = 34f
             typeface = Typeface.DEFAULT_BOLD

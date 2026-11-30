@@ -23,6 +23,7 @@ import '../../../home/presentation/models/app_section.dart';
 import 'providers/selected_daily_amal_date_controller.dart';
 import 'widgets/daily_amal_screen_header.dart';
 import 'widgets/daily_amal_date_switcher.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class DailyAmalScreen extends ConsumerStatefulWidget {
   const DailyAmalScreen({super.key});
@@ -185,7 +186,7 @@ class _DailyAmalScreenState extends ConsumerState<DailyAmalScreen> {
   }
 
   Future<void> _showAddDailyAmalSheet(BuildContext context) {
-    return showModalBottomSheet<void>(
+    return showAppBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

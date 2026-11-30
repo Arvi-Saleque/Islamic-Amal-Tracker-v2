@@ -7,11 +7,12 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_tokens.dart';
 import 'package:islamic_amal_tracker_v2/src/shared/widgets/premium_widgets.dart';
 
 import '../widgets/resend_email_button.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// [initialEmail]: what is already typed on the sign-in screen, so it need
 /// not be typed again.
 void showForgotPasswordSheet(BuildContext context, {String? initialEmail}) {
-  showModalBottomSheet(
+  showAppBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,

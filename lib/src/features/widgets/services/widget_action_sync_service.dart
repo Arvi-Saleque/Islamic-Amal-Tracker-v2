@@ -183,13 +183,14 @@ class WidgetActionSyncService {
     final log = logs.where((log) => log.prayerName == prayerKey).firstOrNull;
     if (log == null) return;
 
+    // Every fard button type (takbir-e-ula and masbuq too); a type missing
+    // here was dropped without a word (2.3.6: split jamaat marks).
+    if (isFardWidgetPartType(partType)) {
+      await _markFardWithStatus(log, partType, actionTime);
+      return;
+    }
+
     switch (partType) {
-      case 'fard':
-      case 'fard_jamaah':
-      case 'fard_awal':
-      case 'fard_late':
-        await _markFardWithStatus(log, partType, actionTime);
-        break;
       case 'sunnah_before':
         if (log.sunnahBeforeRakat > 0 &&
             log.sunnahBeforeStatus != SunnahStatus.prayed.value) {
@@ -433,6 +434,11 @@ class WidgetActionSyncService {
     }
   }
 }
+
+/// Whether a widget prayer part [partType] marks the fard: the old plain
+/// `fard` and every [FardMark.widgetType].
+bool isFardWidgetPartType(String partType) =>
+    partType == 'fard' || fardMarkForWidgetType(partType) != null;
 
 List<WidgetActionEvent> _decodeEvents(String rawJson) {
   try {

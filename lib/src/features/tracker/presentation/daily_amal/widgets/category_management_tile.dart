@@ -10,6 +10,7 @@ import '../utils/daily_amal_l10n_helper.dart';
 import '../models/daily_amal_item_action.dart';
 import '../sheets/add_edit_daily_amal_category_sheet.dart';
 import 'timeline/timeline_amal_item.dart';
+import '../../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class CategoryManagementTile extends ConsumerWidget {
   const CategoryManagementTile({required this.category, super.key});
@@ -35,7 +36,7 @@ class CategoryManagementTile extends ConsumerWidget {
         onSelected: (action) async {
           switch (action) {
             case DailyAmalItemAction.edit:
-              await showModalBottomSheet<void>(
+              await showAppBottomSheet<void>(
                 context: context,
                 isScrollControlled: true,
                 useSafeArea: true,

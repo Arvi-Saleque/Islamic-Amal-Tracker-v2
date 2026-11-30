@@ -13,6 +13,7 @@ import '../../domain/weekly_review_rules.dart';
 import '../goal_text.dart';
 import '../providers/goals_providers.dart';
 import '../providers/weekly_review_providers.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// At most this many focus goals.
 const weeklyReviewMaxFocus = 3;
@@ -31,7 +32,7 @@ String weeklyReviewRangeLabel(BuildContext context, ReviewWeek week) {
 /// next week's focus, notes). Every step can be skipped and the review can
 /// be finished from any step.
 Future<void> showWeeklyReviewSheet(BuildContext context, ReviewWeek week) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

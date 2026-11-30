@@ -10,6 +10,7 @@ import '../../../routine_times/routine_times_providers.dart';
 import '../../../dua/utils/dua_item_title.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import 'routine_habit_name_dialog.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 final allActiveItemsProvider = StreamProvider.autoDispose<List<TrackerItem>>((
   ref,
@@ -19,7 +20,7 @@ final allActiveItemsProvider = StreamProvider.autoDispose<List<TrackerItem>>((
 
 /// Picks an item to put into routine time [slot] (built-in or own).
 void showAddToRoutineSheet(BuildContext context, RoutineTimeKey slot) {
-  showModalBottomSheet(
+  showAppBottomSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

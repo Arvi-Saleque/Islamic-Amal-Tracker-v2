@@ -12,6 +12,7 @@ import 'focus_running_block.dart';
 import 'focus_text.dart';
 import 'focus_timer_controller.dart';
 import 'focus_timer_screen.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 const _countdownChoices = [15, 25, 45, 60, 90];
 
@@ -25,7 +26,7 @@ Future<void> showFocusStartSheet(
   DateTime? blockEnd,
   String? blockName,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

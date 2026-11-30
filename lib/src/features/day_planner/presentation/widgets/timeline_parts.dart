@@ -11,6 +11,7 @@ import '../../domain/plan_block_time.dart';
 import '../../domain/plan_templates.dart';
 import '../planner_visuals.dart';
 import '../providers/day_planner_providers.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 // Parts of the day timeline (moved from the My Day screen, which merged
 // into the routine page in flow step 3b).
@@ -362,7 +363,7 @@ class PlannerStatusButton extends StatelessWidget {
         tooltip: state == null ? null : labelFor(l10n, state!),
         icon: Icon(iconFor(state), color: iconColor, size: 28),
         onPressed: () async {
-          final picked = await showModalBottomSheet<_StatusPick>(
+          final picked = await showAppBottomSheet<_StatusPick>(
             context: context,
             useRootNavigator: true,
             builder: (sheetContext) => PremiumBottomSheet(

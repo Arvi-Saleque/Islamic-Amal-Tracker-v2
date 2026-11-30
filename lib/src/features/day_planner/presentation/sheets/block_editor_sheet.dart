@@ -22,6 +22,7 @@ import '../planner_visuals.dart';
 import '../providers/day_planner_providers.dart';
 import '../../../strict/presentation/focus_lock_screen.dart';
 import 'category_editor_dialog.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// Opens the block editor. [initial] null adds a new block; [day] is the
 /// day shown on the screen (used for the preview and one-off blocks).
@@ -34,7 +35,7 @@ Future<void> showBlockEditorSheet(
   PlanBlockRule? initial,
   RoutineSlot? builtin,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

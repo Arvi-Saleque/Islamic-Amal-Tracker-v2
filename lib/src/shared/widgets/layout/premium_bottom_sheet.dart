@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme_tokens.dart';
+import 'app_bottom_sheet.dart';
 
 class PremiumBottomSheet extends StatelessWidget {
   const PremiumBottomSheet({
@@ -36,7 +37,9 @@ class PremiumBottomSheet extends StatelessWidget {
           tokens.pagePadding,
           AppSpacing.md,
           tokens.pagePadding,
-          AppSpacing.xl,
+          // Room for the 3-button navigation bar when the sheet draws its
+          // own panel (transparent sheet background; 0 otherwise).
+          AppSpacing.xl + navBarBottomInset(context),
         ),
         children: [
           Center(

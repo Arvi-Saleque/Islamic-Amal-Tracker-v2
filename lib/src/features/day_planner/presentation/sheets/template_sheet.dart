@@ -19,6 +19,7 @@ import '../../../routine_times/presentation/sleep_time.dart'
 import '../../../routine_times/routine_times_providers.dart';
 import '../../../routines/presentation/widgets/routine_helpers.dart';
 import '../../../prayer/data/prayer_gender_service.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// Lets the user pick a ready-made day, untick what they don't need and add
 /// the rest next to their own blocks. [day] is the day shown on the screen
@@ -27,7 +28,7 @@ Future<void> showPlanTemplateSheet(
   BuildContext context, {
   required DateTime day,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

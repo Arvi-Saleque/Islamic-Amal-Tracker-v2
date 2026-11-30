@@ -30,6 +30,7 @@ import '../../../../../routine_times/presentation/item_reminder_sheet.dart';
 import '../../../widgets/time_entries.dart';
 import '../../../widgets/time_section_card.dart';
 import '../../../widgets/time_section_chips.dart';
+import '../../../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class DailyAmalDashboard extends ConsumerWidget {
   const DailyAmalDashboard({
@@ -420,7 +421,7 @@ class DailyAmalDashboard extends ConsumerWidget {
   }
 
   Future<void> _showEditItemSheet(BuildContext context, TrackerItem item) {
-    return showModalBottomSheet<void>(
+    return showAppBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

@@ -12,6 +12,7 @@ import '../../screen_time/domain/screen_time_rules.dart';
 import '../../screen_time/presentation/screen_time_providers.dart';
 import '../domain/focus_lock.dart';
 import 'salah_lock_providers.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// Parts shared by the salah lock (5a) and the focus lock (5b) pages.
 
@@ -275,7 +276,7 @@ Future<void> showLockAppsSheet(
   required NotifierProvider<LockApps, LockAppChoice> choiceProvider,
   required Color accent,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

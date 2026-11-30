@@ -10,6 +10,7 @@ import '../utils/dhikr_l10n_helper.dart';
 import '../models/dhikr_item_action.dart';
 import '../sheets/add_edit_dhikr_category_sheet.dart';
 import 'dhikr_helpers.dart';
+import '../../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class DhikrCategoryManagementTile extends ConsumerWidget {
   const DhikrCategoryManagementTile({required this.category, super.key});
@@ -37,7 +38,7 @@ class DhikrCategoryManagementTile extends ConsumerWidget {
               onSelected: (action) async {
                 switch (action) {
                   case DhikrItemAction.edit:
-                    await showModalBottomSheet<void>(
+                    await showAppBottomSheet<void>(
                       context: context,
                       isScrollControlled: true,
                       useSafeArea: true,

@@ -8,6 +8,7 @@ import '../../settings/application/phone_reliability.dart';
 import '../../settings/presentation/phone_reliability_page.dart';
 import '../../settings/presentation/widgets/settings_list.dart';
 import '../application/reliability_prompt.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 enum ReliabilityPromptResult { done, later, neverAgain, seeAll }
 
@@ -24,7 +25,7 @@ Future<void> showReliabilityPromptSheet(
   bool fromSettings = false,
 }) async {
   final store = ref.read(reliabilityPromptStoreProvider);
-  final result = await showModalBottomSheet<ReliabilityPromptResult>(
+  final result = await showAppBottomSheet<ReliabilityPromptResult>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

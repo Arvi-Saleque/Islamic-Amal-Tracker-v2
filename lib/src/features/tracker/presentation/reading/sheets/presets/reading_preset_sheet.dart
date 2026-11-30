@@ -11,13 +11,14 @@ import '../../models/reading_preset_item.dart';
 import '../../models/reading_preset_pack.dart';
 import '../../utils/reading_l10n_helper.dart';
 import 'reading_preset_pack_card.dart';
+import '../../../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 Future<void> showReadingPresetSheet({
   required BuildContext context,
   required List<TrackerCategory> categories,
   required List<TrackerItem> existingItems,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

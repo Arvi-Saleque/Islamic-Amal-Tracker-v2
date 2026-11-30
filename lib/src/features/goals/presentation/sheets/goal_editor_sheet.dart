@@ -13,6 +13,7 @@ import '../../data/goals_repository.dart';
 import '../../domain/goal_templates.dart';
 import '../goal_text.dart';
 import '../providers/goals_providers.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// Opens the goal editor: [initial] null adds a goal, filled from
 /// [template] when given. Every field but the title can be left empty or
@@ -23,7 +24,7 @@ Future<String?> showGoalEditorSheet(
   Goal? initial,
   GoalTemplate? template,
 }) {
-  return showModalBottomSheet<String>(
+  return showAppBottomSheet<String>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
