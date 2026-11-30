@@ -23,11 +23,15 @@ notification texts exist only as project docs of the user's own account, but
 all their items are done and summed up below (sections 8-25).
 
 ### Where things stand (2026-11-30)
-- `main` ends at #209 (2.3.5); #210 (2.3.6+4097) is open or just merged.
-  Check with `git log --oneline -12 origin/main`.
-- Play production: **2.3.5+4096** (2026-11-28). Built and phone-checked:
-  **2.3.6+4097** (section 112); ask the user whether it is on Play before
-  building again, and bump the build number for every upload.
+- `main` ends at #211 (this file). #210 is 2.3.6+4097. Check with
+  `git log --oneline -12 origin/main`. Website `Arvi-Saleque/Effy-Tech`
+  main ends at #97 (all Amal dashboard PRs merged).
+- Play production: **2.3.6+4097** (released 2026-11-30, the Release
+  dashboard shows it as most recent). The next upload needs 2.3.7+4098 or
+  higher.
+- The user (2026-11-30): "don't fix anything more now, write it all down,
+  we work in a new session later". Start the next session by reading this
+  section, then ask the user what to take up; nothing is in progress.
 - Versions since 2.3.0: 2.3.1+4091 (104), 2.3.2+4093 (105), 2.3.3+4094
   (107-108), 2.3.4+4095 (109), 2.3.5+4096 (110), 2.3.6+4097 (112). The
   version codes jumped to 409x because test builds used 4085-4090.
@@ -54,7 +58,11 @@ all their items are done and summed up below (sections 8-25).
     says "AAB build fail" when Gradle found nothing to rebuild: check the
     AAB's versionCode and time, then run it with `-NoBuild`.
 - Open (see "Open items" 2 too):
-  - Upload 2.3.6 to Play, merge #210 (squash).
+  - Watch Play's Release dashboard for 4097 crashes / ANRs (first days).
+  - Checked 2026-11-30 16:05: `usage_daily` rows of 2.3.6 have
+    `signed_in = true` (4 phones), so section 111 works. Query: `select
+    app_version, signed_in, count(distinct install_id) from usage_daily
+    where day >= current_date - 1 group by 1, 2 order by 1 desc, 2`.
   - Customers to confirm after 2.3.6: abdullahkafichowdhury (reading sync
     error, section 112) and hammadatikhasan650 (no account, "wrong
     password"). Earlier customer (items vanishing, section 110) said it is
@@ -3709,9 +3717,9 @@ Plan doc step 3; the user's decision: existing dhikr become per time
      sync and kaza.
    - Strong alarm rollover: set a fixed-time strong alarm a few minutes ahead,
      let it ring, then check reminder diagnostics for next week's occurrence.
-2. Next release: 2.3.6+4097 to Play production (built and phone-checked,
-   section 112), then the open list in "Where things stand (2026-11-30)".
-   Bump the build number for every upload.
+2. 2.3.6+4097 is on Play production (2026-11-30). Next: the open list in
+   "Where things stand (2026-11-30)". Bump the build number for every
+   upload (next 2.3.7+4098).
 2a. **Planned features (not started; read the plan before any work):**
    - Full Quran ("কুরআন ও দোয়া"): `docs/notes/claude_quran.md` (project
      doc `claude/claude_quran.md`). Reader, khatm planner, sunnah surahs,
