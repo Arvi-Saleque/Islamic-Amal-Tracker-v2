@@ -1,9 +1,9 @@
 # Islamic Amal Tracker v2: context for Claude
 
 Read this first in every new session. It sums up the work done so far, how the
-user likes to work, and what is still open. Last updated: 2026-11-22
-(release 2.3.0+2085, sections 86-103; see "Where things stand
-(2026-11-22)" below). Sections are numbered in order; the newest is the
+user likes to work, and what is still open. Last updated: 2026-11-30
+(2.3.6+4097, sections 104-112; see "Where things stand
+(2026-11-30)" below). Sections are numbered in order; the newest is the
 last one before "Open items".
 
 The full work log (research, every issue found, test history, decisions) is in
@@ -22,7 +22,54 @@ another account, so everything needed to continue is in this file and in
 notification texts exist only as project docs of the user's own account, but
 all their items are done and summed up below (sections 8-25).
 
-### Where things stand (2026-11-22)
+### Where things stand (2026-11-30)
+- `main` ends at #209 (2.3.5); #210 (2.3.6+4097) is open or just merged.
+  Check with `git log --oneline -12 origin/main`.
+- Play production: **2.3.5+4096** (2026-11-28). Built and phone-checked:
+  **2.3.6+4097** (section 112); ask the user whether it is on Play before
+  building again, and bump the build number for every upload.
+- Versions since 2.3.0: 2.3.1+4091 (104), 2.3.2+4093 (105), 2.3.3+4094
+  (107-108), 2.3.4+4095 (109), 2.3.5+4096 (110), 2.3.6+4097 (112). The
+  version codes jumped to 409x because test builds used 4085-4090.
+- Supabase live: migrations up to **0075** (0071 dhikr/reading columns,
+  0072 usage_daily, 0073 admin stats, 0074 usage time, 0075 no future
+  client times). The next one is 0076. Live push function
+  `sync_push_v1_phase9h_base` differs from the repo files: patch it by
+  text replacement on `pg_get_functiondef` with an anchor check (0059,
+  0071, 0075 show how).
+- Owner dashboard: effytechbd.com/admin/amal-tracker (website repo
+  `Arvi-Saleque/Effy-Tech`, section 108). Only owner emails see it; people
+  only by random id.
+- How the user works now (keep it):
+  - Replies in Bangla script; code, commands and commit messages English.
+  - Plan first, then build after the user says yes.
+  - Claude edits files through the device bridge (CRLF kept); the user
+    runs git, flutter, gradle, adb and gh in PowerShell with full `D:`
+    paths and `*> $log`; Claude reads the log (UTF-16: `iconv -f UTF-16`).
+  - PowerShell 5.1 breaks `"` inside native arguments: give `gh pr create`
+    a `--body-file`, never a body with quotes.
+  - `Claude outputs\aab-install.ps1 -KeepData` builds, installs over the
+    phone's data and takes a screenshot; wireless debugging address goes
+    in `Claude outputs\phone-address.txt` (the port changes often). It
+    says "AAB build fail" when Gradle found nothing to rebuild: check the
+    AAB's versionCode and time, then run it with `-NoBuild`.
+- Open (see "Open items" 2 too):
+  - Upload 2.3.6 to Play, merge #210 (squash).
+  - Customers to confirm after 2.3.6: abdullahkafichowdhury (reading sync
+    error, section 112) and hammadatikhasan650 (no account, "wrong
+    password"). Earlier customer (items vanishing, section 110) said it is
+    fixed; they had 4 copies of an Ayatul Kursi amal to delete.
+  - Not changed on purpose (112): pulled daily amal, dhikr and reflection
+    log updates set the local id to the server id. No harm seen; look at it
+    in its own PR, not before a release.
+  - In-app account deletion (Play asks for it): plan first.
+  - Dashboard hour charts: data before 2.3.5 is 6 hours late (sent as
+    Dhaka time read as UTC); the "Not signed in" count is right only from
+    2.3.6.
+  - Play listing shows 1K+ while the console counts 5,051 users on
+    2026-11-27; Play updates it on its own, check in a week.
+
+### Where things stood (2026-11-22)
 - `main` ends at #197 (release 2.3.0+2085). Check with
   `git log --oneline -12 origin/main`.
 - Play production: **2.2.2+2083** (2026-11-18, section 86: metadata sync
@@ -3514,6 +3561,118 @@ Plan doc step 3; the user's decision: existing dhikr become per time
   2026-11-22 20:16, release AAB via aab-install.ps1).
 - The user (2026-11-22): AM/PM in Bangla mode stays (everyone knows it).
 
+### 104. 2.3.1+4091: Hijri, dhikr by time, app links (2026-11-24/25, #199, #200)
+- Release notes: `docs/notes/release-2.3.1.md`.
+- Hijri: Umm al-Qura with a per-timezone offset (-1 day for South Asia),
+  +/-2 days in Settings, new day at Maghrib, the same date on Home and
+  every widget.
+- Dhikr "+" without a picked time counts into the routine time running
+  now; a full time stops with a message. After midnight, while last
+  night's Tahajjud (or a late "Before sleep") runs, it counts on
+  yesterday's log.
+- All outside links in `lib/src/core/utils/app_links.dart`: web guide
+  (effytechbd.com/projects/islamic-amal-tracker/guide, by app language),
+  website, privacy policy, Facebook page and group, Instagram, WhatsApp,
+  email. Web guide from Settings > Help and a one-time Home card.
+
+### 105. 2.3.2+4093: phone settings stay on the phone, muhasabah edit (2026-11-27, #201-#204)
+- `app.locale` is device-only (never pushed or adopted, server rows
+  ignored); Bangla unless the user picks.
+- Device-only too, kept on sign-out: `app.theme`, time picker style,
+  salah/focus/sleep locks, daily limits, strong-alarm guidance flags. A
+  lock is on only on the phone where it was turned on (user's decision).
+- Muhasabah: entries can be edited and deleted (undo), chips for mood,
+  intention, mistake and correction, one muhasabah a day, history by 5,
+  self-corrections not scored.
+
+### 106. Dhikr and reading logs refused since June (2026-11-27, #205)
+- The app sent `session_counts_json` / `session_values_json`, the live
+  push function did not know them and refused the whole operation: no
+  dhikr log synced after 2026-06-15, no reading log after 2026-06-08.
+- Migration 0071 adds the columns and patches the live function; applied
+  2026-11-27. Phones retry refused operations, no app update needed.
+- Contract test: every base-table mapper's payload fields must be ones
+  the server accepts.
+
+### 107. Daily usage report and guest sign-in card (2026-11-27, #206)
+- Once a day each install (signed in or not) sends past days' counts:
+  prayer marks, amal done, dhikr counts, reading, app version, language, a
+  random install id (`usage.install_id`). No name, email or device id
+  (user's decision). Up to 7 days back, never today, retried on failure.
+  `lib/src/core/analytics/usage_report.dart`,
+  `lib/src/app/usage_report_startup.dart`.
+- Migration 0072: `usage_daily` (install_id, day), `report_usage_daily()`
+  callable without sign-in, no read access through the API.
+- Home card for guests: back up your record ("later" hides it 14 days).
+
+### 108. Owner stats dashboard on effytechbd.com (2026-11-27/29, #207; website #92-#96)
+- Migration 0073: `admin_stats(from, to, bucket)` and
+  `admin_stats_person(pid, from, to)`, service_role only. People only as
+  `A-` + md5 hash (`admin_stats_pid`) or an install uuid.
+- Server schema facts it relies on: prayer_logs use `fard_status` /
+  `jamaat_status` (`status` is null); reading uses `completed_value`;
+  brother/sister is `app_settings` `profile.gender`, split jamaah
+  `prayer.jamaat_split` = '1'; kaza in `kaza_trackers` / `kaza_logs`;
+  Jumu'ah is the Friday dhuhr row with `is_jumuah` and
+  `jumuah_status = 'prayed_jumuah'` (fard left `not_marked`).
+- Jamaah % counts brothers only; takbir-e-ula only where the brother
+  records split jamaah.
+- Website: `/admin/amal-tracker` with tabs Overview (every tab in short),
+  Salah, Kaza, Amal & Dhikr, Time, People, Installs; one period filter
+  like Finance. Server-only env on Vercel: `AMAL_SUPABASE_URL`,
+  `AMAL_SUPABASE_SERVICE_ROLE_KEY` (a `sb_secret_` key),
+  `AMAL_STATS_OWNER_EMAILS`. Details in the website's CLAUDE.md.
+
+### 109. 2.3.4+4095: time in the app, pages, duas read (2026-11-28, #208)
+- `lib/src/core/analytics/usage_time_tracker.dart` keeps per day in
+  SharedPreferences (`usage.time.<day>`): opens (back after 30 s = new
+  open), seconds in front (3 h cap per slice), seconds per page (router
+  listener, `usagePageName`), each dua read (2 s minimum, 30 min cap, 40
+  duas, titles cut to 60). Sent with the daily report, then forgotten;
+  kept 9 days.
+- The report also sends brother/sister (`gender`).
+- Migration 0074: `usage jsonb`, `gender` on usage_daily, 32 KB limit;
+  admin stats get time, screens and duas_read.
+- A day's time arrives after the day ends (next app open), so today is
+  never in the dashboard.
+
+### 110. 2.3.5+4096: every sync time sent in UTC (2026-11-28, #209)
+- Drift returns local DateTimes; `toIso8601String()` on them has no
+  offset, so the server read Dhaka time as UTC, 6 hours in the future.
+  Items made in the evening fell after `utcNextDayStart` in
+  `tracker_repository_items.dart` and vanished from the day's list
+  (customer report with video).
+- Every `*_sync_mapper.dart` sends `.toUtc().toIso8601String()` (57
+  places); `test/core/sync/sync_payload_utc_test.dart` fails on any new
+  one without `toUtc()`. Works in any time zone, nothing tied to Dhaka.
+- Migration 0075 (live): the push function takes a future client
+  created/updated time as now; future rows were moved back.
+
+### 111. Usage report signed_in (2026-11-29, in #210)
+- `signed_in` was always false: the report read `authNotifierProvider` at
+  start, still `AuthInitial`. It now reads
+  `client.auth.currentSession != null`.
+
+### 112. 2.3.6+4097: reading sync and restore, sign-in help (2026-11-29, #210)
+- Reading logs: the mapper made new rows with id `''` and pull updates
+  wrote that id too, so the second one failed on `reading_logs.id`
+  (UNIQUE): every pull stopped, and a restore on a new phone failed
+  (customer: "Pull: Failed to apply pull changes locally ... UNIQUE
+  constraint failed: reading_logs.id"). New rows take the server id,
+  updates use `id: Value.absent()`, and `applyChanges` first runs
+  `_repairBlankReadingLogIds` (empty id → its remote_id; nothing points
+  at reading_logs.id, the outbox uses remote ids). Test:
+  `test/core/sync/reading_log_pull_id_test.dart`.
+- Checked the other tables: no empty ids anywhere else
+  (`dua_user_states` gets a uuid in the applier).
+- Sign-in: Supabase answers a wrong password and a missing account the
+  same way (`invalid_credentials`) and never says whether an email has an
+  account (privacy, kept that way on purpose). After that error the
+  screen says the email and password match no account and offers "make an
+  account with this email" and "forgot password"; the sign-up page and
+  the reset sheet start with the email filled in.
+- Phone check 2026-11-30: installed with `-NoBuild -KeepData`, opens fine.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done
@@ -3550,9 +3709,9 @@ Plan doc step 3; the user's decision: existing dhikr become per time
      sync and kaza.
    - Strong alarm rollover: set a fixed-time strong alarm a few minutes ahead,
      let it ring, then check reminder diagnostics for next week's occurrence.
-2. Next release: 2.3.0+2085 (see "Where things stand (2026-11-22)" and
-   `docs/notes/release-2.3.0.md`): phone check in both languages, AAB,
-   production. (The old "2.0.4+42" item shipped long ago.)
+2. Next release: 2.3.6+4097 to Play production (built and phone-checked,
+   section 112), then the open list in "Where things stand (2026-11-30)".
+   Bump the build number for every upload.
 2a. **Planned features (not started; read the plan before any work):**
    - Full Quran ("কুরআন ও দোয়া"): `docs/notes/claude_quran.md` (project
      doc `claude/claude_quran.md`). Reader, khatm planner, sunnah surahs,
