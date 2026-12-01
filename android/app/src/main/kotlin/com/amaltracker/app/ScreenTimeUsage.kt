@@ -7,7 +7,13 @@ package com.amaltracker.app
  *
  * Nothing here leaves the phone: the details stay on the device.
  */
-data class UsageEventLite(val packageName: String, val type: Int, val timeMs: Long)
+data class UsageEventLite(
+    val packageName: String,
+    val type: Int,
+    val timeMs: Long,
+    /** The activity's class; "" when unknown. */
+    val className: String = "",
+)
 
 object ScreenTimeUsage {
     /** UsageEvents.Event.ACTIVITY_RESUMED (MOVE_TO_FOREGROUND). */
@@ -33,6 +39,13 @@ object ScreenTimeUsage {
      * must be in time order and may start before [start] (an app opened
      * before the window counts from [start]). An app still open counts up
      * to [now] (at most [end]).
+     *
+     * An app counts while any of its activities is resumed. Inside one app
+     * Android resumes the new screen before it stops the old one (Facebook,
+     * YouTube: every post or video is its own activity), so a pause or stop
+     * only ends the app's time when it was its last open activity. Before
+     * 2.3.8 any pause or stop of the app ended it, and most of the time in
+     * such apps was lost (customer report, 2026-12-01: "total 1 h 5 min").
      */
     fun foregroundMs(
         events: List<UsageEventLite>,
@@ -43,6 +56,7 @@ object ScreenTimeUsage {
         val totals = HashMap<String, Long>()
         var current: String? = null
         var since = 0L
+        val open = HashSet<String>() // resumed activities of [current]
 
         fun close(at: Long) {
             val pkg = current ?: return
@@ -50,6 +64,7 @@ object ScreenTimeUsage {
             val to = minOf(at, end)
             if (to > from) totals[pkg] = (totals[pkg] ?: 0L) + (to - from)
             current = null
+            open.clear()
         }
 
         for (event in events) {
@@ -61,8 +76,12 @@ object ScreenTimeUsage {
                         current = event.packageName
                         since = event.timeMs
                     }
+                    open.add(event.className)
                 }
-                PAUSED, STOPPED -> if (current == event.packageName) close(event.timeMs)
+                PAUSED, STOPPED -> if (current == event.packageName) {
+                    open.remove(event.className)
+                    if (open.isEmpty()) close(event.timeMs)
+                }
                 SCREEN_OFF, SHUTDOWN -> close(event.timeMs)
             }
         }

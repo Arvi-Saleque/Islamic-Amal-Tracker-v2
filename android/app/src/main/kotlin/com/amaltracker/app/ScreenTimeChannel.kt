@@ -223,7 +223,7 @@ object ScreenTimeChannel {
         val event = UsageEvents.Event()
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
-            out.add(UsageEventLite(event.packageName ?: "", event.eventType, event.timeStamp))
+            out.add(UsageEventLite(event.packageName ?: "", event.eventType, event.timeStamp, event.className ?: ""))
         }
         out.sortBy { it.timeMs }
         return out

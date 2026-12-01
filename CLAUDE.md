@@ -26,7 +26,7 @@ all their items are done and summed up below (sections 8-25).
 - `main` ends at #211 (this file). #210 is 2.3.6+4097. Check with
   `git log --oneline -12 origin/main`. Website `Arvi-Saleque/Effy-Tech`
   main ends at #97 (all Amal dashboard PRs merged).
-- Play production: **2.3.6+4097** (released 2026-11-30, the Release
+- Play production: **2.3.7+4098** (2026-11-30); 2.3.8+4099 is the keyboard/screen-time hotfix (section 114). Earlier: **2.3.6+4097** (released 2026-11-30, the Release
   dashboard shows it as most recent). The next upload needs 2.3.7+4098 or
   higher.
 - The user (2026-11-30): "don't fix anything more now, write it all down,
@@ -44,6 +44,12 @@ all their items are done and summed up below (sections 8-25).
 - Owner dashboard: effytechbd.com/admin/amal-tracker (website repo
   `Arvi-Saleque/Effy-Tech`, section 108). Only owner emails see it; people
   only by random id.
+- **Before every Play upload: `docs/notes/release-smoke-test.md` on a real
+  phone (typing in sheets, sheets above the bar, counting, widgets), then a
+  20 % staged rollout for a day.** 2.3.7 broke typing in every sheet and
+  all tests passed (section 114). A change to anything shared (sheets,
+  scaffolds, MediaQuery, theme, text fields, router) also needs a widget
+  test that types into a real text field.
 - How the user works now (keep it):
   - Replies in Bangla script; code, commands and commit messages English.
   - Plan first, then build after the user says yes.
@@ -3715,6 +3721,24 @@ jamaat split on). Release notes: `docs/notes/release-2.3.7.md`.
   app-wide bug; 14 installs on his account). Nothing to restore. Since
   2.3.5/2.3.6 his phone pushes normally. The user: don't dig into what
   happened before November.
+
+### 114. 2.3.8+4099: keyboard and screen time hotfix (2026-12-01, branch fix/keyboard-screen-time)
+Release notes: `docs/notes/release-2.3.8.md`.
+- Keyboard closed right after opening in every bottom sheet with a text
+  field (2.3.7 regression, two users): `NavBarInset` swapped
+  `Padding(MediaQuery(child))` for a bare child when the bottom padding went
+  to 0, which happens when the keyboard opens; the content was rebuilt and
+  lost focus. Rule: a wrapper must keep one tree shape whatever MediaQuery
+  says. Test: `test/shared/widgets/app_bottom_sheet_keyboard_test.dart`.
+- Screen time total too low (customer: 49 unlocks, "total 1 h 5 min",
+  waste 0 with Facebook on top): `ScreenTimeUsage.foregroundMs` ended an
+  app's time on any PAUSED/STOPPED of that package, but Android resumes a
+  new activity before stopping the old one, so in multi-screen apps most
+  time was lost. Now the open activities of the current app are tracked by
+  class (`UsageEventLite.className`, from `UsageEvents.Event.getClassName`)
+  and the time ends when the last one pauses, another app resumes, or the
+  screen goes off. Daily limits (`StrictLockService`) use the same count.
+  Tests in `ScreenTimeUsageTest`.
 
 ## Open items (in priority order)
 

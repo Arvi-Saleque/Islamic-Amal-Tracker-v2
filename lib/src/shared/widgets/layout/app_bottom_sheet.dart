@@ -61,6 +61,12 @@ double navBarBottomInset(BuildContext context) =>
 /// Keeps [child] above the navigation bar. Inside, the bottom padding is
 /// taken out of the [MediaQuery], so a sheet that already kept the room
 /// itself does not get it twice.
+///
+/// The widget tree here must keep the same shape whatever the padding is.
+/// Opening the keyboard sets the bottom padding to 0; in 2.3.7 that swapped
+/// `Padding(MediaQuery(child))` for a bare `child`, so the sheet's content
+/// was built again, the text field lost its focus and the keyboard closed
+/// right after it opened (customer reports, 2026-12-01).
 class NavBarInset extends StatelessWidget {
   const NavBarInset({required this.child, super.key});
 
@@ -69,7 +75,6 @@ class NavBarInset extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottom = navBarBottomInset(context);
-    if (bottom <= 0) return child;
     return Padding(
       padding: EdgeInsets.only(bottom: bottom),
       child: MediaQuery.removePadding(
