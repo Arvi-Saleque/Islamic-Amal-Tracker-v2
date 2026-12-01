@@ -45,6 +45,54 @@ class ScreenTimeUsageTest {
         assertEquals(15L * 60_000, totals["a"])
     }
 
+    private fun a(pkg: String, cls: String, type: Int, minute: Long) =
+        UsageEventLite(pkg, type, minute * 60_000, cls)
+
+    @Test
+    fun aNewScreenInsideTheSameAppKeepsCounting() {
+        // Facebook: the post opens before the feed is stopped.
+        val events = listOf(
+            a("fb", "Feed", r, 0),
+            a("fb", "Feed", p, 5),
+            a("fb", "Post", r, 5),
+            a("fb", "Feed", ScreenTimeUsage.STOPPED, 5),
+            a("fb", "Post", p, 20),
+            a("fb", "Feed", r, 20),
+            a("fb", "Post", ScreenTimeUsage.STOPPED, 20),
+            a("fb", "Feed", p, 30),
+            a("fb", "Feed", ScreenTimeUsage.STOPPED, 30),
+        )
+        val totals = ScreenTimeUsage.foregroundMs(events, 0, 60 * 60_000, Long.MAX_VALUE)
+        assertEquals(30L * 60_000, totals["fb"])
+    }
+
+    @Test
+    fun aScreenOverAnotherOneOfTheSameAppKeepsCounting() {
+        // A see-through dialog activity: the one under it stays resumed.
+        val events = listOf(
+            a("yt", "Watch", r, 0),
+            a("yt", "Share", r, 10),
+            a("yt", "Share", p, 12),
+            a("yt", "Watch", p, 25),
+        )
+        val totals = ScreenTimeUsage.foregroundMs(events, 0, 60 * 60_000, Long.MAX_VALUE)
+        assertEquals(25L * 60_000, totals["yt"])
+    }
+
+    @Test
+    fun anotherAppOrScreenOffStillEndsTheTime() {
+        val events = listOf(
+            a("fb", "Feed", r, 0),
+            a("fb", "Post", r, 5),
+            a("wa", "Chat", r, 10), // Facebook's activities were never paused
+            a("wa", "Chat", ScreenTimeUsage.SCREEN_OFF, 15),
+            a("fb", "Post", ScreenTimeUsage.STOPPED, 16),
+        )
+        val totals = ScreenTimeUsage.foregroundMs(events, 0, 60 * 60_000, Long.MAX_VALUE)
+        assertEquals(10L * 60_000, totals["fb"])
+        assertEquals(5L * 60_000, totals["wa"])
+    }
+
     @Test
     fun countsUnlocksAndDropsExcludedPackages() {
         val events = listOf(
