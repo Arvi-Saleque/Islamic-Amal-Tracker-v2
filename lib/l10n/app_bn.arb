@@ -5396,5 +5396,6 @@
   "reflectionUpdateMuhasabah": "মুহাসাবাহ আপডেট করুন",
   "homeSignInTitle": "আপনার হিসাব ব্যাকআপ রাখুন",
   "homeSignInDesc": "সাইন ইন করলে ফোন বদলালে বা অ্যাপ আবার ইনস্টল করলেও আমলের হিসাব হারাবে না",
-  "homeSignInAction": "সাইন ইন"
+  "homeSignInAction": "সাইন ইন",
+  "batteryUnrestrictedHint": "রিমাইন্ডার যেন ঠিক সময়ে বাজে, এই অ্যাপের ব্যাটারি ব্যবহার Unrestricted (বাধাহীন) করে দিন, অথবা এর ব্যাটারি অপটিমাইজেশন বন্ধ করুন।"
 }

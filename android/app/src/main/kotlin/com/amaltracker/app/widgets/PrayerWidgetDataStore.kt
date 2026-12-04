@@ -61,7 +61,12 @@ data class PrayerWidgetSnapshot(
      * a woman has no `fard_jamaah` (gender plan, 2026-11-17). Old snapshots
      * have none: all three.
      */
-    val fardButtons: List<String> = FardButtons.DEFAULT
+    val fardButtons: List<String> = FardButtons.DEFAULT,
+    /**
+     * No location set: the app has no prayer times, so the widgets ask for a
+     * location (tap opens the location setup) instead of prayer windows.
+     */
+    val needsLocation: Boolean = false
 )
 
 /** The widgets' fard buttons: types, labels and which one a status selects. */
@@ -492,7 +497,8 @@ object PrayerWidgetDataStore {
             fardLateShort = json.optString("fardLateShort", "L"),
             fardTakbirUlaShort = json.optString("fardTakbirUlaShort", "T"),
             fardMasbuqShort = json.optString("fardMasbuqShort", "M"),
-            fardButtons = FardButtons.parse(json.optJSONArray("fardButtons"))
+            fardButtons = FardButtons.parse(json.optJSONArray("fardButtons")),
+            needsLocation = json.optBoolean("needsLocation", false)
         )
     }
 

@@ -121,6 +121,11 @@ object PrayerWidgetLargeRenderer {
         val locale = localeOf(context, snapshot)
         val strings = RoutineWidgetRenderer.localizedContext(context, locale)
 
+        if (snapshot.needsLocation) {
+            renderNeedsLocation(context, views, widgetId, strings, colors, narrow, height)
+            return views
+        }
+
         // Header: date, the window now (bar, time left, start-end) or the next one.
         views.setTextViewText(R.id.tv_pwl_date, RoutineHijri.dateLine(context, LocalDate.now(), locale))
         views.setTextColor(R.id.tv_pwl_date, colors.secondary)
@@ -197,6 +202,57 @@ object PrayerWidgetLargeRenderer {
         }
         scheduleTick(context, active != null, undo)
         return views
+    }
+
+    /**
+     * No location set (2.3.9): the app has no prayer times, so instead of an
+     * empty widget it says "Set location"; a tap opens the location setup.
+     * The normal render sets every view it uses again, so nothing hidden
+     * here stays hidden once a location is set.
+     */
+    private fun renderNeedsLocation(
+        context: Context,
+        views: RemoteViews,
+        widgetId: Int,
+        strings: Context,
+        colors: Colors,
+        narrow: Boolean,
+        height: Int
+    ) {
+        views.setTextViewText(R.id.tv_pwl_date, RoutineHijri.dateLine(context, LocalDate.now(), localeOfStrings(strings)))
+        views.setTextColor(R.id.tv_pwl_date, colors.secondary)
+        views.setTextViewText(R.id.tv_pwl_title, "\uD83D\uDCCD " + strings.getString(R.string.widget_set_location))
+        views.setTextColor(R.id.tv_pwl_title, colors.accent)
+        views.setViewVisibility(R.id.pb_pwl_window, View.GONE)
+        views.setViewVisibility(R.id.pwl_actions, View.GONE)
+        views.setChronometer(R.id.chrono_pwl_left, SystemClock.elapsedRealtime(), null, false)
+        views.setViewVisibility(R.id.chrono_pwl_left, View.GONE)
+        views.setViewVisibility(R.id.pwl_undo_bar, View.GONE)
+        if (narrow) {
+            views.setViewVisibility(R.id.pwl_parts, View.GONE)
+            views.setViewVisibility(R.id.tv_pwl_date, View.VISIBLE)
+        } else {
+            views.setViewVisibility(R.id.pwl_day_row, View.GONE)
+            views.setViewVisibility(R.id.tv_pwl_missed, View.GONE)
+            views.setTextViewText(R.id.tv_pwl_range, strings.getString(R.string.widget_set_location_hint))
+            views.setTextColor(R.id.tv_pwl_range, colors.secondary)
+            views.setViewVisibility(R.id.tv_pwl_range, View.VISIBLE)
+        }
+        views.setOnClickPendingIntent(R.id.pwl_root, openLocationIntent(context, 7950 + widgetId))
+    }
+
+    @Suppress("DEPRECATION")
+    private fun localeOfStrings(strings: Context): String =
+        strings.resources.configuration.locale?.language ?: ""
+
+    /** Opens the prayer page and its location setup (`homeWidget://prayer/location`). */
+    internal fun openLocationIntent(context: Context, requestCode: Int): PendingIntent {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            action = "es.antonborri.home_widget.action.LAUNCH"
+            data = Uri.parse("homeWidget://prayer/location")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        return PendingIntent.getActivity(context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
     private fun countdown(views: RemoteViews, leftMs: Long, format: String) {

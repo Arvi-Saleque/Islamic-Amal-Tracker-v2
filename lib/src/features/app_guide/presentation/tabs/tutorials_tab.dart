@@ -312,9 +312,9 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
       );
     }
     final videoUrl =
-        tutorial.videoUrl ?? 'https://www.youtube.com/watch?v=Kxksq4ZrDtQ';
+        tutorial.videoUrl ?? 'https://www.youtube.com/watch?v=17fNcKXDwL4';
     final uri = Uri.parse(videoUrl);
-    String videoId = 'Kxksq4ZrDtQ';
+    String videoId = '17fNcKXDwL4';
     if (uri.queryParameters.containsKey('v')) {
       videoId = uri.queryParameters['v']!;
     } else {

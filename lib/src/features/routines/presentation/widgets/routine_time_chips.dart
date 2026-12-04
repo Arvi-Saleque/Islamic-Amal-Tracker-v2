@@ -4,6 +4,7 @@ import '../../../../core/database/routine_time_key.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
+import '../../../day_planner/domain/plan_templates.dart';
 import '../../../day_planner/presentation/planner_visuals.dart';
 import '../../../routine_times/routine_times_providers.dart';
 import '../models/routine_item_progress.dart';
@@ -91,7 +92,7 @@ class _RoutineTimeChipsState extends State<RoutineTimeChips> {
       final done = summary?.completedCount ?? 0;
       final running = id == widget.runningChipId;
       final name = time == null
-          ? block.rule.title
+          ? planBlockTitleFor(block.rule.title, l10n.localeName)
           : routineTimeName(l10n, time);
       final counts = widget.isToday && total > 0;
       final allDone = counts && done >= total;

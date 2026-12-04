@@ -1595,7 +1595,11 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  widget.title,
+                  getLocalizedReminderTitle(
+                    context,
+                    widget.reminder?.titleKey,
+                    widget.title,
+                  ),
                   style: TextStyle(
                     color: tokens.textPrimary,
                     fontSize: 13,

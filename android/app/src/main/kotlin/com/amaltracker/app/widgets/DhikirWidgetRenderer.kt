@@ -31,7 +31,7 @@ object DhikirWidgetRenderer {
 
         val snapshot = DhikirWidgetDataStore.readCurrentSnapshot(context)
         if (snapshot == null) {
-            views.setTextViewText(R.id.tv_widget_title, "DHIKIR")
+            views.setTextViewText(R.id.tv_widget_title, context.getString(R.string.widget_dhikir_title))
             views.setTextViewText(
                 R.id.tv_empty_title,
                 context.getString(R.string.widget_open_app_to_update)

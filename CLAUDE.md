@@ -26,7 +26,7 @@ all their items are done and summed up below (sections 8-25).
 - `main` ends at #211 (this file). #210 is 2.3.6+4097. Check with
   `git log --oneline -12 origin/main`. Website `Arvi-Saleque/Effy-Tech`
   main ends at #97 (all Amal dashboard PRs merged).
-- Play production: **2.3.7+4098** (2026-11-30); 2.3.8+4099 is the keyboard/screen-time hotfix (section 114). Earlier: **2.3.6+4097** (released 2026-11-30, the Release
+- Play production: **2.3.7+4098** (2026-11-30); 2.3.8+4099 is the keyboard/screen-time hotfix (section 114, 20% staged rollout from 2026-12-01); 2.3.9+4100 = widgets without a location (section 115). Earlier: **2.3.6+4097** (released 2026-11-30, the Release
   dashboard shows it as most recent). The next upload needs 2.3.7+4098 or
   higher.
 - The user (2026-11-30): "don't fix anything more now, write it all down,
@@ -3739,6 +3739,80 @@ Release notes: `docs/notes/release-2.3.8.md`.
   and the time ends when the last one pauses, another app resumes, or the
   screen goes off. Daily limits (`StrictLockService`) use the same count.
   Tests in `ScreenTimeUsageTest`.
+
+### 115. 2.3.9+4100: widgets without a location (2026-12-01, branch fix/widget-no-location)
+Release notes: `docs/notes/release-2.3.9.md`.
+- The user found the prayer and routine widgets looked broken with no
+  location set: the app saved a fallback snapshot whose message went into
+  `nextPrayerText`, which `PrayerWidgetLargeRenderer` never shows (it said
+  "নামাজ খুলুন"), and the routine widget only showed its title.
+- The snapshot now has `needsLocation` (Dart model and Kotlin data class,
+  set by `PrayerWidgetSnapshotService` when there is no location). Then the
+  prayer widget (both sizes) shows "📍 লোকেশন দিন" with the hint
+  "নামাজের সময় দেখতে চাপুন" (wide size), the routine widget's header
+  shows "📍 লোকেশন দিন" (Android strings `widget_set_location`,
+  `widget_set_location_hint`), and a tap opens `homeWidget://prayer/location`:
+  the prayer page, whose location card then opens the location setup once
+  (`pendingLocationSetupProvider`; dropped when a location exists). The
+  routine widget keeps the flag from an older day's snapshot (none comes
+  until a location is set).
+- Setting a location already redraws the widgets
+  (`homeWidgetRefreshBindingsProvider` listens to `prayerTimeSettingsProvider`).
+- English `prayerTimesNotConfiguredTitle` now asks for the location too.
+- Customer Kafi (2.3.7): the full-screen clock lagged a minute after the
+  screen was off (Handler delays stop in deep sleep; `NowClockText` now
+  listens to TIME_TICK / SCREEN_ON / USER_PRESENT / clock changes), and a
+  Maghrib full screen said "Maghrib Prayer" with no countdown: that rule had
+  no `titleKey` (cause not found; maybe a pulled row before the startup
+  repair). `reminderTitleKeyOf` (reminder_message_text.dart) falls back to
+  the core key by rule id for the title, body and countdown.
+- Saved duas: "Other" group in Bangla (`DuaHierarchyAdapter.otherGroupTitle`).
+- The parity fixture must be regenerated (the snapshot JSON has a new key).
+- Not a bug (checked 2026-12-01): Facebook in our screen time was 42 min
+  under Digital Wellbeing because the user was chatting in Meta's support
+  channel, which Digital Wellbeing counts as Facebook and usage events do
+  not show us. Every other app matched within 3 minutes.
+- Screen-recording build (2026-12-01, same branch): `Claude outputs\aab-install.ps1 -Demo`
+  (full uninstall + install) sets `kDemoDataFlag` in
+  `lib/src/features/demo/demo_flag.dart` to true for that build only (a
+  `--dart-define` next to `--dart-define-from-file` never reached the app
+  from this PowerShell) and checks libapp.so for the demo code both ways.
+  `lib/src/features/demo/demo_recording_seed.dart` (`kDemoDataBuild`): once
+  after onboarding, for a guest only, fills 30 days of prayers, amal,
+  dhikr (per time), reading, muhasabah, three goals with tasks and a week of
+  focus sessions on the items onboarding made (their `createdAt` is moved
+  back, stats count an item only from that day). That build sends no Meta
+  or usage report. Never upload an AAB built with `-Demo`; build again
+  without it before a Play upload.
+- App guide tutorials (2026-12-02): every card opens the new full guide
+  video `17fNcKXDwL4` (YouTube, 37:37, recorded on 2.3.8 with the demo
+  build) at its chapter (`getTutorials` in `app_guide_repository.dart`;
+  times from the video's chapter list / captions). Locks, Durood reminders
+  and routine goals/time cards got video links too; new cards: getting
+  started (0:47) and settings (34:48). Video sources and scripts:
+  `D:\work\Products\Amal Tracker\videos\full-guide`.
+
+### 116. 2.3.10+4101: one language everywhere (2026-12-04, branch fix/widget-no-location)
+Release notes: `docs/notes/release-2.3.10.md`. Customer Kafi (2.3.9): the
+Dhuhr jamaat full screen said "Dhuhr Prayer" with no countdown, and "Bangla
+and English mixed in many places".
+- Core rows pulled from the account keep the server id: `reminderTitleKeyOf`
+  also maps by target (`prayer:dhuhr` -> `core_reminder_dhuhr`).
+- `reminderTitleText(l10n, key, storedTitle)` (reminder_message_text.dart)
+  is the one title rule: key text, else the app reminder whose English or
+  Bangla text (or old seed title "Evening Dhikr", "Night Amal Tracker") is
+  the stored title, else an amal/dhikr/reading preset name, else "Daily
+  Reflection", else the stored title. `getLocalizedReminderTitle`,
+  `resolveTitleFromKey` and `resolveTitleAndBody` use it; the core group
+  sheet and the reminder sheet header no longer show `rule.title` raw.
+- `appItemTitle`: the muhasabah item "Daily Reflection" in the app language.
+- Reading log sheet title, location snackbar "Settings", Dhikr widget empty
+  title (`widget_dhikir_title`), the battery settings toast (Dart sends
+  `hint`, l10n `batteryUnrestrictedHint`; native strings follow the phone's
+  language, not the app's), carried-over own block chip name.
+- Left: city/district names (`bangladesh_locations.dart`, GPS names) stay
+  English.
+- Test: `test/features/reminders/reminder_title_text_test.dart`.
 
 ## Open items (in priority order)
 

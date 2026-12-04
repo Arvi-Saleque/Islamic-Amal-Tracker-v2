@@ -321,6 +321,19 @@ class NativePrayerSnapshotBuilderTest {
     }
 
     @Test
+    fun `the no-location snapshot keeps asking for a location on later days`() {
+        // No location: the app saves needsLocation and no engine config.
+        val stored = JSONObject().put("snapshotDateIso", "2026-10-10").put("needsLocation", true)
+        val result = PrayerWidgetDataStore.resolveSnapshotJson(stored.toString(), null, null, noon(wednesday))
+        val json = (result as SnapshotResolution.Stored).json!!
+        assertTrue(PrayerWidgetDataStore.parseSnapshotOrNull(json)!!.needsLocation)
+        // Old snapshots have no such field; calculated ones never need a location.
+        assertFalse(PrayerWidgetDataStore.parseSnapshotOrNull(JSONObject().put("snapshotDateIso", "2026-10-10"))!!.needsLocation)
+        val day = NativePrayerSnapshotBuilder.build(config, wednesday, dhaka, noon(wednesday), null, null)
+        assertFalse(PrayerWidgetDataStore.parseSnapshotOrNull(day.snapshot)!!.needsLocation)
+    }
+
+    @Test
     fun `a corrupt pending list does not block the widget`() {
         val result = PrayerWidgetDataStore.resolveSnapshotJson(null, configJson.toString(), "[oops", noon(wednesday))
         assertTrue(result is SnapshotResolution.Generated)

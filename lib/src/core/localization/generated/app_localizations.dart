@@ -2097,7 +2097,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayerTimesNotConfiguredTitle.
   ///
   /// In en, this message translates to:
-  /// **'Prayer times are not set up yet.'**
+  /// **'Prayer times are not set up yet. Set your location.'**
   String get prayerTimesNotConfiguredTitle;
 
   /// No description provided for @prayerTimesNotConfiguredSubtitle.
@@ -23381,6 +23381,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get homeSignInAction;
+
+  /// No description provided for @batteryUnrestrictedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'So reminders ring on time, set this app\'s battery use to Unrestricted, or turn off battery optimization for it.'**
+  String get batteryUnrestrictedHint;
 }
 
 class _AppLocalizationsDelegate

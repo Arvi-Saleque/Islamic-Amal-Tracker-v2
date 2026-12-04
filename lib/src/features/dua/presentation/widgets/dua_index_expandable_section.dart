@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../utils/dua_icon_helper.dart';
 import '../../utils/dua_l10n_helper.dart';
+import '../../domain/adapters/dua_hierarchy_adapter.dart';
 import '../../domain/models/dua_book_hierarchy.dart';
 import '../../models/dua_search_models.dart';
 import 'dua_book_index_showcase.dart';
@@ -51,7 +53,10 @@ class DuaIndexExpandableSection extends StatelessWidget {
     final categoryTitle = DuaL10nHelper.localizeCategoryName(
       context,
       group.category,
-      fallback: group.title,
+      // Saved duas with no category are grouped as 'Other' (adapter).
+      fallback: group.title == DuaHierarchyAdapter.otherGroupTitle
+          ? AppLocalizations.of(context).other
+          : group.title,
     );
 
     final cardWidget = Card(

@@ -29,6 +29,8 @@ import '../features/prayer/data/prayer_time_cache.dart';
 import '../features/stats/data/stats_repository_provider.dart';
 import '../features/widgets/services/home_widget_update_service.dart';
 import '../features/tracker/presentation/dhikr/providers/pending_dhikr_input_provider.dart';
+import '../features/prayer/presentation/providers/pending_location_setup_provider.dart';
+import '../features/demo/demo_recording_seed.dart';
 import 'app_router.dart';
 import '../features/routine_times/presentation/routine_nudge_sync.dart';
 import '../features/goals/presentation/weekly_review_sync.dart';
@@ -142,6 +144,11 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
       }
     } else if (host == 'prayer' || uriStr.contains('prayer')) {
       targetRoute = '/prayer';
+      // "Set location" on a widget: the prayer page's location card opens
+      // the setup (the page drops the request when a location exists).
+      if (path == '/location') {
+        ref.read(pendingLocationSetupProvider.notifier).set(true);
+      }
     } else if (host == 'amal' || uriStr.contains('amal')) {
       targetRoute = '/amal';
     }
@@ -260,13 +267,19 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
       ref.watch(homeWidgetRefreshBindingsProvider);
       ref.watch(exactAlarmGrantRescheduleProvider);
       ref.watch(deviceTimeZoneRescheduleProvider);
-      // Meta install-ad measurement (Android; nothing personal is sent).
-      ref.watch(metaAppEventsStartupProvider);
-      // Daily usage counts, nothing personal (usage_report.dart).
-      ref.watch(usageReportStartupProvider);
+      // The screen-recording build (DEMO_DATA) sends neither: its demo
+      // history must not reach Meta or the usage dashboard.
+      if (!kDemoDataBuild) {
+        // Meta install-ad measurement (Android; nothing personal is sent).
+        ref.watch(metaAppEventsStartupProvider);
+        // Daily usage counts, nothing personal (usage_report.dart).
+        ref.watch(usageReportStartupProvider);
+      }
       // Default reminders must not create tracker data before onboarding ends.
       if (onboardingCompleted.asData?.value == true) {
         ref.watch(dhikrIntervalNativeSyncProvider);
+        // Screen-recording build only: a month of demo history, once.
+        if (kDemoDataBuild) ref.watch(demoRecordingSeedProvider);
         // Automatic routine reminders (off until the user turns them on).
         ref.watch(routineNudgeSyncProvider);
         // Weekly review notification (on by default, only for goal users).

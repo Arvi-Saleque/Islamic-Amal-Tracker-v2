@@ -755,7 +755,7 @@ class MainActivity : FlutterActivity() {
                     result.success(openNotificationChannelSettings(channelId))
                 }
                 "requestIgnoreBatteryOptimizations" -> {
-                    result.success(requestIgnoreBatteryOptimizations())
+                    result.success(requestIgnoreBatteryOptimizations(call.argument<String>("hint")))
                 }
                 "scheduleReliabilityTestAlarm" -> {
                     val title = call.argument<String>("title") ?: getString(R.string.alarm_reliability_test_title)
@@ -829,7 +829,7 @@ class MainActivity : FlutterActivity() {
                     result.success(isIgnoringBatteryOptimizations())
                 }
                 "openBatteryOptimizationSettings" -> {
-                    result.success(openBatteryOptimizationSettings())
+                    result.success(openBatteryOptimizationSettings(call.argument<String>("hint")))
                 }
                 "getDeviceManufacturer" -> {
                     result.success(Build.MANUFACTURER ?: "")
@@ -1181,17 +1181,20 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun openBatteryOptimizationSettings(): Boolean {
-        return requestIgnoreBatteryOptimizations()
+    private fun openBatteryOptimizationSettings(hint: String?): Boolean {
+        return requestIgnoreBatteryOptimizations(hint)
     }
 
-    private fun requestIgnoreBatteryOptimizations(): Boolean {
+    /** [hint] is the app-language note from Dart; none is shown without it. */
+    private fun requestIgnoreBatteryOptimizations(hint: String?): Boolean {
         return try {
-            android.widget.Toast.makeText(
-                this,
-                "To ensure alarms ring exactly on time, please allow unrestricted battery usage or disable battery optimization for this app.",
-                android.widget.Toast.LENGTH_LONG
-            ).show()
+            if (!hint.isNullOrBlank()) {
+                android.widget.Toast.makeText(
+                    this,
+                    hint,
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
 
             try {
                 startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))

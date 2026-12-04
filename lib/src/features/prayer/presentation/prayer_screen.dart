@@ -13,6 +13,7 @@ import '../data/prayer_settings_repository.dart';
 import '../data/prayer_time_models.dart';
 import '../data/prayer_time_service.dart';
 import 'helpers/location_setup_handler.dart';
+import 'providers/pending_location_setup_provider.dart';
 import 'providers/selected_prayer_date_controller.dart';
 import 'widgets/prayer_date_switcher.dart';
 import 'widgets/prayer_helpers.dart';
@@ -113,6 +114,14 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
     final tokens = context.tokens;
 
     final settingsAsync = ref.watch(prayerTimeSettingsProvider);
+    // A widget's "Set location" tap from before a location was set.
+    final pendingLocationSetup = ref.watch(pendingLocationSetupProvider);
+    if (pendingLocationSetup &&
+        settingsAsync.asData?.value.hasLocation == true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(pendingLocationSetupProvider.notifier).set(false);
+      });
+    }
     final timesAsync = ref.watch(prayerTimesProvider(selectedDate));
 
     return PremiumPageScaffold(
@@ -234,6 +243,16 @@ class _PrayerScreenSetupCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Came from a widget's "Set location": open the setup once.
+    if (ref.watch(pendingLocationSetupProvider)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted || !ref.read(pendingLocationSetupProvider)) {
+          return;
+        }
+        ref.read(pendingLocationSetupProvider.notifier).set(false);
+        handleLocationSetupFlow(context, ref);
+      });
+    }
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final tokens = context.tokens;

@@ -107,6 +107,7 @@ class PrayerWidgetSnapshotService {
             isDark: isDark,
             now: now,
             message: l10n.prayerTimesNotConfiguredTitle,
+            needsLocation: true,
           ),
         );
         return;
@@ -115,6 +116,7 @@ class PrayerWidgetSnapshotService {
       final todayTimesResult = await _ref.read(
         prayerTimesProvider(today).future,
       );
+      // Calculated on the device: null only without a location.
       if (todayTimesResult == null) {
         await _saveSnapshot(
           _fallbackSnapshot(
@@ -125,6 +127,7 @@ class PrayerWidgetSnapshotService {
             isDark: isDark,
             now: now,
             message: l10n.prayerTimesNotConfiguredTitle,
+            needsLocation: true,
           ),
         );
         return;
@@ -412,6 +415,7 @@ class PrayerWidgetSnapshotService {
     required bool isDark,
     required DateTime now,
     required String message,
+    bool needsLocation = false,
   }) {
     return PrayerWidgetSnapshot(
       localeCode: localeCode,
@@ -460,6 +464,7 @@ class PrayerWidgetSnapshotService {
       fardTakbirUlaShort: l10n.widgetFardTakbirUlaShort,
       fardMasbuqShort: l10n.widgetFardMasbuqShort,
       fardButtons: _fardButtons,
+      needsLocation: needsLocation,
     );
   }
 
