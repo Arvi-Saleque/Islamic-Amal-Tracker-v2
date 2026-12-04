@@ -23429,6 +23429,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stop the notification while this time runs'**
   String get routineStickyTimeOff;
+
+  /// No description provided for @presetThreeQuls.
+  ///
+  /// In en, this message translates to:
+  /// **'Three Quls (Ikhlas, Falaq, Nas)'**
+  String get presetThreeQuls;
+
+  /// No description provided for @presetThreeQulsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah Ikhlas, Falaq and Nas read together count once.\nThree times in the morning and evening (Abu Dawud 5082).'**
+  String get presetThreeQulsNote;
+
+  /// No description provided for @presetBismillahilladhi.
+  ///
+  /// In en, this message translates to:
+  /// **'Bismillahilladhi la yadurru · بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ'**
+  String get presetBismillahilladhi;
+
+  /// No description provided for @presetBismillahilladhiNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Bismillahilladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama'i wa huwas-sami'ul-'alim.\nIn the name of Allah, with whose name nothing on earth or in the heaven can harm, and He is the All-Hearing, the All-Knowing.\nThree times in the morning and evening (Tirmidhi 3388).'**
+  String get presetBismillahilladhiNote;
+
+  /// No description provided for @presetHasbiyallahu.
+  ///
+  /// In en, this message translates to:
+  /// **'Hasbiyallahu la ilaha illa huwa · حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ'**
+  String get presetHasbiyallahu;
+
+  /// No description provided for @presetHasbiyallahuNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Hasbiyallahu la ilaha illa huwa, 'alayhi tawakkaltu wa huwa rabbul-'arshil-'azim.\nAllah is sufficient for me; there is no god but Him; in Him I trust, and He is the Lord of the Mighty Throne.\nSeven times in the morning and evening (Abu Dawud 5081).'**
+  String get presetHasbiyallahuNote;
+
+  /// No description provided for @challengeNiyamahWeek1.
+  ///
+  /// In en, this message translates to:
+  /// **'Niyamah Amal Challenge · Week 1'**
+  String get challengeNiyamahWeek1;
+
+  /// No description provided for @challengeStartsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}. You can begin the amal now.'**
+  String challengeStartsOn(String date);
+
+  /// No description provided for @challengeEndedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The challenge is over. JazakAllahu khayran for taking part.'**
+  String get challengeEndedNote;
+
+  /// No description provided for @challengeJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get challengeJoin;
+
+  /// No description provided for @challengeSignInToJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to join'**
+  String get challengeSignInToJoin;
+
+  /// No description provided for @challengeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Five prayers, Istighfar and Durood 40 times after each prayer (200 a day), and the morning and evening amal, for 7 days.'**
+  String get challengeIntro;
+
+  /// No description provided for @challengeJoinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the challenge'**
+  String get challengeJoinTitle;
+
+  /// No description provided for @challengeJoinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These go to your Dhikr page in their routine times. One you already have only gets a higher count if it is lower; nothing is made twice.'**
+  String get challengeJoinBody;
+
+  /// No description provided for @challengeConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'By joining, the organizers can see your prayers, Istighfar, Durood and morning and evening amal for the 7 days of the challenge, to check them.'**
+  String get challengeConsent;
+
+  /// No description provided for @challengeItemPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Already there'**
+  String get challengeItemPresent;
+
+  /// No description provided for @challengeItemAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be added'**
+  String get challengeItemAdd;
+
+  /// No description provided for @challengePerTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} times after each'**
+  String challengePerTime(int count);
+
+  /// No description provided for @challengeJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'You joined the challenge'**
+  String get challengeJoined;
+
+  /// No description provided for @challengeDaysDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} days complete'**
+  String challengeDaysDone(int done, int total);
+
+  /// No description provided for @challengeFivePrayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Five prayers'**
+  String get challengeFivePrayers;
+
+  /// No description provided for @challengeTodayLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left today'**
+  String get challengeTodayLeft;
+
+  /// No description provided for @challengeTodayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is complete, alhamdulillah'**
+  String get challengeTodayDone;
+
+  /// No description provided for @challengeDayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'D{day}'**
+  String challengeDayShort(int day);
+
+  /// No description provided for @challengeJoinFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t join. Please try again.'**
+  String get challengeJoinFailed;
 }
 
 class _AppLocalizationsDelegate

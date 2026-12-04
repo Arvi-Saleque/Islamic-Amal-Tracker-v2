@@ -1,6 +1,23 @@
 part of 'tracker_repository.dart';
 
 extension TrackerRepositoryDhikrExtension on TrackerRepository {
+  /// Non-deleted dhikr logs from [from] to [to] (calendar days, both
+  /// included).
+  Stream<List<DhikrLog>> watchDhikrLogsBetween(DateTime from, DateTime to) {
+    final query = _database.select(_database.dhikrLogs)
+      ..where(
+        (log) =>
+            log.logDate.isBiggerOrEqualCalendarDayValue(
+              AppDateUtils.dateOnly(from),
+            ) &
+            log.logDate.isSmallerOrEqualCalendarDayValue(
+              AppDateUtils.dateOnly(to),
+            ) &
+            log.deletedAt.isNull(),
+      );
+    return query.watch();
+  }
+
   Stream<List<DhikrLog>> watchDhikrLogsForDate(DateTime date) {
     final logDate = AppDateUtils.dateOnly(date);
     final query = _database.select(_database.dhikrLogs)
@@ -290,8 +307,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           // count and target: more "Recited" than planned must not close a
           // routine time that still has room.
           final reminderCount = slotTarget > 0
-              ? DhikrLogCounts.of(existing).sessionCounts[
-                        dhikrReminderBucketKey] ??
+              ? DhikrLogCounts.of(
+                      existing,
+                    ).sessionCounts[dhikrReminderBucketKey] ??
                     0
               : 0;
           final reminderTarget = slotTarget > 0

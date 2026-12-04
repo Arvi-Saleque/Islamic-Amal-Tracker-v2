@@ -3910,6 +3910,37 @@ our three native activities.
   `git fetch; git checkout -b perf/startup origin/main` (the changes come
   along).
 
+### 118. Niyamah amal challenge, week 1 (2026-12-04, branch feat/amal-challenge, 2.3.11+4102)
+The owner's request: the Niyamah FB group's paper tracker moves into the
+app; prizes, the draw and everything else stay on Facebook.
+- Definition in one place, `features/challenge/domain/amal_challenge.dart`
+  (`niyamahWeek1`): 6-12 Dec 2026; the five fard prayers (prayed, kaza or
+  excused count; Jumu'ah or Dhuhr instead on Friday); Istighfar and Durood
+  40 after each prayer (200 a day, more is fine); after Fajr and after
+  Maghrib: three Quls 3, Allahumma ajirni 7, Bismillahilladhi 3,
+  Hasbiyallahu 7. A later week = a new `AmalChallenge` and a release.
+- Home card `AmalChallengeCard` (after the sign-in card), 4 days before the
+  start until a week after: signed out = "sign in to join"; signed in =
+  "join" (sheet: which dhikr are added / already there, consent line); joined
+  = account email (for screenshots), 7 day dots, "x of 7 days complete",
+  what is left today.
+- Join (`AmalChallengeService.join`): the dhikr go through
+  `RoutineAmalSetService.apply(pageItemsOnly: true)` (no copies; a dua book
+  item does not count, the challenge reads dhikr counts), then counts are
+  raised, never lowered (`raiseDhikrPerTimeMinimum`, and for a dhikr that
+  gets new times `challengeSlotTargets` + `setDhikrPerTime`: 100 a day with
+  no times becomes 40 per time, not 100). Synced setting
+  `challenge.niyamah_w1` = join day.
+- Progress (`challengeDaysProvider`): prayer logs and dhikr logs of the
+  week; a dhikr log counts by its item's canonical title key (snapshot title
+  for a deleted item).
+- New dhikr presets (l10n `presetThreeQuls`, `presetBismillahilladhi`,
+  `presetHasbiyallahu` + notes, DhikrL10nHelper keys); Masnun
+  `masnun_dua_03_morning_evening` maps to `bismillahilladhi`.
+- Not done: onboarding preset for new users, an organiser view on the
+  website (the data syncs, so it can be added later).
+- Test: `test/features/challenge/amal_challenge_test.dart`.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done
