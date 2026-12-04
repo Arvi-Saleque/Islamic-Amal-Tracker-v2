@@ -59,8 +59,7 @@ class DhikrIntervalActivity : Activity() {
                 window.addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
             }
         }
-        window.statusBarColor = Color.rgb(8, 35, 38)
-        window.navigationBarColor = Color.rgb(8, 35, 38)
+        SystemBars.apply(this)
     }
 
     private val isPreview: Boolean

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/database/database_provider.dart';
+import '../../../../core/platform/app_platform.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
@@ -24,6 +25,7 @@ import '../../../goals/presentation/widgets/day_tasks.dart';
 import '../../../routine_times/data/routine_times_repository.dart';
 import '../../../routine_times/domain/routine_time.dart';
 import '../../../routine_times/presentation/routine_nudge_sync.dart';
+import '../../../routine_times/presentation/routine_sticky_sync.dart';
 import '../../../routine_times/presentation/routine_time_editor.dart';
 import '../../../routine_times/routine_times_providers.dart';
 import '../../../tracker/data/tracker_repository.dart';
@@ -514,6 +516,9 @@ class _RoutineSlotSection extends ConsumerWidget {
     final nudges = ref.watch(routineNudgeSettingsProvider).value;
     final nudgesOn = nudges?.on ?? false;
     final nudgeOff = nudges?.off.contains(time.key.value) ?? false;
+    final stickyOn =
+        ref.watch(routineStickyOnProvider).value?.contains(time.key.value) ??
+        false;
     final range =
         '${plannerClock(span.start, locale)} – '
         '${plannerClock(span.end, locale)}${span.end > 1440 ? '+' : ''}';
@@ -644,6 +649,15 @@ class _RoutineSlotSection extends ConsumerWidget {
                 onTap: () => toggleRoutineNudgeFor(ref, time.key),
                 child: Text(
                   nudgeOff ? l10n.routineNudgeTimeOn : l10n.routineNudgeTimeOff,
+                ),
+              ),
+            // The notification that stays while this time runs (off by
+            // default; Android only).
+            if (hasAndroidNativeFeatures)
+              PopupMenuItem<void>(
+                onTap: () => toggleRoutineStickyFor(ref, time.key),
+                child: Text(
+                  stickyOn ? l10n.routineStickyTimeOff : l10n.routineStickyTimeOn,
                 ),
               ),
             if (time.isBuiltin && time.pinned)

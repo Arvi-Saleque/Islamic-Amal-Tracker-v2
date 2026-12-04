@@ -2,7 +2,6 @@ package com.amaltracker.app
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import java.lang.ref.WeakReference
@@ -19,8 +18,7 @@ class StrictLockActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         active = WeakReference(this)
-        window.statusBarColor = Color.rgb(8, 35, 38)
-        window.navigationBarColor = Color.rgb(8, 35, 38)
+        SystemBars.apply(this)
         render()
     }
 

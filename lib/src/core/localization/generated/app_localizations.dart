@@ -23387,6 +23387,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'So reminders ring on time, set this app\'s battery use to Unrestricted, or turn off battery optimization for it.'**
   String get batteryUnrestrictedHint;
+
+  /// No description provided for @routineStickyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} is running'**
+  String routineStickyTitle(String time);
+
+  /// No description provided for @routineStickyLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String routineStickyLeft(int count);
+
+  /// No description provided for @routineStickyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep going with this time'**
+  String get routineStickyEmpty;
+
+  /// No description provided for @routineStickyChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine running'**
+  String get routineStickyChannel;
+
+  /// No description provided for @routineStickyChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays while a routine time runs, for the times you turned it on for'**
+  String get routineStickyChannelDescription;
+
+  /// No description provided for @routineStickyTimeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a notification while this time runs'**
+  String get routineStickyTimeOn;
+
+  /// No description provided for @routineStickyTimeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the notification while this time runs'**
+  String get routineStickyTimeOff;
 }
 
 class _AppLocalizationsDelegate

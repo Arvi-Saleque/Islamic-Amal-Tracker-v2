@@ -13604,4 +13604,34 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get batteryUnrestrictedHint =>
       'রিমাইন্ডার যেন ঠিক সময়ে বাজে, এই অ্যাপের ব্যাটারি ব্যবহার Unrestricted (বাধাহীন) করে দিন, অথবা এর ব্যাটারি অপটিমাইজেশন বন্ধ করুন।';
+
+  @override
+  String routineStickyTitle(String time) {
+    return '$time চলছে';
+  }
+
+  @override
+  String routineStickyLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি কাজ বাকি';
+  }
+
+  @override
+  String get routineStickyEmpty => 'এই সময়ের কাজ চালিয়ে যান';
+
+  @override
+  String get routineStickyChannel => 'রুটিন চলছে';
+
+  @override
+  String get routineStickyChannelDescription =>
+      'যেসব রুটিন সময়ে চালু করেছেন, সেই সময় চলার পুরোটা জুড়ে থাকে';
+
+  @override
+  String get routineStickyTimeOn => 'এই সময় চলার পুরোটা নোটিফিকেশন রাখুন';
+
+  @override
+  String get routineStickyTimeOff => 'এই সময় চলার নোটিফিকেশন বন্ধ করুন';
 }

@@ -33,6 +33,7 @@ import '../features/prayer/presentation/providers/pending_location_setup_provide
 import '../features/demo/demo_recording_seed.dart';
 import 'app_router.dart';
 import '../features/routine_times/presentation/routine_nudge_sync.dart';
+import '../features/routine_times/presentation/routine_sticky_sync.dart';
 import '../features/goals/presentation/weekly_review_sync.dart';
 import '../features/mentor/presentation/mentor_providers.dart';
 import '../features/mentor/presentation/mentor_unlock.dart';
@@ -55,13 +56,23 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     with WidgetsBindingObserver {
   StreamSubscription<Uri?>? _widgetClickSubscription;
 
+  /// How far the start-up work has got (2026-12-04, Play vitals: slow starts
+  /// and "Input dispatching timed out" ANRs on 3-4 GB phones). Everything
+  /// used to start while the first screen was drawn, on the same thread.
+  /// 0: only what the first screen needs; 1: time-critical background work
+  /// ([_stageOneDelay] after the first app frame); 2: the rest.
+  int _startupStage = 0;
+  bool _startupStagesScheduled = false;
+  final List<Timer> _startupTimers = [];
+  static const _stageOneDelay = Duration(milliseconds: 1500);
+  static const _stageTwoDelay = Duration(seconds: 6);
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     // Time in the app (usage_time_tracker.dart).
     ref.read(usageTimeTrackerProvider)?.start();
-    Future.microtask(_syncHomeWidget);
     _checkInitialWidgetLaunch();
 
     _widgetClickSubscription = HomeWidget.widgetClicked.listen(
@@ -158,8 +169,34 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     }
   }
 
+  /// Starts the stage timers once, after the first frame of the real app
+  /// (not the start-up loading screen).
+  void _scheduleStartupStages() {
+    if (_startupStagesScheduled) return;
+    _startupStagesScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _startupTimers
+        ..add(
+          Timer(_stageOneDelay, () {
+            if (!mounted) return;
+            setState(() => _startupStage = 1);
+            unawaited(_syncHomeWidget());
+          }),
+        )
+        ..add(
+          Timer(_stageTwoDelay, () {
+            if (mounted) setState(() => _startupStage = 2);
+          }),
+        );
+    });
+  }
+
   @override
   void dispose() {
+    for (final timer in _startupTimers) {
+      timer.cancel();
+    }
     _widgetClickSubscription?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -251,39 +288,22 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
 
     // Background jobs stop while a sign-out runs (as when the guard screen
     // replaced the app): one writing account data mid-cleanup would stop it.
-    if (!signingOut) {
+    // They start in stages after the first app frame (_startupStage), so the
+    // first screen is drawn before them on slow phones.
+    if (!signingOut && _startupStage >= 1) {
       // Run reminder verification, channel migration, and rolling-window prayer
       // scheduling globally without waiting for the Reminders screen to open.
       ref.watch(reminderStartupProvider);
       ref.watch(prayerReminderWindowAutoRefreshProvider);
-      ref.watch(legacyPrayerTimeCacheCleanupProvider);
       ref.watch(prayerMissedDaysBackfillProvider);
-      // Dhikr in routine times count per time ("প্রতিবার", 2026-11-20).
-      ref.watch(dhikrPerTimeStartupProvider);
       ref.watch(localeReminderRescheduleProvider);
       ref.watch(strongAlarmReadinessProvider);
-      ref.watch(statsSnapshotBackfillProvider);
-      ref.watch(partnerStatsSnapshotSyncBindingsProvider);
       ref.watch(homeWidgetRefreshBindingsProvider);
       ref.watch(exactAlarmGrantRescheduleProvider);
       ref.watch(deviceTimeZoneRescheduleProvider);
-      // The screen-recording build (DEMO_DATA) sends neither: its demo
-      // history must not reach Meta or the usage dashboard.
-      if (!kDemoDataBuild) {
-        // Meta install-ad measurement (Android; nothing personal is sent).
-        ref.watch(metaAppEventsStartupProvider);
-        // Daily usage counts, nothing personal (usage_report.dart).
-        ref.watch(usageReportStartupProvider);
-      }
       // Default reminders must not create tracker data before onboarding ends.
       if (onboardingCompleted.asData?.value == true) {
         ref.watch(dhikrIntervalNativeSyncProvider);
-        // Screen-recording build only: a month of demo history, once.
-        if (kDemoDataBuild) ref.watch(demoRecordingSeedProvider);
-        // Automatic routine reminders (off until the user turns them on).
-        ref.watch(routineNudgeSyncProvider);
-        // Weekly review notification (on by default, only for goal users).
-        ref.watch(weeklyReviewSyncProvider);
         // Salah lock plan for the phone (off until the user turns it on).
         ref.watch(salahLockSyncProvider);
         // Focus lock plan (off until the user turns it on).
@@ -292,6 +312,32 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
         ref.watch(sleepLockSyncProvider);
         // Daily limits (off until the user turns them on).
         ref.watch(dailyLimitSyncProvider);
+        // Notifications that stay while chosen routine times run (off until
+        // the user turns one on).
+        ref.watch(routineStickySyncProvider);
+      }
+    }
+    if (!signingOut && _startupStage >= 2) {
+      ref.watch(legacyPrayerTimeCacheCleanupProvider);
+      // Dhikr in routine times count per time ("প্রতিবার", 2026-11-20).
+      ref.watch(dhikrPerTimeStartupProvider);
+      ref.watch(statsSnapshotBackfillProvider);
+      ref.watch(partnerStatsSnapshotSyncBindingsProvider);
+      // The screen-recording build (DEMO_DATA) sends neither: its demo
+      // history must not reach Meta or the usage dashboard.
+      if (!kDemoDataBuild) {
+        // Meta install-ad measurement (Android; nothing personal is sent).
+        ref.watch(metaAppEventsStartupProvider);
+        // Daily usage counts, nothing personal (usage_report.dart).
+        ref.watch(usageReportStartupProvider);
+      }
+      if (onboardingCompleted.asData?.value == true) {
+        // Screen-recording build only: a month of demo history, once.
+        if (kDemoDataBuild) ref.watch(demoRecordingSeedProvider);
+        // Automatic routine reminders (off until the user turns them on).
+        ref.watch(routineNudgeSyncProvider);
+        // Weekly review notification (on by default, only for goal users).
+        ref.watch(weeklyReviewSyncProvider);
         // Mentor (held back, see FeatureFlags.mentor): summary upload and
         // the student's mentors' code seeds for hard mode.
         if (FeatureFlags.mentor) {
@@ -303,6 +349,7 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
 
     return onboardingCompleted.when(
       data: (completed) {
+        _scheduleStartupStages();
         final router = ref.watch(
           appRouterProvider(
             AppRouterParams(
