@@ -4,6 +4,7 @@ import 'package:islamic_amal_tracker_v2/src/core/utils/app_time_formatter.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../../data/reminder_message_text.dart';
 import '../../data/reminder_presets.dart';
 import '../../data/reminder_repository.dart';
 import '../../data/today_reminder_occurrences.dart';
@@ -355,32 +356,11 @@ String getLocalizedReminderTitle(
   String? titleKey,
   String fallbackTitle,
 ) {
-  final l10n = AppLocalizations.of(context);
-  if (titleKey == null) return fallbackTitle;
-  return switch (titleKey) {
-    'core_reminder_fajr' || 'corePrayerFajr' => l10n.core_reminder_fajr,
-    'core_reminder_dhuhr' || 'corePrayerDhuhr' => l10n.core_reminder_dhuhr,
-    'core_reminder_asr' || 'corePrayerAsr' => l10n.core_reminder_asr,
-    'core_reminder_maghrib' ||
-    'corePrayerMaghrib' => l10n.core_reminder_maghrib,
-    'core_reminder_isha' || 'corePrayerIsha' => l10n.core_reminder_isha,
-    'core_reminder_morning_azkar' ||
-    'coreAzkarMorning' => l10n.core_reminder_morning_azkar,
-    'core_reminder_evening_azkar' ||
-    'coreAzkarEvening' => l10n.core_reminder_evening_azkar,
-    'core_reminder_night_amal' ||
-    'coreNightAmal' => l10n.core_reminder_night_amal,
-    'tahajjudWakeupPreset' => l10n.tahajjudWakeupPreset,
-    'suhurReminderPreset' => l10n.suhurReminderPreset,
-    'surahKahfFridayPreset' => l10n.surahKahfFridayPreset,
-    'jumuahPrepPreset' => l10n.jumuahPrepPreset,
-    'sleepReminderFajrPreset' => l10n.sleepReminderFajrPreset,
-    'streakProtectionPreset' => l10n.streakProtectionPreset,
-    'presetSurahYasin' => l10n.presetSurahYasin,
-    'presetSurahWaqiah' => l10n.presetSurahWaqiah,
-    'presetReadSurahMulk' => l10n.presetReadSurahMulk,
-    _ => fallbackTitle,
-  };
+  return reminderTitleText(
+    AppLocalizations.of(context),
+    titleKey,
+    fallbackTitle,
+  );
 }
 
 String? getLocalizedReminderNote(

@@ -1377,14 +1377,26 @@ class ReminderNotificationService with WidgetsBindingObserver {
     try {
       await _nativeAlarmChannel.invokeMethod<bool>(
         'openBatteryOptimizationSettings',
+        await _batteryHintArgs(),
       );
     } catch (_) {}
+  }
+
+  /// The short note shown while the battery settings open, in the app's
+  /// language (native code would use the phone's).
+  Future<Map<String, String>> _batteryHintArgs() async {
+    try {
+      return {'hint': (await loadL10n()).batteryUnrestrictedHint};
+    } catch (_) {
+      return const {};
+    }
   }
 
   Future<void> requestIgnoreBatteryOptimizations() async {
     try {
       await _nativeAlarmChannel.invokeMethod<bool>(
         'requestIgnoreBatteryOptimizations',
+        await _batteryHintArgs(),
       );
     } catch (_) {
       await openBatteryOptimizationSettings();
@@ -3367,10 +3379,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
     try {
       final l10n = await loadL10n();
 
-      String title = rule.title;
-      if (rule.titleKey != null && rule.titleKey!.isNotEmpty) {
-        title = resolveTitleFromKey(l10n, rule.titleKey!, rule.title);
-      }
+      // A core reminder whose row lost its key still gets its own text, and
+      // a stored English/Bangla app or preset name follows the app language.
+      final titleKey = reminderTitleKeyOf(rule);
+      final title = reminderTitleText(l10n, titleKey, rule.title);
 
       String body = rule.note?.trim() ?? '';
       if (body.isEmpty &&
@@ -3390,7 +3402,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         body =
             coreReminderBody(
               l10n,
-              rule.titleKey,
+              titleKey,
               notifyAt: notifyAt,
               windowEnd: windowEnd,
               gender: rule.isCore ? await _readPrayerGender() : null,
@@ -3431,30 +3443,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     String key,
     String fallback,
   ) {
-    return switch (key) {
-      'core_reminder_fajr' || 'corePrayerFajr' => l10n.core_reminder_fajr,
-      'core_reminder_dhuhr' || 'corePrayerDhuhr' => l10n.core_reminder_dhuhr,
-      'core_reminder_asr' || 'corePrayerAsr' => l10n.core_reminder_asr,
-      'core_reminder_maghrib' ||
-      'corePrayerMaghrib' => l10n.core_reminder_maghrib,
-      'core_reminder_isha' || 'corePrayerIsha' => l10n.core_reminder_isha,
-      'core_reminder_morning_azkar' ||
-      'coreAzkarMorning' => l10n.core_reminder_morning_azkar,
-      'core_reminder_evening_azkar' ||
-      'coreAzkarEvening' => l10n.core_reminder_evening_azkar,
-      'core_reminder_night_amal' ||
-      'coreNightAmal' => l10n.core_reminder_night_amal,
-      'tahajjudWakeupPreset' => l10n.tahajjudWakeupPreset,
-      'suhurReminderPreset' => l10n.suhurReminderPreset,
-      'surahKahfFridayPreset' => l10n.surahKahfFridayPreset,
-      'jumuahPrepPreset' => l10n.jumuahPrepPreset,
-      'sleepReminderFajrPreset' => l10n.sleepReminderFajrPreset,
-      'streakProtectionPreset' => l10n.streakProtectionPreset,
-      'presetSurahYasin' => l10n.presetSurahYasin,
-      'presetSurahWaqiah' => l10n.presetSurahWaqiah,
-      'presetReadSurahMulk' => l10n.presetReadSurahMulk,
-      _ => fallback,
-    };
+    return reminderTitleText(l10n, key, fallback);
   }
 
   String resolveNoteFromKey(

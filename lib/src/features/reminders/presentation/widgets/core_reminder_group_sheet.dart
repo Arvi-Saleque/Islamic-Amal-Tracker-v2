@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../reminder_sheet.dart';
+import 'reminder_schedule_helpers.dart';
 
 class CoreReminderGroupSheet extends ConsumerWidget {
   final String groupName;
@@ -156,7 +157,11 @@ class CoreReminderGroupSheet extends ConsumerWidget {
                           const SizedBox(width: 16),
                           Expanded(
                             child: Text(
-                              rule.title,
+                              getLocalizedReminderTitle(
+                                context,
+                                rule.titleKey,
+                                rule.title,
+                              ),
                               style: TextStyle(
                                 color: tokens.textPrimary,
                                 fontSize: 16,

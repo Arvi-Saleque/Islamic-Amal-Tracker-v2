@@ -1,3 +1,5 @@
+import 'dart:ui' show Locale;
+
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../../core/database/app_database.dart';
@@ -7,6 +9,9 @@ import '../../prayer/data/prayer_time_anchor.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import '../../prayer/data/prayer_time_zone.dart';
 import '../../prayer/domain/prayer_gender.dart';
+import '../../tracker/presentation/daily_amal/utils/daily_amal_l10n_helper.dart';
+import '../../tracker/presentation/dhikr/utils/dhikr_l10n_helper.dart';
+import '../../tracker/presentation/reading/utils/reading_l10n_helper.dart';
 
 /// Core prayer reminders whose text shows how long the prayer window has
 /// left (user's choice: not Isha).
@@ -19,7 +24,148 @@ const Map<String, String> _countdownPrayerByTitleKey = {
 
 /// The prayer whose window [rule] counts down to, or `null`.
 String? countdownPrayerFor(ReminderRule rule) =>
-    _countdownPrayerByTitleKey[rule.titleKey];
+    _countdownPrayerByTitleKey[reminderTitleKeyOf(rule)];
+
+/// The eight core reminders by id, for a row that lost its `titleKey`
+/// (2.3.7 customer: the Maghrib full screen said "Maghrib Prayer" in a
+/// Bangla app and had no countdown). Startup repair puts the key back, but
+/// reminders rebuilt before that (after a sync pull) used the bare row.
+const Map<String, String> _coreTitleKeyById = {
+  'core_prayer_fajr': 'core_reminder_fajr',
+  'core_prayer_dhuhr': 'core_reminder_dhuhr',
+  'core_prayer_asr': 'core_reminder_asr',
+  'core_prayer_maghrib': 'core_reminder_maghrib',
+  'core_prayer_isha': 'core_reminder_isha',
+  'core_azkar_morning': 'core_reminder_morning_azkar',
+  'core_azkar_evening': 'core_reminder_evening_azkar',
+  'core_night_amal': 'core_reminder_night_amal',
+};
+
+/// The eight core reminders by what they remind of. A core row pulled from
+/// the account on a new phone keeps the server's id (not `core_prayer_*`),
+/// so the id map above misses it (2.3.9 customer: the Dhuhr jamaat full
+/// screen said "Dhuhr Prayer" in a Bangla app, with no countdown).
+const Map<String, String> _coreTitleKeyByTarget = {
+  'prayer:fajr': 'core_reminder_fajr',
+  'prayer:dhuhr': 'core_reminder_dhuhr',
+  'prayer:asr': 'core_reminder_asr',
+  'prayer:maghrib': 'core_reminder_maghrib',
+  'prayer:isha': 'core_reminder_isha',
+  'custom:morning_azkar': 'core_reminder_morning_azkar',
+  'custom:evening_azkar': 'core_reminder_evening_azkar',
+  'custom:night_amal': 'core_reminder_night_amal',
+};
+
+/// [rule]'s title key, or a core reminder's own key when the row has none.
+String? reminderTitleKeyOf(ReminderRule rule) {
+  final key = rule.titleKey;
+  if (key != null && key.isNotEmpty) return key;
+  if (!rule.isCore) return null;
+  return _coreTitleKeyById[rule.id] ??
+      _coreTitleKeyByTarget['${rule.targetType}:${rule.targetId}'];
+}
+
+/// Title keys of the app's own reminders (core and presets).
+const List<String> _reminderTitleKeys = [
+  'core_reminder_fajr',
+  'core_reminder_dhuhr',
+  'core_reminder_asr',
+  'core_reminder_maghrib',
+  'core_reminder_isha',
+  'core_reminder_morning_azkar',
+  'core_reminder_evening_azkar',
+  'core_reminder_night_amal',
+  'tahajjudWakeupPreset',
+  'suhurReminderPreset',
+  'surahKahfFridayPreset',
+  'jumuahPrepPreset',
+  'sleepReminderFajrPreset',
+  'streakProtectionPreset',
+  'presetSurahYasin',
+  'presetSurahWaqiah',
+  'presetReadSurahMulk',
+];
+
+/// The text of an app reminder's [key] in [l10n], or `null` for another key.
+String? reminderTitleForKey(AppLocalizations l10n, String key) {
+  return switch (key) {
+    'core_reminder_fajr' || 'corePrayerFajr' => l10n.core_reminder_fajr,
+    'core_reminder_dhuhr' || 'corePrayerDhuhr' => l10n.core_reminder_dhuhr,
+    'core_reminder_asr' || 'corePrayerAsr' => l10n.core_reminder_asr,
+    'core_reminder_maghrib' ||
+    'corePrayerMaghrib' => l10n.core_reminder_maghrib,
+    'core_reminder_isha' || 'corePrayerIsha' => l10n.core_reminder_isha,
+    'core_reminder_morning_azkar' ||
+    'coreAzkarMorning' => l10n.core_reminder_morning_azkar,
+    'core_reminder_evening_azkar' ||
+    'coreAzkarEvening' => l10n.core_reminder_evening_azkar,
+    'core_reminder_night_amal' ||
+    'coreNightAmal' => l10n.core_reminder_night_amal,
+    'tahajjudWakeupPreset' => l10n.tahajjudWakeupPreset,
+    'suhurReminderPreset' => l10n.suhurReminderPreset,
+    'surahKahfFridayPreset' => l10n.surahKahfFridayPreset,
+    'jumuahPrepPreset' => l10n.jumuahPrepPreset,
+    'sleepReminderFajrPreset' => l10n.sleepReminderFajrPreset,
+    'streakProtectionPreset' => l10n.streakProtectionPreset,
+    'presetSurahYasin' => l10n.presetSurahYasin,
+    'presetSurahWaqiah' => l10n.presetSurahWaqiah,
+    'presetReadSurahMulk' => l10n.presetReadSurahMulk,
+    _ => null,
+  };
+}
+
+Map<String, String>? _reminderKeyByTitleCache;
+
+/// The app reminder key whose English or Bangla text is [title] (a row
+/// that lost its key keeps the text it was made with; the old seed's
+/// English titles too), or `null`.
+String? reminderTitleKeyForText(String title) {
+  final cache = _reminderKeyByTitleCache ??= () {
+    final map = <String, String>{
+      'evening dhikr': 'core_reminder_evening_azkar',
+      'night amal tracker': 'core_reminder_night_amal',
+    };
+    for (final code in const ['en', 'bn']) {
+      final l10n = lookupAppLocalizations(Locale(code));
+      for (final key in _reminderTitleKeys) {
+        final text = reminderTitleForKey(l10n, key);
+        if (text != null) map[text.trim().toLowerCase()] = key;
+      }
+    }
+    return map;
+  }();
+  return cache[title.trim().toLowerCase()];
+}
+
+/// The title to show for a reminder in the app's language: the text of its
+/// key, else of the app reminder or amal/dhikr/reading preset its stored
+/// title names (in either language), else the stored title, which the user
+/// typed (2.3.9 customer: "mixed Bangla and English in many places").
+String reminderTitleText(
+  AppLocalizations l10n,
+  String? titleKey,
+  String storedTitle,
+) {
+  final key = (titleKey != null && titleKey.isNotEmpty)
+      ? titleKey
+      : reminderTitleKeyForText(storedTitle);
+  if (key != null) {
+    final text = reminderTitleForKey(l10n, key);
+    if (text != null) return text;
+  }
+  for (final localize in <String Function(AppLocalizations, String)>[
+    DailyAmalL10nHelper.localizeItemTitleWithL10n,
+    DhikrL10nHelper.localizeItemTitleWithL10n,
+    ReadingL10nHelper.localizeItemTitleWithL10n,
+  ]) {
+    final text = localize(l10n, storedTitle);
+    if (text != storedTitle) return text;
+  }
+  if (storedTitle.trim().toLowerCase() == 'daily reflection') {
+    return l10n.muhasabahDailyReflectionTab;
+  }
+  return storedTitle;
+}
 
 /// End of [prayerName]'s window on [date]: Fajr -> sunrise, Dhuhr -> Asr,
 /// Asr -> Maghrib, Maghrib -> Isha.

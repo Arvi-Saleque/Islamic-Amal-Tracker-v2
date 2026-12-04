@@ -475,7 +475,7 @@
   "jumuahWithCongregation": "Jumuah with congregation",
   "dhuhrPrayedInstead": "Dhuhr prayed instead",
   "prayerTimes": "Prayer times",
-  "prayerTimesNotConfiguredTitle": "Prayer times are not set up yet.",
+  "prayerTimesNotConfiguredTitle": "Prayer times are not set up yet. Set your location.",
   "prayerTimesNotConfiguredSubtitle": "Turn on location or set your location manually to see accurate prayer times.",
   "prayerTimesSetLocationButton": "Set location",
   "prayerTimesUnavailable": "Prayer times need a location",
@@ -6280,5 +6280,6 @@
   "reflectionUpdateMuhasabah": "Update muhasabah",
   "homeSignInTitle": "Back up your record",
   "homeSignInDesc": "Sign in and your amal record stays safe when you change phones or reinstall",
-  "homeSignInAction": "Sign in"
+  "homeSignInAction": "Sign in",
+  "batteryUnrestrictedHint": "So reminders ring on time, set this app's battery use to Unrestricted, or turn off battery optimization for it."
 }

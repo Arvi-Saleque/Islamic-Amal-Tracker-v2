@@ -15,6 +15,7 @@ import 'reading_log_actions.dart';
 import 'reading_note_field.dart';
 import 'reading_progress_fields.dart';
 import '../../../../../../shared/widgets/layout/app_bottom_sheet.dart';
+import '../../utils/reading_l10n_helper.dart';
 
 class LogReadingSheet extends ConsumerStatefulWidget {
   const LogReadingSheet({
@@ -126,7 +127,9 @@ class _LogReadingSheetState extends ConsumerState<LogReadingSheet> {
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: AppSpacing.xs),
-              Text(widget.item.title),
+              Text(
+                ReadingL10nHelper.localizeItemTitle(context, widget.item.title),
+              ),
               const SizedBox(height: AppSpacing.lg),
               ReadingProgressFields(
                 completedController: _completedController,

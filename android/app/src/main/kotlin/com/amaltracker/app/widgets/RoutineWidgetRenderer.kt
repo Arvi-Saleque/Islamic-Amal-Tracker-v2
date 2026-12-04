@@ -59,8 +59,10 @@ object RoutineWidgetRenderer {
         val locale = raw.optString("localeCode")
         val strings = localizedContext(context, locale)
         val nowMs = System.currentTimeMillis()
-        val prayer = PrayerWidgetDataStore.resolveSnapshot(context)
-            ?.takeIf { it.snapshotDateIso == LocalDate.now().toString() }
+        val storedPrayer = PrayerWidgetDataStore.resolveSnapshot(context)
+        // Kept from any day: without a location no newer snapshot comes.
+        val needsLocation = storedPrayer?.needsLocation == true
+        val prayer = storedPrayer?.takeIf { it.snapshotDateIso == LocalDate.now().toString() }
         // Prayer marks made on a widget show at once, before the app syncs.
         val snapshot = RoutineWidgetRows.withPrayerMarks(
             raw,
@@ -86,7 +88,19 @@ object RoutineWidgetRenderer {
         views.setTextColor(R.id.tv_routine_now, primary)
         views.setTextColor(R.id.chrono_routine_next, accent)
         val active = prayer?.let { RoutineWidgetRows.activePrayer(it.prayers, nowMs) }
-        if (prayer != null && active != null) {
+        if (needsLocation) {
+            // No location: no prayer times; ask for one (tap opens the setup).
+            views.setTextViewText(R.id.tv_routine_now, "\uD83D\uDCCD " + strings.getString(R.string.widget_set_location))
+            views.setTextColor(R.id.tv_routine_now, accent)
+            views.setViewVisibility(R.id.pb_routine_window, View.GONE)
+            views.setViewVisibility(R.id.routine_prayer_actions, View.GONE)
+            views.setChronometer(R.id.chrono_routine_next, SystemClock.elapsedRealtime(), null, false)
+            views.setViewVisibility(R.id.chrono_routine_next, View.GONE)
+            views.setOnClickPendingIntent(
+                R.id.routine_widget_header,
+                PrayerWidgetLargeRenderer.openLocationIntent(context, 7960 + widgetId)
+            )
+        } else if (prayer != null && active != null) {
             views.setTextViewText(R.id.tv_routine_now, active.prayerLabel)
             if (active.prayerKey.startsWith("forbidden", ignoreCase = true)) {
                 views.setTextColor(R.id.tv_routine_now, Color.rgb(210, 75, 58))

@@ -55,7 +55,12 @@ class PrayerWidgetSnapshot {
     this.fardMasbuqShort = 'M',
     this.fardButtons = defaultFardButtons,
     this.missedTracking,
+    this.needsLocation = false,
   });
+
+  /// No location set: the app has no prayer times, so the widgets ask for a
+  /// location (a tap opens the location setup) instead of prayer windows.
+  final bool needsLocation;
 
   /// Jamaat, Awwal, Late.
   static const defaultFardButtons = ['fard_jamaah', 'fard_awal', 'fard_late'];
@@ -168,6 +173,7 @@ class PrayerWidgetSnapshot {
       'fardMasbuqShort': fardMasbuqShort,
       'fardButtons': fardButtons,
       'missedTracking': ?missedTracking,
+      'needsLocation': needsLocation,
     };
   }
 
@@ -249,6 +255,7 @@ class PrayerWidgetSnapshot {
       missedTracking: json['missedTracking'] is Map
           ? Map<String, Object?>.from(json['missedTracking'] as Map)
           : null,
+      needsLocation: json['needsLocation'] as bool? ?? false,
     );
   }
 }

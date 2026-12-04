@@ -24,10 +24,13 @@
     <string name="prayer_widget_excused">ছাড়</string>
     <string name="routine_widget_undo">ফিরিয়ে নিন</string>
     <string name="widget_prayer_title">নামাজ উইজেট</string>
+    <string name="widget_dhikir_title">জিকির</string>
     <string name="widget_amal_title">আমল</string>
     <string name="widget_amal_done">সম্পন্ন</string>
     <string name="widget_amal_all_completed">সব সম্পন্ন ✓</string>
     <string name="widget_open_app_to_update">আপডেট করতে অ্যাপ খুলুন</string>
+    <string name="widget_set_location">লোকেশন দিন</string>
+    <string name="widget_set_location_hint">নামাজের সময় দেখতে চাপুন</string>
     <string name="widget_open_iam">IAM খুলুন</string>
     <string name="widget_undo">পূর্বাবস্থায় ফেরান</string>
     <string name="strong_alarm_service_channel_name">স্ট্রং অ্যালার্ম সার্ভিস</string>

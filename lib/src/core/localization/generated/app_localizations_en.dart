@@ -1178,7 +1178,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerTimesNotConfiguredTitle =>
-      'Prayer times are not set up yet.';
+      'Prayer times are not set up yet. Set your location.';
 
   @override
   String get prayerTimesNotConfiguredSubtitle =>
@@ -13618,4 +13618,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSignInAction => 'Sign in';
+
+  @override
+  String get batteryUnrestrictedHint =>
+      'So reminders ring on time, set this app\'s battery use to Unrestricted, or turn off battery optimization for it.';
 }

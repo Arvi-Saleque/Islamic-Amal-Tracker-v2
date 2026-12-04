@@ -1592,7 +1592,8 @@
         "fard_jamaah",
         "fard_awal",
         "fard_late"
-      ]
+      ],
+      "needsLocation": false
     }
   }
 }

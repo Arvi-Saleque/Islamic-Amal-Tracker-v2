@@ -60,7 +60,7 @@ Future<void> handleLocationSetupFlow(
           SnackBar(
             content: Text(l10n.locationServicesDisabled),
             action: SnackBarAction(
-              label: 'Settings',
+              label: l10n.settings,
               onPressed: () => Geolocator.openLocationSettings(),
             ),
           ),

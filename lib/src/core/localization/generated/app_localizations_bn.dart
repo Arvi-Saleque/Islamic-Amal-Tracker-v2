@@ -13600,4 +13600,8 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeSignInAction => 'সাইন ইন';
+
+  @override
+  String get batteryUnrestrictedHint =>
+      'রিমাইন্ডার যেন ঠিক সময়ে বাজে, এই অ্যাপের ব্যাটারি ব্যবহার Unrestricted (বাধাহীন) করে দিন, অথবা এর ব্যাটারি অপটিমাইজেশন বন্ধ করুন।';
 }

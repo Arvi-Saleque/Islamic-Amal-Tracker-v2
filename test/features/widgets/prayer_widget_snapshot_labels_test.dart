@@ -36,4 +36,13 @@ void main() {
     expect(json['fardAwalShort'], 'A');
     expect(json.containsKey('missedTracking'), isFalse);
   });
+
+  test('no location: the widgets are told to ask for one (2.3.9)', () {
+    final json = PrayerWidgetSnapshot.fromJson(const {
+      'needsLocation': true,
+    }).toJson();
+    expect(json['needsLocation'], isTrue);
+    // Older snapshots and normal ones never ask.
+    expect(PrayerWidgetSnapshot.fromJson(const {}).needsLocation, isFalse);
+  });
 }

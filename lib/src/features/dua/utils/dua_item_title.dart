@@ -70,6 +70,13 @@ String appItemTitle(AppLocalizations l10n, TrackerItem item) {
       section == TrackerSection.habit.value) {
     return DailyAmalL10nHelper.localizeItemTitleWithL10n(l10n, item.title);
   }
+  if (section == TrackerSection.gunah.value) {
+    // The muhasabah item the app makes is stored as "Daily Reflection".
+    final title = item.title.trim().toLowerCase();
+    if (title == 'daily reflection' || title == 'দৈনন্দিন মুহাসাবাহ') {
+      return l10n.muhasabahDailyReflectionTab;
+    }
+  }
   return item.title;
 }
 

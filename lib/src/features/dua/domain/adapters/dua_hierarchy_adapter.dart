@@ -7,6 +7,10 @@ import '../models/dua_book_hierarchy.dart';
 class DuaHierarchyAdapter {
   DuaHierarchyAdapter._();
 
+  /// Group title of entries with no category; the screen shows it in the
+  /// app language.
+  static const otherGroupTitle = 'Other';
+
   static List<DuaBook> buildBookshelf({
     required List<DuaEntry> allEntries,
     required List<DuaCategory> allCategories,
@@ -46,7 +50,7 @@ class DuaHierarchyAdapter {
           bookId == '__collection_saved__') {
         final grouped = <String, List<DuaEntry>>{};
         for (final entry in entries) {
-          String catName = 'Other';
+          String catName = otherGroupTitle;
           final metadata = DuaL10nHelper.metadataOf(entry);
 
           if (metadata['category_bn'] != null &&
