@@ -6281,5 +6281,14 @@
   "homeSignInTitle": "Back up your record",
   "homeSignInDesc": "Sign in and your amal record stays safe when you change phones or reinstall",
   "homeSignInAction": "Sign in",
-  "batteryUnrestrictedHint": "So reminders ring on time, set this app's battery use to Unrestricted, or turn off battery optimization for it."
+  "batteryUnrestrictedHint": "So reminders ring on time, set this app's battery use to Unrestricted, or turn off battery optimization for it.",
+  "routineStickyTitle": "{time} is running",
+  "@routineStickyTitle": {"placeholders": {"time": {"type": "String"}}},
+  "routineStickyLeft": "{count} left",
+  "@routineStickyLeft": {"placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "routineStickyEmpty": "Keep going with this time",
+  "routineStickyChannel": "Routine running",
+  "routineStickyChannelDescription": "Stays while a routine time runs, for the times you turned it on for",
+  "routineStickyTimeOn": "Keep a notification while this time runs",
+  "routineStickyTimeOff": "Stop the notification while this time runs"
 }

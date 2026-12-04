@@ -305,6 +305,16 @@ class MainActivity : FlutterActivity() {
                         )
                     )
                 }
+                "setRoutineSticky" -> {
+                    result.success(
+                        RoutineStickyScheduler.update(
+                            this,
+                            call.argument<String>("windows"),
+                            call.argument<String>("channelName"),
+                            call.argument<String>("channelDescription")
+                        )
+                    )
+                }
                 "getDhikrIntervalStatus" -> {
                     result.success(
                         mapOf(

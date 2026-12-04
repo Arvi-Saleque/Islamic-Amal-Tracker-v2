@@ -293,6 +293,8 @@ object NativeAlarmScheduler {
         success = DhikrIntervalScheduler.clearForSignOut(context) && success
         // Salah lock plan, unlocks and state (phase 5a).
         StrictLockScheduler.clear(context)
+        // Running notifications of routine times (their titles are account data).
+        RoutineStickyScheduler.clear(context)
 
         val wakeRules = prefs.getStringSet(ACTIVE_STANDARD_WAKE_RULE_IDS, emptySet()) ?: emptySet()
         for (ruleId in wakeRules.toList()) {

@@ -5397,5 +5397,14 @@
   "homeSignInTitle": "আপনার হিসাব ব্যাকআপ রাখুন",
   "homeSignInDesc": "সাইন ইন করলে ফোন বদলালে বা অ্যাপ আবার ইনস্টল করলেও আমলের হিসাব হারাবে না",
   "homeSignInAction": "সাইন ইন",
-  "batteryUnrestrictedHint": "রিমাইন্ডার যেন ঠিক সময়ে বাজে, এই অ্যাপের ব্যাটারি ব্যবহার Unrestricted (বাধাহীন) করে দিন, অথবা এর ব্যাটারি অপটিমাইজেশন বন্ধ করুন।"
+  "batteryUnrestrictedHint": "রিমাইন্ডার যেন ঠিক সময়ে বাজে, এই অ্যাপের ব্যাটারি ব্যবহার Unrestricted (বাধাহীন) করে দিন, অথবা এর ব্যাটারি অপটিমাইজেশন বন্ধ করুন।",
+  "routineStickyTitle": "{time} চলছে",
+  "@routineStickyTitle": {"placeholders": {"time": {"type": "String"}}},
+  "routineStickyLeft": "{count}টি কাজ বাকি",
+  "@routineStickyLeft": {"placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "routineStickyEmpty": "এই সময়ের কাজ চালিয়ে যান",
+  "routineStickyChannel": "রুটিন চলছে",
+  "routineStickyChannelDescription": "যেসব রুটিন সময়ে চালু করেছেন, সেই সময় চলার পুরোটা জুড়ে থাকে",
+  "routineStickyTimeOn": "এই সময় চলার পুরোটা নোটিফিকেশন রাখুন",
+  "routineStickyTimeOff": "এই সময় চলার নোটিফিকেশন বন্ধ করুন"
 }

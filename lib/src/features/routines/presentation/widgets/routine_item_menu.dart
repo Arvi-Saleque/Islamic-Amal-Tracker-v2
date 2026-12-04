@@ -25,9 +25,10 @@ enum _RoutineItemAction {
   remove,
 }
 
-/// The ⋮ menu of a routine item card. Every item can leave this time
-/// ([onRemove]); an amal can become a habit; a habit (it lives only in the
-/// routine) is managed here: name, times, reminder, back to amal, delete.
+/// The ⋮ menu of a routine item card. Every item can have its own reminder
+/// and can leave this time ([onRemove]); an amal can become a habit; a habit
+/// (it lives only in the routine) is managed here: name, times, back to
+/// amal, delete.
 class RoutineItemMenu extends ConsumerWidget {
   const RoutineItemMenu({
     required this.item,
@@ -88,6 +89,13 @@ class RoutineItemMenu extends ConsumerWidget {
       constraints: const BoxConstraints(minWidth: 40, maxWidth: 240),
       onSelected: (action) => _run(context, ref, action),
       itemBuilder: (ctx) => [
+        // Every item can have its own reminder here (2026-12-04, the user:
+        // the time's automatic reminder is not enough for one task).
+        entry(
+          _RoutineItemAction.reminder,
+          Icons.notifications_active_outlined,
+          l10n.reminder,
+        ),
         if (isHabit) ...[
           entry(
             _RoutineItemAction.rename,
@@ -98,11 +106,6 @@ class RoutineItemMenu extends ConsumerWidget {
             _RoutineItemAction.times,
             Icons.schedule_rounded,
             l10n.routineChangeTimes,
-          ),
-          entry(
-            _RoutineItemAction.reminder,
-            Icons.notifications_active_outlined,
-            l10n.reminder,
           ),
           entry(
             _RoutineItemAction.toAmal,

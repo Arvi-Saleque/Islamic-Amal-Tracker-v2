@@ -180,6 +180,16 @@
         <receiver android:name=".FullScreenReminderReceiver" android:exported="false" />
         <receiver android:name=".FullScreenReminderActionReceiver" android:exported="false" />
         <receiver
+            android:name=".RoutineStickyReceiver"
+            android:exported="false">
+            <!-- Routine running notifications: re-plan when the clock or
+                 zone changes. -->
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <receiver
             android:name=".DhikrIntervalReceiver"
             android:exported="false">
             <!-- Durood/Istighfar reminders: re-plan when the clock or zone

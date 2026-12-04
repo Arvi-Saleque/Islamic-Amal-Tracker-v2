@@ -1,9 +1,9 @@
 # Islamic Amal Tracker v2: context for Claude
 
 Read this first in every new session. It sums up the work done so far, how the
-user likes to work, and what is still open. Last updated: 2026-11-30
-(2.3.6+4097, sections 104-112; 2.3.7+4098 in progress, section 113; see "Where things stand
-(2026-11-30)" below). Sections are numbered in order; the newest is the
+user likes to work, and what is still open. Last updated: 2026-12-04
+(2.3.10+4101 ready, sections 113-116; see "Where things stand
+(2026-12-04)" below). Sections are numbered in order; the newest is the
 last one before "Open items".
 
 The full work log (research, every issue found, test history, decisions) is in
@@ -22,7 +22,53 @@ another account, so everything needed to continue is in this file and in
 notification texts exist only as project docs of the user's own account, but
 all their items are done and summed up below (sections 8-25).
 
-### Where things stand (2026-11-30)
+### Where things stand (2026-12-04)
+- Branch `fix/widget-no-location` holds 2.3.9 (section 115) and 2.3.10
+  (section 116). `main` ended at 2.3.8 (#214) until that PR is merged:
+  check with `git log --oneline -5 origin/main`. Commit message and PR body
+  were in `Claude outputs\commit-2310.txt` / `pr-2310.md`.
+- Play: 2.3.8+4099 and 2.3.9+4100 went out as 20 % staged rollouts
+  (2026-12-01 / 12-02). 2.3.10+4101 is built (AAB of 2026-12-04 12:22,
+  checked: versionName 2.3.10, no demo code) and waits for: 2.3.9 at
+  100 %, the smoke test (`docs/notes/release-smoke-test.md`) plus the
+  Bangla checks in `docs/notes/release-2.3.10.md`, then a 20 % rollout.
+  The next upload needs 2.3.11+4102.
+- Tests on 2026-12-04: flutter test 1953/1953, gradle unit tests green,
+  `flutter analyze lib` clean, `untranslated.txt` empty.
+- Decided 2026-12-04: city / district names (and GPS names) stay English;
+  in-app account deletion later (plan first); the two customers of 2.3.6
+  (reading sync, wrong password) confirmed fixed.
+- Waiting: customer Kafi to confirm 2.3.10 (Bangla titles, countdown, other
+  English spots); the user's sister's phone (squished UI on a OnePlus:
+  probably large font/display size, no screenshots yet, phone not at hand).
+- Full guide video (YouTube `17fNcKXDwL4`) project, recordings and reels:
+  `D:\work\Products\Amal Tracker\videos\full-guide` (README.md there).
+  Antigravity / Codex can make more with `.agents/skills/amal-guide-video`
+  (tested 2026-12-04: good result, but it claimed a restore it had not
+  done; check its claims). On Windows use `py -3.12`.
+- Backlog, all in one place (2026-12-04; ask the user which to take up):
+  - Features: in-app account deletion (Play asks; plan first); turn on
+    mentor (`FeatureFlags.mentor`, server side live since 0068); app-wide
+    undo (only the dhikr reset has one); teal + gold theme; full Quran
+    (`docs/notes/claude_quran.md`, needs answers Q1-Q9); iOS steps 3-5
+    (WidgetKit, AlarmKit, Screen Time) after the partner's first iPhone run,
+    App Store needs account deletion and an Apple developer account.
+  - Phone checks never done: 24-48 h with the app closed (window
+    boundaries, widget marks, strong alarm rollover, open item 1); snooze
+    survives reopening and a gentle reminder wakes after reboot (open item
+    0); reliability page on a Xiaomi / realme phone and with a lock on;
+    dua card "রুটিনে আছে" chip; sign-out still blocked after a good sync
+    (capture `[sign-out] blocked:` with `Claude outputs\signout-log.ps1`).
+  - Content: Bangla dua meanings are not scholar-reviewed.
+  - Code to look at in its own PR: pulled daily amal / dhikr / reflection
+    log updates set the local id to the server id (section 112); old
+    branches `wip/full-screen-reminder-20260920` and the Hafs font branch.
+  - Data: owner dashboard hour charts before 2.3.5 are 6 h late; the Play
+    listing user count updates by itself.
+  - `claude_security.md` (repo root, untracked): lock-strength notes from
+    2026-11-28; move to `docs/notes/` or leave out.
+
+### Where things stood (2026-11-30)
 - `main` ends at #211 (this file). #210 is 2.3.6+4097. Check with
   `git log --oneline -12 origin/main`. Website `Arvi-Saleque/Effy-Tech`
   main ends at #97 (all Amal dashboard PRs merged).
@@ -69,9 +115,9 @@ all their items are done and summed up below (sections 8-25).
     `signed_in = true` (4 phones), so section 111 works. Query: `select
     app_version, signed_in, count(distinct install_id) from usage_daily
     where day >= current_date - 1 group by 1, 2 order by 1 desc, 2`.
-  - Customers to confirm after 2.3.6: abdullahkafichowdhury (reading sync
-    error, section 112) and hammadatikhasan650 (no account, "wrong
-    password"). Earlier customer (items vanishing, section 110) said it is
+  - Customers of 2.3.6: abdullahkafichowdhury (reading sync error,
+    section 112) and hammadatikhasan650 (no account, "wrong password"):
+    both confirmed fixed (2026-12-04). Earlier customer (items vanishing, section 110) said it is
     fixed; they had 4 copies of an Ayatul Kursi amal to delete.
   - Not changed on purpose (112): pulled daily amal, dhikr and reflection
     log updates set the local id to the server id. No harm seen; look at it
@@ -3814,6 +3860,56 @@ and English mixed in many places".
   English.
 - Test: `test/features/reminders/reminder_title_text_test.dart`.
 
+### 117. Faster start, edge-to-edge, routine item reminders and running notification (2026-12-04, branch perf/startup, not released)
+From Play vitals (2026-12-04): slow warm start on 3-4 GB phones (32.9 %,
+24.7 % of installs) and Android 12 (39 %), slow cold start 15 % (13.6 %
+worse than peers), 7 ANRs in 28 days (1 user each, 2.2.0-2.3.1 only,
+"Input dispatching timed out (No focused window)", main thread waiting in
+libflutter), deprecated `setStatusBarColor` / `setNavigationBarColor` in
+our three native activities.
+- `AmalTrackerApp` starts its background jobs in stages after the first
+  frame of the real app (`_startupStage`): stage 1 after 1.5 s (reminder
+  startup, prayer reminder window, missed-days back-fill, locale / exact
+  alarm / time zone watchers, strong-alarm readiness, widget refresh
+  bindings and the home widget sync that ran in `initState`, Durood and the
+  four lock plans), stage 2 after 6 s (legacy cache cleanup, dhikr per-time
+  normalization, stats back-fill, friend sharing, Meta, usage report,
+  routine nudges, weekly review, mentor). Resume works as before. Timers
+  are cancelled in `dispose`. Note: Home's streak card still triggers the
+  stats back-fill itself (`homeStreakProvider`).
+- `SystemBars.apply` (Kotlin) for DhikrIntervalActivity,
+  FullScreenReminderActivity and StrictLockActivity: from SDK 35 a teal
+  window background behind the bars, light bar icons and the content padded
+  by the system-bar and cutout insets; older phones keep the colour calls.
+  Flutter's own `PlatformPlugin.setSystemChromeSystemUIOverlayStyle` still
+  calls the old API (Flutter engine, fixed only by a Flutter upgrade).
+- Routine item ⋮ menu: "রিমাইন্ডার" for every item (was habits only), via
+  `showItemReminderSheet`.
+- Running notification per routine time (user's choices 2026-12-04: a
+  switch in each time's ⋮ menu, off by default; a swipe brings it back):
+  synced setting `routine_sticky` (`{"on": [time keys]}`),
+  `routine_times/data/routine_sticky.dart` (`planRoutineSticky`, today and
+  tomorrow, nothing for a time done today or an empty own time marked),
+  `routine_times/presentation/routine_sticky_sync.dart`
+  (`routineStickySyncProvider`, stage 1 after onboarding, method
+  `setRoutineSticky` on `iam/native_alarm`). Native `RoutineSticky.kt`:
+  `RoutineStickyPolicy` (pure, `RoutineStickyPolicyTest`),
+  `RoutineStickyScheduler` (prefs `iam_routine_sticky`, ongoing silent
+  notification per time key, id 75000 + key hash, countdown to the end,
+  `setTimeoutAfter`, delete intent posts it again while the time runs, one
+  exact alarm at the next start or end; boot, clock and zone changes
+  re-plan; cleared on sign-out), `RoutineStickyReceiver`. Channel
+  `iam_routine_sticky_v1` (low importance). Tap opens Routines.
+  Test: `test/features/routine_times/routine_sticky_test.dart`.
+- Measure before / after on the phone: `Claude outputs\startup-time.ps1
+  before` (with the old build installed) and `after` (cold and warm
+  TotalTime from `am start -W`, 10 runs each, medians in
+  `Claude outputs\adb\startup-<label>.txt`).
+- Branch: the files were edited on top of `fix/widget-no-location` (same
+  tree as main after its squash merge); make the branch with
+  `git fetch; git checkout -b perf/startup origin/main` (the changes come
+  along).
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done
@@ -3850,9 +3946,9 @@ and English mixed in many places".
      sync and kaza.
    - Strong alarm rollover: set a fixed-time strong alarm a few minutes ahead,
      let it ring, then check reminder diagnostics for next week's occurrence.
-2. 2.3.6+4097 is on Play production (2026-11-30). Next: the open list in
-   "Where things stand (2026-11-30)". Bump the build number for every
-   upload (next 2.3.7+4098).
+2. 2.3.10+4101 is ready (2026-12-04). Next: the open list in
+   "Where things stand (2026-12-04)". Bump the build number for every
+   upload (next 2.3.11+4102).
 2a. **Planned features (not started; read the plan before any work):**
    - Full Quran ("কুরআন ও দোয়া"): `docs/notes/claude_quran.md` (project
      doc `claude/claude_quran.md`). Reader, khatm planner, sunnah surahs,

@@ -13622,4 +13622,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get batteryUnrestrictedHint =>
       'So reminders ring on time, set this app\'s battery use to Unrestricted, or turn off battery optimization for it.';
+
+  @override
+  String routineStickyTitle(String time) {
+    return '$time is running';
+  }
+
+  @override
+  String routineStickyLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString left';
+  }
+
+  @override
+  String get routineStickyEmpty => 'Keep going with this time';
+
+  @override
+  String get routineStickyChannel => 'Routine running';
+
+  @override
+  String get routineStickyChannelDescription =>
+      'Stays while a routine time runs, for the times you turned it on for';
+
+  @override
+  String get routineStickyTimeOn => 'Keep a notification while this time runs';
+
+  @override
+  String get routineStickyTimeOff =>
+      'Stop the notification while this time runs';
 }
