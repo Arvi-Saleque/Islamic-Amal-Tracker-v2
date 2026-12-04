@@ -136,6 +136,117 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
     return changed;
   }
 
+  /// Sets a dhikr's per-time count to [perTime] and each of its times'
+  /// count to [slotTargets] (a time not in it gets [perTime]). An amal
+  /// challenge uses it so a dhikr that had no times does not take its old
+  /// day target as the per-time count (100 a day = 100 after each prayer).
+  Future<bool> setDhikrPerTime(
+    String trackerItemId,
+    double perTime, {
+    Map<String, double> slotTargets = const {},
+  }) async {
+    final item = await _getTrackerItem(trackerItemId);
+    if (item == null || item.section != TrackerSection.dhikr.value) {
+      return false;
+    }
+    final keys = [
+      for (final key in RoutineTimeKey.listFromValue(item.routineSlot))
+        key.value,
+    ];
+    if (keys.isEmpty) return false;
+    final metadata = _decodeRoutineMetadata(item.metadataJson)
+      ..[dhikrPerTimeKey] = perTime
+      ..['slot_targets'] = {
+        for (final key in keys) key: slotTargets[key] ?? perTime,
+      };
+    final targets = dhikrPerTimeTargets(
+      keys: keys,
+      metadata: metadata,
+      targetValue: item.targetValue,
+      sessionTarget: item.sessionTarget,
+    );
+    final nextJson = jsonEncode(targets.metadata);
+    if (ItemMetadataSync.sameMetadata(nextJson, item.metadataJson) &&
+        targets.targetValue == item.targetValue) {
+      return false;
+    }
+    await _updateTrackerItemAndEnqueue(
+      trackerItemId: item.id,
+      update: (existing, now, syncIdentity) => existing.copyWith(
+        userId: Value(existing.userId ?? syncIdentity.userId),
+        targetValue: Value(targets.targetValue),
+        sessionTarget: Value(targets.sessionTarget),
+        metadataJson: Value(nextJson),
+        syncStatus: syncIdentity.syncStatus,
+        updatedAt: now,
+        version: existing.version + 1,
+        sourceDeviceId: Value(syncIdentity.deviceId),
+      ),
+    );
+    return true;
+  }
+
+  /// Raises a dhikr's per-time count to at least [minimum], and every time's
+  /// own number below it; higher counts stay (an amal challenge asks for a
+  /// minimum, 2026-12-04). Returns whether it changed.
+  Future<bool> raiseDhikrPerTimeMinimum(
+    String trackerItemId,
+    double minimum,
+  ) async {
+    final item = await _getTrackerItem(trackerItemId);
+    if (item == null || item.section != TrackerSection.dhikr.value) {
+      return false;
+    }
+    final keys = [
+      for (final key in RoutineTimeKey.listFromValue(item.routineSlot))
+        key.value,
+    ];
+    final metadata = _decodeRoutineMetadata(item.metadataJson);
+    final stored = metadata[dhikrPerTimeKey];
+    final current = stored is num && stored > 0
+        ? stored.toDouble()
+        : (item.targetValue ?? 0);
+    if (current < minimum) metadata[dhikrPerTimeKey] = minimum;
+    final own = metadata['slot_targets'];
+    if (own is Map) {
+      metadata['slot_targets'] = {
+        for (final entry in own.entries)
+          entry.key: entry.value is num && (entry.value as num) < minimum
+              ? minimum
+              : entry.value,
+      };
+    }
+    final targets = dhikrPerTimeTargets(
+      keys: keys,
+      metadata: metadata,
+      targetValue: keys.isEmpty
+          ? (current < minimum ? minimum : item.targetValue)
+          : item.targetValue,
+      sessionTarget: item.sessionTarget,
+    );
+    final nextJson = targets.metadata.isEmpty
+        ? null
+        : jsonEncode(targets.metadata);
+    if (ItemMetadataSync.sameMetadata(nextJson, item.metadataJson) &&
+        targets.targetValue == item.targetValue) {
+      return false;
+    }
+    await _updateTrackerItemAndEnqueue(
+      trackerItemId: item.id,
+      update: (existing, now, syncIdentity) => existing.copyWith(
+        userId: Value(existing.userId ?? syncIdentity.userId),
+        targetValue: Value(targets.targetValue),
+        sessionTarget: Value(targets.sessionTarget),
+        metadataJson: Value(nextJson),
+        syncStatus: syncIdentity.syncStatus,
+        updatedAt: now,
+        version: existing.version + 1,
+        sourceDeviceId: Value(syncIdentity.deviceId),
+      ),
+    );
+    return true;
+  }
+
   /// Moves the item from [from] (the time a single choice showed) to [to],
   /// keeping its other times. [to] == null takes it out of every time.
   Future<void> moveItemTime({

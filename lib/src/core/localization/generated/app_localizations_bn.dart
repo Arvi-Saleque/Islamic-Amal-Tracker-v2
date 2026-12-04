@@ -13634,4 +13634,107 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get routineStickyTimeOff => 'এই সময় চলার নোটিফিকেশন বন্ধ করুন';
+
+  @override
+  String get presetThreeQuls => 'তিন কুল (ইখলাস, ফালাক, নাস)';
+
+  @override
+  String get presetThreeQulsNote => 'সূরা ইখলাস, ফালাক আর নাস একসাথে একবার পড়লে এক গণনা।\nসকাল ও সন্ধ্যায় ৩ বার (আবু দাউদ ৫০৮২)।';
+
+  @override
+  String get presetBismillahilladhi => 'বিসমিল্লাহিল্লাজি লা ইয়াদুররু · بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ';
+
+  @override
+  String get presetBismillahilladhiNote => 'উচ্চারণ: বিসমিল্লাহিল্লাজি লা ইয়াদুররু মাআসমিহি শাইউন ফিল আরদি ওয়ালা ফিস সামায়ি ওয়া হুয়াস সামিউল আলিম।\nঅর্থ: আল্লাহর নামে, যাঁর নামের সাথে আসমান ও জমিনে কোনো কিছুই ক্ষতি করতে পারে না, আর তিনি সর্বশ্রোতা, সর্বজ্ঞ।\nসকাল ও সন্ধ্যায় ৩ বার (তিরমিজি ৩৩৮৮)।';
+
+  @override
+  String get presetHasbiyallahu => 'হাসবিয়াল্লাহু লা ইলাহা ইল্লা হুয়া · حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ';
+
+  @override
+  String get presetHasbiyallahuNote => 'উচ্চারণ: হাসবিয়াল্লাহু লা ইলাহা ইল্লা হুয়া, আলাইহি তাওয়াক্কালতু ওয়া হুয়া রাব্বুল আরশিল আজিম।\nঅর্থ: আল্লাহই আমার জন্য যথেষ্ট, তিনি ছাড়া কোনো ইলাহ নেই, তাঁর উপরই ভরসা করেছি, আর তিনি মহান আরশের রব।\nসকাল ও সন্ধ্যায় ৭ বার (আবু দাউদ ৫০৮১)।';
+
+  @override
+  String get challengeNiyamahWeek1 => 'নিয়ামাহ আমল চ্যালেঞ্জ · সপ্তাহ ১';
+
+  @override
+  String challengeStartsOn(String date) {
+    return 'শুরু ${date}। আমলগুলো এখনই শুরু করতে পারেন।';
+  }
+
+  @override
+  String get challengeEndedNote => 'চ্যালেঞ্জ শেষ। অংশ নেওয়ার জন্য জাযাকাল্লাহু খাইরান।';
+
+  @override
+  String get challengeJoin => 'যোগ দিন';
+
+  @override
+  String get challengeSignInToJoin => 'যোগ দিতে সাইন ইন করুন';
+
+  @override
+  String get challengeIntro => '৫ ওয়াক্ত নামাজ, প্রতি নামাজের পর ইস্তিগফার আর দরুদ ৪০ বার করে (দিনে ২০০), আর সকাল-সন্ধ্যার আমল, টানা ৭ দিন।';
+
+  @override
+  String get challengeJoinTitle => 'চ্যালেঞ্জে যোগ দিন';
+
+  @override
+  String get challengeJoinBody => 'নিচের জিকিরগুলো আপনার জিকির পাতায় রুটিনের সময়ে বসে যাবে। যেটা আগে থেকে আছে, তার সংখ্যা কম হলে শুধু বাড়বে; কিছু দুইবার হবে না।';
+
+  @override
+  String get challengeConsent => 'যোগ দিলে আয়োজকরা যাচাইয়ের জন্য চ্যালেঞ্জের এই ৭ দিনের নামাজ, ইস্তিগফার, দরুদ আর সকাল-সন্ধ্যার আমলের হিসাব দেখতে পারবেন।';
+
+  @override
+  String get challengeItemPresent => 'আগে থেকেই আছে';
+
+  @override
+  String get challengeItemAdd => 'যোগ হবে';
+
+  @override
+  String challengePerTime(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    return 'প্রতিবার ${countString} বার';
+  }
+
+  @override
+  String get challengeJoined => 'চ্যালেঞ্জে যোগ দিয়েছেন';
+
+  @override
+  String challengeDaysDone(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+
+    final intl.NumberFormat totalNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String totalString = totalNumberFormat.format(total);
+
+    return '${totalString} দিনের ${doneString} দিন পূর্ণ';
+  }
+
+  @override
+  String get challengeFivePrayers => '৫ ওয়াক্ত নামাজ';
+
+  @override
+  String get challengeTodayLeft => 'আজ বাকি';
+
+  @override
+  String get challengeTodayDone => 'আজকের সব আমল পূর্ণ, আলহামদুলিল্লাহ';
+
+  @override
+  String challengeDayShort(int day) {
+    final intl.NumberFormat dayNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String dayString = dayNumberFormat.format(day);
+
+    return 'দিন ${dayString}';
+  }
+
+  @override
+  String get challengeJoinFailed => 'যোগ দেওয়া যায়নি, আবার চেষ্টা করুন।';
 }

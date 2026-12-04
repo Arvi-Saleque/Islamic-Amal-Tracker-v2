@@ -100,6 +100,21 @@ class DhikrL10nHelper {
       case 'সুবহানাল্লাহি ওয়া বিহামদিহি':
       case 'সুবহানাল্লাহি ওয়া বিহামদিহি':
         return l10n.presetSubhanAllahiWaBihamdihi;
+      case 'three quls (ikhlas, falaq, nas)':
+      case 'তিন কুল (ইখলাস, ফালাক, নাস)':
+      case 'three quls':
+      case 'তিন কুল':
+        return l10n.presetThreeQuls;
+      case 'bismillahilladhi la yadurru · بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ':
+      case 'বিসমিল্লাহিল্লাজি লা ইয়াদুররু · بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ':
+      case 'bismillahilladhi la yadurru':
+      case 'বিসমিল্লাহিল্লাজি লা ইয়াদুররু':
+        return l10n.presetBismillahilladhi;
+      case 'hasbiyallahu la ilaha illa huwa · حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ':
+      case 'হাসবিয়াল্লাহু লা ইলাহা ইল্লা হুয়া · حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ':
+      case 'hasbiyallahu la ilaha illa huwa':
+      case 'হাসবিয়াল্লাহু লা ইলাহা ইল্লা হুয়া':
+        return l10n.presetHasbiyallahu;
       default:
         return title;
     }
@@ -188,6 +203,21 @@ class DhikrL10nHelper {
       case 'সুবহানাল্লাহি ওয়া বিহামদিহি':
       case 'সুবহানাল্লাহি ওয়া বিহামদিহি':
         return 'subhanallahi_wa_bihamdihi';
+      case 'three quls (ikhlas, falaq, nas)':
+      case 'তিন কুল (ইখলাস, ফালাক, নাস)':
+      case 'three quls':
+      case 'তিন কুল':
+        return 'three_quls';
+      case 'bismillahilladhi la yadurru · بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ':
+      case 'বিসমিল্লাহিল্লাজি লা ইয়াদুররু · بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ':
+      case 'bismillahilladhi la yadurru':
+      case 'বিসমিল্লাহিল্লাজি লা ইয়াদুররু':
+        return 'bismillahilladhi';
+      case 'hasbiyallahu la ilaha illa huwa · حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ':
+      case 'হাসবিয়াল্লাহু লা ইলাহা ইল্লা হুয়া · حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ':
+      case 'hasbiyallahu la ilaha illa huwa':
+      case 'হাসবিয়াল্লাহু লা ইলাহা ইল্লা হুয়া':
+        return 'hasbiyallahu';
       default:
         return key;
     }

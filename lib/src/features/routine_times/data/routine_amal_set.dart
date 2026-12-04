@@ -299,6 +299,10 @@ List<RoutineAmalItem> onboardingAmalSet(AppLocalizations l10n) {
 const routineAmalDuaIds = <String, String>{
   'masnun_dua_04_save_from_hell': 'allahumma_ajirni',
   'quranic_dua_baqarah_002_255_ayatul_kursi': 'ayatul_kursi',
+  // Amal challenge dhikr (2026-12-04); one dua per amal, since the dua
+  // card's times invert this map.
+  'masnun_dua_03_morning_evening': 'bismillahilladhi',
+  'dua_ahmadullah_3': 'hasbiyallahu',
 };
 
 /// The amal key of a dua book item ([routineAmalDuaIds]), or null.
@@ -469,13 +473,20 @@ class RoutineAmalSetService {
 
   final TrackerRepository _tracker;
 
-  Future<Map<TrackerSection, List<TrackerItem>>> _itemsBySection() async => {
+  /// [pageItemsOnly]: an item counts only on its own page, so a dua book
+  /// item (on the Amal page) is not taken for a dhikr (an amal challenge
+  /// counts dhikr logs).
+  Future<Map<TrackerSection, List<TrackerItem>>> _itemsBySection({
+    bool pageItemsOnly = false,
+    Set<TrackerSection>? sections,
+  }) async => {
     for (final section in const [
       TrackerSection.dailyAmal,
       TrackerSection.dhikr,
       TrackerSection.reading,
     ])
-      section: await _tracker.getItems(section),
+      if (!pageItemsOnly || sections == null || sections.contains(section))
+        section: await _tracker.getItems(section),
   };
 
   /// The user's dhikr or amal that [duaId] is ([routineAmalDuaIds]), found
@@ -494,13 +505,23 @@ class RoutineAmalSetService {
   }
 
   Future<Map<String, (RoutineAmalState, TrackerItem?)>> states(
-    List<RoutineAmalItem> set,
-  ) async => routineAmalStates(set, await _itemsBySection());
+    List<RoutineAmalItem> set, {
+    bool pageItemsOnly = false,
+  }) async => routineAmalStates(
+    set,
+    await _itemsBySection(
+      pageItemsOnly: pageItemsOnly,
+      sections: {for (final amal in set) amal.section},
+    ),
+  );
 
   /// Creates what is missing and adds missing times to what is there.
   /// Returns how many items it created or changed.
-  Future<int> apply(List<RoutineAmalItem> picked) async {
-    final states = await this.states(picked);
+  Future<int> apply(
+    List<RoutineAmalItem> picked, {
+    bool pageItemsOnly = false,
+  }) async {
+    final states = await this.states(picked, pageItemsOnly: pageItemsOnly);
     final categoryIds = <String, String>{};
     var changed = 0;
     for (final amal in picked) {

@@ -1,0 +1,420 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/localization/generated/app_localizations.dart';
+import '../../../core/theme/app_theme_tokens.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
+import '../../home/presentation/providers/home_date_provider.dart';
+import '../../routine_times/data/routine_amal_set.dart';
+import '../data/amal_challenge_service.dart';
+import '../domain/amal_challenge.dart';
+
+/// Home card of the running amal challenge (Niyamah week 1, 2026-12-04):
+/// sign in, join, then the days and what is left today. Shown from a few
+/// days before the start until a week after the end.
+class AmalChallengeCard extends ConsumerWidget {
+  const AmalChallengeCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final today = ref.watch(todayDateProvider);
+    final challenge = currentAmalChallenge(today);
+    if (challenge == null) return const SizedBox.shrink();
+    final auth = ref.watch(authNotifierProvider);
+    final user = auth is AuthAuthenticated ? auth.user : null;
+    final joined = user == null
+        ? null
+        : ref.watch(challengeJoinedProvider(challenge.id)).value;
+
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final accent = tokens.primaryAccent;
+
+    final children = <Widget>[
+      Row(
+        children: [
+          Icon(Icons.emoji_events_outlined, color: accent, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l10n.challengeNiyamahWeek1,
+              style: text.labelLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: tokens.textPrimary,
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 6),
+    ];
+
+    final startText = l10n.challengeStartsOn(
+      DateFormat('d MMMM', l10n.localeName).format(challenge.start),
+    );
+
+    if (user == null || joined == null) {
+      children.addAll([
+        Text(
+          l10n.challengeIntro,
+          style: text.bodySmall?.copyWith(color: tokens.textSecondary),
+        ),
+        if (today.isBefore(challenge.start)) ...[
+          const SizedBox(height: 4),
+          Text(
+            startText,
+            style: text.bodySmall?.copyWith(color: tokens.textMuted),
+          ),
+        ],
+        const SizedBox(height: 8),
+        if (!today.isAfter(challenge.lastDay))
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton(
+              onPressed: user == null
+                  ? () => context.push('/auth/signin')
+                  : () => showChallengeJoinSheet(context, challenge),
+              child: Text(
+                user == null ? l10n.challengeSignInToJoin : l10n.challengeJoin,
+              ),
+            ),
+          )
+        else
+          Text(
+            l10n.challengeEndedNote,
+            style: text.bodySmall?.copyWith(color: tokens.textMuted),
+          ),
+      ]);
+    } else {
+      final days =
+          ref.watch(challengeDaysProvider(challenge.id)).value ??
+          const <ChallengeDay>[];
+      children.addAll(
+        _joinedBody(context, challenge, days, today, user.email, startText),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: accent.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
+    );
+  }
+
+  List<Widget> _joinedBody(
+    BuildContext context,
+    AmalChallenge challenge,
+    List<ChallengeDay> days,
+    DateTime today,
+    String email,
+    String startText,
+  ) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final completed = days.where((day) => day.complete).length;
+    final todayDay = days
+        .where((day) => day.date.isAtSameMomentAs(today))
+        .firstOrNull;
+
+    final left = <String>[];
+    if (todayDay != null) {
+      if (!todayDay.prayersComplete) {
+        left.add(
+          '${l10n.challengeFivePrayers} '
+          '${_digits(l10n, todayDay.prayersDone)}/${_digits(l10n, 5)}',
+        );
+      }
+      final names = {
+        for (final (dhikr, item) in challengeAmalItems(l10n, challenge))
+          dhikr.key: _shortName(item),
+      };
+      for (final dhikr in challenge.dhikr) {
+        if (todayDay.dhikrDone(dhikr)) continue;
+        left.add(
+          '${names[dhikr.key] ?? dhikr.key} '
+          '${_digits(l10n, todayDay.countOf(dhikr.key))}/'
+          '${_digits(l10n, dhikr.dayTarget)}',
+        );
+      }
+    }
+
+    return [
+      Text(
+        '${l10n.challengeJoined} · $email',
+        style: text.bodySmall?.copyWith(color: tokens.textSecondary),
+      ),
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          for (var index = 0; index < challenge.days; index++)
+            Expanded(
+              child: _DayDot(
+                label: _digits(l10n, index + 1),
+                state: _dayState(challenge, days, index, today),
+              ),
+            ),
+        ],
+      ),
+      const SizedBox(height: 6),
+      if (today.isBefore(challenge.start))
+        Text(
+          startText,
+          style: text.bodySmall?.copyWith(color: tokens.textMuted),
+        )
+      else ...[
+        Text(
+          l10n.challengeDaysDone(completed, challenge.days),
+          style: text.labelMedium?.copyWith(
+            color: tokens.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        if (todayDay != null) ...[
+          const SizedBox(height: 4),
+          if (left.isEmpty)
+            Text(
+              l10n.challengeTodayDone,
+              style: text.bodySmall?.copyWith(color: tokens.successColor),
+            )
+          else
+            Text(
+              '${l10n.challengeTodayLeft}: ${left.join(' · ')}',
+              style: text.bodySmall?.copyWith(color: tokens.textSecondary),
+            ),
+        ] else if (today.isAfter(challenge.lastDay)) ...[
+          const SizedBox(height: 4),
+          Text(
+            l10n.challengeEndedNote,
+            style: text.bodySmall?.copyWith(color: tokens.textMuted),
+          ),
+        ],
+      ],
+    ];
+  }
+}
+
+enum _DotState { future, today, done, missed }
+
+_DotState _dayState(
+  AmalChallenge challenge,
+  List<ChallengeDay> days,
+  int index,
+  DateTime today,
+) {
+  final date = challenge.dayAt(index);
+  final day = index < days.length ? days[index] : null;
+  if (day != null && day.complete) return _DotState.done;
+  if (date.isAtSameMomentAs(today)) return _DotState.today;
+  if (date.isBefore(today)) return _DotState.missed;
+  return _DotState.future;
+}
+
+class _DayDot extends StatelessWidget {
+  const _DayDot({required this.label, required this.state});
+
+  final String label;
+  final _DotState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final (fill, border, textColor) = switch (state) {
+      _DotState.done => (
+        tokens.successColor,
+        tokens.successColor,
+        tokens.textInverse,
+      ),
+      _DotState.today => (
+        Colors.transparent,
+        tokens.primaryAccent,
+        tokens.primaryAccent,
+      ),
+      _DotState.missed => (
+        tokens.progressTrack,
+        tokens.dangerColor,
+        tokens.textMuted,
+      ),
+      _DotState.future => (
+        tokens.progressTrack,
+        tokens.progressTrack,
+        tokens.textMuted,
+      ),
+    };
+    return Center(
+      child: Container(
+        width: 28,
+        height: 28,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: fill,
+          shape: BoxShape.circle,
+          border: Border.all(color: border, width: 1.5),
+        ),
+        child: state == _DotState.done
+            ? Icon(Icons.check_rounded, size: 16, color: textColor)
+            : Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: textColor,
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+String _digits(AppLocalizations l10n, int value) =>
+    NumberFormat.decimalPattern(l10n.localeName).format(value);
+
+/// The name without its Arabic ("name · Arabic").
+String _shortName(RoutineAmalItem item) => item.title.split(' · ').first;
+
+/// The join sheet: what will be added, the consent line and "Join".
+Future<void> showChallengeJoinSheet(
+  BuildContext context,
+  AmalChallenge challenge,
+) {
+  return showAppBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => _ChallengeJoinSheet(challenge: challenge),
+  );
+}
+
+class _ChallengeJoinSheet extends ConsumerStatefulWidget {
+  const _ChallengeJoinSheet({required this.challenge});
+
+  final AmalChallenge challenge;
+
+  @override
+  ConsumerState<_ChallengeJoinSheet> createState() =>
+      _ChallengeJoinSheetState();
+}
+
+class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
+  Future<Map<String, (RoutineAmalState, TrackerItem?)>>? _states;
+  bool _busy = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _states ??= ref
+        .read(amalChallengeServiceProvider)
+        .states(AppLocalizations.of(context), widget.challenge);
+  }
+
+  Future<void> _join() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(amalChallengeServiceProvider)
+          .join(l10n, widget.challenge, ref.read(todayDateProvider));
+      navigator.pop();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.challengeJoined)));
+    } catch (_) {
+      if (mounted) setState(() => _busy = false);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.challengeJoinFailed)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final pairs = challengeAmalItems(l10n, widget.challenge);
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.challengeJoinTitle,
+                style: text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.challengeJoinBody,
+                style: text.bodySmall?.copyWith(color: tokens.textSecondary),
+              ),
+              const SizedBox(height: 12),
+              FutureBuilder(
+                future: _states,
+                builder: (context, snapshot) {
+                  final states = snapshot.data;
+                  return Column(
+                    children: [
+                      for (final (dhikr, item) in pairs)
+                        ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(_shortName(item)),
+                          subtitle: Text(l10n.challengePerTime(dhikr.perTime)),
+                          trailing: states == null
+                              ? null
+                              : Text(
+                                  states[dhikr.key]?.$1 ==
+                                          RoutineAmalState.missing
+                                      ? l10n.challengeItemAdd
+                                      : l10n.challengeItemPresent,
+                                  style: text.labelSmall?.copyWith(
+                                    color: tokens.textMuted,
+                                  ),
+                                ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.challengeConsent,
+                style: text.bodySmall?.copyWith(color: tokens.textMuted),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _busy ? null : _join,
+                  child: _busy
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(l10n.challengeJoin),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
