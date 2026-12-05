@@ -24,6 +24,7 @@ import '../../goals/presentation/widgets/day_tasks.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../../routine_times/presentation/new_time_sheet.dart';
 import '../../routine_times/presentation/routine_nudge_banner.dart';
+import '../../routine_times/presentation/routine_support_panel.dart';
 import '../../routine_times/presentation/sleep_time.dart';
 import '../../routine_times/routine_times_providers.dart';
 import 'models/routine_item_progress.dart';
@@ -302,6 +303,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
           accent: tokens.primaryAccent,
         ),
         const SizedBox(height: AppSpacing.lg),
+        const RoutineMissedCard(),
         // Planner phase 2: the day's timeline, or goals and tasks.
         showcaseStepTarget(
           config: RoutineGoalsShowcase.config(context),
@@ -654,6 +656,7 @@ class _DayContent extends ConsumerWidget {
         if (!wholeDay) ...[const SizedBox(height: AppSpacing.md), dayTasks],
         const SizedBox(height: AppSpacing.lg),
         nudgeBanner,
+        const RoutineSupportPanel(),
         const SleepTimeCard(),
       ],
     );

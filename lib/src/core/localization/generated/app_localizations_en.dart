@@ -13624,8 +13624,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'So reminders ring on time, set this app\'s battery use to Unrestricted, or turn off battery optimization for it.';
 
   @override
-  String routineStickyTitle(String time) {
-    return '$time is running';
+  String routineStickyTitle(String time, String range) {
+    return 'Now: $time ($range)';
   }
 
   @override
@@ -13653,6 +13653,81 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get routineStickyTimeOff =>
       'Stop the notification while this time runs';
+
+  @override
+  String get routineSupportTitle => 'Routine support';
+
+  @override
+  String get routineSupportHint =>
+      'A notification when each time starts, kept while it runs, with a Done button; missed times come together to re-plan';
+
+  @override
+  String get routineSupportDone => 'Done ✓';
+
+  @override
+  String routineSupportMissedTitle(String count) {
+    return '$count left undone';
+  }
+
+  @override
+  String get routineSupportReplan => 'Re-plan';
+
+  @override
+  String get routineSupportSkipAll => 'Skip all today';
+
+  @override
+  String routineSupportSummaryTitle(String done, String total) {
+    return '$done of $total done today';
+  }
+
+  @override
+  String get routineSupportSummaryAllDone =>
+      'MashaAllah! The whole routine is done today';
+
+  @override
+  String get routineSupportLater => 'The rest tomorrow';
+
+  @override
+  String routineSupportSummaryLabel(String time) {
+    return 'Day summary: $time';
+  }
+
+  @override
+  String get routineSupportSummaryHint =>
+      'How the day went, the rest to tomorrow';
+
+  @override
+  String get routineSupportSummaryChange => 'Change the summary time';
+
+  @override
+  String get routineSupportReplanTitle => 'Re-plan what is left';
+
+  @override
+  String get routineSupportAllNow => 'Start now, one after another';
+
+  @override
+  String get routineSupportFreeSlots => 'Later today, in free time';
+
+  @override
+  String get routineSupportAllTomorrow => 'All tomorrow';
+
+  @override
+  String get routineSupportDidIt => 'Did it ✓';
+
+  @override
+  String get routineSupportDoNow => 'Do it now';
+
+  @override
+  String get routineSupportSkipToday => 'Skip today';
+
+  @override
+  String get routineSupportNoRoom => 'no room today';
+
+  @override
+  String get routineSupportConfirm => 'Plan it like this';
+
+  @override
+  String get routineSupportNothingLeft => 'All set, nothing left';
 
   @override
   String get presetThreeQuls => 'Three Quls (Ikhlas, Falaq, Nas)';
