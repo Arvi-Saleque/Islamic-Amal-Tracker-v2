@@ -36,10 +36,10 @@ all their items are done and summed up below (sections 8-25).
   owner uploads it. The next upload needs 4105.
 - **Flutter SDK:** every release is built with **Flutter 3.41.1**. On
   2026-12-05 13:02 the SDK in `D:\tools\flutter-3.41.1\flutter` was reset to
-  3.50.2 (not by this session). With 3.50.2 two help-page tests in
+  3.50.2 on purpose, for another project (the owner). With 3.50.2 two help-page tests in
   `settings_expansion_smoke_test.dart` fail, and `flutter pub get` rewrites
   `pubspec.lock` (+ an `analysis_options.yaml` exclude list appears):
-  never commit those. Until the owner decides, build releases with the
+  never commit those. Build Amal Tracker releases with the
   pinned copy `D:\tools\flutter-3.41.1-pinned\bin\flutter` (a local clone
   at tag 3.41.1): `pub get --enforce-lockfile`, `analyze lib` clean,
   `flutter test` 1973/1973 on 2026-12-05.
