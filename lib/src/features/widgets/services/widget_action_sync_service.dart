@@ -18,6 +18,10 @@ import '../../prayer/domain/prayer_window_resolver.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../reminders/data/dhikr_interval_service.dart';
 import '../../smart/data/smart_event_types.dart';
+import '../../day_planner/data/day_planner_repository.dart';
+import '../../day_planner/domain/day_plan.dart';
+import '../../reminders/data/routine_nudge_notifications.dart';
+import '../../routine_times/data/routine_sticky.dart';
 import '../../routine_times/routine_times_providers.dart';
 import '../../tracker/data/tracker_repository.dart';
 import '../../tracker/presentation/dhikr/utils/dhikr_tap_target.dart';
@@ -227,7 +231,19 @@ class WidgetActionSyncService {
     }
   }
 
+  /// Applies one routine notification event (also used by the routine
+  /// page's re-plan sheet).
+  Future<void> applyRoutineEvent(WidgetActionEvent event) =>
+      event.type == 'increment_dhikir_count'
+      ? _applyDhikirEvent(event)
+      : _applyAmalEvent(event);
+
   Future<void> _applyAmalEvent(WidgetActionEvent event) async {
+    if (event.type == routineTimeDoneEventType ||
+        event.type == routineTimeSkipEventType) {
+      await _applyRoutineTimeEvent(event);
+      return;
+    }
     if (event.type != 'mark_daily_amal_done') return;
 
     final trackerItemId = await _localTrackerItemId(event.trackerItemId);
@@ -244,6 +260,31 @@ class WidgetActionSyncService {
           source: SmartEventSource.widget,
           actionAt: actionAt,
         );
+  }
+
+  /// "Done ✓" on an own time with nothing in it, or "skip today" on any
+  /// time (routine support): an own time gets its day status; a built-in
+  /// time is skipped like a nudge's "skip today".
+  Future<void> _applyRoutineTimeEvent(WidgetActionEvent event) async {
+    final key = RoutineTimeKey.tryParse(event.routineSlot ?? '');
+    if (key == null) throw ArgumentError('routine time key');
+    final date = AppDateUtils.dateOnly(DateTime.parse(event.dateIso));
+    final done = event.type == routineTimeDoneEventType;
+    final time = (await _ref.read(
+      visibleRoutineTimesProvider.future,
+    )).where((t) => t.key == key).firstOrNull;
+    final blockId = time?.isCustom == true ? time?.blockId : null;
+    if (blockId != null) {
+      await _ref
+          .read(dayPlannerRepositoryProvider)
+          .setStatus(
+            blockId,
+            date,
+            done ? BlockDayState.done : BlockDayState.skipped,
+          );
+    } else if (!done) {
+      await addRoutineNudgeSkip(routineDayKey(date), key.value);
+    }
   }
 
   Future<void> _applyDhikirEvent(WidgetActionEvent event) async {
@@ -306,13 +347,17 @@ class WidgetActionSyncService {
         TrackerSection.dhikr,
       )).where((item) => item.id == trackerItemId).firstOrNull;
       if (item == null) return const DhikrTapTarget.day();
-      final log = (await tracker.watchDhikrLogsForDate(
-        date,
-      ).first).where((log) => log.trackerItemId == trackerItemId).firstOrNull;
+      final log = (await tracker.watchDhikrLogsForDate(date).first)
+          .where((log) => log.trackerItemId == trackerItemId)
+          .firstOrNull;
       final yesterdayLog =
-          (await tracker.watchDhikrLogsForDate(
-            DateTime(date.year, date.month, date.day - 1),
-          ).first).where((log) => log.trackerItemId == trackerItemId).firstOrNull;
+          (await tracker
+                  .watchDhikrLogsForDate(
+                    DateTime(date.year, date.month, date.day - 1),
+                  )
+                  .first)
+              .where((log) => log.trackerItemId == trackerItemId)
+              .firstOrNull;
       final view = await _ref.read(routineDayViewProvider(date).future);
       return dhikrTapTargetFor(
         item: item,

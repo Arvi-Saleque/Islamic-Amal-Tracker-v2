@@ -3910,15 +3910,16 @@ our three native activities.
   `git fetch; git checkout -b perf/startup origin/main` (the changes come
   along).
 
-### 118. Niyamah amal challenge, week 1 (2026-12-04, branch feat/amal-challenge, 2.3.11+4102)
+### 118. Niyamah amal challenge, week 1 (2026-12-04, branch feat/amal-challenge, 2.3.11+4103)
 The owner's request: the Niyamah FB group's paper tracker moves into the
 app; prizes, the draw and everything else stay on Facebook.
 - Definition in one place, `features/challenge/domain/amal_challenge.dart`
-  (`niyamahWeek1`): 6-12 Dec 2026; the five fard prayers (prayed, kaza or
-  excused count; Jumu'ah or Dhuhr instead on Friday); Istighfar and Durood
+  (`niyamahWeek1`): 6-12 Dec 2026; the five fard prayers (prayed or kaza
+  count; Jumu'ah or Dhuhr instead on Friday); Istighfar and Durood
   40 after each prayer (200 a day, more is fine); after Fajr and after
   Maghrib: three Quls 3, Allahumma ajirni 7, Bismillahilladhi 3,
-  Hasbiyallahu 7. A later week = a new `AmalChallenge` and a release.
+  Hasbiyallahu 7. Excused prayers do NOT count (the owner, 2026-12-05:
+  sisters with excused days sit week 1 out; later weeks may change it). A later week = a new `AmalChallenge` and a release.
 - Home card `AmalChallengeCard` (after the sign-in card), 4 days before the
   start until a week after: signed out = "sign in to join"; signed in =
   "join" (sheet: which dhikr are added / already there, consent line); joined
@@ -3937,9 +3938,70 @@ app; prizes, the draw and everything else stay on Facebook.
 - New dhikr presets (l10n `presetThreeQuls`, `presetBismillahilladhi`,
   `presetHasbiyallahu` + notes, DhikrL10nHelper keys); Masnun
   `masnun_dua_03_morning_evening` maps to `bismillahilladhi`.
+- 7-day record page (`challenge_detail_screen.dart`, "৭ দিনের হিসাব দেখুন"
+  on the card; the owner, 2026-12-05: one screen, one screenshot): a column
+  per day, rows for the five prayers (only ✓ or ✗; – = today, not marked yet)
+  and the six dhikr (✓ or the count so far, 0 too), and a "day complete" row;
+  no legend line (the owner, 2026-12-05: "simple tick / cross / count"). `ChallengeDay.prayerMarks`
+  holds the marks. Build 4103 (4102 was never uploaded).
+- Screenshot preview: `--dart-define=CHALLENGE_PREVIEW=true`
+  (`challenge_preview.dart`) shows made-up days 1-6 (today = day 6) on the
+  card and the page; nothing is written. Never upload such a build.
 - Not done: onboarding preset for new users, an organiser view on the
   website (the data syncs, so it can be added later).
 - Test: `test/features/challenge/amal_challenge_test.dart`.
+
+### 119. Routine support (2026-12-05, branch feat/routine-support, ships in 2.3.11+4103)
+The owner wants the routine to work like a routine app (e.g. 6:30-7:00
+exercise, 7:00-7:30 snack, 6-7 PM assignment): a notification while a task
+runs, a done button, and help when tasks are missed. Optional, off by
+default. Android only, like the running notification of #117.
+- One switch "রুটিন সাপোর্ট" on the routine page (`RoutineSupportPanel`,
+  next to the nudge switch): every routine time gets the running
+  notification; a time can still be turned off in its ⋮ menu. Without the
+  switch the per-time "on" list of #117 still works. Same synced setting
+  `routine_sticky`, now `RoutineSupportSettings` (`all`, `on`, `off`,
+  `summary` = minute of the day or null, default 22:00, `movesDay` + `moves`
+  = today's re-planned windows as epoch ms).
+- At the start the notification alerts once (within 5 min of the start,
+  `ALERT_GRACE_MILLIS`), title "এখন: ব্যায়াম (6:30 AM–7:00 AM)". New channel
+  `iam_routine_support_v1` (default importance; every other post is
+  `setSilent`), the old `iam_routine_sticky_v1` is deleted.
+- "সম্পন্ন ✓" on the notification: Dart puts the events into the window
+  (`RoutineDoneEvent`, `routineDoneEvents`): amal / habit = widget event
+  `mark_daily_amal_done`, dhikr = `increment_dhikir_count` with the rest of
+  the per-time count and `routineSlot`, an empty own time =
+  `mark_routine_time_done` (day status done). A time with reading or
+  reflection gets no button. Native queues them in the widget queues
+  (`DailyAmalWidgetDataStore` / `DhikirWidgetDataStore`, source
+  `android_routine_support`); `WidgetActionSyncService` applies them on the
+  next start / resume. The phone keeps the done / skipped window ids
+  (`done_ids`, `skipped_ids`, today and yesterday) so they do not come back
+  before the app runs.
+- Missed: today's windows stay in the plan after they end (later days' do
+  not). Ended and not done = missed: one silent notification (id 76100)
+  "৩টা কাজ বাকি রয়ে গেল" with the names, "সাজিয়ে দাও" (opens
+  `homeWidget://routines/replan`) and "আজ সব বাদ" (`skip_routine_time`
+  events: own time = day status skipped, built-in time = the nudge skip
+  `routine_nudge_skips`). Nothing loud while asleep: it is there when the
+  phone is picked up.
+- Re-plan sheet (`showRoutineReplanSheet`, also from the card
+  `RoutineMissedCard` at the top of the routine page): all now one after
+  another (`planBackToBack`, each keeps its length), later today in free
+  time (`planFreeSlots`: first fit between the windows still ahead, from the
+  next 5-minute mark, until 23:59, preview first), all tomorrow; per task
+  "করেছি ✓" / "এখন করব" / "আজ বাদ". "Tomorrow" = skip today: own times always
+  repeat (the new-time sheet has no one-day time), so it comes back at its
+  own time.
+- Day summary at the chosen time (id 76101, alerts once): "আজ ৫টার মধ্যে ৩টা
+  হয়েছে" (the app's count `doneToday` / `totalToday` plus what the phone
+  marked and the app has not seen yet), the names left, "বাকিগুলো কাল"
+  (skips today's rest). All done = "মাশাআল্লাহ! ..." without a button.
+- Labels and digits go to the phone in `support` JSON (`setRoutineSticky`);
+  `{n}`, `{d}`, `{t}` are filled natively with the app's digits.
+- Tests: `test/features/routine_times/routine_sticky_test.dart`,
+  `RoutineStickyPolicyTest.kt`.
+- Not done: iOS; nudges (10 min before) do not follow a moved time.
 
 ## Open items (in priority order)
 

@@ -60,7 +60,7 @@ void main() {
       expect(day.partsDone, day.totalParts);
     });
 
-    test('kaza and excused count, missed does not', () {
+    test('kaza counts, excused and missed do not', () {
       final day = challengeDayOf(
         challenge: niyamahWeek1,
         date: date,
@@ -73,7 +73,10 @@ void main() {
         ],
         dhikrCounts: _fullDhikr(),
       );
-      expect(day.prayersDone, 4);
+      expect(day.prayersDone, 3);
+      expect(day.prayerMarks['dhuhr']!.counts, isFalse);
+      expect(day.prayerMarks['isha']!.fardStatus, FardStatus.missed.value);
+      expect(day.prayerMarks['fajr']!.counts, isTrue);
       expect(day.complete, isFalse);
     });
 

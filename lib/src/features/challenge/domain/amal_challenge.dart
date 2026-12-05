@@ -115,16 +115,15 @@ class ChallengePrayerMark {
   final String? jumuahStatus;
 
   /// Prayed on time or as kaza (the owner: week 1 is basic), Jumu'ah or
-  /// Dhuhr instead, or excused (a sister's excused days).
+  /// Dhuhr instead. Excused does not count (the owner, 2026-12-05: week 1
+  /// stays simple, sisters with excused days sit this week out).
   bool get counts {
     if (isJumuah) {
       return jumuahStatus == JumuahStatus.prayedJumuah.value ||
-          jumuahStatus == JumuahStatus.prayedDhuhrInstead.value ||
-          jumuahStatus == JumuahStatus.excused.value;
+          jumuahStatus == JumuahStatus.prayedDhuhrInstead.value;
     }
     return fardStatus == FardStatus.prayed.value ||
-        fardStatus == FardStatus.kaza.value ||
-        fardStatus == FardStatus.excused.value;
+        fardStatus == FardStatus.kaza.value;
   }
 }
 
@@ -135,9 +134,13 @@ class ChallengeDay {
     required this.prayersDone,
     required this.dhikrCounts,
     required this.challenge,
+    this.prayerMarks = const {},
   });
 
   final DateTime date;
+
+  /// Each fard prayer's mark that day (by prayer name; none = not marked).
+  final Map<String, ChallengePrayerMark> prayerMarks;
 
   /// Of the five fard prayers.
   final int prayersDone;
@@ -167,14 +170,21 @@ ChallengeDay challengeDayOf({
   required Iterable<ChallengePrayerMark> prayers,
   required Map<String, int> dhikrCounts,
 }) {
-  final done = <String>{
-    for (final mark in prayers)
-      if (mark.counts) mark.prayerName,
-  };
+  final marks = <String, ChallengePrayerMark>{};
+  for (final mark in prayers) {
+    // A counted mark wins over another row of the same prayer.
+    final before = marks[mark.prayerName];
+    if (before == null || (!before.counts && mark.counts)) {
+      marks[mark.prayerName] = mark;
+    }
+  }
   return ChallengeDay(
     date: DateTime(date.year, date.month, date.day),
-    prayersDone: challengePrayerNames.where(done.contains).length,
+    prayersDone: challengePrayerNames
+        .where((name) => marks[name]?.counts ?? false)
+        .length,
     dhikrCounts: dhikrCounts,
     challenge: challenge,
+    prayerMarks: marks,
   );
 }

@@ -517,8 +517,7 @@ class _RoutineSlotSection extends ConsumerWidget {
     final nudgesOn = nudges?.on ?? false;
     final nudgeOff = nudges?.off.contains(time.key.value) ?? false;
     final stickyOn =
-        ref.watch(routineStickyOnProvider).value?.contains(time.key.value) ??
-        false;
+        ref.watch(routineSupportProvider).value?.runs(time.key.value) ?? false;
     final range =
         '${plannerClock(span.start, locale)} – '
         '${plannerClock(span.end, locale)}${span.end > 1440 ? '+' : ''}';
@@ -657,7 +656,9 @@ class _RoutineSlotSection extends ConsumerWidget {
               PopupMenuItem<void>(
                 onTap: () => toggleRoutineStickyFor(ref, time.key),
                 child: Text(
-                  stickyOn ? l10n.routineStickyTimeOff : l10n.routineStickyTimeOn,
+                  stickyOn
+                      ? l10n.routineStickyTimeOff
+                      : l10n.routineStickyTimeOn,
                 ),
               ),
             if (time.isBuiltin && time.pinned)

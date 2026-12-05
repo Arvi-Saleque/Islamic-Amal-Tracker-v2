@@ -203,7 +203,8 @@ Future<Set<String>> readRoutineNudgeSkips() async {
   return (prefs.getStringList(_skipKey) ?? const []).toSet();
 }
 
-Future<void> _addSkip(String day, String key) async {
+/// Skips [key] on [day] (also the routine notifications' "skip today").
+Future<void> addRoutineNudgeSkip(String day, String key) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.reload();
   final cutoff = DateTime.now().subtract(const Duration(days: 3));
@@ -245,7 +246,7 @@ Future<bool> handleRoutineNudgeResponse(
         );
       case routineNudgeSkipAction:
         if (background) await _prepareBackground(plugin);
-        await _addSkip(nudge.day, nudge.key);
+        await addRoutineNudgeSkip(nudge.day, nudge.key);
         for (final kind in const ['start', 'end', 'snooze']) {
           await plugin.cancel(
             id: routineNudgeNotificationId(nudge.day, nudge.key, kind),

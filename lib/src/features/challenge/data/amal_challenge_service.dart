@@ -14,6 +14,7 @@ import '../../tracker/data/dhikr_per_time.dart';
 import '../../tracker/data/tracker_repository.dart';
 import '../../tracker/presentation/dhikr/utils/dhikr_l10n_helper.dart';
 import '../domain/amal_challenge.dart';
+import 'challenge_preview.dart';
 
 /// The synced setting that says the user joined (value: the day, yyyy-MM-dd).
 String challengeSettingKey(AmalChallenge challenge) =>
@@ -275,6 +276,9 @@ final challengeDaysProvider =
     Provider.family<AsyncValue<List<ChallengeDay>>, String>((ref, id) {
       final challenge = _challengeById(id);
       if (challenge == null) return const AsyncValue.data([]);
+      if (kChallengePreview) {
+        return AsyncValue.data(challengePreviewDays(challenge));
+      }
       final today = ref.watch(todayDateProvider);
       final prayers = ref.watch(_challengePrayerLogsProvider(id));
       final logs = ref.watch(_challengeDhikrLogsProvider(id));

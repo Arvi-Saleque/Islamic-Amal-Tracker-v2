@@ -13624,8 +13624,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'So reminders ring on time, set this app\'s battery use to Unrestricted, or turn off battery optimization for it.';
 
   @override
-  String routineStickyTitle(String time) {
-    return '$time is running';
+  String routineStickyTitle(String time, String range) {
+    return 'Now: $time ($range)';
   }
 
   @override
@@ -13655,33 +13655,114 @@ class AppLocalizationsEn extends AppLocalizations {
       'Stop the notification while this time runs';
 
   @override
+  String get routineSupportTitle => 'Routine support';
+
+  @override
+  String get routineSupportHint =>
+      'A notification when each time starts, kept while it runs, with a Done button; missed times come together to re-plan';
+
+  @override
+  String get routineSupportDone => 'Done ✓';
+
+  @override
+  String routineSupportMissedTitle(String count) {
+    return '$count left undone';
+  }
+
+  @override
+  String get routineSupportReplan => 'Re-plan';
+
+  @override
+  String get routineSupportSkipAll => 'Skip all today';
+
+  @override
+  String routineSupportSummaryTitle(String done, String total) {
+    return '$done of $total done today';
+  }
+
+  @override
+  String get routineSupportSummaryAllDone =>
+      'MashaAllah! The whole routine is done today';
+
+  @override
+  String get routineSupportLater => 'The rest tomorrow';
+
+  @override
+  String routineSupportSummaryLabel(String time) {
+    return 'Day summary: $time';
+  }
+
+  @override
+  String get routineSupportSummaryHint =>
+      'How the day went, the rest to tomorrow';
+
+  @override
+  String get routineSupportSummaryChange => 'Change the summary time';
+
+  @override
+  String get routineSupportReplanTitle => 'Re-plan what is left';
+
+  @override
+  String get routineSupportAllNow => 'Start now, one after another';
+
+  @override
+  String get routineSupportFreeSlots => 'Later today, in free time';
+
+  @override
+  String get routineSupportAllTomorrow => 'All tomorrow';
+
+  @override
+  String get routineSupportDidIt => 'Did it ✓';
+
+  @override
+  String get routineSupportDoNow => 'Do it now';
+
+  @override
+  String get routineSupportSkipToday => 'Skip today';
+
+  @override
+  String get routineSupportNoRoom => 'no room today';
+
+  @override
+  String get routineSupportConfirm => 'Plan it like this';
+
+  @override
+  String get routineSupportNothingLeft => 'All set, nothing left';
+
+  @override
   String get presetThreeQuls => 'Three Quls (Ikhlas, Falaq, Nas)';
 
   @override
-  String get presetThreeQulsNote => 'Surah Ikhlas, Falaq and Nas read together count once.\nThree times in the morning and evening (Abu Dawud 5082).';
+  String get presetThreeQulsNote =>
+      'Surah Ikhlas, Falaq and Nas read together count once.\nThree times in the morning and evening (Abu Dawud 5082).';
 
   @override
-  String get presetBismillahilladhi => 'Bismillahilladhi la yadurru · بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ';
+  String get presetBismillahilladhi =>
+      'Bismillahilladhi la yadurru · بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ';
 
   @override
-  String get presetBismillahilladhiNote => 'Bismillahilladhi la yadurru ma\'asmihi shay\'un fil-ardi wa la fis-sama\'i wa huwas-sami\'ul-\'alim.\nIn the name of Allah, with whose name nothing on earth or in the heaven can harm, and He is the All-Hearing, the All-Knowing.\nThree times in the morning and evening (Tirmidhi 3388).';
+  String get presetBismillahilladhiNote =>
+      'Bismillahilladhi la yadurru ma\'asmihi shay\'un fil-ardi wa la fis-sama\'i wa huwas-sami\'ul-\'alim.\nIn the name of Allah, with whose name nothing on earth or in the heaven can harm, and He is the All-Hearing, the All-Knowing.\nThree times in the morning and evening (Tirmidhi 3388).';
 
   @override
-  String get presetHasbiyallahu => 'Hasbiyallahu la ilaha illa huwa · حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ';
+  String get presetHasbiyallahu =>
+      'Hasbiyallahu la ilaha illa huwa · حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ';
 
   @override
-  String get presetHasbiyallahuNote => 'Hasbiyallahu la ilaha illa huwa, \'alayhi tawakkaltu wa huwa rabbul-\'arshil-\'azim.\nAllah is sufficient for me; there is no god but Him; in Him I trust, and He is the Lord of the Mighty Throne.\nSeven times in the morning and evening (Abu Dawud 5081).';
+  String get presetHasbiyallahuNote =>
+      'Hasbiyallahu la ilaha illa huwa, \'alayhi tawakkaltu wa huwa rabbul-\'arshil-\'azim.\nAllah is sufficient for me; there is no god but Him; in Him I trust, and He is the Lord of the Mighty Throne.\nSeven times in the morning and evening (Abu Dawud 5081).';
 
   @override
   String get challengeNiyamahWeek1 => 'Niyamah Amal Challenge · Week 1';
 
   @override
   String challengeStartsOn(String date) {
-    return 'Starts ${date}. You can begin the amal now.';
+    return 'Starts $date. You can begin the amal now.';
   }
 
   @override
-  String get challengeEndedNote => 'The challenge is over. JazakAllahu khayran for taking part.';
+  String get challengeEndedNote =>
+      'The challenge is over. JazakAllahu khayran for taking part.';
 
   @override
   String get challengeJoin => 'Join';
@@ -13690,16 +13771,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get challengeSignInToJoin => 'Sign in to join';
 
   @override
-  String get challengeIntro => 'Five prayers, Istighfar and Durood 40 times after each prayer (200 a day), and the morning and evening amal, for 7 days.';
+  String get challengeIntro =>
+      'Five prayers, Istighfar and Durood 40 times after each prayer (200 a day), and the morning and evening amal, for 7 days.';
 
   @override
   String get challengeJoinTitle => 'Join the challenge';
 
   @override
-  String get challengeJoinBody => 'These go to your Dhikr page in their routine times. One you already have only gets a higher count if it is lower; nothing is made twice.';
+  String get challengeJoinBody =>
+      'These go to your Dhikr page in their routine times. One you already have only gets a higher count if it is lower; nothing is made twice.';
 
   @override
-  String get challengeConsent => 'By joining, the organizers can see your prayers, Istighfar, Durood and morning and evening amal for the 7 days of the challenge, to check them.';
+  String get challengeConsent =>
+      'By joining, the organizers can see your prayers, Istighfar, Durood and morning and evening amal for the 7 days of the challenge, to check them.';
 
   @override
   String get challengeItemPresent => 'Already there';
@@ -13709,12 +13793,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String challengePerTime(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '${countString} times after each';
+    return '$countString times after each';
   }
 
   @override
@@ -13726,13 +13809,11 @@ class AppLocalizationsEn extends AppLocalizations {
       localeName,
     );
     final String doneString = doneNumberFormat.format(done);
-
-    final intl.NumberFormat totalNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String totalString = totalNumberFormat.format(total);
 
-    return '${doneString} of ${totalString} days complete';
+    return '$doneString of $totalString days complete';
   }
 
   @override
@@ -13751,9 +13832,64 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     final String dayString = dayNumberFormat.format(day);
 
-    return 'D${dayString}';
+    return 'D$dayString';
   }
 
   @override
   String get challengeJoinFailed => 'Couldn\'t join. Please try again.';
+
+  @override
+  String get challengeDetailTitle => 'Challenge record';
+
+  @override
+  String get challengeSeeDetails => 'See all 7 days';
+
+  @override
+  String get challengeDhikrHeading => 'Dhikr';
+
+  @override
+  String get challengeNotStarted => 'The challenge has not started yet.';
+
+  @override
+  String get challengePrayersHeading => 'Prayers';
+
+  @override
+  String get challengeDhikrTargetHeading => 'Dhikr (day target)';
+
+  @override
+  String get challengeDayCompleteRow => 'Day complete';
+
+  @override
+  String get challengeRunningShort => 'now';
+
+  @override
+  String get challengeTodayShort => 'today';
+
+  @override
+  String challengeDayRunning(int day) {
+    final intl.NumberFormat dayNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String dayString = dayNumberFormat.format(day);
+
+    return 'day $dayString running';
+  }
+
+  @override
+  String get challengeShortIstighfar => 'Istighfar';
+
+  @override
+  String get challengeShortDurood => 'Durood';
+
+  @override
+  String get challengeShortThreeQuls => '3 Quls';
+
+  @override
+  String get challengeShortAjirni => 'Ajirni';
+
+  @override
+  String get challengeShortBismillah => 'Bismillah';
+
+  @override
+  String get challengeShortHasbiyallah => 'Hasbiyallah';
 }
