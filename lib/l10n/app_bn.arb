@@ -5435,5 +5435,22 @@
   "challengeTodayDone": "আজকের সব আমল পূর্ণ, আলহামদুলিল্লাহ",
   "challengeDayShort": "দিন {day}",
   "@challengeDayShort": {"placeholders": {"day": {"type": "int", "format": "decimalPattern"}}},
-  "challengeJoinFailed": "যোগ দেওয়া যায়নি, আবার চেষ্টা করুন।"
+  "challengeJoinFailed": "যোগ দেওয়া যায়নি, আবার চেষ্টা করুন।",
+  "challengeDetailTitle": "চ্যালেঞ্জের হিসাব",
+  "challengeSeeDetails": "৭ দিনের হিসাব দেখুন",
+  "challengeDhikrHeading": "জিকির",
+  "challengeNotStarted": "চ্যালেঞ্জ এখনো শুরু হয়নি।",
+  "challengePrayersHeading": "নামাজ",
+  "challengeDhikrTargetHeading": "জিকির (দিনের লক্ষ্য)",
+  "challengeDayCompleteRow": "দিন পূর্ণ",
+  "challengeRunningShort": "চলছে",
+  "challengeTodayShort": "আজ",
+  "challengeDayRunning": "{day} নম্বর দিন চলছে",
+  "@challengeDayRunning": {"placeholders": {"day": {"type": "int", "format": "decimalPattern"}}},
+  "challengeShortIstighfar": "ইস্তিগফার",
+  "challengeShortDurood": "দরুদ",
+  "challengeShortThreeQuls": "তিন কুল",
+  "challengeShortAjirni": "আজিরনি",
+  "challengeShortBismillah": "বিসমিল্লাহ",
+  "challengeShortHasbiyallah": "হাসবিয়াল্লাহ"
 }

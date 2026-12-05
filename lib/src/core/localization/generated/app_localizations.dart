@@ -23451,7 +23451,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetBismillahilladhiNote.
   ///
   /// In en, this message translates to:
-  /// **'Bismillahilladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama'i wa huwas-sami'ul-'alim.\nIn the name of Allah, with whose name nothing on earth or in the heaven can harm, and He is the All-Hearing, the All-Knowing.\nThree times in the morning and evening (Tirmidhi 3388).'**
+  /// **'Bismillahilladhi la yadurru ma\'asmihi shay\'un fil-ardi wa la fis-sama\'i wa huwas-sami\'ul-\'alim.\nIn the name of Allah, with whose name nothing on earth or in the heaven can harm, and He is the All-Hearing, the All-Knowing.\nThree times in the morning and evening (Tirmidhi 3388).'**
   String get presetBismillahilladhiNote;
 
   /// No description provided for @presetHasbiyallahu.
@@ -23463,7 +23463,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetHasbiyallahuNote.
   ///
   /// In en, this message translates to:
-  /// **'Hasbiyallahu la ilaha illa huwa, 'alayhi tawakkaltu wa huwa rabbul-'arshil-'azim.\nAllah is sufficient for me; there is no god but Him; in Him I trust, and He is the Lord of the Mighty Throne.\nSeven times in the morning and evening (Abu Dawud 5081).'**
+  /// **'Hasbiyallahu la ilaha illa huwa, \'alayhi tawakkaltu wa huwa rabbul-\'arshil-\'azim.\nAllah is sufficient for me; there is no god but Him; in Him I trust, and He is the Lord of the Mighty Throne.\nSeven times in the morning and evening (Abu Dawud 5081).'**
   String get presetHasbiyallahuNote;
 
   /// No description provided for @challengeNiyamahWeek1.
@@ -23579,6 +23579,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t join. Please try again.'**
   String get challengeJoinFailed;
+
+  /// No description provided for @challengeDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge record'**
+  String get challengeDetailTitle;
+
+  /// No description provided for @challengeSeeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'See all 7 days'**
+  String get challengeSeeDetails;
+
+  /// No description provided for @challengeDhikrHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr'**
+  String get challengeDhikrHeading;
+
+  /// No description provided for @challengeNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'The challenge has not started yet.'**
+  String get challengeNotStarted;
+
+  /// No description provided for @challengePrayersHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayers'**
+  String get challengePrayersHeading;
+
+  /// No description provided for @challengeDhikrTargetHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr (day target)'**
+  String get challengeDhikrTargetHeading;
+
+  /// No description provided for @challengeDayCompleteRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Day complete'**
+  String get challengeDayCompleteRow;
+
+  /// No description provided for @challengeRunningShort.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get challengeRunningShort;
+
+  /// No description provided for @challengeTodayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get challengeTodayShort;
+
+  /// No description provided for @challengeDayRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'day {day} running'**
+  String challengeDayRunning(int day);
+
+  /// No description provided for @challengeShortIstighfar.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar'**
+  String get challengeShortIstighfar;
+
+  /// No description provided for @challengeShortDurood.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood'**
+  String get challengeShortDurood;
+
+  /// No description provided for @challengeShortThreeQuls.
+  ///
+  /// In en, this message translates to:
+  /// **'3 Quls'**
+  String get challengeShortThreeQuls;
+
+  /// No description provided for @challengeShortAjirni.
+  ///
+  /// In en, this message translates to:
+  /// **'Ajirni'**
+  String get challengeShortAjirni;
+
+  /// No description provided for @challengeShortBismillah.
+  ///
+  /// In en, this message translates to:
+  /// **'Bismillah'**
+  String get challengeShortBismillah;
+
+  /// No description provided for @challengeShortHasbiyallah.
+  ///
+  /// In en, this message translates to:
+  /// **'Hasbiyallah'**
+  String get challengeShortHasbiyallah;
 }
 
 class _AppLocalizationsDelegate

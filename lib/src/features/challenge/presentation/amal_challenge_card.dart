@@ -12,7 +12,9 @@ import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../../routine_times/data/routine_amal_set.dart';
 import '../data/amal_challenge_service.dart';
+import '../data/challenge_preview.dart';
 import '../domain/amal_challenge.dart';
+import 'challenge_detail_screen.dart';
 
 /// Home card of the running amal challenge (Niyamah week 1, 2026-12-04):
 /// sign in, join, then the days and what is left today. Shown from a few
@@ -22,7 +24,7 @@ class AmalChallengeCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final today = ref.watch(todayDateProvider);
+    final today = ref.watch(challengeTodayProvider);
     final challenge = currentAmalChallenge(today);
     if (challenge == null) return const SizedBox.shrink();
     final auth = ref.watch(authNotifierProvider);
@@ -139,14 +141,11 @@ class AmalChallengeCard extends ConsumerWidget {
           '${_digits(l10n, todayDay.prayersDone)}/${_digits(l10n, 5)}',
         );
       }
-      final names = {
-        for (final (dhikr, item) in challengeAmalItems(l10n, challenge))
-          dhikr.key: _shortName(item),
-      };
+
       for (final dhikr in challenge.dhikr) {
         if (todayDay.dhikrDone(dhikr)) continue;
         left.add(
-          '${names[dhikr.key] ?? dhikr.key} '
+          '${challengeDhikrShortName(l10n, dhikr.key)} '
           '${_digits(l10n, todayDay.countOf(dhikr.key))}/'
           '${_digits(l10n, dhikr.dayTarget)}',
         );
@@ -159,17 +158,7 @@ class AmalChallengeCard extends ConsumerWidget {
         style: text.bodySmall?.copyWith(color: tokens.textSecondary),
       ),
       const SizedBox(height: 8),
-      Row(
-        children: [
-          for (var index = 0; index < challenge.days; index++)
-            Expanded(
-              child: _DayDot(
-                label: _digits(l10n, index + 1),
-                state: _dayState(challenge, days, index, today),
-              ),
-            ),
-        ],
-      ),
+      ChallengeDayDots(challenge: challenge, days: days, today: today),
       const SizedBox(height: 6),
       if (today.isBefore(challenge.start))
         Text(
@@ -203,8 +192,46 @@ class AmalChallengeCard extends ConsumerWidget {
             style: text.bodySmall?.copyWith(color: tokens.textMuted),
           ),
         ],
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: () => openChallengeDetail(context, challenge),
+            icon: const Icon(Icons.chevron_right_rounded, size: 18),
+            label: Text(l10n.challengeSeeDetails),
+          ),
+        ),
       ],
     ];
+  }
+}
+
+/// The challenge's days as numbered dots: done, today, missed, to come.
+class ChallengeDayDots extends StatelessWidget {
+  const ChallengeDayDots({
+    super.key,
+    required this.challenge,
+    required this.days,
+    required this.today,
+  });
+
+  final AmalChallenge challenge;
+  final List<ChallengeDay> days;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        for (var index = 0; index < challenge.days; index++)
+          Expanded(
+            child: _DayDot(
+              label: _digits(l10n, index + 1),
+              state: _dayState(challenge, days, index, today),
+            ),
+          ),
+      ],
+    );
   }
 }
 
@@ -284,7 +311,8 @@ String _digits(AppLocalizations l10n, int value) =>
     NumberFormat.decimalPattern(l10n.localeName).format(value);
 
 /// The name without its Arabic ("name · Arabic").
-String _shortName(RoutineAmalItem item) => item.title.split(' · ').first;
+String challengeItemShortName(RoutineAmalItem item) =>
+    item.title.split(' · ').first;
 
 /// The join sheet: what will be added, the consent line and "Join".
 Future<void> showChallengeJoinSheet(
@@ -374,7 +402,7 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
                         ListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
-                          title: Text(_shortName(item)),
+                          title: Text(challengeItemShortName(item)),
                           subtitle: Text(l10n.challengePerTime(dhikr.perTime)),
                           trailing: states == null
                               ? null

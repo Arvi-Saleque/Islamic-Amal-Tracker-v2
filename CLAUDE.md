@@ -3910,15 +3910,16 @@ our three native activities.
   `git fetch; git checkout -b perf/startup origin/main` (the changes come
   along).
 
-### 118. Niyamah amal challenge, week 1 (2026-12-04, branch feat/amal-challenge, 2.3.11+4102)
+### 118. Niyamah amal challenge, week 1 (2026-12-04, branch feat/amal-challenge, 2.3.11+4103)
 The owner's request: the Niyamah FB group's paper tracker moves into the
 app; prizes, the draw and everything else stay on Facebook.
 - Definition in one place, `features/challenge/domain/amal_challenge.dart`
-  (`niyamahWeek1`): 6-12 Dec 2026; the five fard prayers (prayed, kaza or
-  excused count; Jumu'ah or Dhuhr instead on Friday); Istighfar and Durood
+  (`niyamahWeek1`): 6-12 Dec 2026; the five fard prayers (prayed or kaza
+  count; Jumu'ah or Dhuhr instead on Friday); Istighfar and Durood
   40 after each prayer (200 a day, more is fine); after Fajr and after
   Maghrib: three Quls 3, Allahumma ajirni 7, Bismillahilladhi 3,
-  Hasbiyallahu 7. A later week = a new `AmalChallenge` and a release.
+  Hasbiyallahu 7. Excused prayers do NOT count (the owner, 2026-12-05:
+  sisters with excused days sit week 1 out; later weeks may change it). A later week = a new `AmalChallenge` and a release.
 - Home card `AmalChallengeCard` (after the sign-in card), 4 days before the
   start until a week after: signed out = "sign in to join"; signed in =
   "join" (sheet: which dhikr are added / already there, consent line); joined
@@ -3937,6 +3938,15 @@ app; prizes, the draw and everything else stay on Facebook.
 - New dhikr presets (l10n `presetThreeQuls`, `presetBismillahilladhi`,
   `presetHasbiyallahu` + notes, DhikrL10nHelper keys); Masnun
   `masnun_dua_03_morning_evening` maps to `bismillahilladhi`.
+- 7-day record page (`challenge_detail_screen.dart`, "৭ দিনের হিসাব দেখুন"
+  on the card; the owner, 2026-12-05: one screen, one screenshot): a column
+  per day, rows for the five prayers (only ✓ or ✗; – = today, not marked yet)
+  and the six dhikr (✓ or the count so far, 0 too), and a "day complete" row;
+  no legend line (the owner, 2026-12-05: "simple tick / cross / count"). `ChallengeDay.prayerMarks`
+  holds the marks. Build 4103 (4102 was never uploaded).
+- Screenshot preview: `--dart-define=CHALLENGE_PREVIEW=true`
+  (`challenge_preview.dart`) shows made-up days 1-6 (today = day 6) on the
+  card and the page; nothing is written. Never upload such a build.
 - Not done: onboarding preset for new users, an organiser view on the
   website (the data syncs, so it can be added later).
 - Test: `test/features/challenge/amal_challenge_test.dart`.
