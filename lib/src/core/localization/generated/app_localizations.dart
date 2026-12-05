@@ -23391,8 +23391,8 @@ abstract class AppLocalizations {
   /// No description provided for @routineStickyTitle.
   ///
   /// In en, this message translates to:
-  /// **'{time} is running'**
-  String routineStickyTitle(String time);
+  /// **'Now: {time} ({range})'**
+  String routineStickyTitle(String time, String range);
 
   /// No description provided for @routineStickyLeft.
   ///
@@ -23429,6 +23429,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stop the notification while this time runs'**
   String get routineStickyTimeOff;
+
+  /// No description provided for @routineSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine support'**
+  String get routineSupportTitle;
+
+  /// No description provided for @routineSupportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification when each time starts, kept while it runs, with a Done button; missed times come together to re-plan'**
+  String get routineSupportHint;
+
+  /// No description provided for @routineSupportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done ✓'**
+  String get routineSupportDone;
+
+  /// No description provided for @routineSupportMissedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left undone'**
+  String routineSupportMissedTitle(String count);
+
+  /// No description provided for @routineSupportReplan.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-plan'**
+  String get routineSupportReplan;
+
+  /// No description provided for @routineSupportSkipAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip all today'**
+  String get routineSupportSkipAll;
+
+  /// No description provided for @routineSupportSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done today'**
+  String routineSupportSummaryTitle(String done, String total);
+
+  /// No description provided for @routineSupportSummaryAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'MashaAllah! The whole routine is done today'**
+  String get routineSupportSummaryAllDone;
+
+  /// No description provided for @routineSupportLater.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest tomorrow'**
+  String get routineSupportLater;
+
+  /// No description provided for @routineSupportSummaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Day summary: {time}'**
+  String routineSupportSummaryLabel(String time);
+
+  /// No description provided for @routineSupportSummaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How the day went, the rest to tomorrow'**
+  String get routineSupportSummaryHint;
+
+  /// No description provided for @routineSupportSummaryChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the summary time'**
+  String get routineSupportSummaryChange;
+
+  /// No description provided for @routineSupportReplanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-plan what is left'**
+  String get routineSupportReplanTitle;
+
+  /// No description provided for @routineSupportAllNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Start now, one after another'**
+  String get routineSupportAllNow;
+
+  /// No description provided for @routineSupportFreeSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Later today, in free time'**
+  String get routineSupportFreeSlots;
+
+  /// No description provided for @routineSupportAllTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'All tomorrow'**
+  String get routineSupportAllTomorrow;
+
+  /// No description provided for @routineSupportDidIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Did it ✓'**
+  String get routineSupportDidIt;
+
+  /// No description provided for @routineSupportDoNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Do it now'**
+  String get routineSupportDoNow;
+
+  /// No description provided for @routineSupportSkipToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip today'**
+  String get routineSupportSkipToday;
+
+  /// No description provided for @routineSupportNoRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'no room today'**
+  String get routineSupportNoRoom;
+
+  /// No description provided for @routineSupportConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan it like this'**
+  String get routineSupportConfirm;
+
+  /// No description provided for @routineSupportNothingLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'All set, nothing left'**
+  String get routineSupportNothingLeft;
 
   /// No description provided for @presetThreeQuls.
   ///

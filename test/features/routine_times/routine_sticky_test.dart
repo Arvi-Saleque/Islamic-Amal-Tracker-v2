@@ -11,7 +11,7 @@ const _ownId = '3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90';
 
 class _Texts implements RoutineStickyTexts {
   @override
-  String title(String time) => '$time running';
+  String title(String time, DateTime start, DateTime end) => '$time running';
   @override
   String left(List<String> items) => items.join(',');
   @override
@@ -42,6 +42,7 @@ RoutineNudgeInput _input({
   DateTime? now,
   Map<RoutineTimeKey, List<String>>? pendingToday,
   Set<RoutineTimeKey> marked = const {},
+  Set<RoutineTimeKey> skipped = const {},
 }) => RoutineNudgeInput(
   now: now ?? DateTime(2026, 10, 29, 4),
   times: _times(),
@@ -50,9 +51,14 @@ RoutineNudgeInput _input({
     _fajr: ['Azkar', 'Tasbih'],
     _asr: ['Durood'],
   },
-  pendingToday: pendingToday ?? {_fajr: ['Tasbih'], _asr: ['Durood']},
+  pendingToday:
+      pendingToday ??
+      {
+        _fajr: ['Tasbih'],
+        _asr: ['Durood'],
+      },
   markedToday: marked,
-  skippedToday: const {},
+  skippedToday: skipped,
   withOwnReminder: const {},
   turnedOff: const {},
   prayersOf: (_) => PrayerMinutes.fallback,
@@ -93,7 +99,13 @@ void main() {
 
   test('a time done today, or an empty own time marked, is left out today', () {
     final windows = planRoutineSticky(
-      _input(pendingToday: {_fajr: const [], _asr: ['Durood']}, marked: {_own}),
+      _input(
+        pendingToday: {
+          _fajr: const [],
+          _asr: ['Durood'],
+        },
+        marked: {_own},
+      ),
       today: _today,
       on: {_fajr, _own},
       texts: _Texts(),
@@ -102,15 +114,93 @@ void main() {
     expect(windows, isEmpty);
   });
 
-  test('a window that has ended is left out', () {
+  test('a time skipped today is left out today', () {
     final windows = planRoutineSticky(
-      _input(now: DateTime(2026, 10, 29, 23)),
+      _input(skipped: {_own}),
       today: _today,
-      on: {_fajr},
+      on: {_own},
       texts: _Texts(),
       days: 1,
     );
     expect(windows, isEmpty);
+  });
+
+  test(
+    "today's ended window stays (missed), tomorrow's ended one does not",
+    () {
+      final late = DateTime(2026, 10, 30, 23);
+      final windows = planRoutineSticky(
+        _input(now: late),
+        today: _today,
+        on: {_own},
+        texts: _Texts(),
+      );
+      expect(windows.map((w) => w.id), ['2026-10-29|time:$_ownId']);
+      final missed = missedRoutineWindows(
+        planRoutineSticky(
+          _input(now: DateTime(2026, 10, 29, 10)),
+          today: _today,
+          on: {_fajr, _own},
+          texts: _Texts(),
+        ),
+        today: _today,
+        now: DateTime(2026, 10, 29, 10),
+      );
+      expect(missed.map((w) => w.key), ['after_fajr', 'time:$_ownId']);
+    },
+  );
+
+  test('a move puts the time somewhere else today only', () {
+    final from = DateTime(2026, 10, 29, 20);
+    final to = DateTime(2026, 10, 29, 21);
+    final windows = planRoutineSticky(
+      _input(),
+      today: _today,
+      on: {_own},
+      texts: _Texts(),
+      moves: {_own: (from, to)},
+    );
+    expect(windows.first.start, from);
+    expect(windows.first.end, to);
+    expect(windows[1].start, DateTime(2026, 10, 30, 8));
+  });
+
+  test('back to back from now keeps each length', () {
+    final missed = planRoutineSticky(
+      _input(),
+      today: _today,
+      on: {_own},
+      texts: _Texts(),
+      days: 1,
+    );
+    final now = DateTime(2026, 10, 29, 10, 7);
+    final moves = planBackToBack([...missed, ...missed.map(_renamed)], now);
+    expect(moves['time:$_ownId'], (now, now.add(const Duration(hours: 1))));
+    expect(moves['x']!.$1, now.add(const Duration(hours: 1)));
+  });
+
+  test('free slots: first gap that fits, from the next 5 minutes', () {
+    final missed = planRoutineSticky(
+      _input(),
+      today: _today,
+      on: {_own},
+      texts: _Texts(),
+      days: 1,
+    );
+    final now = DateTime(2026, 10, 29, 10, 7);
+    final moves = planFreeSlots(
+      [...missed, _renamed(missed.first)],
+      busy: [(DateTime(2026, 10, 29, 10, 30), DateTime(2026, 10, 29, 12))],
+      now: now,
+      dayEnd: DateTime(2026, 10, 29, 13, 30),
+    );
+    // 10:10-10:30 is too short for an hour: after 12:00.
+    expect(moves['time:$_ownId'], (
+      DateTime(2026, 10, 29, 12),
+      DateTime(2026, 10, 29, 13),
+    ));
+    // The second does not fit before the day ends.
+    expect(moves.containsKey('x'), isFalse);
   });
 
   test('the json the phone reads', () {
@@ -125,4 +215,28 @@ void main() {
     expect(json, contains('"key":"after_fajr"'));
     expect(json, contains('"start":'));
   });
+
+  test('done events go to the phone', () {
+    final windows = planRoutineSticky(
+      _input(),
+      today: _today,
+      on: {_own},
+      texts: _Texts(),
+      days: 1,
+      done: (key, today) => [RoutineDoneEvent.ownTime(key.value)],
+    );
+    final json = encodeRoutineStickyWindows(windows);
+    expect(json, contains('"type":"mark_routine_time_done"'));
+    expect(json, contains('"q":"amal"'));
+  });
 }
+
+RoutineStickyWindow _renamed(RoutineStickyWindow w) => RoutineStickyWindow(
+  id: '${w.day}|x',
+  key: 'x',
+  name: w.name,
+  title: w.title,
+  body: w.body,
+  start: w.start,
+  end: w.end,
+);

@@ -13606,8 +13606,8 @@ class AppLocalizationsBn extends AppLocalizations {
       'রিমাইন্ডার যেন ঠিক সময়ে বাজে, এই অ্যাপের ব্যাটারি ব্যবহার Unrestricted (বাধাহীন) করে দিন, অথবা এর ব্যাটারি অপটিমাইজেশন বন্ধ করুন।';
 
   @override
-  String routineStickyTitle(String time) {
-    return '$time চলছে';
+  String routineStickyTitle(String time, String range) {
+    return 'এখন: $time ($range)';
   }
 
   @override
@@ -13634,6 +13634,80 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get routineStickyTimeOff => 'এই সময় চলার নোটিফিকেশন বন্ধ করুন';
+
+  @override
+  String get routineSupportTitle => 'রুটিন সাপোর্ট';
+
+  @override
+  String get routineSupportHint =>
+      'প্রতিটা সময় শুরু হলে নোটিফিকেশন, চলার পুরোটা জুড়ে থাকে, সাথে সম্পন্ন বোতাম; বাকি থাকা কাজ একসাথে দেখায়, নতুন করে সাজানো যায়';
+
+  @override
+  String get routineSupportDone => 'সম্পন্ন ✓';
+
+  @override
+  String routineSupportMissedTitle(String count) {
+    return '$countটা কাজ বাকি রয়ে গেল';
+  }
+
+  @override
+  String get routineSupportReplan => 'সাজিয়ে দাও';
+
+  @override
+  String get routineSupportSkipAll => 'আজ সব বাদ';
+
+  @override
+  String routineSupportSummaryTitle(String done, String total) {
+    return 'আজ $totalটার মধ্যে $doneটা হয়েছে';
+  }
+
+  @override
+  String get routineSupportSummaryAllDone =>
+      'মাশাআল্লাহ! আজকের রুটিনের সব কাজ হয়েছে';
+
+  @override
+  String get routineSupportLater => 'বাকিগুলো কাল';
+
+  @override
+  String routineSupportSummaryLabel(String time) {
+    return 'দিনের শেষে হিসাব: $time';
+  }
+
+  @override
+  String get routineSupportSummaryHint => 'দিন কেমন গেল, বাকিগুলো কালকে';
+
+  @override
+  String get routineSupportSummaryChange => 'হিসাবের সময় বদলান';
+
+  @override
+  String get routineSupportReplanTitle => 'বাকি কাজগুলো সাজান';
+
+  @override
+  String get routineSupportAllNow => 'এখনই শুরু, একটার পর একটা';
+
+  @override
+  String get routineSupportFreeSlots => 'আজ পরে, ফাঁকা সময়ে';
+
+  @override
+  String get routineSupportAllTomorrow => 'সব কালকে';
+
+  @override
+  String get routineSupportDidIt => 'করেছি ✓';
+
+  @override
+  String get routineSupportDoNow => 'এখন করব';
+
+  @override
+  String get routineSupportSkipToday => 'আজ বাদ';
+
+  @override
+  String get routineSupportNoRoom => 'আজ জায়গা নেই';
+
+  @override
+  String get routineSupportConfirm => 'এভাবে সাজাও';
+
+  @override
+  String get routineSupportNothingLeft => 'সব ঠিকঠাক, কিছু বাকি নেই';
 
   @override
   String get presetThreeQuls => 'তিন কুল (ইখলাস, ফালাক, নাস)';

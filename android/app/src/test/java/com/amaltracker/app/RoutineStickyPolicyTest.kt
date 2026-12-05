@@ -48,4 +48,48 @@ class RoutineStickyPolicyTest {
         assertEquals(id, RoutineStickyPolicy.notificationId("after_fajr"))
         assertTrue(id in 75000..76023)
     }
+
+    @Test
+    fun `missed are today's ended windows`() {
+        val windows = RoutineStickyPolicy.parse(json)
+        assertEquals(listOf("after_fajr"), RoutineStickyPolicy.missed(windows, 2500, "2026-12-04").map { it.key })
+        assertEquals(2, RoutineStickyPolicy.missed(windows, 9600, "2026-12-04").size)
+        assertTrue(RoutineStickyPolicy.missed(windows, 9600, "2026-12-03").isEmpty())
+    }
+
+    @Test
+    fun `the start alerts only within a few minutes`() {
+        val window = RoutineStickyPolicy.parse(json).first()
+        assertTrue(RoutineStickyPolicy.alertsAt(window, 1000))
+        assertTrue(!RoutineStickyPolicy.alertsAt(window, 1000 + RoutineStickyPolicy.ALERT_GRACE_MILLIS))
+        assertTrue(!RoutineStickyPolicy.alertsAt(window, 999))
+    }
+
+    @Test
+    fun `summary adds what this phone marked and the app has not seen`() {
+        val windows = RoutineStickyPolicy.parse(json)
+        val config = RoutineSupportConfig(doneToday = 1, totalToday = 4)
+        assertEquals(2 to 4, RoutineStickyPolicy.summaryCounts(windows, config, setOf("2026-12-04|time:b"), "2026-12-04"))
+        assertEquals(1 to 4, RoutineStickyPolicy.summaryCounts(windows, config, emptySet(), "2026-12-04"))
+    }
+
+    @Test
+    fun `labels fill numbers with the app's digits`() {
+        val config = RoutineSupportConfig.parse(
+            """{"doneToday":3,"totalToday":5,"summaryAt":null,"labels":{"digits":"০১২৩৪৫৬৭৮৯","summary":"{t}টার মধ্যে {d}টা"}}"""
+        )
+        assertNull(config.summaryAt)
+        assertEquals("৫টার মধ্যে ৩টা", config.fill(config.label("summary", ""), "d" to 3, "t" to 5))
+        assertEquals("12 left", RoutineSupportConfig().fill("{n} left", "n" to 12))
+    }
+
+    @Test
+    fun `done events are kept with the window`() {
+        val windows = RoutineStickyPolicy.parse(
+            """[{"id":"d|k","key":"k","name":"Gym","start":1,"end":2,"done":[{"q":"amal","type":"mark_routine_time_done","id":"b"}]}]"""
+        )
+        assertEquals("Gym", windows.single().name)
+        assertEquals(1, windows.single().done?.length())
+        assertNull(RoutineStickyPolicy.parse(json).first().done)
+    }
 }

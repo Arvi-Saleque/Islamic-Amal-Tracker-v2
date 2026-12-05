@@ -34,6 +34,7 @@ import '../features/demo/demo_recording_seed.dart';
 import 'app_router.dart';
 import '../features/routine_times/presentation/routine_nudge_sync.dart';
 import '../features/routine_times/presentation/routine_sticky_sync.dart';
+import '../features/routine_times/presentation/routine_support_panel.dart';
 import '../features/goals/presentation/weekly_review_sync.dart';
 import '../features/mentor/presentation/mentor_providers.dart';
 import '../features/mentor/presentation/mentor_unlock.dart';
@@ -142,6 +143,10 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
 
     if (host == 'routines') {
       targetRoute = '/routines';
+      // "Re-plan" on the missed routine notification.
+      if (path == '/replan') {
+        ref.read(pendingRoutineReplanProvider.notifier).set(true);
+      }
     } else if (host == 'dhikir' ||
         host == 'dhikr' ||
         uriStr.contains('dhikir') ||

@@ -311,7 +311,8 @@ class MainActivity : FlutterActivity() {
                             this,
                             call.argument<String>("windows"),
                             call.argument<String>("channelName"),
-                            call.argument<String>("channelDescription")
+                            call.argument<String>("channelDescription"),
+                            call.argument<String>("support")
                         )
                     )
                 }
