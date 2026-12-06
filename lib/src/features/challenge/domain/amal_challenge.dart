@@ -2,25 +2,28 @@ import '../../../core/database/database_enums.dart';
 
 /// One counted amal of a challenge: a dhikr (by its canonical key,
 /// `DhikrL10nHelper.canonicalItemTitleKey`) read [perTime] times in each of
-/// [slots].
+/// [slots], or, with no [slots], [perTime] times a day at any time.
 class ChallengeDhikr {
   const ChallengeDhikr({
     required this.key,
     required this.perTime,
-    required this.slots,
+    this.slots = const [],
   });
 
   final String key;
   final int perTime;
   final List<RoutineSlot> slots;
 
+  /// Read at any time of the day (no routine times).
+  bool get anyTime => slots.isEmpty;
+
   /// What a full day needs.
-  int get dayTarget => perTime * slots.length;
+  int get dayTarget => anyTime ? perTime : perTime * slots.length;
 }
 
 /// A week-long amal challenge (Niyamah's paper sheet, now in the app;
 /// 2026-12-04, the owner). The whole definition lives here: a later week
-/// changes this list.
+/// is a new [AmalChallenge] with a new [id].
 class AmalChallenge {
   const AmalChallenge({
     required this.id,
@@ -29,7 +32,8 @@ class AmalChallenge {
     required this.dhikr,
   });
 
-  /// Also the synced setting key's suffix (`challenge.<id>`).
+  /// Also the synced setting key's suffix (`challenge.<id>`) and the
+  /// server's challenge id.
   final String id;
 
   /// The first day (a calendar day).
@@ -59,33 +63,19 @@ class AmalChallenge {
   }
 }
 
-const _afterEveryPrayer = [
-  RoutineSlot.afterFajr,
-  RoutineSlot.afterDhuhr,
-  RoutineSlot.afterAsr,
-  RoutineSlot.afterMaghrib,
-  RoutineSlot.afterIsha,
-];
 const _morningEvening = [RoutineSlot.afterFajr, RoutineSlot.afterMaghrib];
 
-/// Niyamah amal challenge, week 1 (the owner, 2026-12-04): five prayers,
-/// Istighfar and Durood 40 after each prayer (200 a day), and the morning
-/// and evening amal.
-final niyamahWeek1 = AmalChallenge(
-  id: 'niyamah_w1',
-  start: DateTime(2026, 12, 6),
+/// Niyamah amal challenge, 8-14 Dec 2026 (the owner, 2026-12-06): no
+/// prayers in this first version; Istighfar and Durood 100 a day at any
+/// time; morning and evening: three Quls 3, Allahumma ajirni 7,
+/// Bismillahilladhi 3, Hasbiyallahu 7.
+final niyamahChallenge = AmalChallenge(
+  id: 'niyamah_2026_12',
+  start: DateTime(2026, 12, 8),
   days: 7,
   dhikr: const [
-    ChallengeDhikr(
-      key: 'astaghfirullah',
-      perTime: 40,
-      slots: _afterEveryPrayer,
-    ),
-    ChallengeDhikr(
-      key: 'durood_shareef',
-      perTime: 40,
-      slots: _afterEveryPrayer,
-    ),
+    ChallengeDhikr(key: 'astaghfirullah', perTime: 100),
+    ChallengeDhikr(key: 'durood_shareef', perTime: 100),
     ChallengeDhikr(key: 'three_quls', perTime: 3, slots: _morningEvening),
     ChallengeDhikr(key: 'allahumma_ajirni', perTime: 7, slots: _morningEvening),
     ChallengeDhikr(key: 'bismillahilladhi', perTime: 3, slots: _morningEvening),
@@ -93,57 +83,35 @@ final niyamahWeek1 = AmalChallenge(
   ],
 );
 
+/// Join settings of earlier challenges, removed when the user joins
+/// (the owner, 2026-12-06: the 6-12 Dec week never ran).
+const oldChallengeIds = ['niyamah_w1'];
+
 /// The challenge running or about to run (null when none).
 AmalChallenge? currentAmalChallenge(DateTime today) =>
-    niyamahWeek1.showsOn(today) ? niyamahWeek1 : null;
+    niyamahChallenge.showsOn(today) ? niyamahChallenge : null;
 
-/// The five fard prayers of a day, as the prayer page stores them.
-const challengePrayerNames = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+/// Item title keys that count as a challenge dhikr besides its own key: the
+/// item Durood reminders make is called "Durood" / "দরুদ"
+/// (`onboardingItemDurood`).
+const challengeKeyAliases = {
+  'durood': 'durood_shareef',
+  'দরুদ': 'durood_shareef',
+};
 
-/// One prayer row of a day, reduced to what the challenge needs.
-class ChallengePrayerMark {
-  const ChallengePrayerMark({
-    required this.prayerName,
-    required this.fardStatus,
-    required this.isJumuah,
-    required this.jumuahStatus,
-  });
-
-  final String prayerName;
-  final String fardStatus;
-  final bool isJumuah;
-  final String? jumuahStatus;
-
-  /// Prayed on time or as kaza (the owner: week 1 is basic), Jumu'ah or
-  /// Dhuhr instead. Excused does not count (the owner, 2026-12-05: week 1
-  /// stays simple, sisters with excused days sit this week out).
-  bool get counts {
-    if (isJumuah) {
-      return jumuahStatus == JumuahStatus.prayedJumuah.value ||
-          jumuahStatus == JumuahStatus.prayedDhuhrInstead.value;
-    }
-    return fardStatus == FardStatus.prayed.value ||
-        fardStatus == FardStatus.kaza.value;
-  }
-}
+/// The challenge key of a dhikr item's canonical title key.
+String challengeKeyOf(String canonicalTitleKey) =>
+    challengeKeyAliases[canonicalTitleKey] ?? canonicalTitleKey;
 
 /// How one day of the challenge went.
 class ChallengeDay {
   const ChallengeDay({
     required this.date,
-    required this.prayersDone,
     required this.dhikrCounts,
     required this.challenge,
-    this.prayerMarks = const {},
   });
 
   final DateTime date;
-
-  /// Each fard prayer's mark that day (by prayer name; none = not marked).
-  final Map<String, ChallengePrayerMark> prayerMarks;
-
-  /// Of the five fard prayers.
-  final int prayersDone;
 
   /// Day count per dhikr key.
   final Map<String, int> dhikrCounts;
@@ -153,38 +121,14 @@ class ChallengeDay {
 
   bool dhikrDone(ChallengeDhikr dhikr) => countOf(dhikr.key) >= dhikr.dayTarget;
 
-  bool get prayersComplete => prayersDone >= challengePrayerNames.length;
+  bool get complete => challenge.dhikr.every(dhikrDone);
 
-  bool get complete => prayersComplete && challenge.dhikr.every(dhikrDone);
+  /// Dhikr done, of [totalParts].
+  int get partsDone => challenge.dhikr.where(dhikrDone).length;
 
-  /// Parts done, of [totalParts] (each prayer and each dhikr is one part).
-  int get partsDone => prayersDone + challenge.dhikr.where(dhikrDone).length;
+  int get totalParts => challenge.dhikr.length;
 
-  int get totalParts => challengePrayerNames.length + challenge.dhikr.length;
-}
-
-/// The day of [date] from its prayer marks and dhikr counts.
-ChallengeDay challengeDayOf({
-  required AmalChallenge challenge,
-  required DateTime date,
-  required Iterable<ChallengePrayerMark> prayers,
-  required Map<String, int> dhikrCounts,
-}) {
-  final marks = <String, ChallengePrayerMark>{};
-  for (final mark in prayers) {
-    // A counted mark wins over another row of the same prayer.
-    final before = marks[mark.prayerName];
-    if (before == null || (!before.counts && mark.counts)) {
-      marks[mark.prayerName] = mark;
-    }
-  }
-  return ChallengeDay(
-    date: DateTime(date.year, date.month, date.day),
-    prayersDone: challengePrayerNames
-        .where((name) => marks[name]?.counts ?? false)
-        .length,
-    dhikrCounts: dhikrCounts,
-    challenge: challenge,
-    prayerMarks: marks,
-  );
+  /// Every counted dhikr of the day (the leaderboard's tie-break).
+  int get totalCount =>
+      challenge.dhikr.fold(0, (sum, dhikr) => sum + countOf(dhikr.key));
 }

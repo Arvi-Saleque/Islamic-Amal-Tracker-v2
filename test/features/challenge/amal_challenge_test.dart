@@ -1,178 +1,245 @@
 import 'dart:convert';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/routine_time_key.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/amal_challenge_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/domain/amal_challenge.dart';
+import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
 
-ChallengePrayerMark _mark(
-  String name,
-  FardStatus status, {
-  JumuahStatus? jumuah,
-}) => ChallengePrayerMark(
-  prayerName: name,
-  fardStatus: jumuah == null ? status.value : FardStatus.notMarked.value,
-  isJumuah: jumuah != null,
-  jumuahStatus: jumuah?.value ?? JumuahStatus.notMarked.value,
-);
+import '../../helpers/tracker_repository_test_factory.dart';
 
 Map<String, int> _fullDhikr() => {
-  for (final dhikr in niyamahWeek1.dhikr) dhikr.key: dhikr.dayTarget,
+  for (final dhikr in niyamahChallenge.dhikr) dhikr.key: dhikr.dayTarget,
 };
 
+ChallengeDhikr _dhikr(String key) =>
+    niyamahChallenge.dhikr.firstWhere((d) => d.key == key);
+
 void main() {
-  group('niyamah week 1', () {
-    test('runs 6-12 December, 200 istighfar and durood a day', () {
-      expect(niyamahWeek1.indexOf(DateTime(2026, 12, 5)), isNull);
-      expect(niyamahWeek1.indexOf(DateTime(2026, 12, 6)), 0);
-      expect(niyamahWeek1.indexOf(DateTime(2026, 12, 12, 23)), 6);
-      expect(niyamahWeek1.indexOf(DateTime(2026, 12, 13)), isNull);
-      final byKey = {for (final d in niyamahWeek1.dhikr) d.key: d};
-      expect(byKey['astaghfirullah']!.dayTarget, 200);
-      expect(byKey['durood_shareef']!.dayTarget, 200);
-      expect(byKey['three_quls']!.dayTarget, 6);
-      expect(byKey['hasbiyallahu']!.dayTarget, 14);
+  group('niyamah challenge', () {
+    test('runs 8-14 December', () {
+      expect(niyamahChallenge.id, 'niyamah_2026_12');
+      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 7)), isNull);
+      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 8)), 0);
+      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 14, 23)), 6);
+      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 15)), isNull);
+    });
+
+    test('istighfar and durood 100 a day at any time', () {
+      for (final key in ['astaghfirullah', 'durood_shareef']) {
+        expect(_dhikr(key).anyTime, isTrue);
+        expect(_dhikr(key).dayTarget, 100);
+      }
+    });
+
+    test('morning and evening: three Quls 3, ajirni 7, bismillah 3, '
+        'hasbiyallahu 7', () {
+      const slots = [RoutineSlot.afterFajr, RoutineSlot.afterMaghrib];
+      expect(_dhikr('three_quls').slots, slots);
+      expect(_dhikr('three_quls').dayTarget, 6);
+      expect(_dhikr('allahumma_ajirni').dayTarget, 14);
+      expect(_dhikr('bismillahilladhi').dayTarget, 6);
+      expect(_dhikr('hasbiyallahu').dayTarget, 14);
+      expect(niyamahChallenge.dhikr, hasLength(6));
     });
 
     test('card shows from 4 days before until a week after', () {
-      expect(currentAmalChallenge(DateTime(2026, 12, 1)), isNull);
-      expect(currentAmalChallenge(DateTime(2026, 12, 2)), isNotNull);
-      expect(currentAmalChallenge(DateTime(2026, 12, 19)), isNotNull);
-      expect(currentAmalChallenge(DateTime(2026, 12, 20)), isNull);
+      expect(currentAmalChallenge(DateTime(2026, 12, 3)), isNull);
+      expect(currentAmalChallenge(DateTime(2026, 12, 4)), niyamahChallenge);
+      expect(currentAmalChallenge(DateTime(2026, 12, 21)), niyamahChallenge);
+      expect(currentAmalChallenge(DateTime(2026, 12, 22)), isNull);
+    });
+
+    test('the reminder item "দরুদ" / "Durood" counts as durood', () {
+      expect(challengeKeyOf('দরুদ'), 'durood_shareef');
+      expect(challengeKeyOf('durood'), 'durood_shareef');
+      expect(challengeKeyOf('astaghfirullah'), 'astaghfirullah');
     });
   });
 
-  group('challengeDayOf', () {
-    final date = DateTime(2026, 12, 7);
-    final allPrayed = [
-      for (final name in challengePrayerNames) _mark(name, FardStatus.prayed),
-    ];
+  group('ChallengeDay', () {
+    ChallengeDay day(Map<String, int> counts) => ChallengeDay(
+      date: DateTime(2026, 12, 8),
+      dhikrCounts: counts,
+      challenge: niyamahChallenge,
+    );
 
-    test('complete with five prayers and every dhikr', () {
-      final day = challengeDayOf(
-        challenge: niyamahWeek1,
-        date: date,
-        prayers: allPrayed,
-        dhikrCounts: _fullDhikr(),
-      );
-      expect(day.prayersComplete, isTrue);
-      expect(day.complete, isTrue);
-      expect(day.partsDone, day.totalParts);
-    });
-
-    test('kaza counts, excused and missed do not', () {
-      final day = challengeDayOf(
-        challenge: niyamahWeek1,
-        date: date,
-        prayers: [
-          _mark('fajr', FardStatus.kaza),
-          _mark('dhuhr', FardStatus.excused),
-          _mark('asr', FardStatus.prayed),
-          _mark('maghrib', FardStatus.prayed),
-          _mark('isha', FardStatus.missed),
-        ],
-        dhikrCounts: _fullDhikr(),
-      );
-      expect(day.prayersDone, 3);
-      expect(day.prayerMarks['dhuhr']!.counts, isFalse);
-      expect(day.prayerMarks['isha']!.fardStatus, FardStatus.missed.value);
-      expect(day.prayerMarks['fajr']!.counts, isTrue);
-      expect(day.complete, isFalse);
-    });
-
-    test("Jumu'ah or Dhuhr instead counts on Friday", () {
-      final day = challengeDayOf(
-        challenge: niyamahWeek1,
-        date: DateTime(2026, 12, 11),
-        prayers: [
-          for (final name in challengePrayerNames)
-            name == 'dhuhr'
-                ? _mark(
-                    name,
-                    FardStatus.notMarked,
-                    jumuah: JumuahStatus.prayedJumuah,
-                  )
-                : _mark(name, FardStatus.prayed),
-        ],
-        dhikrCounts: _fullDhikr(),
-      );
-      expect(day.complete, isTrue);
+    test('complete with every dhikr, no prayers needed', () {
+      final full = day(_fullDhikr());
+      expect(full.complete, isTrue);
+      expect(full.partsDone, full.totalParts);
+      expect(full.totalParts, 6);
     });
 
     test('a dhikr short of its day target leaves the day open', () {
-      final counts = _fullDhikr()..['astaghfirullah'] = 199;
-      final day = challengeDayOf(
-        challenge: niyamahWeek1,
-        date: date,
-        prayers: allPrayed,
-        dhikrCounts: counts,
-      );
-      expect(day.complete, isFalse);
-      expect(day.partsDone, day.totalParts - 1);
+      final short = day({..._fullDhikr(), 'durood_shareef': 99});
+      expect(short.complete, isFalse);
+      expect(short.partsDone, short.totalParts - 1);
     });
 
-    test('more than the target is fine', () {
-      final counts = _fullDhikr()..['durood_shareef'] = 1000;
-      final day = challengeDayOf(
-        challenge: niyamahWeek1,
-        date: date,
-        prayers: allPrayed,
-        dhikrCounts: counts,
-      );
-      expect(day.complete, isTrue);
+    test('more than the target is fine and adds to the total', () {
+      final more = day({..._fullDhikr(), 'astaghfirullah': 250});
+      expect(more.complete, isTrue);
+      expect(more.totalCount, 250 + 100 + 6 + 14 + 6 + 14);
     });
   });
 
-  group('challengeSlotTargets', () {
-    final istighfar = niyamahWeek1.dhikr.firstWhere(
-      (d) => d.key == 'astaghfirullah',
-    );
-    const five = [
-      'after_fajr',
-      'after_dhuhr',
-      'after_asr',
-      'after_maghrib',
-      'after_isha',
-    ];
+  group('challengeSlotTargets (morning and evening dhikr)', () {
+    final hasbiyallahu = _dhikr('hasbiyallahu');
 
-    test('no times before: 100 a day becomes 40 after each prayer', () {
+    test('no times before: gets 7 after Fajr and after Maghrib', () {
       final (perTime, slots) = challengeSlotTargets(
-        dhikr: istighfar,
+        dhikr: hasbiyallahu,
         keysBefore: const [],
         metadataJson: null,
-        targetValue: 100,
+        targetValue: 7,
       );
-      expect(perTime, 40);
-      expect(slots.keys, five);
-      expect(slots.values.every((v) => v == 40), isTrue);
+      expect(perTime, 7);
+      expect(slots, {'after_fajr': 7.0, 'after_maghrib': 7.0});
     });
 
-    test('no times before: 300 a day is kept, 60 each', () {
+    test('existing times keep higher counts', () {
       final (perTime, slots) = challengeSlotTargets(
-        dhikr: istighfar,
-        keysBefore: const [],
-        metadataJson: null,
-        targetValue: 300,
-      );
-      expect(perTime, 60);
-      expect(slots.values.every((v) => v == 60), isTrue);
-    });
-
-    test('existing times keep higher counts, new times get 40', () {
-      final (perTime, slots) = challengeSlotTargets(
-        dhikr: istighfar,
-        keysBefore: const ['after_fajr', 'before_sleep'],
+        dhikr: hasbiyallahu,
+        keysBefore: const ['after_fajr'],
         metadataJson: jsonEncode({
-          'per_time_target': 33,
-          'slot_targets': {'after_fajr': 100, 'before_sleep': 33},
+          'per_time_target': 3,
+          'slot_targets': {'after_fajr': 10},
         }),
-        targetValue: 133,
+        targetValue: 10,
       );
-      expect(perTime, 40);
-      expect(slots['after_fajr'], 100);
-      expect(slots['before_sleep'], 40);
-      expect(slots['after_isha'], 40);
-      expect(slots.length, 6);
+      expect(perTime, 7);
+      expect(slots['after_fajr'], 10);
+      expect(slots['after_maghrib'], 7);
+    });
+  });
+
+  group('with the database', () {
+    late AppDatabase database;
+    late TrackerRepository repository;
+
+    setUp(() async {
+      database = AppDatabase.forTesting(NativeDatabase.memory());
+      repository = buildTestTrackerRepository(database: database);
+      await database.seedInitialData();
+    });
+
+    tearDown(() async {
+      await database.close();
+    });
+
+    Future<String> dhikrItem(String title, double target) async {
+      final category = (await repository.getCategories(
+        TrackerSection.dhikr,
+      )).first;
+      return repository.createTrackerItem(
+        section: TrackerSection.dhikr,
+        categoryId: category.id,
+        title: title,
+        trackerType: TrackerType.counter,
+        targetValue: target,
+        unit: 'count',
+        iconKey: 'repeat',
+        colorToken: 'dhikr',
+      );
+    }
+
+    Future<TrackerItem> itemOf(String id) async =>
+        (await repository.getItems(
+          TrackerSection.dhikr,
+        )).firstWhere((item) => item.id == id);
+
+    test('raiseDhikrDayTargetMinimum: 33 a day becomes 100', () async {
+      final id = await dhikrItem('Astaghfirullah', 33);
+      expect(await repository.raiseDhikrDayTargetMinimum(id, 100), isTrue);
+      final item = await itemOf(id);
+      expect(item.targetValue, 100);
+      expect(jsonDecode(item.metadataJson!)['user_day_target'], 100);
+    });
+
+    test('raiseDhikrDayTargetMinimum: 300 a day stays', () async {
+      final id = await dhikrItem('Astaghfirullah', 300);
+      expect(await repository.raiseDhikrDayTargetMinimum(id, 100), isFalse);
+      expect((await itemOf(id)).targetValue, 300);
+    });
+
+    test('raiseDhikrDayTargetMinimum: 5 times of 40 (200) stay', () async {
+      final id = await dhikrItem('Astaghfirullah', 40);
+      await repository.setItemTimeKeys(
+        trackerItemId: id,
+        keys: [
+          for (final slot in [
+            RoutineSlot.afterFajr,
+            RoutineSlot.afterDhuhr,
+            RoutineSlot.afterAsr,
+            RoutineSlot.afterMaghrib,
+            RoutineSlot.afterIsha,
+          ])
+            RoutineTimeKey.builtin(slot),
+        ],
+      );
+      await repository.setDhikrPerTime(id, 40);
+      expect((await itemOf(id)).targetValue, 200);
+      expect(await repository.raiseDhikrDayTargetMinimum(id, 100), isFalse);
+      expect((await itemOf(id)).targetValue, 200);
+    });
+
+    test('raiseDhikrDayTargetMinimum: 2 times of 10 become 50 each, '
+        'not 100 each', () async {
+      final id = await dhikrItem('Durood Shareef', 10);
+      await repository.setItemTimeKeys(
+        trackerItemId: id,
+        keys: [
+          RoutineTimeKey.builtin(RoutineSlot.afterFajr),
+          RoutineTimeKey.builtin(RoutineSlot.afterMaghrib),
+        ],
+      );
+      await repository.setDhikrPerTime(id, 10);
+      expect(await repository.raiseDhikrDayTargetMinimum(id, 100), isTrue);
+      expect((await itemOf(id)).targetValue, 100);
+    });
+
+    test('counts every istighfar and durood item, the reminder "দরুদ" '
+        'too', () async {
+      final today = DateTime.now();
+      final day = DateTime(today.year, today.month, today.day);
+      final challenge = AmalChallenge(
+        id: 'test',
+        start: day,
+        days: 7,
+        dhikr: niyamahChallenge.dhikr,
+      );
+      final preset = await dhikrItem('Durood Shareef', 100);
+      final reminder = await dhikrItem('দরুদ', 100);
+      final istighfar = await dhikrItem('আস্তাগফিরুল্লাহ', 100);
+      await repository.addDhikrCount(
+        trackerItemId: preset,
+        date: day,
+        amount: 40,
+      );
+      await repository.addDhikrCount(
+        trackerItemId: reminder,
+        date: day,
+        amount: 60,
+      );
+      await repository.addDhikrCount(
+        trackerItemId: istighfar,
+        date: day,
+        amount: 100,
+      );
+      final days = challengeDays(
+        challenge: challenge,
+        today: day,
+        logs: await repository.watchDhikrLogsBetween(day, day).first,
+        items: await repository.getItems(TrackerSection.dhikr),
+      );
+      expect(days, hasLength(1));
+      expect(days.single.countOf('durood_shareef'), 100);
+      expect(days.single.countOf('astaghfirullah'), 100);
     });
   });
 }

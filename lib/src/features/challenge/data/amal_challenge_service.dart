@@ -7,7 +7,6 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/database/routine_time_key.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
-import '../../prayer/data/prayer_repository.dart';
 import '../../routine_times/data/routine_amal_set.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../tracker/data/dhikr_per_time.dart';
@@ -42,6 +41,12 @@ List<(ChallengeDhikr, RoutineAmalItem)> challengeAmalItems(
       key: dhikr.key,
       section: TrackerSection.dhikr,
       title: l10n.presetDuroodShareef,
+      // The item Durood reminders make ("Durood" / "দরুদ") is the same
+      // dhikr: no second copy, and it counts.
+      aliases: [
+        for (final entry in challengeKeyAliases.entries)
+          if (entry.value == dhikr.key) entry.key,
+      ],
       categoryName: 'Durood',
       categoryCreateName: 'Durood',
       iconKey: 'favorite',
@@ -207,6 +212,14 @@ class AmalChallengeService {
       final (state, item) =
           before[amal.key] ?? (RoutineAmalState.missing, null);
       if (item == null) continue; // created with the challenge's count
+      if (dhikr.anyTime) {
+        // A day target of 100 or more stays (the owner, 2026-12-06).
+        await _tracker.raiseDhikrDayTargetMinimum(
+          item.id,
+          dhikr.dayTarget.toDouble(),
+        );
+        continue;
+      }
       if (state == RoutineAmalState.present) {
         await _tracker.raiseDhikrPerTimeMinimum(
           item.id,
@@ -224,6 +237,11 @@ class AmalChallengeService {
         targetValue: item.targetValue,
       );
       await _tracker.setDhikrPerTime(item.id, perTime, slotTargets: slots);
+    }
+    for (final oldId in oldChallengeIds) {
+      if (oldId != challenge.id) {
+        await _settings.clearSettingValue('challenge.$oldId');
+      }
     }
     await _settings.setSettingValue(
       challengeSettingKey(challenge),
@@ -249,15 +267,7 @@ final challengeJoinedProvider = StreamProvider.family<String?, String>((
 });
 
 AmalChallenge? _challengeById(String id) =>
-    niyamahWeek1.id == id ? niyamahWeek1 : null;
-
-final _challengePrayerLogsProvider =
-    StreamProvider.family<List<PrayerLog>, String>((ref, id) {
-      final challenge = _challengeById(id)!;
-      return ref
-          .watch(prayerRepositoryProvider)
-          .watchPrayerLogsBetween(challenge.start, challenge.lastDay);
-    });
+    niyamahChallenge.id == id ? niyamahChallenge : null;
 
 final _challengeDhikrLogsProvider =
     StreamProvider.family<List<DhikrLog>, String>((ref, id) {
@@ -271,7 +281,7 @@ final _challengeDhikrItemsProvider = StreamProvider<List<TrackerItem>>((ref) {
   return ref.watch(trackerRepositoryProvider).watchItems(TrackerSection.dhikr);
 });
 
-/// The challenge's days so far (up to today), from the prayer and dhikr logs.
+/// The challenge's days so far (up to today), from the dhikr logs.
 final challengeDaysProvider =
     Provider.family<AsyncValue<List<ChallengeDay>>, String>((ref, id) {
       final challenge = _challengeById(id);
@@ -280,24 +290,18 @@ final challengeDaysProvider =
         return AsyncValue.data(challengePreviewDays(challenge));
       }
       final today = ref.watch(todayDateProvider);
-      final prayers = ref.watch(_challengePrayerLogsProvider(id));
       final logs = ref.watch(_challengeDhikrLogsProvider(id));
       final items = ref.watch(_challengeDhikrItemsProvider);
-      if (prayers.hasError) {
-        return AsyncValue.error(prayers.error!, prayers.stackTrace!);
-      }
       if (logs.hasError) return AsyncValue.error(logs.error!, logs.stackTrace!);
-      final prayerList = prayers.value;
       final logList = logs.value;
       final itemList = items.value;
-      if (prayerList == null || logList == null || itemList == null) {
+      if (logList == null || itemList == null) {
         return const AsyncValue.loading();
       }
       return AsyncValue.data(
         challengeDays(
           challenge: challenge,
           today: today,
-          prayers: prayerList,
           logs: logList,
           items: itemList,
         ),
@@ -308,13 +312,12 @@ final challengeDaysProvider =
 List<ChallengeDay> challengeDays({
   required AmalChallenge challenge,
   required DateTime today,
-  required List<PrayerLog> prayers,
   required List<DhikrLog> logs,
   required List<TrackerItem> items,
 }) {
   final keyOfItem = {
     for (final item in items)
-      item.id: DhikrL10nHelper.canonicalItemTitleKey(item.title),
+      item.id: challengeKeyOf(DhikrL10nHelper.canonicalItemTitleKey(item.title)),
   };
   final wanted = {for (final dhikr in challenge.dhikr) dhikr.key};
   final days = <ChallengeDay>[];
@@ -327,26 +330,14 @@ List<ChallengeDay> challengeDays({
       final title = log.itemTitleSnapshot ?? log.snapshotItemTitle;
       final key =
           keyOfItem[log.trackerItemId] ??
-          (title == null ? null : DhikrL10nHelper.canonicalItemTitleKey(title));
+          (title == null
+              ? null
+              : challengeKeyOf(DhikrL10nHelper.canonicalItemTitleKey(title)));
       if (key == null || !wanted.contains(key)) continue;
       counts[key] = (counts[key] ?? 0) + log.completedCount;
     }
     days.add(
-      challengeDayOf(
-        challenge: challenge,
-        date: date,
-        prayers: [
-          for (final log in prayers)
-            if (_sameDay(log.prayerDate, date))
-              ChallengePrayerMark(
-                prayerName: log.prayerName,
-                fardStatus: log.fardStatus,
-                isJumuah: log.isJumuah,
-                jumuahStatus: log.jumuahStatus,
-              ),
-        ],
-        dhikrCounts: counts,
-      ),
+      ChallengeDay(date: date, dhikrCounts: counts, challenge: challenge),
     );
   }
   return days;
