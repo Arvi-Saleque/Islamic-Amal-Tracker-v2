@@ -13931,4 +13931,67 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get challengeHandleOffline =>
       'Checking the name needs the internet. Check your connection and try again.';
+
+  @override
+  String get challengeTabMine => 'My record';
+
+  @override
+  String get challengeTabLeaderboard => 'Leaderboard';
+
+  @override
+  String get challengeLeaderboardTitle => 'Amal Challenge Week 1';
+
+  @override
+  String challengeLeaderboardSummary(int done, int days, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$doneString/$daysString days complete · $totalString dhikr in all';
+  }
+
+  @override
+  String challengeLeaderboardRank(int rank) {
+    final intl.NumberFormat rankNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rankString = rankNumberFormat.format(rank);
+
+    return '#$rankString';
+  }
+
+  @override
+  String get challengeLeaderboardYou => 'you';
+
+  @override
+  String challengeLeaderboardYourRank(int rank) {
+    final intl.NumberFormat rankNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rankString = rankNumberFormat.format(rank);
+
+    return 'Your place: #$rankString';
+  }
+
+  @override
+  String get challengeLeaderboardEmpty => 'No one here yet.';
+
+  @override
+  String get challengeLeaderboardError =>
+      'Couldn\'t load the leaderboard. Check your internet and try again.';
+
+  @override
+  String get challengeLeaderboardRetry => 'Try again';
+
+  @override
+  String get challengeLeaderboardNote =>
+      'Ranked by complete days, then by all dhikr. Counts reach it a few seconds after you count; pull down to refresh.';
 }

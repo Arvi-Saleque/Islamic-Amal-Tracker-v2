@@ -23861,6 +23861,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checking the name needs the internet. Check your connection and try again.'**
   String get challengeHandleOffline;
+
+  /// No description provided for @challengeTabMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My record'**
+  String get challengeTabMine;
+
+  /// No description provided for @challengeTabLeaderboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get challengeTabLeaderboard;
+
+  /// No description provided for @challengeLeaderboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal Challenge Week 1'**
+  String get challengeLeaderboardTitle;
+
+  /// No description provided for @challengeLeaderboardSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{days} days complete · {total} dhikr in all'**
+  String challengeLeaderboardSummary(int done, int days, int total);
+
+  /// No description provided for @challengeLeaderboardRank.
+  ///
+  /// In en, this message translates to:
+  /// **'#{rank}'**
+  String challengeLeaderboardRank(int rank);
+
+  /// No description provided for @challengeLeaderboardYou.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get challengeLeaderboardYou;
+
+  /// No description provided for @challengeLeaderboardYourRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place: #{rank}'**
+  String challengeLeaderboardYourRank(int rank);
+
+  /// No description provided for @challengeLeaderboardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No one here yet.'**
+  String get challengeLeaderboardEmpty;
+
+  /// No description provided for @challengeLeaderboardError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the leaderboard. Check your internet and try again.'**
+  String get challengeLeaderboardError;
+
+  /// No description provided for @challengeLeaderboardRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get challengeLeaderboardRetry;
+
+  /// No description provided for @challengeLeaderboardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by complete days, then by all dhikr. Counts reach it a few seconds after you count; pull down to refresh.'**
+  String get challengeLeaderboardNote;
 }
 
 class _AppLocalizationsDelegate

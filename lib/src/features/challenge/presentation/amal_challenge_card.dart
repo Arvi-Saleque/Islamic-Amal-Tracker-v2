@@ -14,6 +14,7 @@ import '../../routine_times/data/routine_amal_set.dart';
 import '../data/amal_challenge_service.dart';
 import '../data/challenge_handle.dart';
 import '../data/challenge_preview.dart';
+import '../data/challenge_server.dart';
 import '../domain/amal_challenge.dart';
 import 'challenge_detail_screen.dart';
 
@@ -378,13 +379,23 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
       _busy = true;
     });
     try {
-      final problem = await ref
-          .read(challengeHandleClaimerProvider)
-          .claim(_handle.text);
+      final server = ref.read(challengeServerProvider);
+      final problem = await server.claim(_handle.text);
       if (problem != null) {
         if (mounted) {
           setState(() {
             _problem = problem;
+            _busy = false;
+          });
+        }
+        return;
+      }
+      try {
+        await server.join(widget.challenge);
+      } catch (_) {
+        if (mounted) {
+          setState(() {
+            _problem = ChallengeHandleProblem.offline;
             _busy = false;
           });
         }

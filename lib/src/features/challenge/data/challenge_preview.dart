@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../domain/amal_challenge.dart';
+import 'challenge_server.dart';
 
 /// Screenshot build switch: `--dart-define=CHALLENGE_PREVIEW=true` shows made
 /// up days (as if today were day 6) on the card and the 7-day page. Nothing
@@ -43,3 +44,42 @@ List<ChallengeDay> challengePreviewDays(AmalChallenge challenge) {
       ),
   ];
 }
+
+/// Made-up leaderboard for [kChallengePreview].
+const challengePreviewLeaderboard = [
+  ChallengeLeaderboardRow(
+    rank: 1,
+    handle: 'উম্মে মারইয়াম',
+    daysComplete: 6,
+    total: 1820,
+    isMe: false,
+  ),
+  ChallengeLeaderboardRow(
+    rank: 2,
+    handle: 'abdullah_99',
+    daysComplete: 5,
+    total: 1610,
+    isMe: false,
+  ),
+  ChallengeLeaderboardRow(
+    rank: 3,
+    handle: 'আব্দুর রহমান',
+    daysComplete: 5,
+    total: 1544,
+    isMe: true,
+  ),
+  ChallengeLeaderboardRow(
+    rank: 4,
+    handle: 'Sumaiya',
+    daysComplete: 4,
+    total: 1302,
+    isMe: false,
+  ),
+  ChallengeLeaderboardRow(
+    rank: 5,
+    handle: 'hasan.bd',
+    daysComplete: 3,
+    total: 990,
+    isMe: false,
+  ),
+];

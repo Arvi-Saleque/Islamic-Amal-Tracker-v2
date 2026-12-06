@@ -5485,5 +5485,16 @@
   "challengeHandleEmpty": "নাম লিখুন",
   "challengeHandleInvalid": "৩ থেকে ২০ অক্ষরের নাম দিন; শুধু অক্ষর, সংখ্যা, _ আর . চলবে",
   "challengeHandleTaken": "এই নামটা আগে থেকেই কেউ নিয়েছে। নাম আলাদা হতে হবে, অন্য একটা লিখুন।",
-  "challengeHandleOffline": "নাম যাচাই করতে ইন্টারনেট লাগবে। সংযোগ দেখে আবার চেষ্টা করুন।"
+  "challengeHandleOffline": "নাম যাচাই করতে ইন্টারনেট লাগবে। সংযোগ দেখে আবার চেষ্টা করুন।",
+  "challengeTabMine": "আমার হিসাব",
+  "challengeTabLeaderboard": "লিডারবোর্ড",
+  "challengeLeaderboardTitle": "আমল চ্যালেঞ্জ সপ্তাহ ১",
+  "challengeLeaderboardSummary": "{done}/{days} দিন পূর্ণ · মোট {total} জিকির",
+  "challengeLeaderboardRank": "#{rank}",
+  "challengeLeaderboardYou": "আপনি",
+  "challengeLeaderboardYourRank": "আপনার অবস্থান: #{rank}",
+  "challengeLeaderboardEmpty": "এখনো কেউ নেই।",
+  "challengeLeaderboardError": "লিডারবোর্ড আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+  "challengeLeaderboardRetry": "আবার চেষ্টা করুন",
+  "challengeLeaderboardNote": "পূর্ণ দিন বেশি যার, সে আগে; সমান হলে মোট জিকির দেখে। গোনার কয়েক সেকেন্ড পর সংখ্যা এখানে আসে; নতুন করে দেখতে নিচে টানুন।"
 }

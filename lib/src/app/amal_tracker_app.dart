@@ -33,6 +33,7 @@ import '../features/tracker/presentation/dhikr/providers/pending_dhikr_input_pro
 import '../features/prayer/presentation/providers/pending_location_setup_provider.dart';
 import '../features/demo/demo_recording_seed.dart';
 import '../features/auth/presentation/widgets/google_sign_in_button.dart';
+import '../features/challenge/data/challenge_server.dart';
 import 'app_router.dart';
 import '../features/routine_times/presentation/routine_nudge_sync.dart';
 import '../features/routine_times/presentation/routine_sticky_sync.dart';
@@ -338,6 +339,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
         // Daily usage counts, nothing personal (usage_report.dart).
         ref.watch(usageReportStartupProvider);
       }
+      // Amal challenge days to the leaderboard (joined, signed-in users).
+      ref.watch(challengeDayReporterProvider);
       if (onboardingCompleted.asData?.value == true) {
         // Screen-recording build only: a month of demo history, once.
         if (kDemoDataBuild) ref.watch(demoRecordingSeedProvider);

@@ -13911,4 +13911,67 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get challengeHandleOffline =>
       'নাম যাচাই করতে ইন্টারনেট লাগবে। সংযোগ দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get challengeTabMine => 'আমার হিসাব';
+
+  @override
+  String get challengeTabLeaderboard => 'লিডারবোর্ড';
+
+  @override
+  String get challengeLeaderboardTitle => 'আমল চ্যালেঞ্জ সপ্তাহ ১';
+
+  @override
+  String challengeLeaderboardSummary(int done, int days, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$doneString/$daysString দিন পূর্ণ · মোট $totalString জিকির';
+  }
+
+  @override
+  String challengeLeaderboardRank(int rank) {
+    final intl.NumberFormat rankNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rankString = rankNumberFormat.format(rank);
+
+    return '#$rankString';
+  }
+
+  @override
+  String get challengeLeaderboardYou => 'আপনি';
+
+  @override
+  String challengeLeaderboardYourRank(int rank) {
+    final intl.NumberFormat rankNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rankString = rankNumberFormat.format(rank);
+
+    return 'আপনার অবস্থান: #$rankString';
+  }
+
+  @override
+  String get challengeLeaderboardEmpty => 'এখনো কেউ নেই।';
+
+  @override
+  String get challengeLeaderboardError =>
+      'লিডারবোর্ড আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get challengeLeaderboardRetry => 'আবার চেষ্টা করুন';
+
+  @override
+  String get challengeLeaderboardNote =>
+      'পূর্ণ দিন বেশি যার, সে আগে; সমান হলে মোট জিকির দেখে। গোনার কয়েক সেকেন্ড পর সংখ্যা এখানে আসে; নতুন করে দেখতে নিচে টানুন।';
 }

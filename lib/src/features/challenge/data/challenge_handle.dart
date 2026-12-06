@@ -56,32 +56,3 @@ final challengeHandleProvider = StreamProvider<String?>((ref) {
       .watchSettingValue(challengeHandleSettingKey)
       .map((value) => value == null || value.trim().isEmpty ? null : value);
 });
-
-/// Reserves a name for the signed-in user.
-abstract interface class ChallengeHandleClaimer {
-  /// Null when [handle] is now the user's, else why not.
-  Future<ChallengeHandleProblem?> claim(String handle);
-}
-
-/// Keeps the name on the phone only (the server check comes with the
-/// leaderboard).
-class LocalChallengeHandleClaimer implements ChallengeHandleClaimer {
-  const LocalChallengeHandleClaimer(this._settings);
-
-  final SettingsRepository _settings;
-
-  @override
-  Future<ChallengeHandleProblem?> claim(String handle) async {
-    final problem = checkChallengeHandle(handle);
-    if (problem != null) return problem;
-    await _settings.setSettingValue(
-      challengeHandleSettingKey,
-      normalizeChallengeHandle(handle),
-    );
-    return null;
-  }
-}
-
-final challengeHandleClaimerProvider = Provider<ChallengeHandleClaimer>((ref) {
-  return LocalChallengeHandleClaimer(ref.watch(settingsRepositoryProvider));
-});

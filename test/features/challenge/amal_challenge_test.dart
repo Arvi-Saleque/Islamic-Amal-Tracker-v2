@@ -8,6 +8,7 @@ import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/routine_time_key.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/amal_challenge_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_handle.dart';
+import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_server.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/domain/amal_challenge.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
 
@@ -263,6 +264,38 @@ void main() {
 
     test('stored trimmed with single spaces', () {
       expect(normalizeChallengeHandle('  Umm   Maryam '), 'Umm Maryam');
+    });
+  });
+
+  group('server', () {
+    test('a day goes up as its counts and whether it is complete', () {
+      final day = ChallengeDay(
+        date: DateTime(2026, 12, 9),
+        dhikrCounts: {..._fullDhikr(), 'astaghfirullah': 130, 'other': 5},
+        challenge: niyamahChallenge,
+      );
+      final params = challengeDayParams(niyamahChallenge, day);
+      expect(params['p_challenge_id'], 'niyamah_2026_12');
+      expect(params['p_day'], '2026-12-09');
+      expect(params['p_complete'], isTrue);
+      final counts = params['p_counts']! as Map<String, int>;
+      expect(counts.keys, niyamahChallenge.dhikr.map((d) => d.key));
+      expect(counts['astaghfirullah'], 130);
+    });
+
+    test('leaderboard rows from the server', () {
+      final row = ChallengeLeaderboardRow.fromJson({
+        'rank': 2,
+        'handle': 'abdullah_99',
+        'days_complete': 3,
+        'total': 1240,
+        'is_me': true,
+      });
+      expect(row.rank, 2);
+      expect(row.handle, 'abdullah_99');
+      expect(row.daysComplete, 3);
+      expect(row.total, 1240);
+      expect(row.isMe, isTrue);
     });
   });
 }
