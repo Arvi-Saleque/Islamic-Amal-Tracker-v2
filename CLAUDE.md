@@ -22,6 +22,12 @@ another account, so everything needed to continue is in this file and in
 notification texts exist only as project docs of the user's own account, but
 all their items are done and summed up below (sections 8-25).
 
+Marketing (posts, videos, images, ads, scheduling): read
+`docs/notes/marketing-playbook.md` first. It holds the owner's working
+rules ("show before you publish", trust his numbers, flag flaws first),
+the channels, the approved video and image styles, and the scheduling
+gotchas.
+
 ### Where things stand (2026-12-05)
 - `main` holds everything up to 2.3.11+4103: #216 (section 117), #217 +
   #218 (challenge, section 118) and routine support (section 119; its PR
