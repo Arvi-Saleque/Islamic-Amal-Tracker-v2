@@ -36,7 +36,8 @@ class _SignedIn extends AuthNotifier {
 }
 
 /// The video build (`--dart-define=CHALLENGE_PREVIEW=true`): join, name
-/// check, made-up days and leaderboard, and nothing saved. Run with
+/// check, made-up days and leaderboard, a real join on the phone (no
+/// challenge server). Run with
 /// `flutter test --dart-define=CHALLENGE_PREVIEW=true test/features/challenge/challenge_preview_test.dart`.
 void main() {
   late AppDatabase database;
@@ -68,7 +69,7 @@ void main() {
   });
 
   testWidgets(
-    'join in memory, then days and the leaderboard with my name',
+    'join adds the dhikr, then days and the leaderboard with my name',
     (tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -124,17 +125,21 @@ void main() {
       expect(find.text('আপনার অবস্থান: #৩'), findsOneWidget);
     expect(find.text('৪/৭ দিন পূর্ণ · মোট ১,৫০৩ জিকির'), findsOneWidget);
 
-      // Nothing was saved.
+      // A real join on the phone: the name, the join and the dhikr items.
       final saved = await tester.runAsync(
         () async => [
           await settings.getSettingValue(challengeHandleSettingKey),
-          await settings.getSettingValue('challenge.niyamah_2026_12'),
+          await settings.getSettingValue(
+            challengeSettingKey(niyamahChallenge),
+          ),
           (await tracker.getItems(TrackerSection.dhikr)).length,
         ],
       );
-      expect(saved![0], isNull);
-      expect(saved[1], isNull);
-      expect(saved[2], 0);
+      expect(saved![0], 'Saleque');
+      expect(saved[1], isNotNull);
+      expect(saved[2], niyamahChallenge.dhikr.length);
+      // Drop the tree so Drift's stream timers run before the test ends.
+      await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
     },
     skip: !kChallengePreview,

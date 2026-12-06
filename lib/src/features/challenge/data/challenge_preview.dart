@@ -6,8 +6,8 @@ import 'challenge_handle.dart';
 import 'challenge_server.dart';
 
 /// Screenshot build switch: `--dart-define=CHALLENGE_PREVIEW=true` shows made
-/// up days (as if today were day 6) on the card and the 7-day page. Nothing
-/// is written; a normal build never sets it. Never for Play.
+/// up days (as if today were day 6) on the card and the 7-day page. A normal
+/// build never sets it. Never for Play.
 const kChallengePreview = bool.fromEnvironment('CHALLENGE_PREVIEW');
 
 /// The day the challenge screens treat as today.
@@ -85,18 +85,11 @@ const challengePreviewLeaderboard = [
   ),
 ];
 
-/// In a [kChallengePreview] build the join lives only in memory (the owner,
-/// 2026-12-06: "save nothing, it is only for the video"): no setting, no
-/// dhikr items, nothing to the server. Holds the chosen name once joined.
-class ChallengePreviewJoin extends Notifier<String?> {
-  @override
-  String? build() => null;
-
-  void join(String handle) => state = normalizeChallengeHandle(handle);
-}
-
-final challengePreviewJoinProvider =
-    NotifierProvider<ChallengePreviewJoin, String?>(ChallengePreviewJoin.new);
+/// In a [kChallengePreview] build the join is real on the phone (dhikr
+/// items, the name and join settings, synced with the account), but the
+/// challenge server is never called: no name claim, no join, no day reports,
+/// so the user is not on the real leaderboard (the owner, 2026-12-06).
+/// The days and the leaderboard on screen stay the made-up ones above.
 
 /// The join sheet's name check in a preview build: the same rules, and the
 /// made-up leaderboard's other names count as taken (to show that message).

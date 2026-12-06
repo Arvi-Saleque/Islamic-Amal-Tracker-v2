@@ -11,6 +11,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../../routine_times/data/routine_amal_set.dart';
+import '../../settings/data/settings_repository.dart';
 import '../data/amal_challenge_service.dart';
 import '../data/challenge_handle.dart';
 import '../data/challenge_preview.dart';
@@ -375,13 +376,24 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
       return;
     }
     if (kChallengePreview) {
-      // Video build: the join stays in memory, nothing is saved or sent.
+      // Video build: a real join on the phone (dhikr items, settings, synced
+      // with the account like any other), but nothing goes to the challenge
+      // server, so the user is never on the real leaderboard (the owner,
+      // 2026-12-06).
       final problem = challengePreviewClaim(_handle.text);
       if (problem != null) {
         setState(() => _problem = problem);
         return;
       }
-      ref.read(challengePreviewJoinProvider.notifier).join(_handle.text);
+      await ref
+          .read(settingsRepositoryProvider)
+          .setSettingValue(
+            challengeHandleSettingKey,
+            normalizeChallengeHandle(_handle.text),
+          );
+      await ref
+          .read(amalChallengeServiceProvider)
+          .join(l10n, widget.challenge, ref.read(todayDateProvider));
       navigator.pop();
       messenger.showSnackBar(SnackBar(content: Text(l10n.challengeJoined)));
       return;
