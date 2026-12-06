@@ -516,6 +516,24 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
                                   ),
                                 ),
                         ),
+                      for (final item in challengeExtraAmalItems(l10n))
+                        ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(challengeItemShortName(item)),
+                          subtitle: Text(l10n.challengeAfterFivePrayers),
+                          trailing: states == null
+                              ? null
+                              : Text(
+                                  states[item.key]?.$1 ==
+                                          RoutineAmalState.missing
+                                      ? l10n.challengeItemAdd
+                                      : l10n.challengeItemPresent,
+                                  style: text.labelSmall?.copyWith(
+                                    color: tokens.textMuted,
+                                  ),
+                                ),
+                        ),
                     ],
                   );
                 },

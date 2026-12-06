@@ -13793,7 +13793,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challengeJoinBody =>
-      'These go to your Dhikr page. One you already have is not made twice; its target only goes up if it is lower.';
+      'The dhikr go to your Dhikr page and miswak to your Amal page. One you already have is not made twice; its target only goes up if it is lower.';
 
   @override
   String get challengeConsent =>
@@ -13909,6 +13909,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return '$countString times morning and evening';
   }
+
+  @override
+  String get challengeAfterFivePrayers => 'After the five daily prayers';
 
   @override
   String get challengeHandleLabel => 'Your name on the leaderboard';

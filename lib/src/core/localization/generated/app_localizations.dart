@@ -23667,7 +23667,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengeJoinBody.
   ///
   /// In en, this message translates to:
-  /// **'These go to your Dhikr page. One you already have is not made twice; its target only goes up if it is lower.'**
+  /// **'The dhikr go to your Dhikr page and miswak to your Amal page. One you already have is not made twice; its target only goes up if it is lower.'**
   String get challengeJoinBody;
 
   /// No description provided for @challengeConsent.
@@ -23825,6 +23825,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} times morning and evening'**
   String challengePerMorningEvening(int count);
+
+  /// No description provided for @challengeAfterFivePrayers.
+  ///
+  /// In en, this message translates to:
+  /// **'After the five daily prayers'**
+  String get challengeAfterFivePrayers;
 
   /// No description provided for @challengeHandleLabel.
   ///

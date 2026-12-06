@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
@@ -128,6 +129,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('লিডারবোর্ডে আপনার নাম'), findsOneWidget);
     expect(find.text('দিনে ১০০ বার'), findsNWidgets(2));
+    expect(
+      find.text(lookupAppLocalizations(const Locale('bn')).presetUseMiswak),
+      findsOneWidget,
+    );
+    expect(find.text('৫ ওয়াক্ত নামাজের পর'), findsOneWidget);
 
     final join = find.widgetWithText(FilledButton, 'যোগ দিন');
     await tester.ensureVisible(join);
@@ -175,6 +181,27 @@ void main() {
     expect(values![0], 'abdullah_99');
     expect(values[1], isNotNull);
     expect(values[2], anyOf(isNull, isEmpty));
+    // Miswak after the five prayers comes with the join (amal page).
+    final amal = await tester.runAsync(
+      () => tracker.getItems(TrackerSection.dailyAmal),
+    );
+    final miswak = [
+      for (final item in amal!)
+        if (item.title ==
+            lookupAppLocalizations(const Locale('bn')).presetUseMiswak)
+          item.routineSlot,
+    ];
+    expect(miswak, hasLength(1));
+    expect(
+      miswak.single!.split(','),
+      containsAll([
+        'after_fajr',
+        'after_dhuhr',
+        'after_asr',
+        'after_maghrib',
+        'after_isha',
+      ]),
+    );
     // Let the snack bar go and close the streams before the test ends.
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpWidget(const SizedBox());

@@ -19,6 +19,35 @@ import 'challenge_preview.dart';
 String challengeSettingKey(AmalChallenge challenge) =>
     'challenge.${challenge.id}';
 
+/// Miswak after the five prayers (the amal page's "Miswak starter"), added
+/// on join so every prayer time has an amal next to its dhikr and the
+/// routine shows its kind chips (the owner, 2026-12-06). Not counted by the
+/// challenge.
+List<RoutineAmalItem> challengeExtraAmalItems(AppLocalizations l10n) => [
+  RoutineAmalItem(
+    key: 'use_miswak',
+    section: TrackerSection.dailyAmal,
+    title: l10n.presetUseMiswak,
+    categoryName: 'Miswak',
+    categoryCreateName: l10n.presetCategoryMiswak,
+    iconKey: 'checklist',
+    slots: const [
+      RoutineSlot.afterFajr,
+      RoutineSlot.afterDhuhr,
+      RoutineSlot.afterAsr,
+      RoutineSlot.afterMaghrib,
+      RoutineSlot.afterIsha,
+    ],
+    legacyKeys: const [
+      'miswak_fajr',
+      'miswak_dhuhr',
+      'miswak_asr',
+      'miswak_maghrib',
+      'miswak_isha',
+    ],
+  ),
+];
+
 /// The challenge's dhikr as items of the routine amal set, so joining never
 /// makes a second copy of a dhikr the user has (same rule as templates).
 List<(ChallengeDhikr, RoutineAmalItem)> challengeAmalItems(
@@ -195,10 +224,11 @@ class AmalChallengeService {
     AmalChallenge challenge,
   ) => _amalSet.states([
     for (final (_, item) in challengeAmalItems(l10n, challenge)) item,
+    ...challengeExtraAmalItems(l10n),
   ], pageItemsOnly: true);
 
   /// Adds the challenge's dhikr in their times (no copies, higher counts
-  /// stay) and records the join.
+  /// stay) and the extra amal, and records the join.
   Future<void> join(
     AppLocalizations l10n,
     AmalChallenge challenge,
@@ -207,7 +237,10 @@ class AmalChallengeService {
     final pairs = challengeAmalItems(l10n, challenge);
     final items = [for (final (_, item) in pairs) item];
     final before = await _amalSet.states(items, pageItemsOnly: true);
-    await _amalSet.apply(items, pageItemsOnly: true);
+    await _amalSet.apply([
+      ...items,
+      ...challengeExtraAmalItems(l10n),
+    ], pageItemsOnly: true);
     for (final (dhikr, amal) in pairs) {
       final (state, item) =
           before[amal.key] ?? (RoutineAmalState.missing, null);

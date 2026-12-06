@@ -115,7 +115,7 @@ void main() {
       expect(find.text('লিডারবোর্ডে আপনার নাম'), findsNothing);
       expect(find.text('চ্যালেঞ্জে যোগ দিয়েছেন · Saleque'), findsOneWidget);
       expect(find.text('৭ দিনের ৪ দিন পূর্ণ'), findsOneWidget);
-    expect(find.textContaining('আজ বাকি'), findsOneWidget);
+      expect(find.textContaining('আজ বাকি'), findsOneWidget);
 
       await tester.tap(find.text('৭ দিনের হিসাব দেখুন'));
       await tester.pumpAndSettle();
@@ -123,21 +123,40 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Saleque (আপনি)'), findsOneWidget);
       expect(find.text('আপনার অবস্থান: #৩'), findsOneWidget);
-    expect(find.text('৪/৭ দিন পূর্ণ · মোট ১,৫০৩ জিকির'), findsOneWidget);
+      expect(find.text('৪/৭ দিন পূর্ণ · মোট ১,৫০৩ জিকির'), findsOneWidget);
 
       // A real join on the phone: the name, the join and the dhikr items.
       final saved = await tester.runAsync(
         () async => [
           await settings.getSettingValue(challengeHandleSettingKey),
-          await settings.getSettingValue(
-            challengeSettingKey(niyamahChallenge),
-          ),
+          await settings.getSettingValue(challengeSettingKey(niyamahChallenge)),
           (await tracker.getItems(TrackerSection.dhikr)).length,
         ],
       );
       expect(saved![0], 'Saleque');
       expect(saved[1], isNotNull);
       expect(saved[2], niyamahChallenge.dhikr.length);
+      // Miswak after the five prayers, one item.
+      final all = await tester.runAsync(
+        () => tracker.getItems(TrackerSection.dailyAmal),
+      );
+      final miswak = [
+        for (final item in all!)
+          if (item.title ==
+              lookupAppLocalizations(const Locale('bn')).presetUseMiswak)
+            item.routineSlot,
+      ];
+      expect(miswak, hasLength(1));
+      expect(
+        miswak.single!.split(','),
+        containsAll([
+          'after_fajr',
+          'after_dhuhr',
+          'after_asr',
+          'after_maghrib',
+          'after_isha',
+        ]),
+      );
       // Drop the tree so Drift's stream timers run before the test ends.
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));

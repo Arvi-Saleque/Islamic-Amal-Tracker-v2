@@ -13773,7 +13773,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challengeJoinBody =>
-      'নিচের জিকিরগুলো আপনার জিকির পাতায় বসে যাবে। যেটা আগে থেকে আছে সেটা দুইবার হবে না; তার লক্ষ্য কম হলে শুধু বাড়বে।';
+      'নিচের জিকিরগুলো আপনার জিকির পাতায় আর মিসওয়াক আমল পাতায় বসে যাবে। যেটা আগে থেকে আছে সেটা দুইবার হবে না; তার লক্ষ্য কম হলে শুধু বাড়বে।';
 
   @override
   String get challengeConsent =>
@@ -13889,6 +13889,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
     return 'সকালে ও সন্ধ্যায় $countString বার করে';
   }
+
+  @override
+  String get challengeAfterFivePrayers => '৫ ওয়াক্ত নামাজের পর';
 
   @override
   String get challengeHandleLabel => 'লিডারবোর্ডে আপনার নাম';
