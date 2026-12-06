@@ -55,6 +55,32 @@ all their items are done and summed up below (sections 8-25).
   (bio comment), YouTube Shorts `FkPFo0tj0C0`; the share into the Niyamah FB
   group waits for admin approval. A scheduled FB reel opens by its link for
   admins before it is public (that caused a false alarm at 16:04).
+- **Easier sign-in, proposed 2026-12-06 (not approved, not started):**
+  - The owner's problem: turning off email confirmation invites fake
+    sign-ups, but the confirmation link is hard for older users.
+  - Also worth knowing: confirmation alone does not stop abuse. The SMTP
+    allows 60 emails/h, so a flood of fake sign-ups can use them up, and
+    then real users get no confirmation email.
+  - Proposal, keeping confirmation on:
+    (1) "Sign in with Google" as the main button (`google_sign_in` + Supabase
+    `signInWithIdToken`, provider google). The email is verified by Google,
+    there is no email to open, and fake accounts are costly. Owner setup:
+    Google Cloud OAuth consent screen, a Web client ID (goes into
+    `serverClientId` and Supabase's Google provider) and Android client IDs
+    with the SHA-1 of the upload key AND of the Play app signing key (Play
+    Console → App integrity). Then turn on the Google provider in Supabase.
+    Check how Supabase links an existing email + password account with the
+    same email.
+    (2) Email sign-up sends a 6-digit code instead of a link. The
+    "Confirm signup" email template gets `{{ .Token }}`, and the app calls
+    `verifyOTP` with the code (check the current supabase_flutter API with
+    Context7). The resend button of section 101 stays.
+    (3) Guest mode stays as it is; sign-in is needed only for backup and
+    the challenge.
+  - Left out on purpose: CAPTCHA (clumsy on mobile, hard for older users).
+    Add it only if abuse shows up.
+  - Order the owner wants: challenge dates first (4105 before 8 Dec), then
+    this; both can ship in 4105 if ready. Show the plan, wait for "হ্যাঁ".
 
 ### Where things stood (2026-12-04)
 - Branch `fix/widget-no-location` holds 2.3.9 (section 115) and 2.3.10
