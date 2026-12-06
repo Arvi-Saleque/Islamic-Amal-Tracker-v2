@@ -23933,6 +23933,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ranked by complete days, then by all dhikr. Counts reach it a few seconds after you count; pull down to refresh.'**
   String get challengeLeaderboardNote;
+
+  /// No description provided for @challengeLbDayStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} today · {left} days left'**
+  String challengeLbDayStatus(int day, int left);
+
+  /// No description provided for @challengeLbLastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day today'**
+  String get challengeLbLastDay;
+
+  /// No description provided for @challengeLbStartsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String challengeLbStartsOn(String date);
+
+  /// No description provided for @challengeLbEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'The challenge is over'**
+  String get challengeLbEnded;
+
+  /// No description provided for @challengeLbPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'taking part'**
+  String get challengeLbPeople;
+
+  /// No description provided for @challengeLbNoMissPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'missed no day'**
+  String get challengeLbNoMissPeople;
+
+  /// No description provided for @challengeLbTotalDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'dhikr in all'**
+  String get challengeLbTotalDhikr;
+
+  /// No description provided for @challengeLbFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone · {count}'**
+  String challengeLbFilterAll(int count);
+
+  /// No description provided for @challengeLbFilterNoMiss.
+  ///
+  /// In en, this message translates to:
+  /// **'No day missed'**
+  String get challengeLbFilterNoMiss;
+
+  /// No description provided for @challengeLbSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a name'**
+  String get challengeLbSearch;
+
+  /// No description provided for @challengeLbSearchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get challengeLbSearchClear;
+
+  /// No description provided for @challengeLbNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No one found'**
+  String get challengeLbNoMatch;
+
+  /// No description provided for @challengeLbDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{days} days'**
+  String challengeLbDays(int done, int days);
+
+  /// No description provided for @challengeLbMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll down for more'**
+  String get challengeLbMore;
+
+  /// No description provided for @challengeLbGap.
+  ///
+  /// In en, this message translates to:
+  /// **'⋯ {count} people ⋯'**
+  String challengeLbGap(int count);
+
+  /// No description provided for @challengeLbOrderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'More complete days first; on a tie, more dhikr. Pull down to refresh.'**
+  String get challengeLbOrderNote;
+
+  /// No description provided for @challengeLbMeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You · {handle}'**
+  String challengeLbMeTitle(String handle);
+
+  /// No description provided for @challengeLbMeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{days} days · {total} dhikr'**
+  String challengeLbMeLine(int done, int days, int total);
+
+  /// No description provided for @challengeLbMeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'~#{rank} if you complete today'**
+  String challengeLbMeHint(int rank);
+
+  /// No description provided for @challengeLbShowMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Show me'**
+  String get challengeLbShowMe;
+
+  /// No description provided for @challengeLbRank.
+  ///
+  /// In en, this message translates to:
+  /// **'#{rank}'**
+  String challengeLbRank(int rank);
 }
 
 class _AppLocalizationsDelegate

@@ -15,6 +15,7 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/amal_challenge_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_handle.dart';
+import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_leaderboard.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_preview.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_server.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/domain/amal_challenge.dart';
@@ -231,9 +232,12 @@ void main() {
           challengeDaysProvider(
             niyamahChallenge.id,
           ).overrideWithValue(AsyncValue.data([day])),
-          challengeLeaderboardProvider(
-            niyamahChallenge.id,
-          ).overrideWith((ref) async => challengePreviewLeaderboard),
+          challengeLeaderboardSourceProvider(niyamahChallenge.id).overrideWith(
+            (ref) => MemoryChallengeLeaderboardSource(
+              challengePreviewBoard(myHandle: 'আব্দুর রহমান'),
+              pastDays: 5,
+            ),
+          ),
         ],
       ),
     );
@@ -242,12 +246,47 @@ void main() {
     expect(find.textContaining('ফজর', findRichText: true), findsNothing);
     expect(find.textContaining('তিন কুল', findRichText: true), findsOneWidget);
 
+    // A phone-sized screen (390 x 844).
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     await tester.tap(find.text('লিডারবোর্ড'));
     await tester.pumpAndSettle();
+    // Summary card, podium, the first page and the pinned own bar.
     expect(find.text('আমল চ্যালেঞ্জ সপ্তাহ ১'), findsOneWidget);
+    expect(find.text('১২৮'), findsOneWidget);
+    expect(find.text('৪১'), findsWidgets);
     expect(find.text('উম্মে মারইয়াম'), findsOneWidget);
+    expect(find.text('সবাই · ১২৮'), findsOneWidget);
+    expect(find.text('আপনি · আব্দুর রহমান'), findsOneWidget);
+    expect(find.text('#৭৩'), findsOneWidget);
+    expect(find.text('আমাকে দেখাও'), findsOneWidget);
+
+    // "Show me" scrolls to the own row after the gap (first 50 loaded).
+    await tester.tap(find.text('আমাকে দেখাও'));
+    await tester.pumpAndSettle();
+    expect(find.text('⋯ ২১ জন ⋯'), findsOneWidget);
     expect(find.text('আব্দুর রহমান (আপনি)'), findsOneWidget);
-    expect(find.text('৬/৭ দিন পূর্ণ · মোট ১,৮২০ জিকির'), findsOneWidget);
-    expect(find.text('আপনার অবস্থান: #৩'), findsOneWidget);
+
+    // Only people who missed no day.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 20000));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('কোনো দিন বাদ নেই'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('কোনো দিন বাদ নেই'));
+    await tester.pumpAndSettle();
+    expect(find.text('উম্মে মারইয়াম'), findsOneWidget);
+    expect(find.text('⋯ ২১ জন ⋯'), findsNothing);
+
+    // Search a name.
+    await tester.ensureVisible(find.text('নাম খুঁজুন'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('নাম খুঁজুন'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'abdullah');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('abdullah_99'), findsWidgets);
+    expect(find.text('উম্মে মারইয়াম'), findsNothing);
   });
 }

@@ -13997,4 +13997,134 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get challengeLeaderboardNote =>
       'Ranked by complete days, then by all dhikr. Counts reach it a few seconds after you count; pull down to refresh.';
+
+  @override
+  String challengeLbDayStatus(int day, int left) {
+    final intl.NumberFormat dayNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String dayString = dayNumberFormat.format(day);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Day $dayString today · $leftString days left';
+  }
+
+  @override
+  String get challengeLbLastDay => 'Last day today';
+
+  @override
+  String challengeLbStartsOn(String date) {
+    return 'Starts $date';
+  }
+
+  @override
+  String get challengeLbEnded => 'The challenge is over';
+
+  @override
+  String get challengeLbPeople => 'taking part';
+
+  @override
+  String get challengeLbNoMissPeople => 'missed no day';
+
+  @override
+  String get challengeLbTotalDhikr => 'dhikr in all';
+
+  @override
+  String challengeLbFilterAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Everyone · $countString';
+  }
+
+  @override
+  String get challengeLbFilterNoMiss => 'No day missed';
+
+  @override
+  String get challengeLbSearch => 'Search a name';
+
+  @override
+  String get challengeLbSearchClear => 'Close search';
+
+  @override
+  String get challengeLbNoMatch => 'No one found';
+
+  @override
+  String challengeLbDays(int done, int days) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+
+    return '$doneString/$daysString days';
+  }
+
+  @override
+  String get challengeLbMore => 'Scroll down for more';
+
+  @override
+  String challengeLbGap(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '⋯ $countString people ⋯';
+  }
+
+  @override
+  String get challengeLbOrderNote =>
+      'More complete days first; on a tie, more dhikr. Pull down to refresh.';
+
+  @override
+  String challengeLbMeTitle(String handle) {
+    return 'You · $handle';
+  }
+
+  @override
+  String challengeLbMeLine(int done, int days, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$doneString/$daysString days · $totalString dhikr';
+  }
+
+  @override
+  String challengeLbMeHint(int rank) {
+    final intl.NumberFormat rankNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rankString = rankNumberFormat.format(rank);
+
+    return '~#$rankString if you complete today';
+  }
+
+  @override
+  String get challengeLbShowMe => 'Show me';
+
+  @override
+  String challengeLbRank(int rank) {
+    final intl.NumberFormat rankNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rankString = rankNumberFormat.format(rank);
+
+    return '#$rankString';
+  }
 }

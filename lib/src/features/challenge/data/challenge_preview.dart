@@ -46,44 +46,81 @@ List<ChallengeDay> challengePreviewDays(AmalChallenge challenge) {
   ];
 }
 
-/// Made-up leaderboard for [kChallengePreview].
-const challengePreviewLeaderboard = [
-  ChallengeLeaderboardRow(
-    rank: 1,
-    handle: 'উম্মে মারইয়াম',
-    daysComplete: 6,
-    total: 1820,
-    isMe: false,
-  ),
-  ChallengeLeaderboardRow(
-    rank: 2,
-    handle: 'abdullah_99',
-    daysComplete: 5,
-    total: 1610,
-    isMe: false,
-  ),
-  ChallengeLeaderboardRow(
-    rank: 3,
-    handle: 'আব্দুর রহমান',
-    daysComplete: 4,
-    total: 1503,
-    isMe: true,
-  ),
-  ChallengeLeaderboardRow(
-    rank: 4,
-    handle: 'Sumaiya',
-    daysComplete: 4,
-    total: 1302,
-    isMe: false,
-  ),
-  ChallengeLeaderboardRow(
-    rank: 5,
-    handle: 'hasan.bd',
-    daysComplete: 3,
-    total: 990,
-    isMe: false,
-  ),
-];
+/// Made-up leaderboard for [kChallengePreview]: 128 people, the user 73rd
+/// with the made-up days above (4 complete, day 3 short, day 6 running);
+/// 41 missed no day before day 6. [myHandle] names the user's row.
+List<ChallengeLeaderboardRow> challengePreviewBoard({String? myHandle}) {
+  const names = [
+    'উম্মে মারইয়াম',
+    'abdullah_99',
+    'নুসাইবা',
+    'Sumaiya',
+    'hasan.bd',
+    'তাহমিদ',
+    'rafi_ahmed',
+    'আয়েশা',
+    'mahdi.k',
+    'ফাতিমা',
+    'Arif',
+    'সাকিব',
+    'নুসরাত',
+    'ibrahim.k',
+    'মাহমুদ',
+    'Farhana',
+    'yusuf_bd',
+    'হুমায়রা',
+    'Tanvir',
+    'জান্নাত',
+    'omar.f',
+    'রুকাইয়া',
+    'hamza07',
+    'খাদিজা',
+    'রুমানা',
+  ];
+  const me = 73;
+  final rows = <ChallengeLeaderboardRow>[];
+  for (var place = 1; place <= 128; place++) {
+    final List<bool> flags;
+    final int total;
+    if (place <= 15) {
+      flags = const [true, true, true, true, true, true, false];
+      total = 2070 - place * 5;
+    } else if (place <= 41) {
+      flags = const [true, true, true, true, true, false, false];
+      total = 1980 - (place - 15) * 9;
+    } else if (place < me) {
+      flags = [for (var day = 0; day < 7; day++) day < 5 && day != place % 5];
+      total = 1740 - (place - 41) * 7;
+    } else if (place == me) {
+      flags = const [true, true, false, true, true, false, false];
+      total = 1503;
+    } else if (place <= 100) {
+      flags = [for (var day = 0; day < 7; day++) day < 4 && day != place % 4];
+      total = 1480 - (place - me) * 11;
+    } else {
+      final done = place <= 115 ? 2 : 1;
+      flags = [for (var day = 0; day < 7; day++) day < done];
+      total = 1100 - (place - 100) * 19;
+    }
+    final name = names[(place - 1) % names.length];
+    rows.add(
+      ChallengeLeaderboardRow(
+        rank: place,
+        place: place,
+        handle: place == me
+            ? (myHandle ?? 'আব্দুর রহমান')
+            : place <= names.length
+            ? name
+            : '$name ${place ~/ names.length + 1}',
+        daysComplete: flags.where((done) => done).length,
+        total: total,
+        isMe: place == me,
+        dayFlags: flags,
+      ),
+    );
+  }
+  return rows;
+}
 
 /// In a [kChallengePreview] build the join is real on the phone (dhikr
 /// items, the name and join settings, synced with the account), but the
@@ -97,7 +134,7 @@ ChallengeHandleProblem? challengePreviewClaim(String handle) {
   final local = checkChallengeHandle(handle);
   if (local != null) return local;
   final name = normalizeChallengeHandle(handle).toLowerCase();
-  final taken = challengePreviewLeaderboard.any(
+  final taken = challengePreviewBoard().any(
     (row) => !row.isMe && row.handle.toLowerCase() == name,
   );
   return taken ? ChallengeHandleProblem.taken : null;

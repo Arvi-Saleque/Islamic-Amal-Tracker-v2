@@ -4109,7 +4109,7 @@ The owner, 2026-12-06: the first version is basic, no prayers.
   `report_challenge_day` (days of the challenge up to tomorrow, counts
   capped at 100000) and `challenge_leaderboard` (rank, handle, complete
   days, total, is_me; top 50 + own row; authenticated only). Counts come
-  from the phone (can be made up; prizes stay on FB). Next migration: 0077.
+  from the phone (can be made up; prizes stay on FB). Next migration: 0079.
 - `challengeDayReporterProvider` (watched in `amal_tracker_app.dart`) sends
   changed days 5 s after a count changes. Record page: tabs "আমার হিসাব" /
   "লিডারবোর্ড" (headline "আমল চ্যালেঞ্জ সপ্তাহ ১", rank, name, "x/7 দিন
@@ -4119,6 +4119,27 @@ The owner, 2026-12-06: the first version is basic, no prayers.
 - Card back on Home (section 120 undone). Tests:
   `test/features/challenge/` (22). Full suite 1992/1992 (10 prayer-time
   tests need the Asia/Dhaka time zone).
+- Video build join (2026-12-06): the join is real on the phone (name
+  setting, dhikr items, join day; they sync) but nothing goes to the
+  challenge server, so a demo account is never on the real board.
+- Join also adds "Use miswak" after the five prayers (amal page,
+  `challengeExtraAmalItems`), not counted by the challenge, so each prayer
+  time has an amal chip next to the dhikr (the owner, 2026-12-06).
+- Leaderboard for 100+ people (the owner picked the second design,
+  2026-12-07): `challenge_leaderboard_view.dart` + `challenge_leaderboard.dart`
+  (controller: pages of 50, `loadMore` near the end, search and the
+  "no day missed" filter reload from the top, the user's neighbours after a
+  "⋯ n জন ⋯" gap). Summary card (people, no day missed, total), podium for
+  the top three, compact rows with 7 day bars, the own bar pinned at the
+  bottom with "আমাকে দেখাও" and "আজ পূর্ণ করলে ~#n". **No hardcoded colours**
+  (the owner): all from `AppThemeTokens` (summary card = textPrimary on
+  pageBackground turned around; podium 1/2/3 = primaryAccent / textMuted /
+  secondaryAccent; text on a colour picked by contrast). Server: migration
+  **0078_challenge_leaderboard_pages.sql** (`challenge_leaderboard_page`,
+  `challenge_leaderboard_around_me`, `challenge_leaderboard_summary`; rows
+  carry `place` and `day_flags`; "no day missed" = every day before today,
+  Asia/Dhaka, complete). 0077 is the reminder `prayer_offset` fix.
+  The video build uses 128 made-up people, the user #73.
 
 ## Open items (in priority order)
 

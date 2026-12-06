@@ -121,9 +121,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('লিডারবোর্ড'));
       await tester.pumpAndSettle();
-      expect(find.text('Saleque (আপনি)'), findsOneWidget);
-      expect(find.text('আপনার অবস্থান: #৩'), findsOneWidget);
-      expect(find.text('৪/৭ দিন পূর্ণ · মোট ১,৫০৩ জিকির'), findsOneWidget);
+      expect(find.text('আপনি · Saleque'), findsOneWidget);
+      expect(find.text('#৭৩'), findsOneWidget);
+      expect(
+        find.text('৪/৭ দিন · ১,৫০৩ জিকির · আজ পূর্ণ করলে ~#৪২'),
+        findsOneWidget,
+      );
 
       // A real join on the phone: the name, the join and the dhikr items.
       final saved = await tester.runAsync(

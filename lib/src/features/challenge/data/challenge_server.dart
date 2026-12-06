@@ -81,6 +81,74 @@ class ChallengeServer {
     }
   }
 
+  /// One page of the board (supabase/migrations/0078): rows in board order
+  /// from [offset], at most [limit] (100); [search] matches part of a name,
+  /// [noMiss] keeps people who missed no day.
+  Future<List<ChallengeLeaderboardRow>> leaderboardPage(
+    AmalChallenge challenge, {
+    int offset = 0,
+    int limit = 50,
+    String search = '',
+    bool noMiss = false,
+  }) async {
+    final client = _client;
+    if (client == null) throw StateError('no server');
+    final rows = await client.rpc(
+      'challenge_leaderboard_page',
+      params: {
+        'p_challenge_id': challenge.id,
+        'p_offset': offset,
+        'p_limit': limit,
+        'p_search': search.trim().isEmpty ? null : search.trim(),
+        'p_no_miss': noMiss,
+      },
+    );
+    return _rows(rows);
+  }
+
+  /// The user's row and [radius] rows above and below (empty when not on
+  /// the board).
+  Future<List<ChallengeLeaderboardRow>> leaderboardAroundMe(
+    AmalChallenge challenge, {
+    int radius = 1,
+  }) async {
+    final client = _client;
+    if (client == null) throw StateError('no server');
+    final rows = await client.rpc(
+      'challenge_leaderboard_around_me',
+      params: {'p_challenge_id': challenge.id, 'p_radius': radius},
+    );
+    return _rows(rows);
+  }
+
+  /// People, people who missed no day, everyone's total.
+  Future<ChallengeLeaderboardSummary> leaderboardSummary(
+    AmalChallenge challenge,
+  ) async {
+    final client = _client;
+    if (client == null) throw StateError('no server');
+    final rows = await client.rpc(
+      'challenge_leaderboard_summary',
+      params: {'p_challenge_id': challenge.id},
+    );
+    final list = rows as List;
+    if (list.isEmpty) {
+      return const ChallengeLeaderboardSummary(
+        people: 0,
+        noMissPeople: 0,
+        total: 0,
+      );
+    }
+    return ChallengeLeaderboardSummary.fromJson(
+      Map<String, dynamic>.from(list.first as Map),
+    );
+  }
+
+  static List<ChallengeLeaderboardRow> _rows(Object? rows) => [
+    for (final row in rows as List)
+      ChallengeLeaderboardRow.fromJson(Map<String, dynamic>.from(row as Map)),
+  ];
+
   /// The top [limit] and the user's own row.
   Future<List<ChallengeLeaderboardRow>> leaderboard(
     AmalChallenge challenge, {
@@ -120,22 +188,77 @@ class ChallengeLeaderboardRow {
     required this.daysComplete,
     required this.total,
     required this.isMe,
-  });
+    int? place,
+    this.dayFlags = const [],
+    this.rankWithOneMoreDay,
+  }) : place = place ?? rank;
 
-  factory ChallengeLeaderboardRow.fromJson(Map<String, dynamic> json) =>
-      ChallengeLeaderboardRow(
-        rank: (json['rank'] as num).toInt(),
-        handle: json['handle'] as String,
-        daysComplete: (json['days_complete'] as num).toInt(),
-        total: (json['total'] as num).toInt(),
-        isMe: json['is_me'] == true,
-      );
+  factory ChallengeLeaderboardRow.fromJson(Map<String, dynamic> json) {
+    final rank = (json['rank'] as num).toInt();
+    final flags = json['day_flags'];
+    final oneMore = json['rank_with_one_more_day'];
+    return ChallengeLeaderboardRow(
+      rank: rank,
+      place: (json['place'] as num?)?.toInt() ?? rank,
+      handle: json['handle'] as String,
+      daysComplete: (json['days_complete'] as num).toInt(),
+      total: (json['total'] as num).toInt(),
+      isMe: json['is_me'] == true,
+      dayFlags: flags is String
+          ? [for (final char in flags.split('')) char == '1']
+          : const [],
+      rankWithOneMoreDay: oneMore is num ? oneMore.toInt() : null,
+    );
+  }
 
+  /// Rank among everyone (ties share it).
   final int rank;
+
+  /// Position in the board order (1, 2, 3 ... even in a tie).
+  final int place;
   final String handle;
   final int daysComplete;
   final int total;
   final bool isMe;
+
+  /// Whether each challenge day is complete, day 1 first.
+  final List<bool> dayFlags;
+
+  /// The caller's rank if one more day were complete (their own row only).
+  final int? rankWithOneMoreDay;
+
+  ChallengeLeaderboardRow copyWith({String? handle}) => ChallengeLeaderboardRow(
+    rank: rank,
+    place: place,
+    handle: handle ?? this.handle,
+    daysComplete: daysComplete,
+    total: total,
+    isMe: isMe,
+    dayFlags: dayFlags,
+    rankWithOneMoreDay: rankWithOneMoreDay,
+  );
+}
+
+/// The leaderboard's summary card numbers.
+class ChallengeLeaderboardSummary {
+  const ChallengeLeaderboardSummary({
+    required this.people,
+    required this.noMissPeople,
+    required this.total,
+  });
+
+  factory ChallengeLeaderboardSummary.fromJson(Map<String, dynamic> json) =>
+      ChallengeLeaderboardSummary(
+        people: (json['people'] as num?)?.toInt() ?? 0,
+        noMissPeople: (json['no_miss_people'] as num?)?.toInt() ?? 0,
+        total: (json['total'] as num?)?.toInt() ?? 0,
+      );
+
+  final int people;
+
+  /// People with every day before today complete.
+  final int noMissPeople;
+  final int total;
 }
 
 final challengeServerProvider = Provider<ChallengeServer>((ref) {
@@ -144,30 +267,6 @@ final challengeServerProvider = Provider<ChallengeServer>((ref) {
     ref.watch(settingsRepositoryProvider),
   );
 });
-
-/// The leaderboard of a challenge (pull to refresh invalidates it).
-final challengeLeaderboardProvider = FutureProvider.autoDispose
-    .family<List<ChallengeLeaderboardRow>, String>((ref, id) async {
-      if (kChallengePreview) {
-        // The user's own name on the made-up board (for the video).
-        final handle = await ref.watch(challengeHandleProvider.future);
-        return [
-          for (final row in challengePreviewLeaderboard)
-            row.isMe && handle != null
-                ? ChallengeLeaderboardRow(
-                    rank: row.rank,
-                    handle: handle,
-                    daysComplete: row.daysComplete,
-                    total: row.total,
-                    isMe: true,
-                  )
-                : row,
-        ];
-      }
-      final challenge = currentAmalChallenge(ref.watch(todayDateProvider));
-      if (challenge == null || challenge.id != id) return const [];
-      return ref.watch(challengeServerProvider).leaderboard(challenge);
-    });
 
 /// Sends the joined user's challenge days to the server a few seconds after
 /// a count changes (only days whose numbers changed since the last send);

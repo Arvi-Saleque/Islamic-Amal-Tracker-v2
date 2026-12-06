@@ -7,7 +7,10 @@ import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/routine_time_key.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/amal_challenge_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_handle.dart';
+import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_leaderboard.dart';
+import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_preview.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_server.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/domain/amal_challenge.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
@@ -296,6 +299,113 @@ void main() {
       expect(row.daysComplete, 3);
       expect(row.total, 1240);
       expect(row.isMe, isTrue);
+      expect(row.place, 2);
+      expect(row.dayFlags, isEmpty);
+    });
+
+    test('a page row has its place, day bars and the one-more-day rank', () {
+      final row = ChallengeLeaderboardRow.fromJson({
+        'place': 74,
+        'rank': 73,
+        'handle': 'আলিফ',
+        'days_complete': 4,
+        'total': 1503,
+        'day_flags': '1101100',
+        'is_me': true,
+        'rank_with_one_more_day': 42,
+      });
+      expect(row.place, 74);
+      expect(row.rank, 73);
+      expect(row.dayFlags, [true, true, false, true, true, false, false]);
+      expect(row.rankWithOneMoreDay, 42);
+      final summary = ChallengeLeaderboardSummary.fromJson({
+        'people': 128,
+        'no_miss_people': 41,
+        'total': 190000,
+      });
+      expect(summary.people, 128);
+      expect(summary.noMissPeople, 41);
+      expect(summary.total, 190000);
+    });
+  });
+
+  group('leaderboard pages', () {
+    ProviderContainer container0() {
+      final container = ProviderContainer(
+        overrides: [
+          challengeLeaderboardSourceProvider(niyamahChallenge.id).overrideWith(
+            (ref) => MemoryChallengeLeaderboardSource(
+              challengePreviewBoard(myHandle: 'আলিফ'),
+              pastDays: 5,
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    Future<ChallengeLeaderboardState> settle(
+      ProviderContainer container,
+    ) async {
+      for (var i = 0; i < 20; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      return container.read(
+        challengeLeaderboardControllerProvider(niyamahChallenge.id),
+      );
+    }
+
+    test('first 50, the user after a gap, then more pages', () async {
+      final container = container0();
+      final provider = challengeLeaderboardControllerProvider(
+        niyamahChallenge.id,
+      );
+      container.listen(provider, (_, _) {});
+      var state = await settle(container);
+      expect(state.loading, isFalse);
+      expect(state.summary!.people, 128);
+      expect(state.summary!.noMissPeople, 41);
+      expect(state.rows, hasLength(50));
+      expect(state.hasMore, isTrue);
+      expect(state.me!.place, 73);
+      expect(state.me!.rankWithOneMoreDay, 42);
+      expect(state.aroundAfterList.map((row) => row.place), [72, 73, 74]);
+      expect(state.gapCount, 21);
+
+      await container.read(provider.notifier).loadMore();
+      state = container.read(provider);
+      expect(state.rows, hasLength(100));
+      expect(state.aroundAfterList, isEmpty);
+      await container.read(provider.notifier).loadMore();
+      state = container.read(provider);
+      expect(state.rows, hasLength(128));
+      expect(state.hasMore, isFalse);
+    });
+
+    test('filter and search load again from the top', () async {
+      final container = container0();
+      final provider = challengeLeaderboardControllerProvider(
+        niyamahChallenge.id,
+      );
+      container.listen(provider, (_, _) {});
+      await settle(container);
+      container.read(provider.notifier).setNoMiss(true);
+      var state = await settle(container);
+      expect(state.rows, hasLength(41));
+      expect(state.aroundAfterList, isEmpty);
+      container.read(provider.notifier).setNoMiss(false);
+      container.read(provider.notifier).setSearch('ABDULLAH');
+      state = await settle(container);
+      expect(state.rows.map((row) => row.handle), [
+        'abdullah_99',
+        'abdullah_99 2',
+        'abdullah_99 3',
+        'abdullah_99 4',
+        'abdullah_99 5',
+        'abdullah_99 6',
+      ]);
+      expect(state.rows.first.rank, 2);
     });
   });
 }
