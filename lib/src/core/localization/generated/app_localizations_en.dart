@@ -6076,6 +6076,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cloud sign-in is not configured for this build.';
 
   @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get orUseEmailInstead => 'or use email';
+
+  @override
+  String get authErrorGoogleUnavailable =>
+      'Google sign-in isn\'t available right now. Please use email instead.';
+
+  @override
+  String get authErrorGoogleFailed =>
+      'Couldn\'t sign in with Google. Check your internet and try again.';
+
+  @override
   String get authErrorInvalidConfig =>
       'Cloud sign-in configuration is invalid. Please contact support.';
 

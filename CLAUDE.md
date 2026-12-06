@@ -1,9 +1,9 @@
 # Islamic Amal Tracker v2: context for Claude
 
 Read this first in every new session. It sums up the work done so far, how the
-user likes to work, and what is still open. Last updated: 2026-12-04
-(2.3.10+4101 ready, sections 113-116; see "Where things stand
-(2026-12-04)" below). Sections are numbered in order; the newest is the
+user likes to work, and what is still open. Last updated: 2026-12-05
+(2.3.12+4104 built, sections 117-120; see "Where things stand
+(2026-12-05)" below). Sections are numbered in order; the newest is the
 last one before "Open items".
 
 The full work log (research, every issue found, test history, decisions) is in
@@ -22,7 +22,73 @@ another account, so everything needed to continue is in this file and in
 notification texts exist only as project docs of the user's own account, but
 all their items are done and summed up below (sections 8-25).
 
-### Where things stand (2026-12-04)
+Marketing (posts, videos, images, ads, scheduling): read
+`docs/notes/marketing-playbook.md` first. It holds the owner's working
+rules ("show before you publish", trust his numbers, flag flaws first),
+the channels, the approved video and image styles, and the scheduling
+gotchas.
+
+### Where things stand (2026-12-05)
+- `main` holds everything up to 2.3.11+4103: #216 (section 117), #217 +
+  #218 (challenge, section 118) and routine support (section 119; its PR
+  #219 was merged into `feat/challenge-detail`, but the #218 squash on
+  `main` already has the same code, checked 2026-12-05). Branch
+  `release/2.3.12-hide-challenge` (section 120) hides the challenge card;
+  merge it after the owner says ok.
+- Play: 2.3.11+4103 is uploaded (challenge 6-12 Dec + routine support).
+  2.3.12+4104 is built (AAB 2026-12-05 18:55, copy in
+  `D:\work\Products\Amal Tracker\releases\amal-tracker-2.3.12-4104.aab`,
+  checked: versionName 2.3.12, code 4104, no CHALLENGE_PREVIEW); the
+  owner uploads it. The next upload needs 4105.
+- **Flutter SDK:** every release is built with **Flutter 3.41.1**. On
+  2026-12-05 13:02 the SDK in `D:\tools\flutter-3.41.1\flutter` was reset to
+  3.50.2 on purpose, for another project (the owner). With 3.50.2 two help-page tests in
+  `settings_expansion_smoke_test.dart` fail, and `flutter pub get` rewrites
+  `pubspec.lock` (+ an `analysis_options.yaml` exclude list appears):
+  never commit those. Build Amal Tracker releases with the
+  pinned copy `D:\tools\flutter-3.41.1-pinned\bin\flutter` (a local clone
+  at tag 3.41.1): `pub get --enforce-lockfile`, `analyze lib` clean,
+  `flutter test` 1973/1973 on 2026-12-05.
+- **Niyamah amal challenge:** the owner, 2026-12-05: it starts on **8 Dec**
+  (not 6 Dec); rules and the exact week are decided "tomorrow" (12-06).
+  Then: set the dates in `niyamahWeek1` (`amal_challenge.dart`), un-comment
+  the two lines in `home_screen.dart` (section 120), check the rules with
+  the owner, build 4105 before the start.
+- Marketing 2026-12-05: the "10 lakh dhikr, Amal Challenge coming" video
+  (`D:\amal challenges\week 1\videos\premium\out\amal-challenge-full-v3.mp4`)
+  went out at 18:00 on the Page (reel 2961053990924715, link comment),
+  the owner's profile (reel 1558818716267836, link comment), Instagram
+  (bio comment), YouTube Shorts `FkPFo0tj0C0`; the share into the Niyamah FB
+  group waits for admin approval. A scheduled FB reel opens by its link for
+  admins before it is public (that caused a false alarm at 16:04).
+- **Easier sign-in, proposed 2026-12-06 (not approved, not started):**
+  - The owner's problem: turning off email confirmation invites fake
+    sign-ups, but the confirmation link is hard for older users.
+  - Also worth knowing: confirmation alone does not stop abuse. The SMTP
+    allows 60 emails/h, so a flood of fake sign-ups can use them up, and
+    then real users get no confirmation email.
+  - Proposal, keeping confirmation on:
+    (1) "Sign in with Google" as the main button (`google_sign_in` + Supabase
+    `signInWithIdToken`, provider google). The email is verified by Google,
+    there is no email to open, and fake accounts are costly. Owner setup:
+    Google Cloud OAuth consent screen, a Web client ID (goes into
+    `serverClientId` and Supabase's Google provider) and Android client IDs
+    with the SHA-1 of the upload key AND of the Play app signing key (Play
+    Console → App integrity). Then turn on the Google provider in Supabase.
+    Check how Supabase links an existing email + password account with the
+    same email.
+    (2) Email sign-up sends a 6-digit code instead of a link. The
+    "Confirm signup" email template gets `{{ .Token }}`, and the app calls
+    `verifyOTP` with the code (check the current supabase_flutter API with
+    Context7). The resend button of section 101 stays.
+    (3) Guest mode stays as it is; sign-in is needed only for backup and
+    the challenge.
+  - Left out on purpose: CAPTCHA (clumsy on mobile, hard for older users).
+    Add it only if abuse shows up.
+  - Order the owner wants: challenge dates first (4105 before 8 Dec), then
+    this; both can ship in 4105 if ready. Show the plan, wait for "হ্যাঁ".
+
+### Where things stood (2026-12-04)
 - Branch `fix/widget-no-location` holds 2.3.9 (section 115) and 2.3.10
   (section 116). `main` ended at 2.3.8 (#214) until that PR is merged:
   check with `git log --oneline -5 origin/main`. Commit message and PR body
@@ -4003,6 +4069,17 @@ default. Android only, like the running notification of #117.
   `RoutineStickyPolicyTest.kt`.
 - Not done: iOS; nudges (10 min before) do not follow a moved time.
 
+### 120. 2.3.12+4104: challenge card hidden (2026-12-05, branch release/2.3.12-hide-challenge)
+The owner, 2026-12-05: the challenge starts on 8 Dec, not 6 Dec, and the
+rules are decided on 12-06; until then hide it and release.
+- `home_screen.dart`: the `AmalChallengeCard()` line and its import are
+  commented out (nothing else changes; joining, progress and the record
+  page stay in the code, a joined user's setting stays synced).
+- Version 2.3.12+4104, built with Flutter 3.41.1 (see "Where things stand
+  (2026-12-05)" for the SDK note).
+- To bring it back: un-comment both lines, set the new dates in
+  `niyamahWeek1`, run `test/features/challenge/amal_challenge_test.dart`.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done
@@ -4039,9 +4116,9 @@ default. Android only, like the running notification of #117.
      sync and kaza.
    - Strong alarm rollover: set a fixed-time strong alarm a few minutes ahead,
      let it ring, then check reminder diagnostics for next week's occurrence.
-2. 2.3.10+4101 is ready (2026-12-04). Next: the open list in
-   "Where things stand (2026-12-04)". Bump the build number for every
-   upload (next 2.3.11+4102).
+2. 2.3.12+4104 is built (2026-12-05). Next: the challenge dates (8 Dec)
+   and the open list in "Where things stand (2026-12-05)". Bump the build
+   number for every upload (next 4105).
 2a. **Planned features (not started; read the plan before any work):**
    - Full Quran ("কুরআন ও দোয়া"): `docs/notes/claude_quran.md` (project
      doc `claude/claude_quran.md`). Reader, khatm planner, sunnah surahs,

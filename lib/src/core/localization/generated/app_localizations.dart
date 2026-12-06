@@ -10260,6 +10260,30 @@ abstract class AppLocalizations {
   /// **'Cloud sign-in is not configured for this build.'**
   String get authErrorMissingConfig;
 
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @orUseEmailInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'or use email'**
+  String get orUseEmailInstead;
+
+  /// No description provided for @authErrorGoogleUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in isn\'t available right now. Please use email instead.'**
+  String get authErrorGoogleUnavailable;
+
+  /// No description provided for @authErrorGoogleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign in with Google. Check your internet and try again.'**
+  String get authErrorGoogleFailed;
+
   /// No description provided for @authErrorInvalidConfig.
   ///
   /// In en, this message translates to:

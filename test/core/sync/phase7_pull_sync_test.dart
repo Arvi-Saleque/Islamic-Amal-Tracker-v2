@@ -1388,6 +1388,11 @@ final class _FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AuthUser?> signInWithGoogle() async {
+    throw UnimplementedError();
+  }
+
+  @override
   Future<void> updatePassword(String newPassword) async {
     throw UnimplementedError();
   }

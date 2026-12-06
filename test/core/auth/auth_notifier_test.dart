@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_error_mapper.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_validator.dart';
@@ -861,7 +862,139 @@ void main() {
     },
   );
 
+  test('Google sign in adopts guest data like email sign in', () async {
+    syncStartupCoordinator.result = const SyncStartupResult(
+      status: SyncStartupStatus.localUnsyncedAnonymousDataExists,
+      eligibilityState:
+          BootstrapRestoreEligibilityState.localUnsyncedAnonymousDataExists,
+    );
+    final container = createContainer();
+    addTearDown(container.dispose);
+    final notifier = container.read(authNotifierProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+
+    await notifier.signInWithGoogle();
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+
+    final state = container.read(authNotifierProvider);
+    expect(state, isA<AuthAuthenticated>());
+    expect((state as AuthAuthenticated).user.email, 'google@example.com');
+    expect(adoptionService.adoptCalledWith, 'mock_uid');
+    expect(registrationService.registerCalledWith, 'mock_uid');
+    expect(syncStartupCoordinator.calledWith, 'mock_uid');
+  });
+
+  test('closing the Google picker is not an error', () async {
+    authRepo.googleCanceled = true;
+    final container = createContainer();
+    addTearDown(container.dispose);
+    final notifier = container.read(authNotifierProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+
+    await notifier.signInWithGoogle();
+
+    expect(container.read(authNotifierProvider), isA<AuthUnauthenticated>());
+    expect(adoptionService.adoptCalledWith, isNull);
+  });
+
+  test('Google setup error shows the use-email message', () async {
+    authRepo.googleError = const GoogleSignInException(
+      code: GoogleSignInExceptionCode.clientConfigurationError,
+      description: 'developer console is not set up correctly',
+    );
+    final container = createContainer();
+    addTearDown(container.dispose);
+    final notifier = container.read(authNotifierProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+
+    await notifier.signInWithGoogle();
+
+    final state = container.read(authNotifierProvider);
+    expect(state, isA<AuthFailure>());
+    expect((state as AuthFailure).message, 'authErrorGoogleUnavailable');
+    expect(state.message, isNot(contains('developer console')));
+  });
+
+  test('Google account mismatch goes to the mismatch screen', () async {
+    syncStartupCoordinator.result = const SyncStartupResult(
+      status: SyncStartupStatus.localUnsyncedAnonymousDataExists,
+      eligibilityState:
+          BootstrapRestoreEligibilityState.localUnsyncedAnonymousDataExists,
+    );
+    final container = createContainer();
+    addTearDown(container.dispose);
+    final notifier = container.read(authNotifierProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+    adoptionService.shouldReturnMismatch = true;
+
+    await notifier.signInWithGoogle();
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+
+    expect(container.read(authNotifierProvider), isA<AuthAccountMismatch>());
+    expect(authRepo.signOutCalled, isTrue);
+  });
+
+  test('late work can be recovered with Google by the original account',
+      () async {
+    localAccountDataCleanup.shouldThrow = true;
+    final container = createContainer();
+    addTearDown(container.dispose);
+    container.read(authNotifierProvider);
+    await Future<void>.delayed(Duration.zero);
+    authRepo.emit(const AuthUser(id: 'mock_uid', email: 'google@example.com'));
+    await Future<void>.delayed(Duration.zero);
+
+    final notifier = container.read(authNotifierProvider.notifier);
+    expect(await notifier.signOut(), SignOutResult.failed);
+    expect(container.read(logoutPrivacyGuardProvider).asData?.value, isTrue);
+
+    authRepo.googleCanceled = true;
+    expect(await notifier.recoverPendingSignOutWithGoogle(), isNull);
+    expect(container.read(logoutPrivacyGuardProvider).asData?.value, isTrue);
+
+    authRepo.googleCanceled = false;
+    authRepo.signInUserId = 'user-b';
+    expect(await notifier.recoverPendingSignOutWithGoogle(), isFalse);
+    expect(container.read(logoutPrivacyGuardProvider).asData?.value, isTrue);
+
+    authRepo.signInUserId = 'mock_uid';
+    expect(await notifier.recoverPendingSignOutWithGoogle(), isTrue);
+    expect(container.read(logoutPrivacyGuardProvider).asData?.value, isFalse);
+    expect(container.read(authNotifierProvider), isA<AuthAuthenticated>());
+  });
+
   group('AuthErrorMapper & Safety Error Handling', () {
+    test('Google picker errors map to Google message keys', () {
+      expect(
+        AuthErrorMapper.map(
+          const GoogleSignInException(
+            code: GoogleSignInExceptionCode.providerConfigurationError,
+          ),
+        ).key,
+        'authErrorGoogleUnavailable',
+      );
+      expect(
+        AuthErrorMapper.map(
+          const GoogleSignInException(
+            code: GoogleSignInExceptionCode.unknownError,
+          ),
+        ).key,
+        'authErrorGoogleFailed',
+      );
+    });
+
+    test('Google provider turned off in Supabase maps to unavailable', () {
+      final result = AuthErrorMapper.map(
+        AuthApiException(
+          'Provider (issuer "https://accounts.google.com") is not enabled',
+          statusCode: '400',
+          code: 'provider_disabled',
+        ),
+      );
+      expect(result.key, 'authErrorGoogleUnavailable');
+      expect(result.reason, AuthFailureReason.cloudUnavailable);
+    });
+
     test(
       'over_email_send_rate_limit maps to safe message key and tooManyRequests reason',
       () {
@@ -1176,6 +1309,24 @@ class MockAuthRepository implements AuthRepository {
   bool signUpHasSession = false;
   bool yieldAfterSignInEmit = false;
   String? errorTokenString;
+  bool googleCanceled = false;
+  Object? googleError;
+  int googleSignInCalls = 0;
+
+  @override
+  Future<AuthUser?> signInWithGoogle() async {
+    googleSignInCalls += 1;
+    final error = googleError;
+    if (error != null) throw error;
+    if (googleCanceled) return null;
+    final user = AuthUser(
+      id: signInUserId ?? 'mock_uid',
+      email: 'google@example.com',
+      displayName: 'Google User',
+    );
+    emit(user);
+    return user;
+  }
 
   @override
   AuthUser? get currentUser => mockUser;

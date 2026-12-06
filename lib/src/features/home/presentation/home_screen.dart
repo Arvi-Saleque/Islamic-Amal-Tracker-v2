@@ -18,7 +18,8 @@ import 'widgets/home_continue_today_card.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_hero_progress_card.dart';
 import 'widgets/home_alert_cards.dart';
-import '../../challenge/presentation/amal_challenge_card.dart';
+// Hidden until the challenge dates are final (owner, 2026-12-05).
+// import '../../challenge/presentation/amal_challenge_card.dart';
 import 'widgets/home_prayer_focus_card.dart';
 import 'widgets/home_quick_actions_row.dart';
 
@@ -114,7 +115,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [
               HomePermissionAlertCard(),
               HomeSignInAlertCard(),
-              AmalChallengeCard(),
+              // AmalChallengeCard(), // hidden until the dates are final
               HomeTutorialAlertCard(),
             ],
           ),

@@ -31,6 +31,10 @@ abstract class AuthRepository {
   /// Signs in a user using email and password.
   Future<AuthUser> signIn({required String email, required String password});
 
+  /// Signs in with the user's Google account (Google's account picker).
+  /// Returns null when the user closes the picker without choosing.
+  Future<AuthUser?> signInWithGoogle();
+
   /// Signs out the currently authenticated user.
   Future<void> signOut();
 

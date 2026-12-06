@@ -8,7 +8,10 @@ import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_loca
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_tokens.dart';
 import 'package:islamic_amal_tracker_v2/src/shared/widgets/premium_widgets.dart';
 
+import 'package:islamic_amal_tracker_v2/core/auth/data/google_auth_config.dart';
+
 import 'sheets/forgot_password_sheet.dart';
+import 'widgets/google_sign_in_button.dart';
 import 'widgets/resend_email_button.dart';
 
 /// Screen allowing users to sign in to their Supabase cloud account.
@@ -51,6 +54,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             password: _passwordController.text,
           );
     }
+  }
+
+  void _signInWithGoogle() {
+    FocusScope.of(context).unfocus();
+    ref.read(authNotifierProvider.notifier).signInWithGoogle();
   }
 
   @override
@@ -128,6 +136,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AppSpacing.xxl),
+                if (GoogleAuthConfig.isConfigured) ...[
+                  GoogleSignInButton(
+                    onPressed: isLoading ? null : _signInWithGoogle,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const AuthOrDivider(),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
                 PremiumCard(
                   child: Column(
                     children: [
@@ -365,6 +381,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   /// matches it.
   String? _submittedEmail;
 
+  /// "Continue with Google" was tapped on this screen, so its errors show.
+  bool _googleSubmitted = false;
+
   bool _hasMinLength = false;
   bool _hasUppercase = false;
   bool _hasDigit = false;
@@ -409,7 +428,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
-      setState(() => _submittedEmail = _emailController.text.trim());
+      setState(() {
+        _submittedEmail = _emailController.text.trim();
+        _googleSubmitted = false;
+      });
       ref
           .read(authNotifierProvider.notifier)
           .signUp(
@@ -420,6 +442,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 : _nameController.text.trim(),
           );
     }
+  }
+
+  void _signInWithGoogle() {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _submittedEmail = null;
+      _googleSubmitted = true;
+    });
+    ref.read(authNotifierProvider.notifier).signInWithGoogle();
   }
 
   @override
@@ -441,7 +472,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     });
 
     final isLoading = authState is AuthLoading;
-    final submitted = _submittedEmail != null;
+    final submitted = _submittedEmail != null || _googleSubmitted;
     final errorMsg = submitted && authState is AuthFailure
         ? authState.message
         : null;
@@ -503,6 +534,14 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AppSpacing.xl),
+                if (GoogleAuthConfig.isConfigured) ...[
+                  GoogleSignInButton(
+                    onPressed: isLoading ? null : _signInWithGoogle,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const AuthOrDivider(),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
                 PremiumCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -901,6 +940,10 @@ String _getLocalizedError(BuildContext context, String? keyOrMessage) {
       return l10n.authErrorWeakPassword;
     case 'authErrorMissingConfig':
       return l10n.authErrorMissingConfig;
+    case 'authErrorGoogleUnavailable':
+      return l10n.authErrorGoogleUnavailable;
+    case 'authErrorGoogleFailed':
+      return l10n.authErrorGoogleFailed;
     case 'authErrorInvalidConfig':
       return l10n.authErrorInvalidConfig;
     case 'authErrorLocalSetupFailure':

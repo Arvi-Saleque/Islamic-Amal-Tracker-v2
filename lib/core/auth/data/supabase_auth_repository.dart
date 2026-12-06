@@ -1,15 +1,33 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as net;
 
 import '../../supabase/supabase_client_provider.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_user.dart';
+import 'google_auth_config.dart';
 
 /// Riverpod provider for the [AuthRepository] interface.
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   final client = ref.watch(supabaseClientProvider);
   return SupabaseAuthRepository(client);
 });
+
+/// `GoogleSignIn.instance.initialize` may run only once per app run.
+Future<void>? _googleSignInInit;
+
+Future<void> _ensureGoogleSignInInitialized() async {
+  final init = _googleSignInInit ??= GoogleSignIn.instance.initialize(
+    serverClientId: GoogleAuthConfig.webClientId,
+  );
+  try {
+    await init;
+  } catch (_) {
+    // Let the next tap try again.
+    if (identical(_googleSignInInit, init)) _googleSignInInit = null;
+    rethrow;
+  }
+}
 
 /// Supabase-backed implementation of the [AuthRepository] interface.
 class SupabaseAuthRepository implements AuthRepository {
@@ -97,9 +115,58 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AuthUser?> signInWithGoogle() async {
+    final client = _ensureClient;
+    if (!GoogleAuthConfig.isConfigured) {
+      throw const GoogleSignInException(
+        code: GoogleSignInExceptionCode.clientConfigurationError,
+        description: 'GOOGLE_WEB_CLIENT_ID is not set for this build.',
+      );
+    }
+    await _ensureGoogleSignInInitialized();
+    final GoogleSignInAccount account;
+    try {
+      account = await GoogleSignIn.instance.authenticate();
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled ||
+          e.code == GoogleSignInExceptionCode.interrupted) {
+        return null;
+      }
+      rethrow;
+    }
+    final idToken = account.authentication.idToken;
+    if (idToken == null || idToken.isEmpty) {
+      throw const GoogleSignInException(
+        code: GoogleSignInExceptionCode.unknownError,
+        description: 'Google returned no ID token.',
+      );
+    }
+    // Only the ID token: asking for an access token as well would show a
+    // second consent screen, and Supabase does not need it.
+    final response = await client.auth.signInWithIdToken(
+      provider: net.OAuthProvider.google,
+      idToken: idToken,
+    );
+    final user = response.user;
+    if (user == null) {
+      throw StateError('Google sign in succeeded but returned no user.');
+    }
+    return _mapUser(user);
+  }
+
+  @override
   Future<void> signOut() async {
     final client = _ensureClient;
+    final providers = client.auth.currentUser?.appMetadata['providers'];
+    final usedGoogle = providers is List && providers.contains('google');
     await client.auth.signOut();
+    if (usedGoogle && GoogleAuthConfig.isConfigured) {
+      // Best effort: lets the next Google sign-in pick another account.
+      try {
+        await _ensureGoogleSignInInitialized();
+        await GoogleSignIn.instance.signOut();
+      } catch (_) {}
+    }
   }
 
   @override
@@ -142,7 +209,15 @@ class SupabaseAuthRepository implements AuthRepository {
     return AuthUser(
       id: user.id,
       email: user.email ?? '',
-      displayName: user.userMetadata?['display_name'] as String?,
+      // Email sign-up stores display_name; Google gives full_name / name.
+      displayName: _metadataString(user, 'display_name') ??
+          _metadataString(user, 'full_name') ??
+          _metadataString(user, 'name'),
     );
+  }
+
+  String? _metadataString(net.User user, String key) {
+    final value = user.userMetadata?[key];
+    return value is String && value.trim().isNotEmpty ? value : null;
   }
 }
