@@ -374,6 +374,18 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
       setState(() => _problem = local);
       return;
     }
+    if (kChallengePreview) {
+      // Video build: the join stays in memory, nothing is saved or sent.
+      final problem = challengePreviewClaim(_handle.text);
+      if (problem != null) {
+        setState(() => _problem = problem);
+        return;
+      }
+      ref.read(challengePreviewJoinProvider.notifier).join(_handle.text);
+      navigator.pop();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.challengeJoined)));
+      return;
+    }
     setState(() {
       _problem = null;
       _busy = true;

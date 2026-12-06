@@ -1,0 +1,142 @@
+import 'package:drift/native.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_user.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
+import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
+import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
+import 'package:islamic_amal_tracker_v2/src/features/challenge/data/amal_challenge_service.dart';
+import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_handle.dart';
+import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_preview.dart';
+import 'package:islamic_amal_tracker_v2/src/features/challenge/domain/amal_challenge.dart';
+import 'package:islamic_amal_tracker_v2/src/features/challenge/presentation/amal_challenge_card.dart';
+import 'package:islamic_amal_tracker_v2/src/features/routine_times/data/routine_amal_set.dart';
+import 'package:islamic_amal_tracker_v2/src/features/settings/data/settings_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
+
+import '../../helpers/tracker_repository_test_factory.dart';
+
+class _SignedIn extends AuthNotifier {
+  @override
+  AuthState build() => const AuthAuthenticated(
+    AuthUser(id: 'user-1', email: 'user@example.com', displayName: 'Test'),
+    restoreStatus: AuthRestoreStatus.normalPullComplete,
+  );
+}
+
+/// The video build (`--dart-define=CHALLENGE_PREVIEW=true`): join, name
+/// check, made-up days and leaderboard, and nothing saved. Run with
+/// `flutter test --dart-define=CHALLENGE_PREVIEW=true test/features/challenge/challenge_preview_test.dart`.
+void main() {
+  late AppDatabase database;
+  late TrackerRepository tracker;
+  late SettingsRepository settings;
+
+  setUp(() async {
+    database = AppDatabase.forTesting(NativeDatabase.memory());
+    final deviceIdService = SyncDeviceIdService(
+      SyncMetadataDao(database),
+      localStore: MemorySyncDeviceIdLocalStore(),
+    );
+    final outboxWriter = SyncOutboxWriter(SyncOutboxDao(database));
+    tracker = buildTestTrackerRepository(
+      database: database,
+      outboxWriter: outboxWriter,
+      deviceIdService: deviceIdService,
+    );
+    settings = SettingsRepository(
+      database: database,
+      outboxWriter: outboxWriter,
+      deviceIdService: deviceIdService,
+    );
+    await database.seedInitialData();
+  });
+
+  tearDown(() async {
+    await database.close();
+  });
+
+  testWidgets(
+    'join in memory, then days and the leaderboard with my name',
+    (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authNotifierProvider.overrideWith(_SignedIn.new),
+            settingsRepositoryProvider.overrideWithValue(settings),
+            challengeTodayProvider.overrideWithValue(niyamahChallenge.dayAt(5)),
+            amalChallengeServiceProvider.overrideWithValue(
+              AmalChallengeService(
+                tracker: tracker,
+                amalSet: RoutineAmalSetService(tracker),
+                settings: settings,
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            locale: const Locale('bn'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: AppTheme.fromPreset(AppThemePreset.iamLight),
+            home: const Scaffold(
+              body: SingleChildScrollView(child: AmalChallengeCard()),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'যোগ দিন'));
+      await tester.runAsync(() => Future<void>.delayed(Durations.long2));
+      await tester.pumpAndSettle();
+
+      final join = find.widgetWithText(FilledButton, 'যোগ দিন').last;
+      await tester.enterText(find.byType(TextField), 'sumaiya');
+      await tester.ensureVisible(join);
+      await tester.tap(join);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('আগে থেকেই কেউ নিয়েছে'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'Saleque');
+      await tester.ensureVisible(join);
+      await tester.tap(join);
+      await tester.pumpAndSettle();
+      expect(find.text('লিডারবোর্ডে আপনার নাম'), findsNothing);
+      expect(find.text('চ্যালেঞ্জে যোগ দিয়েছেন · Saleque'), findsOneWidget);
+      expect(find.text('৭ দিনের ৪ দিন পূর্ণ'), findsOneWidget);
+    expect(find.textContaining('আজ বাকি'), findsOneWidget);
+
+      await tester.tap(find.text('৭ দিনের হিসাব দেখুন'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('লিডারবোর্ড'));
+      await tester.pumpAndSettle();
+      expect(find.text('Saleque (আপনি)'), findsOneWidget);
+      expect(find.text('আপনার অবস্থান: #৩'), findsOneWidget);
+    expect(find.text('৪/৭ দিন পূর্ণ · মোট ১,৫০৩ জিকির'), findsOneWidget);
+
+      // Nothing was saved.
+      final saved = await tester.runAsync(
+        () async => [
+          await settings.getSettingValue(challengeHandleSettingKey),
+          await settings.getSettingValue('challenge.niyamah_2026_12'),
+          (await tracker.getItems(TrackerSection.dhikr)).length,
+        ],
+      );
+      expect(saved![0], isNull);
+      expect(saved[1], isNull);
+      expect(saved[2], 0);
+      await tester.pump(const Duration(seconds: 5));
+    },
+    skip: !kChallengePreview,
+  );
+}

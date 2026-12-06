@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../domain/amal_challenge.dart';
+import 'challenge_handle.dart';
 import 'challenge_server.dart';
 
 /// Screenshot build switch: `--dart-define=CHALLENGE_PREVIEW=true` shows made
@@ -26,7 +27,7 @@ List<ChallengeDay> challengePreviewDays(AmalChallenge challenge) {
     full({'astaghfirullah': 230}),
     full({'durood_shareef': 80}),
     full(),
-    full({'hasbiyallahu': 7}),
+    full(),
     {
       'astaghfirullah': 120,
       'durood_shareef': 60,
@@ -64,8 +65,8 @@ const challengePreviewLeaderboard = [
   ChallengeLeaderboardRow(
     rank: 3,
     handle: 'আব্দুর রহমান',
-    daysComplete: 5,
-    total: 1544,
+    daysComplete: 4,
+    total: 1503,
     isMe: true,
   ),
   ChallengeLeaderboardRow(
@@ -83,3 +84,28 @@ const challengePreviewLeaderboard = [
     isMe: false,
   ),
 ];
+
+/// In a [kChallengePreview] build the join lives only in memory (the owner,
+/// 2026-12-06: "save nothing, it is only for the video"): no setting, no
+/// dhikr items, nothing to the server. Holds the chosen name once joined.
+class ChallengePreviewJoin extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void join(String handle) => state = normalizeChallengeHandle(handle);
+}
+
+final challengePreviewJoinProvider =
+    NotifierProvider<ChallengePreviewJoin, String?>(ChallengePreviewJoin.new);
+
+/// The join sheet's name check in a preview build: the same rules, and the
+/// made-up leaderboard's other names count as taken (to show that message).
+ChallengeHandleProblem? challengePreviewClaim(String handle) {
+  final local = checkChallengeHandle(handle);
+  if (local != null) return local;
+  final name = normalizeChallengeHandle(handle).toLowerCase();
+  final taken = challengePreviewLeaderboard.any(
+    (row) => !row.isMe && row.handle.toLowerCase() == name,
+  );
+  return taken ? ChallengeHandleProblem.taken : null;
+}

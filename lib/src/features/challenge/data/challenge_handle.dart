@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../settings/data/settings_repository.dart';
+import 'challenge_preview.dart';
 
 /// The name a user shows on the challenge leaderboard instead of their
 /// email (the owner, 2026-12-06: people may not want their email shown).
@@ -51,6 +52,9 @@ ChallengeHandleProblem? checkChallengeHandle(String raw) {
 
 /// The user's leaderboard name, or null before they chose one.
 final challengeHandleProvider = StreamProvider<String?>((ref) {
+  if (kChallengePreview) {
+    return Stream.value(ref.watch(challengePreviewJoinProvider));
+  }
   return ref
       .watch(settingsRepositoryProvider)
       .watchSettingValue(challengeHandleSettingKey)

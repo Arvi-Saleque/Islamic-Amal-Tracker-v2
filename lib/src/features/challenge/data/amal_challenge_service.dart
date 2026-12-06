@@ -260,6 +260,10 @@ final challengeJoinedProvider = StreamProvider.family<String?, String>((
   ref,
   challengeId,
 ) {
+  if (kChallengePreview) {
+    final handle = ref.watch(challengePreviewJoinProvider);
+    return Stream.value(handle == null ? null : 'preview');
+  }
   return ref
       .watch(settingsRepositoryProvider)
       .watchSettingValue('challenge.$challengeId')
