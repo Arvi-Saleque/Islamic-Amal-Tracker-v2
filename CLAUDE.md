@@ -4080,6 +4080,46 @@ rules are decided on 12-06; until then hide it and release.
 - To bring it back: un-comment both lines, set the new dates in
   `niyamahWeek1`, run `test/features/challenge/amal_challenge_test.dart`.
 
+### 121. Niyamah challenge 8-14 Dec, leaderboard (2026-12-06, branch feat/challenge-v2, 2.3.13+4105)
+The owner, 2026-12-06: the first version is basic, no prayers.
+- `niyamahChallenge` (`amal_challenge.dart`, id `niyamah_2026_12`, 8-14 Dec):
+  Istighfar and Durood 100 a day at any time (`ChallengeDhikr.anyTime`, no
+  slots); after Fajr and after Maghrib: three Quls 3, Allahumma ajirni 7,
+  Bismillahilladhi 3, Hasbiyallahu 7. A day is complete when the six dhikr
+  reach their day targets. Prayers are out everywhere (card, record page,
+  texts, preview).
+- Counting: every dhikr item whose canonical title key matches counts
+  (several items add up); `challengeKeyAliases` maps the Durood reminder
+  item ("Durood" / "দরুদ", `onboardingItemDurood`) to `durood_shareef`.
+- Join: no copies; an any-time dhikr goes through
+  `raiseDhikrDayTargetMinimum` (a day target of 100 or more stays, the owner:
+  "if someone has more, leave it"; with times every time gets
+  ceil(100 / times); without times `user_day_target` = 100, because the day
+  count is capped at the day target). The old `challenge.niyamah_w1` setting
+  is cleared on join (`oldChallengeIds`).
+- Leaderboard name (`challenge_handle.dart`): 3-20 letters (Bangla too),
+  digits, `_ .` and spaces; unique, case ignored; synced setting
+  `challenge.handle`; the card and the record page show it instead of the
+  email. Join sheet errors: empty = "নাম লিখুন", taken = "এই নামটা আগে
+  থেকেই কেউ নিয়েছে...", offline.
+- Server: migration **0076_amal_challenge.sql** (run live by the owner,
+  2026-12-06): `challenges`, `challenge_handles`, `challenge_participants`,
+  `challenge_days`; read-own RLS, writes only through
+  `claim_challenge_handle` ('ok' / 'taken' / 'invalid'), `join_challenge`,
+  `report_challenge_day` (days of the challenge up to tomorrow, counts
+  capped at 100000) and `challenge_leaderboard` (rank, handle, complete
+  days, total, is_me; top 50 + own row; authenticated only). Counts come
+  from the phone (can be made up; prizes stay on FB). Next migration: 0077.
+- `challengeDayReporterProvider` (watched in `amal_tracker_app.dart`) sends
+  changed days 5 s after a count changes. Record page: tabs "আমার হিসাব" /
+  "লিডারবোর্ড" (headline "আমল চ্যালেঞ্জ সপ্তাহ ১", rank, name, "x/7 দিন
+  পূর্ণ · মোট n জিকির", own line marked, "আপনার অবস্থান").
+- `CHALLENGE_PREVIEW=true` also shows a made-up leaderboard with the user's
+  own name at #3 (for the video). Never upload such a build.
+- Card back on Home (section 120 undone). Tests:
+  `test/features/challenge/` (22). Full suite 1992/1992 (10 prayer-time
+  tests need the Asia/Dhaka time zone).
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

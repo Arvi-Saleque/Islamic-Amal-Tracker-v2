@@ -148,7 +148,22 @@ final challengeServerProvider = Provider<ChallengeServer>((ref) {
 /// The leaderboard of a challenge (pull to refresh invalidates it).
 final challengeLeaderboardProvider = FutureProvider.autoDispose
     .family<List<ChallengeLeaderboardRow>, String>((ref, id) async {
-      if (kChallengePreview) return challengePreviewLeaderboard;
+      if (kChallengePreview) {
+        // The user's own name on the made-up board (for the video).
+        final handle = await ref.watch(challengeHandleProvider.future);
+        return [
+          for (final row in challengePreviewLeaderboard)
+            row.isMe && handle != null
+                ? ChallengeLeaderboardRow(
+                    rank: row.rank,
+                    handle: handle,
+                    daysComplete: row.daysComplete,
+                    total: row.total,
+                    isMe: true,
+                  )
+                : row,
+        ];
+      }
       final challenge = currentAmalChallenge(ref.watch(todayDateProvider));
       if (challenge == null || challenge.id != id) return const [];
       return ref.watch(challengeServerProvider).leaderboard(challenge);
