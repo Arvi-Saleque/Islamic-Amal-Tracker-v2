@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/data/google_auth_config.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/data/logout_privacy_guard.dart';
 
 import '../core/feature_flags.dart';
@@ -31,6 +32,7 @@ import '../features/widgets/services/home_widget_update_service.dart';
 import '../features/tracker/presentation/dhikr/providers/pending_dhikr_input_provider.dart';
 import '../features/prayer/presentation/providers/pending_location_setup_provider.dart';
 import '../features/demo/demo_recording_seed.dart';
+import '../features/auth/presentation/widgets/google_sign_in_button.dart';
 import 'app_router.dart';
 import '../features/routine_times/presentation/routine_nudge_sync.dart';
 import '../features/routine_times/presentation/routine_sticky_sync.dart';
@@ -470,6 +472,23 @@ class _PendingSignOutRecoveryState
     }
   }
 
+  /// For a previous account that signed in with Google (no password).
+  Future<void> _recoverWithGoogle() async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    final recovered = await ref
+        .read(authNotifierProvider.notifier)
+        .recoverPendingSignOutWithGoogle();
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        // null: Google's picker was closed, nothing to say.
+        if (recovered == false) _message = l10n.signOutRecoveryWrongAccount;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -548,6 +567,14 @@ class _PendingSignOutRecoveryState
                           ),
                         ),
                         const SizedBox(height: AppSpacing.md),
+                        if (GoogleAuthConfig.isConfigured) ...[
+                          GoogleSignInButton(
+                            onPressed: _busy ? null : _recoverWithGoogle,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          const AuthOrDivider(),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
                         PremiumTextField(
                           controller: _email,
                           labelText: l10n.email,
