@@ -6063,6 +6063,20 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই বিল্ডের জন্য ক্লাউড সাইন-ইন কনফিগার করা নেই।';
 
   @override
+  String get continueWithGoogle => 'Google দিয়ে চালিয়ে যান';
+
+  @override
+  String get orUseEmailInstead => 'অথবা ইমেইল দিয়ে';
+
+  @override
+  String get authErrorGoogleUnavailable =>
+      'এখন Google দিয়ে লগইন করা যাচ্ছে না। ইমেইল দিয়ে লগইন করুন।';
+
+  @override
+  String get authErrorGoogleFailed =>
+      'Google দিয়ে লগইন হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।';
+
+  @override
   String get authErrorInvalidConfig =>
       'ক্লাউড সাইন-ইন কনফিগারেশন অকার্যকর। দয়া করে সাপোর্টের সাথে যোগাযোগ করুন।';
 

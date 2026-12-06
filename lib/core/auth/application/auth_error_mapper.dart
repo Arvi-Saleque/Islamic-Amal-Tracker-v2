@@ -1,3 +1,4 @@
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth_state.dart';
 
@@ -16,11 +17,42 @@ class AuthErrorMapper {
 
   /// Maps any caught [error] exception into a safe [AuthErrorResult] containing localization keys and typed reasons.
   static AuthErrorResult map(Object error) {
+    // 0. Google account picker (Credential Manager) errors. A closed picker
+    // never gets here: the repository returns null for it.
+    if (error is GoogleSignInException) {
+      switch (error.code) {
+        case GoogleSignInExceptionCode.clientConfigurationError:
+        case GoogleSignInExceptionCode.providerConfigurationError:
+          return const AuthErrorResult(
+            'authErrorGoogleUnavailable',
+            AuthFailureReason.cloudUnavailable,
+          );
+        default:
+          return const AuthErrorResult(
+            'authErrorGoogleFailed',
+            AuthFailureReason.unknown,
+          );
+      }
+    }
+
     // 1. Handle Supabase API Auth Exceptions
     if (error is AuthException) {
       final code = error is AuthApiException ? error.code : null;
       final status = error is AuthApiException ? error.statusCode : null;
       final msg = error.message.toLowerCase();
+
+      // Google ID token refused: provider off in the dashboard, client ID
+      // not listed there, or a nonce mismatch. Setup problems, not the user's.
+      if (code == 'provider_disabled' ||
+          msg.contains('provider is not enabled') ||
+          msg.contains('unsupported provider') ||
+          msg.contains('unacceptable audience') ||
+          msg.contains('nonce')) {
+        return const AuthErrorResult(
+          'authErrorGoogleUnavailable',
+          AuthFailureReason.cloudUnavailable,
+        );
+      }
 
       if (status == '429' ||
           code == 'over_email_send_rate_limit' ||

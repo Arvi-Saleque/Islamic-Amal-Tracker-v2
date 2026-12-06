@@ -319,6 +319,29 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
+  /// Sign in with the user's Google account. Same path as [signIn] after
+  /// that: guest data is adopted, a cloud backup restores first, and another
+  /// account than the device's attached one goes to the mismatch screen.
+  /// Closing Google's account picker is not an error.
+  Future<void> signInWithGoogle() async {
+    state = const AuthLoading();
+    _explicitSignInInProgress = true;
+    try {
+      final user = await _repository.signInWithGoogle();
+      if (user == null) {
+        state = const AuthUnauthenticated();
+        return;
+      }
+      await _handleLoginSuccess(user, preferCloudRestoreBeforeAdoption: true);
+    } catch (e) {
+      _logAuthFailure('google sign in', e);
+      final result = AuthErrorMapper.map(e);
+      state = AuthFailure(result.key, reason: result.reason);
+    } finally {
+      _explicitSignInInProgress = false;
+    }
+  }
+
   /// Sign out the currently logged-in user.
   Future<SignOutResult> signOut({bool discardUnsyncableChanges = false}) {
     final inFlight = _signOutInFlight;
@@ -455,6 +478,21 @@ class AuthNotifier extends Notifier<AuthState> {
     required String email,
     required String password,
   }) async {
+    final recovered = await _recoverPendingSignOutWith(
+      () => _repository.signIn(email: email, password: password),
+    );
+    return recovered ?? false;
+  }
+
+  /// [recoverPendingSignOut] for an account that signs in with Google (it
+  /// has no password). Returns null when the user closed Google's picker.
+  Future<bool?> recoverPendingSignOutWithGoogle() {
+    return _recoverPendingSignOutWith(_repository.signInWithGoogle);
+  }
+
+  Future<bool?> _recoverPendingSignOutWith(
+    Future<AuthUser?> Function() signIn,
+  ) async {
     if (ref.read(logoutPrivacyGuardProvider).asData?.value != true) {
       return false;
     }
@@ -467,7 +505,11 @@ class AuthNotifier extends Notifier<AuthState> {
       if (pendingUserId == null) {
         throw StateError('Missing logout account identity.');
       }
-      final user = await _repository.signIn(email: email, password: password);
+      final user = await signIn();
+      if (user == null) {
+        state = const AuthUnauthenticated();
+        return null;
+      }
       if (user.id != pendingUserId) {
         await _repository.signOut();
         state = const AuthFailure('Sign in with the previous account.');
