@@ -13786,33 +13786,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challengeIntro =>
-      'Five prayers, Istighfar and Durood 40 times after each prayer (200 a day), and the morning and evening amal, for 7 days.';
+      'Istighfar and Durood 100 times a day (any time), and the three Quls and 3 duas morning and evening, for 7 days.';
 
   @override
   String get challengeJoinTitle => 'Join the challenge';
 
   @override
   String get challengeJoinBody =>
-      'These go to your Dhikr page in their routine times. One you already have only gets a higher count if it is lower; nothing is made twice.';
+      'These go to your Dhikr page. One you already have is not made twice; its target only goes up if it is lower.';
 
   @override
   String get challengeConsent =>
-      'By joining, the organizers can see your prayers, Istighfar, Durood and morning and evening amal for the 7 days of the challenge, to check them.';
+      'By joining, everyone can see this name and your Istighfar, Durood and morning and evening amal counts for the 7 days on the leaderboard. Your email is not shown.';
 
   @override
   String get challengeItemPresent => 'Already there';
 
   @override
   String get challengeItemAdd => 'Will be added';
-
-  @override
-  String challengePerTime(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '$countString times after each';
-  }
 
   @override
   String get challengeJoined => 'You joined the challenge';
@@ -13829,9 +13820,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return '$doneString of $totalString days complete';
   }
-
-  @override
-  String get challengeFivePrayers => 'Five prayers';
 
   @override
   String get challengeTodayLeft => 'Left today';
@@ -13863,9 +13851,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challengeNotStarted => 'The challenge has not started yet.';
-
-  @override
-  String get challengePrayersHeading => 'Prayers';
 
   @override
   String get challengeDhikrTargetHeading => 'Dhikr (day target)';
@@ -13906,4 +13891,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challengeShortHasbiyallah => 'Hasbiyallah';
+
+  @override
+  String challengePerDay(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString times a day';
+  }
+
+  @override
+  String challengePerMorningEvening(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString times morning and evening';
+  }
+
+  @override
+  String get challengeHandleLabel => 'Your name on the leaderboard';
+
+  @override
+  String get challengeHandleHelper =>
+      '3-20 characters: letters, digits, _ and . (not your email)';
+
+  @override
+  String get challengeHandleEmpty => 'Write a name';
+
+  @override
+  String get challengeHandleInvalid =>
+      'Use 3 to 20 characters: letters, digits, _ and . only';
+
+  @override
+  String get challengeHandleTaken =>
+      'Someone already has this name. Names must be unique, try another one.';
+
+  @override
+  String get challengeHandleOffline =>
+      'Checking the name needs the internet. Check your connection and try again.';
 }

@@ -7,6 +7,7 @@ import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/routine_time_key.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/amal_challenge_service.dart';
+import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_handle.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/domain/amal_challenge.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
 
@@ -148,10 +149,9 @@ void main() {
       );
     }
 
-    Future<TrackerItem> itemOf(String id) async =>
-        (await repository.getItems(
-          TrackerSection.dhikr,
-        )).firstWhere((item) => item.id == id);
+    Future<TrackerItem> itemOf(String id) async => (await repository.getItems(
+      TrackerSection.dhikr,
+    )).firstWhere((item) => item.id == id);
 
     test('raiseDhikrDayTargetMinimum: 33 a day becomes 100', () async {
       final id = await dhikrItem('Astaghfirullah', 33);
@@ -240,6 +240,29 @@ void main() {
       expect(days, hasLength(1));
       expect(days.single.countOf('durood_shareef'), 100);
       expect(days.single.countOf('astaghfirullah'), 100);
+    });
+  });
+
+  group('leaderboard name', () {
+    test('empty asks for a name', () {
+      expect(checkChallengeHandle(''), ChallengeHandleProblem.empty);
+      expect(checkChallengeHandle('   '), ChallengeHandleProblem.empty);
+    });
+
+    test('3-20 letters, digits, _ . and spaces; Bangla too', () {
+      expect(checkChallengeHandle('abdullah_99'), isNull);
+      expect(checkChallengeHandle('আব্দুল্লাহ'), isNull);
+      expect(checkChallengeHandle('Umm Maryam'), isNull);
+      expect(checkChallengeHandle('ab'), ChallengeHandleProblem.invalid);
+      expect(checkChallengeHandle('a' * 21), ChallengeHandleProblem.invalid);
+      expect(
+        checkChallengeHandle('me@mail.com'),
+        ChallengeHandleProblem.invalid,
+      );
+    });
+
+    test('stored trimmed with single spaces', () {
+      expect(normalizeChallengeHandle('  Umm   Maryam '), 'Umm Maryam');
     });
   });
 }

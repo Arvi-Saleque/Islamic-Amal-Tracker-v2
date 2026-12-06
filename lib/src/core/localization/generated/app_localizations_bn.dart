@@ -13766,33 +13766,24 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challengeIntro =>
-      '৫ ওয়াক্ত নামাজ, প্রতি নামাজের পর ইস্তিগফার আর দরুদ ৪০ বার করে (দিনে ২০০), আর সকাল-সন্ধ্যার আমল, টানা ৭ দিন।';
+      'দিনে ১০০ বার ইস্তিগফার আর ১০০ বার দরুদ (যেকোনো সময়), সকাল-সন্ধ্যায় তিন কুল আর ৩টা দোয়া, টানা ৭ দিন।';
 
   @override
   String get challengeJoinTitle => 'চ্যালেঞ্জে যোগ দিন';
 
   @override
   String get challengeJoinBody =>
-      'নিচের জিকিরগুলো আপনার জিকির পাতায় রুটিনের সময়ে বসে যাবে। যেটা আগে থেকে আছে, তার সংখ্যা কম হলে শুধু বাড়বে; কিছু দুইবার হবে না।';
+      'নিচের জিকিরগুলো আপনার জিকির পাতায় বসে যাবে। যেটা আগে থেকে আছে সেটা দুইবার হবে না; তার লক্ষ্য কম হলে শুধু বাড়বে।';
 
   @override
   String get challengeConsent =>
-      'যোগ দিলে আয়োজকরা যাচাইয়ের জন্য চ্যালেঞ্জের এই ৭ দিনের নামাজ, ইস্তিগফার, দরুদ আর সকাল-সন্ধ্যার আমলের হিসাব দেখতে পারবেন।';
+      'যোগ দিলে এই নাম আর চ্যালেঞ্জের ৭ দিনের ইস্তিগফার, দরুদ ও সকাল-সন্ধ্যার আমলের সংখ্যা লিডারবোর্ডে সবাই দেখতে পাবে। আপনার email কেউ দেখবে না।';
 
   @override
   String get challengeItemPresent => 'আগে থেকেই আছে';
 
   @override
   String get challengeItemAdd => 'যোগ হবে';
-
-  @override
-  String challengePerTime(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return 'প্রতিবার $countString বার';
-  }
 
   @override
   String get challengeJoined => 'চ্যালেঞ্জে যোগ দিয়েছেন';
@@ -13809,9 +13800,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
     return '$totalString দিনের $doneString দিন পূর্ণ';
   }
-
-  @override
-  String get challengeFivePrayers => '৫ ওয়াক্ত নামাজ';
 
   @override
   String get challengeTodayLeft => 'আজ বাকি';
@@ -13843,9 +13831,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challengeNotStarted => 'চ্যালেঞ্জ এখনো শুরু হয়নি।';
-
-  @override
-  String get challengePrayersHeading => 'নামাজ';
 
   @override
   String get challengeDhikrTargetHeading => 'জিকির (দিনের লক্ষ্য)';
@@ -13886,4 +13871,44 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challengeShortHasbiyallah => 'হাসবিয়াল্লাহ';
+
+  @override
+  String challengePerDay(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'দিনে $countString বার';
+  }
+
+  @override
+  String challengePerMorningEvening(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'সকালে ও সন্ধ্যায় $countString বার করে';
+  }
+
+  @override
+  String get challengeHandleLabel => 'লিডারবোর্ডে আপনার নাম';
+
+  @override
+  String get challengeHandleHelper =>
+      '৩-২০ অক্ষর: বাংলা বা ইংরেজি অক্ষর, সংখ্যা, _ আর . (email নয়)';
+
+  @override
+  String get challengeHandleEmpty => 'নাম লিখুন';
+
+  @override
+  String get challengeHandleInvalid =>
+      '৩ থেকে ২০ অক্ষরের নাম দিন; শুধু অক্ষর, সংখ্যা, _ আর . চলবে';
+
+  @override
+  String get challengeHandleTaken =>
+      'এই নামটা আগে থেকেই কেউ নিয়েছে। নাম আলাদা হতে হবে, অন্য একটা লিখুন।';
+
+  @override
+  String get challengeHandleOffline =>
+      'নাম যাচাই করতে ইন্টারনেট লাগবে। সংযোগ দেখে আবার চেষ্টা করুন।';
 }

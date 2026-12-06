@@ -12,11 +12,12 @@ import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../../routine_times/data/routine_amal_set.dart';
 import '../data/amal_challenge_service.dart';
+import '../data/challenge_handle.dart';
 import '../data/challenge_preview.dart';
 import '../domain/amal_challenge.dart';
 import 'challenge_detail_screen.dart';
 
-/// Home card of the running amal challenge (Niyamah week 1, 2026-12-04):
+/// Home card of the running amal challenge (Niyamah, 8-14 Dec 2026):
 /// sign in, join, then the days and what is left today. Shown from a few
 /// days before the start until a week after the end.
 class AmalChallengeCard extends ConsumerWidget {
@@ -97,8 +98,9 @@ class AmalChallengeCard extends ConsumerWidget {
       final days =
           ref.watch(challengeDaysProvider(challenge.id)).value ??
           const <ChallengeDay>[];
+      final handle = ref.watch(challengeHandleProvider).value;
       children.addAll(
-        _joinedBody(context, challenge, days, today, user.email, startText),
+        _joinedBody(context, challenge, days, today, handle, startText),
       );
     }
 
@@ -122,7 +124,7 @@ class AmalChallengeCard extends ConsumerWidget {
     AmalChallenge challenge,
     List<ChallengeDay> days,
     DateTime today,
-    String email,
+    String? handle,
     String startText,
   ) {
     final tokens = context.tokens;
@@ -135,13 +137,6 @@ class AmalChallengeCard extends ConsumerWidget {
 
     final left = <String>[];
     if (todayDay != null) {
-      if (!todayDay.prayersComplete) {
-        left.add(
-          '${l10n.challengeFivePrayers} '
-          '${_digits(l10n, todayDay.prayersDone)}/${_digits(l10n, 5)}',
-        );
-      }
-
       for (final dhikr in challenge.dhikr) {
         if (todayDay.dhikrDone(dhikr)) continue;
         left.add(
@@ -154,7 +149,7 @@ class AmalChallengeCard extends ConsumerWidget {
 
     return [
       Text(
-        '${l10n.challengeJoined} · $email',
+        [l10n.challengeJoined, ?handle].join(' · '),
         style: text.bodySmall?.copyWith(color: tokens.textSecondary),
       ),
       const SizedBox(height: 8),
@@ -314,7 +309,8 @@ String _digits(AppLocalizations l10n, int value) =>
 String challengeItemShortName(RoutineAmalItem item) =>
     item.title.split(' · ').first;
 
-/// The join sheet: what will be added, the consent line and "Join".
+/// The join sheet: the leaderboard name, what will be added, the consent
+/// line and "Join".
 Future<void> showChallengeJoinSheet(
   BuildContext context,
   AmalChallenge challenge,
@@ -340,7 +336,16 @@ class _ChallengeJoinSheet extends ConsumerStatefulWidget {
 
 class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
   Future<Map<String, (RoutineAmalState, TrackerItem?)>>? _states;
+  final _handle = TextEditingController();
+  bool _handleFilled = false;
+  ChallengeHandleProblem? _problem;
   bool _busy = false;
+
+  @override
+  void dispose() {
+    _handle.dispose();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -350,12 +355,41 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
         .states(AppLocalizations.of(context), widget.challenge);
   }
 
+  String? _problemText(AppLocalizations l10n) => switch (_problem) {
+    null => null,
+    ChallengeHandleProblem.empty => l10n.challengeHandleEmpty,
+    ChallengeHandleProblem.invalid => l10n.challengeHandleInvalid,
+    ChallengeHandleProblem.taken => l10n.challengeHandleTaken,
+    ChallengeHandleProblem.offline => l10n.challengeHandleOffline,
+  };
+
   Future<void> _join() async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    setState(() => _busy = true);
+    // Empty or not allowed: say so under the field, nothing is sent.
+    final local = checkChallengeHandle(_handle.text);
+    if (local != null) {
+      setState(() => _problem = local);
+      return;
+    }
+    setState(() {
+      _problem = null;
+      _busy = true;
+    });
     try {
+      final problem = await ref
+          .read(challengeHandleClaimerProvider)
+          .claim(_handle.text);
+      if (problem != null) {
+        if (mounted) {
+          setState(() {
+            _problem = problem;
+            _busy = false;
+          });
+        }
+        return;
+      }
       await ref
           .read(amalChallengeServiceProvider)
           .join(l10n, widget.challenge, ref.read(todayDateProvider));
@@ -373,6 +407,11 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final pairs = challengeAmalItems(l10n, widget.challenge);
+    final saved = ref.watch(challengeHandleProvider).value;
+    if (!_handleFilled && saved != null) {
+      _handleFilled = true;
+      _handle.text = saved;
+    }
 
     return SafeArea(
       child: Padding(
@@ -392,6 +431,26 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
                 style: text.bodySmall?.copyWith(color: tokens.textSecondary),
               ),
               const SizedBox(height: 12),
+              TextField(
+                controller: _handle,
+                enabled: !_busy,
+                maxLength: challengeHandleMaxLength,
+                textInputAction: TextInputAction.done,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: l10n.challengeHandleLabel,
+                  helperText: l10n.challengeHandleHelper,
+                  helperMaxLines: 2,
+                  errorText: _problemText(l10n),
+                  errorMaxLines: 3,
+                  border: const OutlineInputBorder(),
+                ),
+                onChanged: (_) {
+                  if (_problem != null) setState(() => _problem = null);
+                },
+                onSubmitted: (_) => _busy ? null : _join(),
+              ),
+              const SizedBox(height: 8),
               FutureBuilder(
                 future: _states,
                 builder: (context, snapshot) {
@@ -403,7 +462,13 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
                           dense: true,
                           contentPadding: EdgeInsets.zero,
                           title: Text(challengeItemShortName(item)),
-                          subtitle: Text(l10n.challengePerTime(dhikr.perTime)),
+                          subtitle: Text(
+                            dhikr.anyTime
+                                ? l10n.challengePerDay(dhikr.perTime)
+                                : l10n.challengePerMorningEvening(
+                                    dhikr.perTime,
+                                  ),
+                          ),
                           trailing: states == null
                               ? null
                               : Text(

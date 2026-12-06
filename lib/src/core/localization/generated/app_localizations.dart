@@ -23655,7 +23655,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengeIntro.
   ///
   /// In en, this message translates to:
-  /// **'Five prayers, Istighfar and Durood 40 times after each prayer (200 a day), and the morning and evening amal, for 7 days.'**
+  /// **'Istighfar and Durood 100 times a day (any time), and the three Quls and 3 duas morning and evening, for 7 days.'**
   String get challengeIntro;
 
   /// No description provided for @challengeJoinTitle.
@@ -23667,13 +23667,13 @@ abstract class AppLocalizations {
   /// No description provided for @challengeJoinBody.
   ///
   /// In en, this message translates to:
-  /// **'These go to your Dhikr page in their routine times. One you already have only gets a higher count if it is lower; nothing is made twice.'**
+  /// **'These go to your Dhikr page. One you already have is not made twice; its target only goes up if it is lower.'**
   String get challengeJoinBody;
 
   /// No description provided for @challengeConsent.
   ///
   /// In en, this message translates to:
-  /// **'By joining, the organizers can see your prayers, Istighfar, Durood and morning and evening amal for the 7 days of the challenge, to check them.'**
+  /// **'By joining, everyone can see this name and your Istighfar, Durood and morning and evening amal counts for the 7 days on the leaderboard. Your email is not shown.'**
   String get challengeConsent;
 
   /// No description provided for @challengeItemPresent.
@@ -23688,12 +23688,6 @@ abstract class AppLocalizations {
   /// **'Will be added'**
   String get challengeItemAdd;
 
-  /// No description provided for @challengePerTime.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} times after each'**
-  String challengePerTime(int count);
-
   /// No description provided for @challengeJoined.
   ///
   /// In en, this message translates to:
@@ -23705,12 +23699,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{done} of {total} days complete'**
   String challengeDaysDone(int done, int total);
-
-  /// No description provided for @challengeFivePrayers.
-  ///
-  /// In en, this message translates to:
-  /// **'Five prayers'**
-  String get challengeFivePrayers;
 
   /// No description provided for @challengeTodayLeft.
   ///
@@ -23759,12 +23747,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The challenge has not started yet.'**
   String get challengeNotStarted;
-
-  /// No description provided for @challengePrayersHeading.
-  ///
-  /// In en, this message translates to:
-  /// **'Prayers'**
-  String get challengePrayersHeading;
 
   /// No description provided for @challengeDhikrTargetHeading.
   ///
@@ -23831,6 +23813,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hasbiyallah'**
   String get challengeShortHasbiyallah;
+
+  /// No description provided for @challengePerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} times a day'**
+  String challengePerDay(int count);
+
+  /// No description provided for @challengePerMorningEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} times morning and evening'**
+  String challengePerMorningEvening(int count);
+
+  /// No description provided for @challengeHandleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name on the leaderboard'**
+  String get challengeHandleLabel;
+
+  /// No description provided for @challengeHandleHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'3-20 characters: letters, digits, _ and . (not your email)'**
+  String get challengeHandleHelper;
+
+  /// No description provided for @challengeHandleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a name'**
+  String get challengeHandleEmpty;
+
+  /// No description provided for @challengeHandleInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3 to 20 characters: letters, digits, _ and . only'**
+  String get challengeHandleInvalid;
+
+  /// No description provided for @challengeHandleTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone already has this name. Names must be unique, try another one.'**
+  String get challengeHandleTaken;
+
+  /// No description provided for @challengeHandleOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the name needs the internet. Check your connection and try again.'**
+  String get challengeHandleOffline;
 }
 
 class _AppLocalizationsDelegate

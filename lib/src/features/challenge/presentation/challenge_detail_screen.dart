@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
-import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
 
-import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
-import '../../prayer/presentation/widgets/prayer_helpers.dart';
 import '../data/amal_challenge_service.dart';
+import '../data/challenge_handle.dart';
 import '../data/challenge_preview.dart';
 import '../domain/amal_challenge.dart';
 
@@ -25,7 +22,8 @@ Future<void> openChallengeDetail(
 }
 
 /// The whole challenge on one screen (the owner, 2026-12-05): a column per
-/// day, a row per prayer and per dhikr, and a "day complete" row, so one
+/// day, a row per dhikr, and a "day complete" row (no prayers in the
+/// 8-14 Dec challenge, the owner 2026-12-06), so one
 /// screenshot shows every day.
 class ChallengeDetailScreen extends ConsumerWidget {
   const ChallengeDetailScreen({super.key, required this.challenge});
@@ -38,8 +36,7 @@ class ChallengeDetailScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final today = ref.watch(challengeTodayProvider);
-    final auth = ref.watch(authNotifierProvider);
-    final email = auth is AuthAuthenticated ? auth.user.email : null;
+    final handle = ref.watch(challengeHandleProvider).value;
     final days =
         ref.watch(challengeDaysProvider(challenge.id)).value ??
         const <ChallengeDay>[];
@@ -92,9 +89,9 @@ class ChallengeDetailScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                if (email != null)
+                if (handle != null)
                   Text(
-                    email,
+                    handle,
                     style: text.bodySmall?.copyWith(
                       color: tokens.textSecondary,
                     ),
@@ -158,22 +155,6 @@ class _ChallengeGrid extends StatelessWidget {
 
     ChallengeDay? dayAt(int index) => index < days.length ? days[index] : null;
     bool isPast(int index) => challenge.dayAt(index).isBefore(today);
-
-    // Only ✓ or ✗ (the owner, 2026-12-05: week 1 stays simple). Prayed,
-    // kaza, Jumu'ah or Dhuhr instead = ✓ (as ChallengePrayerMark.counts);
-    // missed, excused or a past day left unmarked = ✗; today unmarked = –.
-    _Cell prayerCell(int index, String name) {
-      final day = dayAt(index);
-      if (day == null) return ('', null);
-      final mark = day.prayerMarks[name];
-      if (mark != null && mark.counts) return ('✓', tokens.successColor);
-      final status = mark == null
-          ? null
-          : (mark.isJumuah ? mark.jumuahStatus : mark.fardStatus);
-      final marked = status != null && status != FardStatus.notMarked.value;
-      if (marked || isPast(index)) return ('✗', tokens.dangerColor);
-      return ('–', tokens.textMuted);
-    }
 
     // ✓ when the day's target is met, otherwise the count so far (0 too).
     _Cell dhikrCell(int index, ChallengeDhikr dhikr) {
@@ -331,18 +312,6 @@ class _ChallengeGrid extends StatelessWidget {
           defaultVerticalAlignment: TableCellVerticalAlignment.middle,
           children: [
             row(const SizedBox(), [for (final i in columns) header(i)]),
-          ],
-        ),
-        section(l10n.challengePrayersHeading),
-        Table(
-          columnWidths: widths,
-          defaultColumnWidth: const FlexColumnWidth(),
-          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-          children: [
-            for (final name in challengePrayerNames)
-              row(label(prayerNameLabel(l10n, name)), [
-                for (final i in columns) cell(prayerCell(i, name)),
-              ]),
           ],
         ),
         section(l10n.challengeDhikrTargetHeading),

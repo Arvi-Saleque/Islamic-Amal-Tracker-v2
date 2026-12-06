@@ -317,7 +317,9 @@ List<ChallengeDay> challengeDays({
 }) {
   final keyOfItem = {
     for (final item in items)
-      item.id: challengeKeyOf(DhikrL10nHelper.canonicalItemTitleKey(item.title)),
+      item.id: challengeKeyOf(
+        DhikrL10nHelper.canonicalItemTitleKey(item.title),
+      ),
   };
   final wanted = {for (final dhikr in challenge.dhikr) dhikr.key};
   final days = <ChallengeDay>[];
