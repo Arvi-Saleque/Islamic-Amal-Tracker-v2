@@ -24,7 +24,12 @@ enum DhikrTapBlock {
 /// [lastNight]: the part after midnight of last night's time (Tahajjud at
 /// 3 am, a late "Before sleep"), which the routine counts for yesterday.
 class DhikrTapWindow {
-  const DhikrTapWindow(this.time, this.start, this.end, {this.lastNight = false});
+  const DhikrTapWindow(
+    this.time,
+    this.start,
+    this.end, {
+    this.lastNight = false,
+  });
 
   final RoutineTime time;
   final int start;
@@ -163,7 +168,9 @@ List<DhikrTapWindow> dhikrTapWindows(TrackerItem item, RoutineDayView view) {
 
 /// [resolveDhikrTapTarget] for [item] on [date] at [now]: a past day counts
 /// as over (every time can be made up), today goes by the clock. Without
-/// the routine's day view the day counts, as before.
+/// the routine's day view (or with none of the item's times in it) a dhikr
+/// with its own per-time counts goes to its first time with room; only a
+/// dhikr without them counts for the day.
 DhikrTapTarget dhikrTapTargetFor({
   required TrackerItem item,
   required DhikrLog? log,
@@ -172,17 +179,37 @@ DhikrTapTarget dhikrTapTargetFor({
   required DateTime now,
   DhikrLog? yesterdayLog,
 }) {
-  if (view == null) return const DhikrTapTarget.day();
   final counts = DhikrLogCounts.of(log);
+  int roomIn(RoutineTimeKey key) =>
+      dhikrRoutineSlotTarget(item, key) -
+      (counts.sessionCounts[key.value] ?? 0);
+  final windows = view == null
+      ? const <DhikrTapWindow>[]
+      : dhikrTapWindows(item, view);
+  if (windows.isEmpty) {
+    // No clock windows (the routine's day view not ready, no prayer times
+    // yet, e.g. right after a fresh install). A dhikr with its own count
+    // per time must still count into a time, never into the day alone:
+    // that made the day full (14/14) with only Fajr's 7 in a time, and the
+    // Maghrib session then could add nothing (the owner's video,
+    // 2026-12-07). Its first time with room, in its own order.
+    final timed = [
+      for (final key in RoutineTimeKey.listFromValue(item.routineSlot))
+        if (dhikrRoutineSlotTarget(item, key) > 0) key,
+    ];
+    if (timed.isEmpty) return const DhikrTapTarget.day();
+    for (final key in timed) {
+      if (roomIn(key) > 0) return DhikrTapTarget.slot(key);
+    }
+    return const DhikrTapTarget.blocked(DhikrTapBlock.allDone);
+  }
   final yesterday = DhikrLogCounts.of(yesterdayLog);
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(date.year, date.month, date.day);
   final nowMinute = day.isBefore(today) ? 24 * 60 : now.hour * 60 + now.minute;
   return resolveDhikrTapTarget(
-    windows: dhikrTapWindows(item, view),
-    roomIn: (key) =>
-        dhikrRoutineSlotTarget(item, key) -
-        (counts.sessionCounts[key.value] ?? 0),
+    windows: windows,
+    roomIn: roomIn,
     lastNightRoomIn: (key) =>
         dhikrRoutineSlotTarget(item, key) -
         (yesterday.sessionCounts[key.value] ?? 0),

@@ -117,12 +117,14 @@ void main() {
       await add17(7, slot: fajr);
       // "+" on the card in the all-dhikr list counts for the whole day.
       await add17(10);
-      // Maghrib still has room of its own, but the day is full.
+      // Maghrib still has room of its own, but the day is full: the day
+      // never passes 17, and Maghrib takes 7 of the 10 counted for the day
+      // alone (2026-12-07: Maghrib stayed 0/7 forever before).
       await add17(7, slot: maghrib);
 
       final after = await counts(id);
       expect(after.completedCount, 17);
-      expect(after.sessionCounts, {fajr.value: 7});
+      expect(after.sessionCounts, {fajr.value: 7, maghrib.value: 7});
     },
   );
 
@@ -300,12 +302,13 @@ void main() {
   test('#3: undo of a reset puts back the day and every time', () async {
     final id = await dhikr(slotTargets: {fajr.value: 33});
     await add(id, 7);
-    // The day (33) is the limit, so Fajr takes 26 more (2026-11-24: a
-    // time's count no longer goes past the day, 40/33 before).
+    // The day (33) is the limit, so the day takes 26 more (2026-11-24: a
+    // time's count no longer goes past the day, 40/33 before), and Fajr
+    // takes the 7 counted for the day alone too (2026-12-07).
     await add(id, 33, slot: fajr);
     final before = await counts(id);
     expect(before.completedCount, 33);
-    expect(before.sessionCounts, {fajr.value: 26});
+    expect(before.sessionCounts, {fajr.value: 33});
 
     // The dhikr page's reset clears the times' counts too.
     await repository.setDhikrCount(
@@ -324,7 +327,7 @@ void main() {
     );
     final after = await counts(id);
     expect(after.completedCount, 33);
-    expect(after.sessionCounts, {fajr.value: 26});
+    expect(after.sessionCounts, {fajr.value: 33});
   });
 
   test('setting a time count makes the log when there is none', () async {

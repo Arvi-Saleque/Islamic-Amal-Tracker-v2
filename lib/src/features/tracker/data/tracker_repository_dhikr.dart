@@ -326,13 +326,38 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
 
         final appliedDelta = safeNextCount - existing.completedCount;
 
+        // A time with its own target and room, stopped only because the day
+        // is full of counts made for the day alone (in no time): the time
+        // takes those, and the day's count does not grow. Else Maghrib could
+        // never count after Fajr 7 + 7 for the day (14/14 with Maghrib 0/7,
+        // the owner's video, 2026-12-07). Counts in no time below the day's
+        // limit stay where they are (20 for the day + 33 at Fajr = 53/100).
+        var absorbed = 0;
+        if (sessionKey != null &&
+            !fromReminder &&
+            slotTarget > 0 &&
+            effectiveAmount > appliedDelta &&
+            appliedDelta >= 0) {
+          var timesSum = 0;
+          countsMap.forEach((key, value) {
+            if (key != dhikrReminderBucketKey && value is num) {
+              timesSum += value.toInt();
+            }
+          });
+          final reminder =
+              (countsMap[dhikrReminderBucketKey] as num?)?.toInt() ?? 0;
+          final unplaced = existing.completedCount - reminder - timesSum;
+          final short = effectiveAmount - appliedDelta;
+          if (unplaced > 0) absorbed = unplaced < short ? unplaced : short;
+        }
+
         String? updatedSessionCountsJson;
         if (sessionKey != null) {
           final currentSlotCount = slotCountBefore;
           // Taken from the day's count beyond the time's: the time keeps 0.
           final slotDelta = appliedDelta < -currentSlotCount
               ? -currentSlotCount
-              : appliedDelta;
+              : appliedDelta + absorbed;
           final nextSlotCount = currentSlotCount + slotDelta;
 
           if (nextSlotCount <= 0) {
