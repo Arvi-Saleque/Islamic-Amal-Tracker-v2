@@ -237,6 +237,11 @@ class DhikrIntervalService {
   /// of every day too, and is hidden, not deleted (2026-12-07). Runs before
   /// every push (start, resume, a dhikr added).
   Future<void> mergeDuplicateItems() async {
+    try {
+      await _tracker.hideArchivedMergedDhikrItems();
+    } catch (error) {
+      debugPrint('Dhikr reminder merge cleanup failed: $error');
+    }
     for (final kind in DhikrIntervalKind.values) {
       try {
         final items = await _tracker.getItems(TrackerSection.dhikr);

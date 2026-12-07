@@ -198,13 +198,24 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         moved++;
       }
     });
-    if (!from.isArchived && from.deletedAt == null) {
-      await _updateTrackerItemAndEnqueue(
-        trackerItemId: fromItemId,
+    if (from.deletedAt == null) {
+      await _hideMergedDhikrItem(fromItemId, intoRemoteId: into.remoteId);
+    }
+    return moved;
+  }
+
+  /// Hides a dhikr that went into another: archived, and gone from every
+  /// day (deleted as of its own creation, so the Dhikr page, which lists a
+  /// day's items by `deleted_at`, shows it on no day; its counts moved).
+  /// The row and its logs stay, nothing is erased.
+  Future<void> _hideMergedDhikrItem(String itemId, {String? intoRemoteId}) =>
+      _updateTrackerItemAndEnqueue(
+        trackerItemId: itemId,
         update: (existing, now, syncIdentity) {
           final metadata = Map<String, Object?>.of(
             _decodeMetadata(existing.metadataJson),
-          )..[dhikrMergedIntoKey] = into.remoteId;
+          );
+          if (intoRemoteId != null) metadata[dhikrMergedIntoKey] = intoRemoteId;
           return existing.copyWith(
             userId: Value(existing.userId ?? syncIdentity.userId),
             isArchived: true,
@@ -212,13 +223,30 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
             metadataJson: Value(jsonEncode(metadata)),
             syncStatus: syncIdentity.syncStatus,
             updatedAt: now,
+            deletedAt: Value(existing.createdAt),
             version: existing.version + 1,
             sourceDeviceId: Value(syncIdentity.deviceId),
           );
         },
       );
+
+  /// A dhikr an earlier build merged and only archived (2026-12-08: the
+  /// Dhikr page still showed it) is hidden from every day as well.
+  Future<void> hideArchivedMergedDhikrItems() async {
+    final rows =
+        await (_database.select(_database.trackerItems)..where(
+              (item) =>
+                  item.section.equals(TrackerSection.dhikr.value) &
+                  item.isArchived.equals(true) &
+                  item.deletedAt.isNull(),
+            ))
+            .get();
+    for (final row in rows) {
+      if (_decodeMetadata(row.metadataJson)[dhikrMergedIntoKey] == null) {
+        continue;
+      }
+      await _hideMergedDhikrItem(row.id);
     }
-    return moved;
   }
 
   Future<void> addDhikrCount({

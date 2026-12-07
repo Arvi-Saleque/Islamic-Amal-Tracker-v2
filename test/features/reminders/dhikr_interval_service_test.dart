@@ -425,13 +425,47 @@ void main() {
         database.trackerItems,
       )..where((row) => row.id.equals(extra.id))).getSingle();
       expect(hidden.isArchived, isTrue);
-      expect(hidden.deletedAt, isNull);
+      // Gone from every day of the Dhikr page (it lists a day's items by
+      // deleted_at), the row kept.
+      expect(hidden.deletedAt, hidden.createdAt);
+      final shown = await tracker
+          .watchItems(TrackerSection.dhikr, forDate: day)
+          .first;
+      expect(shown.map((item) => item.id), [preset]);
+      final before = await tracker
+          .watchItems(TrackerSection.dhikr, forDate: yesterday)
+          .first;
+      expect(before.map((item) => item.id), isNot(contains(extra.id)));
       final left = await logsOf(extra.id);
       expect(left.fold<int>(0, (sum, log) => sum + log.completedCount), 0);
       // The reminder now counts into the user's card.
       final settings = await service.read(DhikrIntervalKind.durood);
       expect(settings.trackerItemId, items.single.remoteId);
       expect(nativeRule(DhikrIntervalKind.durood)['trackerItemId'], preset);
+    });
+
+    test('a card an earlier build only archived is hidden too', () async {
+      final made = await service.save(
+        const DhikrIntervalSettings(
+          kind: DhikrIntervalKind.durood,
+          enabled: true,
+        ),
+      );
+      final extra = (await tracker.getItems(TrackerSection.dhikr)).single;
+      expect(made.trackerItemId, extra.remoteId);
+      await (database.update(
+        database.trackerItems,
+      )..where((row) => row.id.equals(extra.id))).write(
+        TrackerItemsCompanion(
+          isArchived: const Value(true),
+          metadataJson: Value(jsonEncode({'merged_into': 'x'})),
+        ),
+      );
+      await service.pushToNative();
+      final row = await (database.select(
+        database.trackerItems,
+      )..where((r) => r.id.equals(extra.id))).getSingle();
+      expect(row.deletedAt, row.createdAt);
     });
 
     test('a dhikr the user named stays apart', () async {
