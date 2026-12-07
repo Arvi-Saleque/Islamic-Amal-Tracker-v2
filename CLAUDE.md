@@ -4166,6 +4166,17 @@ The owner, 2026-12-06: the first version is basic, no prayers.
   Cards under a time show only that time's count (7/7, a tick when full),
   not the day's. "i" next to the Dhikr page headline opens
   `dhikr_rules_sheet.dart`. Tests: `dhikr_time_gate_test.dart`.
+- "i" next to the challenge record's title ("চ্যালেঞ্জের হিসাব") opens
+  `challenge_rules_sheet.dart` (dates and each day's dhikr from the
+  challenge, a complete day, morning/evening times, leaderboard order, the
+  name, honesty); both sheets use `shared/widgets/layout/info_rules_sheet.dart`.
+- **Dates (the owner, 2026-12-07 17:00):** the 7 Dec start stays for the
+  testers: **2.3.14+4106** (AAB + APK, `build-tester-4106.ps1`) is built
+  with 7-13 Dec and may go to Play for them. The real challenge starts on
+  **10 Dec (1 Rajab)**, 10-16 Dec: after the testers, set
+  `DateTime(2026, 12, 10)` in `amal_challenge.dart`, a migration setting
+  `starts_on = '2026-12-10'` (the owner runs it), and a new build (4107).
+  Until then users get to know the app.
 
 ## Open items (in priority order)
 

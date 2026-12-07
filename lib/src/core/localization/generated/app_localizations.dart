@@ -24215,6 +24215,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A time\'s dhikr of an earlier day can no longer be changed.'**
   String get dhikrRulePastBody;
+
+  /// No description provided for @challengeRulesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge rules'**
+  String get challengeRulesTooltip;
+
+  /// No description provided for @challengeRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge rules'**
+  String get challengeRulesTitle;
+
+  /// No description provided for @challengeRulesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete each day\'s amal, {days} days in a row.'**
+  String challengeRulesIntro(String days);
+
+  /// No description provided for @challengeRuleDatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get challengeRuleDatesTitle;
+
+  /// No description provided for @challengeRuleDatesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}, {days} days in a row. You can start the amal before it; the record starts on the first day.'**
+  String challengeRuleDatesBody(String from, String to, String days);
+
+  /// No description provided for @challengeRuleDailyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Each day\'s amal'**
+  String get challengeRuleDailyTitle;
+
+  /// No description provided for @challengeRuleCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A complete day'**
+  String get challengeRuleCompleteTitle;
+
+  /// No description provided for @challengeRuleCompleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A day is complete when every dhikr reaches its target: the “Day complete” row gets a tick. If even one is left, the day is not complete.'**
+  String get challengeRuleCompleteBody;
+
+  /// No description provided for @challengeRuleTimesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning and evening dhikr'**
+  String get challengeRuleTimesTitle;
+
+  /// No description provided for @challengeRuleTimesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These are counted only within their time, after Fajr and after Maghrib, not before or after it. Read them without the phone at hand? Tap “I did it” on the card until midnight that day to mark the whole count. Istighfar and Durood count at any time of the day.'**
+  String get challengeRuleTimesBody;
+
+  /// No description provided for @challengeRuleBoardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get challengeRuleBoardTitle;
+
+  /// No description provided for @challengeRuleBoardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'More complete days come first; on a tie, the total dhikr decides. Counts reach the leaderboard a few seconds after you count; this needs the internet.'**
+  String get challengeRuleBoardBody;
+
+  /// No description provided for @challengeRuleNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get challengeRuleNameTitle;
+
+  /// No description provided for @challengeRuleNameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone sees the name you chose and your counts on the leaderboard. Nobody sees your email.'**
+  String get challengeRuleNameBody;
+
+  /// No description provided for @challengeRuleHonestyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Intention'**
+  String get challengeRuleHonestyTitle;
+
+  /// No description provided for @challengeRuleHonestyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app only keeps what you count; it cannot check what was read. Count honestly, for the pleasure of Allah.'**
+  String get challengeRuleHonestyBody;
 }
 
 class _AppLocalizationsDelegate

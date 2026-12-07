@@ -14227,4 +14227,61 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dhikrRulePastBody => 'আগের দিনের সময়ের জিকির আর বদলানো যায় না।';
+
+  @override
+  String get challengeRulesTooltip => 'চ্যালেঞ্জের নিয়ম';
+
+  @override
+  String get challengeRulesTitle => 'চ্যালেঞ্জের নিয়ম';
+
+  @override
+  String challengeRulesIntro(String days) {
+    return 'প্রতিদিনের আমলগুলো পূর্ণ করা, টানা $days দিন।';
+  }
+
+  @override
+  String get challengeRuleDatesTitle => 'কবে';
+
+  @override
+  String challengeRuleDatesBody(String from, String to, String days) {
+    return '$from থেকে $to, টানা $days দিন। শুরুর আগেও আমলগুলো করতে পারেন, তবে হিসাব শুরু হয় প্রথম দিন থেকে।';
+  }
+
+  @override
+  String get challengeRuleDailyTitle => 'প্রতিদিনের আমল';
+
+  @override
+  String get challengeRuleCompleteTitle => 'দিন পূর্ণ';
+
+  @override
+  String get challengeRuleCompleteBody =>
+      'সবগুলো জিকির লক্ষ্য পর্যন্ত হলে দিনটা পূর্ণ হয়, \"দিন পূর্ণ\" সারিতে টিক পড়ে। একটাও বাকি থাকলে দিনটা পূর্ণ হয় না।';
+
+  @override
+  String get challengeRuleTimesTitle => 'সকাল-সন্ধ্যার জিকির';
+
+  @override
+  String get challengeRuleTimesBody =>
+      'এগুলো শুধু ফজরের পর আর মাগরিবের পরের সময়ের ভেতরেই গোনা যায়, আগে বা পরে নয়। ফোন হাতে না থাকলেও পড়ে থাকলে সেদিন রাত ১২টা পর্যন্ত কার্ডের \"করেছিলাম\" চেপে পুরো সংখ্যা বসাতে পারবেন। ইস্তিগফার আর দরুদ দিনের যেকোনো সময় গোনা যায়।';
+
+  @override
+  String get challengeRuleBoardTitle => 'লিডারবোর্ড';
+
+  @override
+  String get challengeRuleBoardBody =>
+      'যার পূর্ণ দিন বেশি সে আগে; সমান হলে মোট জিকির দেখে। গোনার কয়েক সেকেন্ড পর সংখ্যা লিডারবোর্ডে যায়, এর জন্য ইন্টারনেট লাগে।';
+
+  @override
+  String get challengeRuleNameTitle => 'আপনার নাম';
+
+  @override
+  String get challengeRuleNameBody =>
+      'লিডারবোর্ডে সবাই আপনার বাছাই করা নাম আর সংখ্যা দেখে। আপনার email কেউ দেখে না।';
+
+  @override
+  String get challengeRuleHonestyTitle => 'নিয়ত';
+
+  @override
+  String get challengeRuleHonestyBody =>
+      'অ্যাপ শুধু আপনার গোনার হিসাব রাখে, কে সত্যি পড়েছে তা যাচাই করে না। আল্লাহর সন্তুষ্টির জন্য সততার সাথে গুনুন।';
 }

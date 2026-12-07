@@ -246,6 +246,18 @@ void main() {
     expect(find.textContaining('ফজর', findRichText: true), findsNothing);
     expect(find.textContaining('তিন কুল', findRichText: true), findsOneWidget);
 
+    // The "i" next to the headline opens every rule (2026-12-07).
+    await tester.tap(find.byKey(const ValueKey('challenge-rules-info')));
+    await tester.pumpAndSettle();
+    expect(find.text('চ্যালেঞ্জের নিয়ম'), findsOneWidget);
+    expect(
+      find.textContaining('তিন কুল: সকালে ও সন্ধ্যায় ৩ বার করে'),
+      findsOneWidget,
+    );
+    expect(find.text('দিন পূর্ণ'), findsWidgets);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+
     // A phone-sized screen (390 x 844).
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;

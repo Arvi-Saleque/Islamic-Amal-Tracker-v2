@@ -9,6 +9,7 @@ import '../data/challenge_handle.dart';
 import '../data/challenge_preview.dart';
 import '../domain/amal_challenge.dart';
 import 'challenge_leaderboard_view.dart';
+import 'challenge_rules_sheet.dart';
 
 /// Opens the 7-day record of [challenge].
 Future<void> openChallengeDetail(
@@ -54,7 +55,24 @@ class ChallengeDetailScreen extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: tokens.pageBackground,
         appBar: AppBar(
-          title: Text(l10n.challengeDetailTitle),
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: Text(l10n.challengeDetailTitle)),
+              // Every rule of the challenge (the owner, 2026-12-07).
+              IconButton(
+                key: const ValueKey('challenge-rules-info'),
+                tooltip: l10n.challengeRulesTooltip,
+                visualDensity: VisualDensity.compact,
+                onPressed: () => showChallengeRulesSheet(context, challenge),
+                icon: Icon(
+                  Icons.info_outline_rounded,
+                  color: tokens.primaryAccent,
+                  size: 22,
+                ),
+              ),
+            ],
+          ),
           backgroundColor: tokens.pageBackground,
           surfaceTintColor: Colors.transparent,
           bottom: TabBar(

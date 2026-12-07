@@ -14248,4 +14248,61 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dhikrRulePastBody =>
       'A time\'s dhikr of an earlier day can no longer be changed.';
+
+  @override
+  String get challengeRulesTooltip => 'Challenge rules';
+
+  @override
+  String get challengeRulesTitle => 'Challenge rules';
+
+  @override
+  String challengeRulesIntro(String days) {
+    return 'Complete each day\'s amal, $days days in a row.';
+  }
+
+  @override
+  String get challengeRuleDatesTitle => 'When';
+
+  @override
+  String challengeRuleDatesBody(String from, String to, String days) {
+    return '$from to $to, $days days in a row. You can start the amal before it; the record starts on the first day.';
+  }
+
+  @override
+  String get challengeRuleDailyTitle => 'Each day\'s amal';
+
+  @override
+  String get challengeRuleCompleteTitle => 'A complete day';
+
+  @override
+  String get challengeRuleCompleteBody =>
+      'A day is complete when every dhikr reaches its target: the “Day complete” row gets a tick. If even one is left, the day is not complete.';
+
+  @override
+  String get challengeRuleTimesTitle => 'Morning and evening dhikr';
+
+  @override
+  String get challengeRuleTimesBody =>
+      'These are counted only within their time, after Fajr and after Maghrib, not before or after it. Read them without the phone at hand? Tap “I did it” on the card until midnight that day to mark the whole count. Istighfar and Durood count at any time of the day.';
+
+  @override
+  String get challengeRuleBoardTitle => 'Leaderboard';
+
+  @override
+  String get challengeRuleBoardBody =>
+      'More complete days come first; on a tie, the total dhikr decides. Counts reach the leaderboard a few seconds after you count; this needs the internet.';
+
+  @override
+  String get challengeRuleNameTitle => 'Your name';
+
+  @override
+  String get challengeRuleNameBody =>
+      'Everyone sees the name you chose and your counts on the leaderboard. Nobody sees your email.';
+
+  @override
+  String get challengeRuleHonestyTitle => 'Intention';
+
+  @override
+  String get challengeRuleHonestyBody =>
+      'The app only keeps what you count; it cannot check what was read. Count honestly, for the pleasure of Allah.';
 }
