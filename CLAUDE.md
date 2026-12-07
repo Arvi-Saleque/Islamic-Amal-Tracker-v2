@@ -4187,7 +4187,10 @@ The owner, 2026-12-06: the first version is basic, no prayers.
   **10 Dec (1 Rajab)**, 10-16 Dec: after the testers, set
   `DateTime(2026, 12, 10)` in `amal_challenge.dart`, a migration setting
   `starts_on = '2026-12-10'` (the owner runs it), and a new build (4107).
-  Until then users get to know the app.
+  Until then users get to know the app. **Done (2026-12-07):** 2.3.15+4107
+  has `DateTime(2026, 12, 10)`, migration `0080_challenge_starts_dec10.sql`
+  (the owner runs it), the SystemBars crash fix (4104, Android 15+), one
+  Durood/Istighfar card, and the settings rename (`build-4107.ps1`).
 
 ## Open items (in priority order)
 

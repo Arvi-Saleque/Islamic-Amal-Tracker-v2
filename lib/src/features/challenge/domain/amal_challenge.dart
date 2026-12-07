@@ -65,14 +65,14 @@ class AmalChallenge {
 
 const _morningEvening = [RoutineSlot.afterFajr, RoutineSlot.afterMaghrib];
 
-/// Niyamah amal challenge, 7-13 Dec 2026 (the owner, 2026-12-06; moved a
-/// day earlier to start today, the owner 2026-12-07): no
+/// Niyamah amal challenge, 10-16 Dec 2026 (1 Rajab; the owner, 2026-12-07,
+/// after the testers' 7 Dec build 4106): no
 /// prayers in this first version; Istighfar and Durood 100 a day at any
 /// time; morning and evening: three Quls 3, Allahumma ajirni 7,
 /// Bismillahilladhi 3, Hasbiyallahu 7.
 final niyamahChallenge = AmalChallenge(
   id: 'niyamah_2026_12',
-  start: DateTime(2026, 12, 7),
+  start: DateTime(2026, 12, 10),
   days: 7,
   dhikr: const [
     ChallengeDhikr(key: 'astaghfirullah', perTime: 100),
