@@ -2500,6 +2500,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get settingsRemindersTitle => 'রিমাইন্ডার সেটিংস';
 
   @override
+  String get settingsDuroodIstighfarTitle => 'দরুদ ও ইস্তিগফার রিমাইন্ডার';
+
+  @override
   String get settingsRemindersDescription =>
       'নামাজ, আমল, জিকির, দোয়া এবং কাস্টম রিমাইন্ডার পরিচালনা করুন।';
 
@@ -14227,6 +14230,25 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dhikrRulePastBody => 'আগের দিনের সময়ের জিকির আর বদলানো যায় না।';
+
+  @override
+  String get dhikrRuleReminderTitle => 'দরুদ ও ইস্তিগফারের রিমাইন্ডার';
+
+  @override
+  String get dhikrRuleReminderBody =>
+      'দরুদ আর ইস্তিগফারের রিমাইন্ডার শুরু থেকেই চালু থাকে, ৩০ মিনিট পর পর। নোটিফিকেশনে \"পড়েছি\" চাপুন বা কার্ডে \"+\", দুটোই একই কার্ডে সারাদিন গোনা হয়। কত পর পর, কতবার, কখন পর্যন্ত, সব বদলানো যায় কার্ডের মেনুর \"রিমাইন্ডার\" থেকে, বা সেটিংস থেকে। তাই এ দুটোর জন্য নিজে আলাদা জিকির বানানোর দরকার নেই।';
+
+  @override
+  String dhikrReminderScheduleNote(String interval, String count) {
+    return '$interval পর পর $count বার';
+  }
+
+  @override
+  String get dhikrAddDuroodHint =>
+      'দরুদ আর ইস্তিগফার আলাদা করে যোগ করতে হবে না। এদের রিমাইন্ডার শুরু থেকেই চালু (৩০ মিনিট পর পর), প্রথমবার \"পড়েছি\" চাপলেই জিকির পেজে কার্ড চলে আসে। কত পর পর বা কতবার, বদলানো যায়।';
+
+  @override
+  String get dhikrAddDuroodHintAction => 'রিমাইন্ডার সেটিংস';
 
   @override
   String get challengeRulesTooltip => 'চ্যালেঞ্জের নিয়ম';

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
@@ -14,6 +17,9 @@ import 'dhikr_helpers.dart';
 import 'dhikr_item_menu.dart';
 import '../../../../../core/database/routine_time_key.dart';
 import '../../widgets/arabic_name.dart';
+import '../../../../reminders/data/dhikr_interval_service.dart';
+import '../../../../reminders/data/reminder_message_text.dart';
+import '../../../../reminders/presentation/providers/dhikr_interval_providers.dart';
 
 class DhikrItemCard extends StatefulWidget {
   const DhikrItemCard({
@@ -67,6 +73,13 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
   bool _isIncrementing = false;
 
   bool _marking = false;
+  Timer? _settle;
+
+  @override
+  void dispose() {
+    _settle?.cancel();
+    super.dispose();
+  }
 
   static int _savedOf(DhikrItemCard card) =>
       card.count ?? card.log?.completedCount ?? 0;
@@ -112,6 +125,23 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
     }
   }
 
+  /// The shown count becomes the saved one once the save has had time to
+  /// arrive: a save that added less than shown (or nothing, e.g. the
+  /// day's limit) left the higher number on screen until the page was
+  /// opened again (Play review, 2026-12-07: "came back and the count was
+  /// not done").
+  void _settleLater(String itemId, DateTime date) {
+    if (!mounted) return;
+    _settle?.cancel();
+    _settle = Timer(dhikrCountSettleDelay, () {
+      if (!mounted || _isIncrementing) return;
+      if (widget.item.id != itemId || widget.date != date) return;
+      if (_localCompleted != _saved) {
+        setState(() => _localCompleted = _saved);
+      }
+    });
+  }
+
   Future<void> _increment(int target) async {
     if (_isIncrementing) {
       return;
@@ -140,6 +170,7 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
 
     try {
       await widget.onIncrement(delta);
+      _settleLater(itemId, date);
     } on DhikrCountNotAdded catch (reason) {
       // Nothing added on purpose (the time is full, or has not started).
       if (!mounted || widget.item.id != itemId || widget.date != date) {
@@ -368,37 +399,11 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
                         ),
                       ),
                     ],
-                    // The Durood/Istighfar reminders' own count.
-                    if (dhikrReminderTargetOf(widget.item) > 0) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.notifications_active_rounded,
-                            size: 12,
-                            color: tokens.textSecondary,
-                          ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              AppTimeFormatter.localizeDigits(
-                                AppLocalizations.of(
-                                  context,
-                                ).dhikrReminderCountNote(
-                                  '${DhikrLogCounts.of(widget.log).sessionCounts[dhikrReminderBucketKey] ?? 0}',
-                                  '${dhikrReminderTargetOf(widget.item)}',
-                                ),
-                                AppLocalizations.of(context).localeName,
-                              ),
-                              style: textTheme.labelSmall?.copyWith(
-                                color: tokens.textSecondary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                    // The Durood/Istighfar reminder this card counts for:
+                    // how often and how many, which is where its target
+                    // comes from (2026-12-07).
+                    if (dhikrReminderTargetOf(widget.item) > 0)
+                      _ReminderScheduleLine(item: widget.item),
                   ],
                 ),
               ),
@@ -447,4 +452,55 @@ List<RoutineTimeKey> _dhikrRoutineSlotsForItem(TrackerItem item) {
     for (final key in keys)
       if (seen.add(key)) key,
   ];
+}
+
+/// "🔔 ৩০ মিনিট পর পর ১১ বার" under a Durood/Istighfar card whose
+/// reminder is on.
+class _ReminderScheduleLine extends ConsumerWidget {
+  const _ReminderScheduleLine({required this.item});
+
+  final TrackerItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final kind = dhikrIntervalKindOf(item);
+    if (kind == null) return const SizedBox.shrink();
+    final settings = ref.watch(dhikrIntervalSettingsProvider(kind)).value;
+    if (settings == null || !settings.enabled) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final text = AppTimeFormatter.localizeDigits(
+      l10n.dhikrReminderScheduleNote(
+        formatReminderRemaining(
+          l10n,
+          Duration(minutes: settings.intervalMinutes),
+        ),
+        '${settings.countPerTap}',
+      ),
+      l10n.localeName,
+    );
+    return Padding(
+      key: const ValueKey('dhikr-reminder-schedule'),
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: Row(
+        children: [
+          Icon(
+            Icons.notifications_active_rounded,
+            size: 12,
+            color: tokens.textSecondary,
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: tokens.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

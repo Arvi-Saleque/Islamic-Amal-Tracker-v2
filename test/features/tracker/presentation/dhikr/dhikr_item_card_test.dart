@@ -9,6 +9,21 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/dhikr/widgets/dhikr_item_card.dart';
 
 void main() {
+  testWidgets('a save that added nothing shows the saved count again', (
+    tester,
+  ) async {
+    // Play review, 2026-12-07: the screen showed more than was saved.
+    await tester.pumpWidget(_testApp(onIncrement: (_) async {}));
+    expect(find.text('2/10'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.add_rounded));
+    await tester.pump();
+    expect(find.text('3/10'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('2/10'), findsOneWidget);
+  });
+
   testWidgets('awaits one increment and blocks a concurrent card tap', (
     tester,
   ) async {

@@ -72,6 +72,22 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
   late TextEditingController _inputController;
   int? _localCompleted;
   bool _marking = false;
+  int _saving = 0;
+  Timer? _settle;
+
+  /// The shown count becomes the saved one once the saves have had time to
+  /// arrive (a save that added less than shown left the higher number on
+  /// screen; Play review, 2026-12-07).
+  void _settleLater() {
+    if (!mounted) return;
+    _settle?.cancel();
+    _settle = Timer(dhikrCountSettleDelay, () {
+      if (!mounted || _saving > 0) return;
+      if (_localCompleted != widget.completed) {
+        setState(() => _localCompleted = widget.completed);
+      }
+    });
+  }
 
   bool get _locked => widget.lockNote != null;
 
@@ -101,6 +117,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
 
   @override
   void dispose() {
+    _settle?.cancel();
     _pulseController.dispose();
     _inputController.dispose();
     super.dispose();
@@ -188,8 +205,10 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
   }
 
   Future<void> _save(FutureOr<void> Function() action) async {
+    _saving++;
     try {
       await action();
+      _settleLater();
     } on DhikrCountNotAdded catch (reason) {
       // Nothing added on purpose (the time is full, or has not started).
       if (!mounted) return;
@@ -213,6 +232,8 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
             behavior: SnackBarBehavior.floating,
           ),
         );
+    } finally {
+      _saving--;
     }
   }
 

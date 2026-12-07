@@ -18,6 +18,7 @@ import 'dhikr_target_field.dart';
 import 'dhikr_title_field.dart';
 import '../../../../../routines/presentation/widgets/routine_helpers.dart';
 import '../../../../../routine_times/presentation/routine_time_targets.dart';
+import '../../widgets/dhikr_item_menu.dart' show openDhikrIntervalSettings;
 
 class AddEditDhikrSheet extends ConsumerStatefulWidget {
   const AddEditDhikrSheet({super.key, this.item});
@@ -105,6 +106,10 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: AppSpacing.lg),
+              if (!_isEditing) ...[
+                _DuroodIstighfarHint(l10n: l10n),
+                const SizedBox(height: AppSpacing.md),
+              ],
               DhikrTitleField(
                 titleController: _titleController,
                 validator: (value) {
@@ -196,8 +201,9 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                 ),
                 child: Text(
                   _dayTotalText(l10n, total),
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: context.tokens.textSecondary),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: context.tokens.textSecondary,
+                  ),
                 ),
               ),
           ],
@@ -359,4 +365,58 @@ Future<bool> showDhikrConfirmDialog({
   );
 
   return result ?? false;
+}
+
+/// Adding a dhikr: Durood and Istighfar need no card of one's own, their
+/// reminders bring it (the user's ask, 2026-12-07: two cards were made).
+class _DuroodIstighfarHint extends StatelessWidget {
+  const _DuroodIstighfarHint({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      key: const ValueKey('dhikr-add-durood-hint'),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: tokens.dhikrAccent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.notifications_active_rounded,
+                size: 18,
+                color: tokens.dhikrAccent,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  l10n.dhikrAddDuroodHint,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: tokens.textSecondary,
+                    height: 1.45,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: () => openDhikrIntervalSettings(context),
+              child: Text(l10n.dhikrAddDuroodHintAction),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

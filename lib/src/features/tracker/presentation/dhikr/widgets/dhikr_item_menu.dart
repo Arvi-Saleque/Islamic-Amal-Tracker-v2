@@ -9,9 +9,9 @@ import '../models/dhikr_item_action.dart';
 import '../sheets/add_edit_dhikr_sheet.dart';
 import '../utils/dhikr_l10n_helper.dart';
 import '../../../../routine_times/presentation/item_reminder_sheet.dart';
-import '../../../../settings/presentation/widgets/dhikr_interval_settings_card.dart';
-import '../../../../settings/presentation/widgets/settings_detail_scaffold.dart';
+import '../../../../settings/presentation/settings_detail_pages.dart';
 import '../../../data/tracker_repository.dart';
+import '../../../../reminders/data/dhikr_interval_service.dart';
 import '../../../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 class DhikrItemMenu extends StatelessWidget {
@@ -41,21 +41,12 @@ class DhikrItemMenu extends StatelessWidget {
               builder: (context) => AddEditDhikrSheet(item: item),
             );
           case DhikrItemAction.reminder:
-            // A dhikr the Durood/Istighfar reminders count into keeps its
-            // reminders in one place: their settings.
-            if (dhikrReminderTargetOf(item) > 0) {
-              final tokens = context.tokens;
-              await Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => SettingsDetailScaffold(
-                    title: l10n.dhikrIntervalSettingsTitle,
-                    subtitle: l10n.dhikrIntervalSettingsSubtitle,
-                    icon: Icons.notifications_active_rounded,
-                    accent: tokens.dhikr,
-                    children: const [DhikrIntervalSettingsCard()],
-                  ),
-                ),
-              );
+            // The app's Durood/Istighfar (and a dhikr their reminders count
+            // into) keeps its reminders in one place: their settings, where
+            // they are turned on or off (2026-12-07: from the card too).
+            if (dhikrIntervalKindOf(item) != null ||
+                dhikrReminderTargetOf(item) > 0) {
+              await openDhikrIntervalSettings(context);
               return;
             }
             if (!context.mounted) return;
@@ -102,4 +93,13 @@ class DhikrItemMenu extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The Durood/Istighfar reminders' settings (on/off, how often, how many):
+/// the same page as Settings' "দরুদ ও ইস্তিগফার রিমাইন্ডার", opened from a
+/// Durood/Istighfar card's menu and the add-dhikr sheet.
+Future<void> openDhikrIntervalSettings(BuildContext context) {
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => const RemindersSettingsPage()),
+  );
 }

@@ -460,7 +460,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _SettingsEntry(
         group: l10n.settingsGroupReminders,
         icon: Icons.notifications_active_rounded,
-        title: l10n.settingsRemindersTitle,
+        // Only the Durood/Istighfar reminders live here now; the rest of
+        // the reminder setup is in the Reminder hub's Setup tab (the
+        // owner, 2026-12-08).
+        title: l10n.settingsDuroodIstighfarTitle,
         subtitle: reminderSummary,
         keywords:
             'reminder notification alarm durood istighfar full screen রিমাইন্ডার নোটিফিকেশন অ্যালার্ম দরুদ দরূদ ইস্তিগফার ইস্তেগফার',
@@ -524,7 +527,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         icon: Icons.open_in_new_rounded,
         title: l10n.webGuideTitle,
         subtitle: l10n.webGuideSubtitle,
-        keywords: 'guide manual web pdf how to use গাইড নিয়ম ব্যবহার ওয়েবসাইট',
+        keywords:
+            'guide manual web pdf how to use গাইড নিয়ম ব্যবহার ওয়েবসাইট',
         accent: tokens.primaryAccent,
         onTap: () => openWebGuide(context),
       ),

@@ -4166,6 +4166,17 @@ The owner, 2026-12-06: the first version is basic, no prayers.
   Cards under a time show only that time's count (7/7, a tick when full),
   not the day's. "i" next to the Dhikr page headline opens
   `dhikr_rules_sheet.dart`. Tests: `dhikr_time_gate_test.dart`.
+- **One Durood/Istighfar card** (the owner, 2026-12-07, Play review
+  "counts not done"): the reminder uses the app's own Durood/Istighfar
+  card, whatever made it (preset "দরুদ শরিফ", challenge key, reminder
+  "দরুদ"; `isDhikrIntervalItem`, by key or exact title), never a dhikr the
+  user named ("দরুদে ইবরাহিম"). A card the reminder made beside the user's
+  goes into it at every push (`mergeDuplicateItems` ->
+  `mergeDhikrItemInto`: every day's counts move, the extra is archived
+  with `merged_into`, not deleted). The card shows "🔔 ৩০ মিনিট পর পর ১১
+  বার"; its menu's "রিমাইন্ডার" opens the reminder settings; the add-dhikr
+  sheet and the Dhikr "i" say there is no need to add these two. Counters
+  show the saved count ~1 s after a save (`dhikrCountSettleDelay`).
 - "i" next to the challenge record's title ("চ্যালেঞ্জের হিসাব") opens
   `challenge_rules_sheet.dart` (dates and each day's dhikr from the
   challenge, a complete day, morning/evening times, leaderboard order, the
@@ -4176,7 +4187,10 @@ The owner, 2026-12-06: the first version is basic, no prayers.
   **10 Dec (1 Rajab)**, 10-16 Dec: after the testers, set
   `DateTime(2026, 12, 10)` in `amal_challenge.dart`, a migration setting
   `starts_on = '2026-12-10'` (the owner runs it), and a new build (4107).
-  Until then users get to know the app.
+  Until then users get to know the app. **Done (2026-12-07):** 2.3.15+4107
+  has `DateTime(2026, 12, 10)`, migration `0080_challenge_starts_dec10.sql`
+  (the owner runs it), the SystemBars crash fix (4104, Android 15+), one
+  Durood/Istighfar card, and the settings rename (`build-4107.ps1`).
 
 ## Open items (in priority order)
 

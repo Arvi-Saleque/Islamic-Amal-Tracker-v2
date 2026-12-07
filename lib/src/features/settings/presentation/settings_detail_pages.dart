@@ -25,8 +25,6 @@ import 'widgets/cloud_sync_auth_card.dart';
 import 'widgets/debug_data_card.dart';
 import 'widgets/force_repair_sync_card.dart';
 import 'widgets/language_settings_card.dart';
-import 'widgets/notification_settings_card.dart';
-import 'widgets/full_screen_reminder_settings_card.dart';
 import 'widgets/hijri_date_settings_card.dart';
 import 'widgets/dhikr_interval_settings_card.dart';
 import 'widgets/dhikr_interval_showcase.dart';
@@ -242,23 +240,16 @@ class _RemindersSettingsPageState extends ConsumerState<RemindersSettingsPage> {
       }
     });
 
+    // Only the Durood/Istighfar reminders (the owner, 2026-12-08): managing
+    // reminders and the full-screen setting moved to the Reminder hub's
+    // Setup tab, "phone does not block reminders" has its own Settings row.
     return SettingsDetailScaffold(
-      title: l10n.settingsRemindersTitle,
-      subtitle: l10n.settingsRemindersSubtitle,
+      title: l10n.settingsDuroodIstighfarTitle,
+      subtitle: l10n.dhikrIntervalSettingsSubtitle,
       icon: Icons.notifications_active_rounded,
       accent: tokens.warningColor,
-      // The tour reaches the Durood rows at the bottom.
       cacheExtent: 4000,
-      children: [
-        const NotificationSettingsCard(),
-        // Full-screen reminders run on Android-native code only.
-        if (hasAndroidNativeFeatures) ...const [
-          SizedBox(height: AppSpacing.lg),
-          FullScreenReminderSettingsCard(),
-        ],
-        const SizedBox(height: AppSpacing.lg),
-        const DhikrIntervalSettingsCard(showcase: true),
-      ],
+      children: const [DhikrIntervalSettingsCard(showcase: true)],
     );
   }
 }

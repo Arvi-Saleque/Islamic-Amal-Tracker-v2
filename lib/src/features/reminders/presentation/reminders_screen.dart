@@ -34,6 +34,8 @@ import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
 import 'package:islamic_amal_tracker_v2/src/core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/layout/app_bottom_sheet.dart';
+import '../../settings/presentation/widgets/full_screen_reminder_settings_card.dart';
+import '../../../core/platform/app_platform.dart';
 
 class RemindersScreen extends ConsumerStatefulWidget {
   const RemindersScreen({super.key});
@@ -1174,6 +1176,11 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
         ReminderReliabilitySetupPanel(
           onPreviousTab: () => _tabController.animateTo(1),
         ),
+        // Moved here from Settings (the owner, 2026-12-08); Android only.
+        if (hasAndroidNativeFeatures) ...const [
+          SizedBox(height: AppSpacing.lg),
+          FullScreenReminderSettingsCard(),
+        ],
       ],
     );
   }
