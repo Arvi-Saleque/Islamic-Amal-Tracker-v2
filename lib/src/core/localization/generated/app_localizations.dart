@@ -24012,17 +24012,35 @@ abstract class AppLocalizations {
   /// **'{done}/{days} days'**
   String challengeLbDays(int done, int days);
 
-  /// No description provided for @challengeLbMore.
+  /// No description provided for @challengeLbRange.
   ///
   /// In en, this message translates to:
-  /// **'Scroll down for more'**
-  String get challengeLbMore;
+  /// **'{from}–{to} of {total}'**
+  String challengeLbRange(int from, int to, int total);
 
-  /// No description provided for @challengeLbGap.
+  /// No description provided for @challengeLbRangeOpen.
   ///
   /// In en, this message translates to:
-  /// **'⋯ {count} people ⋯'**
-  String challengeLbGap(int count);
+  /// **'{from}–{to}'**
+  String challengeLbRangeOpen(int from, int to);
+
+  /// No description provided for @challengeLbPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String challengeLbPage(int page);
+
+  /// No description provided for @challengeLbPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get challengeLbPrevious;
+
+  /// No description provided for @challengeLbNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get challengeLbNext;
 
   /// No description provided for @challengeLbOrderNote.
   ///

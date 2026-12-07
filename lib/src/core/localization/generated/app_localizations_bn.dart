@@ -14048,16 +14048,51 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get challengeLbMore => 'নিচে স্ক্রল করলে আরও আসবে';
+  String challengeLbRange(int from, int to, int total) {
+    final intl.NumberFormat fromNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String fromString = fromNumberFormat.format(from);
+    final intl.NumberFormat toNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String toString = toNumberFormat.format(to);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalString জনের মধ্যে $fromString–$toString';
+  }
 
   @override
-  String challengeLbGap(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
+  String challengeLbRangeOpen(int from, int to) {
+    final intl.NumberFormat fromNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String fromString = fromNumberFormat.format(from);
+    final intl.NumberFormat toNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String toString = toNumberFormat.format(to);
 
-    return '⋯ $countString জন ⋯';
+    return '$fromString–$toString';
   }
+
+  @override
+  String challengeLbPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'পেজ $pageString';
+  }
+
+  @override
+  String get challengeLbPrevious => 'আগের পেজ';
+
+  @override
+  String get challengeLbNext => 'পরের পেজ';
 
   @override
   String get challengeLbOrderNote =>

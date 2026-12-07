@@ -13,9 +13,9 @@ import '../domain/amal_challenge.dart';
 
 /// The leaderboard tab for 100+ people (the owner, 2026-12-07; the second
 /// design): a summary card, the top three on a podium, filters and search,
-/// compact rows loaded as the list scrolls, the user's neighbours after a
-/// gap, and the user's own bar pinned at the bottom. Every colour comes
-/// from the theme.
+/// compact rows in numbered pages of 20 (no long scroll), and the user's
+/// own bar pinned above the app's bottom bar, whose "show me" opens the
+/// user's page. Every colour comes from the theme.
 class ChallengeLeaderboardView extends ConsumerStatefulWidget {
   const ChallengeLeaderboardView({super.key, required this.challenge});
 
@@ -33,25 +33,20 @@ class _ChallengeLeaderboardViewState
     extends ConsumerState<ChallengeLeaderboardView> {
   final _scroll = ScrollController();
   final _headerKey = GlobalKey();
+  final _filtersKey = GlobalKey();
+  final _meBarKey = GlobalKey();
   final _search = TextEditingController();
   Timer? _debounce;
   bool _searchOpen = false;
-  bool _pendingShowMe = false;
-
-  /// While "show me" scrolls, the end of the list loads nothing more (the
-  /// user's row would move away).
-  bool _jumping = false;
   double _headerHeight = 0;
+  double _meBarHeight = 76;
 
   ChallengeLeaderboardController get _controller => ref.read(
     challengeLeaderboardControllerProvider(widget.challenge.id).notifier,
   );
 
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(_onScroll);
-  }
+  ChallengeLeaderboardState get _state =>
+      ref.read(challengeLeaderboardControllerProvider(widget.challenge.id));
 
   @override
   void dispose() {
@@ -61,20 +56,39 @@ class _ChallengeLeaderboardViewState
     super.dispose();
   }
 
-  void _onScroll() {
-    if (!_scroll.hasClients || _jumping) return;
-    if (_scroll.position.extentAfter < 600) unawaited(_controller.loadMore());
+  void _measure() {
+    final header = _headerKey.currentContext?.size;
+    if (header != null) _headerHeight = header.height;
+    final bar = _meBarKey.currentContext?.size;
+    if (bar != null && bar.height != _meBarHeight) {
+      setState(() => _meBarHeight = bar.height);
+    }
   }
 
-  void _measureHeader() {
-    final size = _headerKey.currentContext?.size;
-    if (size != null) _headerHeight = size.height;
-  }
-
-  /// A new filter or search starts at the top (the podium comes and goes,
-  /// so an old offset would land somewhere else).
+  /// A new filter or search starts at the top (the podium comes and goes).
   void _toTop() {
     if (_scroll.hasClients && _scroll.offset > 0) _scroll.jumpTo(0);
+  }
+
+  /// After a page change: the filters at the top of the screen, the new
+  /// page right under them.
+  void _toFilters() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _filtersKey.currentContext;
+      if (!mounted || context == null) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          context,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    });
+  }
+
+  void _goToPage(int page) {
+    _toFilters();
+    unawaited(_controller.goToPage(page));
   }
 
   void _setNoMiss(bool value) {
@@ -104,52 +118,46 @@ class _ChallengeLeaderboardViewState
     }
   }
 
-  /// Scrolls to the user's row (back to the whole board first when a
-  /// filter hides it).
-  void _showMe(ChallengeLeaderboardState state) {
-    final me = state.me;
-    if (me == null || !_scroll.hasClients) return;
-    if (state.filtered && !state.rows.any((row) => row.isMe)) {
+  /// The whole board at the user's page, then their row in view.
+  Future<void> _showMe() async {
+    if (_state.filtered) {
       _debounce?.cancel();
       _search.clear();
-      setState(() {
-        _searchOpen = false;
-        _pendingShowMe = true;
-      });
-      _controller.setSearch('');
-      _controller.setNoMiss(false);
-      return;
+      setState(() => _searchOpen = false);
     }
-    final list = _listRows(state);
+    await _controller.showMe();
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToMe());
+  }
+
+  void _scrollToMe() {
+    if (!mounted || !_scroll.hasClients) return;
+    _measure();
+    final list = _listRows(_state);
     final index = list.indexWhere((row) => row.isMe);
     final position = _scroll.position;
-    double target;
-    if (index >= 0) {
-      target =
-          _headerHeight +
-          index * challengeBoardRowExtent -
-          position.viewportDimension / 3;
-    } else if (state.aroundAfterList.any((row) => row.isMe)) {
-      target = position.maxScrollExtent;
-    } else {
-      target = 0; // on the podium
-    }
-    _jumping = true;
+    final target = index < 0
+        ? 0.0 // on the podium
+        : _headerHeight +
+              12 +
+              index * challengeBoardRowExtent -
+              position.viewportDimension / 3;
     unawaited(
-      _scroll
-          .animateTo(
-            target.clamp(0, position.maxScrollExtent),
-            duration: const Duration(milliseconds: 450),
-            curve: Curves.easeOutCubic,
-          )
-          .whenComplete(() => _jumping = false),
+      _scroll.animateTo(
+        target.clamp(0, position.maxScrollExtent),
+        duration: const Duration(milliseconds: 450),
+        curve: Curves.easeOutCubic,
+      ),
     );
   }
 
-  /// The rows of the list card (the podium takes the top three of the
-  /// whole board).
+  /// The podium shows the top three of the whole board on page 1.
+  bool _podium(ChallengeLeaderboardState state) =>
+      !state.filtered && state.page == 1 && state.rows.isNotEmpty;
+
+  /// The rows of the list card (without the podium's three).
   List<ChallengeLeaderboardRow> _listRows(ChallengeLeaderboardState state) =>
-      state.filtered ? state.rows : state.rows.skip(3).toList();
+      _podium(state) ? state.rows.skip(3).toList() : state.rows;
 
   @override
   Widget build(BuildContext context) {
@@ -164,15 +172,18 @@ class _ChallengeLeaderboardViewState
     final todayIndex = challenge.indexOf(today);
     final me = state.me;
     final list = _listRows(state);
-    final after = state.aroundAfterList;
+
+    // The own bar sits above the app's floating bottom bar (that bar pads
+    // the page from below). While the keyboard is open (searching) it
+    // hides, so it never covers the search field.
+    final keyboardOpen = View.of(context).viewInsets.bottom > 0;
+    final barBottom = keyboardOpen
+        ? 10.0
+        : MediaQuery.paddingOf(context).bottom + 10;
+    final showBar = me != null && !keyboardOpen;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _measureHeader();
-      if (_pendingShowMe && !state.loading) {
-        _pendingShowMe = false;
-        _showMe(state);
-      }
+      if (mounted) _measure();
     });
 
     final header = Column(
@@ -185,12 +196,13 @@ class _ChallengeLeaderboardViewState
           today: today,
           summary: state.summary,
         ),
-        if (!state.filtered && state.rows.isNotEmpty) ...[
+        if (_podium(state)) ...[
           const SizedBox(height: 14),
           _Podium(rows: state.rows.take(3).toList(), days: challenge.days),
         ],
         const SizedBox(height: 14),
         SingleChildScrollView(
+          key: _filtersKey,
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
@@ -248,6 +260,17 @@ class _ChallengeLeaderboardViewState
       ],
     );
 
+    Widget message(String value) => SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+        child: Text(
+          value,
+          textAlign: TextAlign.center,
+          style: text.bodyMedium?.copyWith(color: tokens.textSecondary),
+        ),
+      ),
+    );
+
     final Widget body;
     if (state.rows.isEmpty && state.loading) {
       body = const SliverToBoxAdapter(
@@ -276,71 +299,53 @@ class _ChallengeLeaderboardViewState
           ),
         ),
       );
-    } else if (list.isEmpty && after.isEmpty) {
-      body = SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-          child: Text(
-            state.filtered
-                ? l10n.challengeLbNoMatch
-                : (state.rows.isEmpty ? l10n.challengeLeaderboardEmpty : ''),
-            textAlign: TextAlign.center,
-            style: text.bodyMedium?.copyWith(color: tokens.textSecondary),
-          ),
-        ),
+    } else if (state.rows.isEmpty) {
+      body = message(
+        state.filtered
+            ? l10n.challengeLbNoMatch
+            : l10n.challengeLeaderboardEmpty,
       );
+    } else if (list.isEmpty) {
+      body = const SliverToBoxAdapter(child: SizedBox.shrink());
     } else {
       body = SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        sliver: DecoratedSliver(
-          decoration: BoxDecoration(
-            color: tokens.cardBackground,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: tokens.borderColor),
-          ),
-          sliver: SliverMainAxisGroup(
-            slivers: [
-              SliverFixedExtentList(
-                itemExtent: challengeBoardRowExtent,
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) =>
-                      _BoardRow(row: list[index], days: challenge.days),
-                  childCount: list.length,
-                ),
+        sliver: SliverOpacity(
+          // The old page stays, faded, while the next one loads.
+          opacity: state.loading ? 0.45 : 1,
+          sliver: DecoratedSliver(
+            decoration: BoxDecoration(
+              color: tokens.cardBackground,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: tokens.borderColor),
+            ),
+            sliver: SliverFixedExtentList(
+              itemExtent: challengeBoardRowExtent,
+              delegate: SliverChildBuilderDelegate(
+                (context, index) =>
+                    _BoardRow(row: list[index], days: challenge.days),
+                childCount: list.length,
               ),
-              if (state.hasMore || state.loadingMore)
-                SliverToBoxAdapter(
-                  child: _NoteRow(
-                    child: state.loadingMore
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(l10n.challengeLbMore),
-                  ),
-                ),
-              if (after.isNotEmpty) ...[
-                if (state.gapCount > 0)
-                  SliverToBoxAdapter(
-                    child: _NoteRow(
-                      child: Text(l10n.challengeLbGap(state.gapCount)),
-                    ),
-                  ),
-                SliverFixedExtentList(
-                  itemExtent: challengeBoardRowExtent,
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) =>
-                        _BoardRow(row: after[index], days: challenge.days),
-                    childCount: after.length,
-                  ),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       );
     }
+
+    final showPager =
+        state.rows.isNotEmpty && (state.hasPrevious || state.hasNext);
+    final shown = state.rows.length;
+    final count = state.count;
+    final range = count != null
+        ? l10n.challengeLbRange(
+            state.firstPosition,
+            state.firstPosition + shown - 1,
+            count,
+          )
+        : l10n.challengeLbRangeOpen(
+            state.firstPosition,
+            state.firstPosition + shown - 1,
+          );
 
     return Stack(
       children: [
@@ -355,6 +360,29 @@ class _ChallengeLeaderboardViewState
                 sliver: SliverToBoxAdapter(child: header),
               ),
               body,
+              if (state.rows.isNotEmpty && state.error != null)
+                SliverToBoxAdapter(
+                  child: Center(
+                    child: TextButton(
+                      onPressed: () => _goToPage(state.page),
+                      child: Text(l10n.challengeLeaderboardRetry),
+                    ),
+                  ),
+                ),
+              if (showPager)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                    child: _Pager(
+                      page: state.page,
+                      pageCount: state.pageCount,
+                      hasPrevious: state.hasPrevious,
+                      hasNext: state.hasNext,
+                      range: range,
+                      onPage: _goToPage,
+                    ),
+                  ),
+                ),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
@@ -369,23 +397,177 @@ class _ChallengeLeaderboardViewState
                 ),
               ),
               SliverToBoxAdapter(
-                child: SizedBox(height: me == null ? 24 : 112),
+                child: SizedBox(
+                  height: showBar
+                      ? barBottom + _meBarHeight + 16
+                      : barBottom + 14,
+                ),
               ),
             ],
           ),
         ),
-        if (me != null)
+        if (showBar)
           Positioned(
             left: 12,
             right: 12,
-            bottom: 14,
+            bottom: barBottom,
             child: _MeBar(
+              key: _meBarKey,
               me: me,
               days: challenge.days,
               todayIndex: todayIndex,
-              onShowMe: () => _showMe(state),
+              onShowMe: _showMe,
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// Numbered pages: back, up to seven page numbers (with "…" between),
+/// forward, and which people the page shows.
+class _Pager extends StatelessWidget {
+  const _Pager({
+    required this.page,
+    required this.pageCount,
+    required this.hasPrevious,
+    required this.hasNext,
+    required this.range,
+    required this.onPage,
+  });
+
+  final int page;
+
+  /// Unknown while searching (then only back and forward).
+  final int? pageCount;
+  final bool hasPrevious;
+  final bool hasNext;
+  final String range;
+  final ValueChanged<int> onPage;
+
+  /// Page numbers to show; null is a "…".
+  static List<int?> numbers(int page, int count) {
+    if (count <= 7) return [for (var i = 1; i <= count; i++) i];
+    if (page <= 4) return [1, 2, 3, 4, 5, null, count];
+    if (page >= count - 3) {
+      return [1, null, for (var i = count - 4; i <= count; i++) i];
+    }
+    return [1, null, page - 1, page, page + 1, null, count];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final number = NumberFormat.decimalPattern(l10n.localeName);
+    final count = pageCount;
+    final items = count == null ? <int?>[page] : numbers(page, count);
+
+    Widget box({
+      required Widget child,
+      required bool selected,
+      required String semantics,
+      VoidCallback? onTap,
+      double width = 38,
+    }) {
+      final background = selected
+          ? tokens.primaryAccent
+          : tokens.cardBackground;
+      return Semantics(
+        button: onTap != null,
+        selected: selected,
+        label: semantics,
+        excludeSemantics: true,
+        child: Opacity(
+          opacity: onTap == null && !selected ? 0.4 : 1,
+          child: Material(
+            color: background,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(
+                color: selected ? tokens.primaryAccent : tokens.borderColor,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: SizedBox(
+                width: width,
+                height: 38,
+                child: Center(
+                  child: IconTheme.merge(
+                    data: IconThemeData(
+                      color: _onColor(tokens, background),
+                      size: 22,
+                    ),
+                    child: DefaultTextStyle.merge(
+                      style: text.titleSmall?.copyWith(
+                        color: selected
+                            ? _onColor(tokens, background)
+                            : tokens.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      child: child,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        Text(
+          range,
+          textAlign: TextAlign.center,
+          style: text.bodySmall?.copyWith(color: tokens.textSecondary),
+        ),
+        const SizedBox(height: 8),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              box(
+                child: const Icon(Icons.chevron_left),
+                selected: false,
+                semantics: l10n.challengeLbPrevious,
+                onTap: hasPrevious ? () => onPage(page - 1) : null,
+              ),
+              for (final item in items) ...[
+                const SizedBox(width: 6),
+                if (item == null)
+                  SizedBox(
+                    width: 22,
+                    child: Text(
+                      '…',
+                      textAlign: TextAlign.center,
+                      style: text.titleSmall?.copyWith(color: tokens.textMuted),
+                    ),
+                  )
+                else
+                  box(
+                    child: Text(number.format(item)),
+                    selected: item == page,
+                    semantics: l10n.challengeLbPage(item),
+                    onTap: item == page ? null : () => onPage(item),
+                    width: item >= 100 ? 48 : 38,
+                  ),
+              ],
+              const SizedBox(width: 6),
+              box(
+                child: const Icon(Icons.chevron_right),
+                selected: false,
+                semantics: l10n.challengeLbNext,
+                onTap: hasNext ? () => onPage(page + 1) : null,
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -774,31 +956,6 @@ class _FilterChip extends StatelessWidget {
   }
 }
 
-/// A short centred line inside the list card ("more below", a gap).
-class _NoteRow extends StatelessWidget {
-  const _NoteRow({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return Container(
-      height: 44,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: tokens.dividerColor)),
-      ),
-      child: DefaultTextStyle.merge(
-        style: Theme.of(
-          context,
-        ).textTheme.bodySmall?.copyWith(color: tokens.textMuted),
-        child: child,
-      ),
-    );
-  }
-}
-
 /// Seven short bars, one per day: the theme's progress colours.
 class _DayBars extends StatelessWidget {
   const _DayBars({required this.flags, required this.days});
@@ -813,6 +970,8 @@ class _DayBars extends StatelessWidget {
       width: 84,
       height: 4,
       child: Row(
+        // Each bar takes the row's full 4 px (an empty box alone is 0 tall).
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var day = 0; day < days; day++) ...[
             if (day > 0) const SizedBox(width: 2),
@@ -930,6 +1089,7 @@ class _BoardRow extends StatelessWidget {
 /// The user's place, always at the bottom, with "show me".
 class _MeBar extends StatelessWidget {
   const _MeBar({
+    super.key,
     required this.me,
     required this.days,
     required this.todayIndex,

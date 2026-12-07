@@ -148,73 +148,84 @@ final challengeLeaderboardSourceProvider =
       );
     });
 
-/// What the leaderboard screen shows.
+/// What the leaderboard screen shows: one numbered page of the board.
 class ChallengeLeaderboardState {
   const ChallengeLeaderboardState({
     this.summary,
     this.rows = const [],
-    this.around = const [],
-    this.hasMore = false,
+    this.mine,
+    this.page = 1,
+    this.hasNext = false,
     this.loading = true,
-    this.loadingMore = false,
     this.error,
     this.search = '',
     this.noMiss = false,
   });
 
+  /// People on one page (the owner, 2026-12-07: pages, not a long scroll).
+  static const pageSize = 20;
+
   final ChallengeLeaderboardSummary? summary;
 
-  /// Loaded rows in board order (search and filter applied).
+  /// The rows of [page] in board order (search and filter applied).
   final List<ChallengeLeaderboardRow> rows;
 
-  /// The user's row and their neighbours (the whole board only).
-  final List<ChallengeLeaderboardRow> around;
-  final bool hasMore;
+  /// The user's own row from the server (it has the "one more day" rank).
+  final ChallengeLeaderboardRow? mine;
+
+  /// The page shown, from 1.
+  final int page;
+  final bool hasNext;
   final bool loading;
-  final bool loadingMore;
   final Object? error;
   final String search;
   final bool noMiss;
 
   bool get filtered => noMiss || search.trim().isNotEmpty;
 
-  /// The user's row, from the neighbours (it has the "one more day" rank)
-  /// or the list.
+  bool get hasPrevious => page > 1;
+
+  /// The user's row.
   ChallengeLeaderboardRow? get me {
-    for (final row in around) {
-      if (row.isMe) return row;
-    }
+    if (mine != null) return mine;
     for (final row in rows) {
       if (row.isMe) return row;
     }
     return null;
   }
 
-  /// Neighbour rows that come after the loaded list (shown after a gap).
-  List<ChallengeLeaderboardRow> get aroundAfterList {
-    if (filtered || around.isEmpty) return const [];
-    final last = rows.isEmpty ? 0 : rows.last.place;
-    return [
-      for (final row in around)
-        if (row.place > last) row,
-    ];
+  /// People in the list now (unknown while searching).
+  int? get count {
+    if (search.trim().isNotEmpty) return null;
+    final summary = this.summary;
+    if (summary == null) return null;
+    return noMiss ? summary.noMissPeople : summary.people;
   }
 
-  /// People between the loaded list and the neighbours.
-  int get gapCount {
-    final after = aroundAfterList;
-    if (after.isEmpty) return 0;
-    final last = rows.isEmpty ? 0 : rows.last.place;
-    return after.first.place - last - 1;
+  /// Pages in the list now (unknown while searching).
+  int? get pageCount {
+    final count = this.count;
+    if (count == null) return null;
+    return count == 0 ? 1 : (count + pageSize - 1) ~/ pageSize;
+  }
+
+  /// Position of the first row of this page in the list, from 1.
+  int get firstPosition => (page - 1) * pageSize + 1;
+
+  /// The page of the whole board that has the user.
+  int? get myPage {
+    final me = this.me;
+    if (me == null) return null;
+    return (me.place - 1) ~/ pageSize + 1;
   }
 
   ChallengeLeaderboardState copyWith({
     ChallengeLeaderboardSummary? summary,
     List<ChallengeLeaderboardRow>? rows,
-    List<ChallengeLeaderboardRow>? around,
-    bool? hasMore,
+    ChallengeLeaderboardRow? mine,
+    int? page,
+    bool? hasNext,
     bool? loading,
-    bool? loadingMore,
     Object? error,
     bool clearError = false,
     String? search,
@@ -222,26 +233,26 @@ class ChallengeLeaderboardState {
   }) => ChallengeLeaderboardState(
     summary: summary ?? this.summary,
     rows: rows ?? this.rows,
-    around: around ?? this.around,
-    hasMore: hasMore ?? this.hasMore,
+    mine: mine ?? this.mine,
+    page: page ?? this.page,
+    hasNext: hasNext ?? this.hasNext,
     loading: loading ?? this.loading,
-    loadingMore: loadingMore ?? this.loadingMore,
     error: clearError ? null : (error ?? this.error),
     search: search ?? this.search,
     noMiss: noMiss ?? this.noMiss,
   );
 }
 
-/// Loads the board a page at a time (100+ people, the owner 2026-12-07),
-/// with the user's neighbours and the summary; search and the "missed no
-/// day" filter load again from the top.
+/// Loads the board one numbered page at a time (100+ people, the owner
+/// 2026-12-07), with the summary and the user's own row; search and the
+/// "missed no day" filter start again at page 1.
 class ChallengeLeaderboardController
     extends Notifier<ChallengeLeaderboardState> {
   ChallengeLeaderboardController(this.challengeId);
 
   final String challengeId;
 
-  static const pageSize = 50;
+  static const pageSize = ChallengeLeaderboardState.pageSize;
 
   /// Drops answers of a load that a newer one replaced.
   int _generation = 0;
@@ -256,69 +267,93 @@ class ChallengeLeaderboardController
     return const ChallengeLeaderboardState();
   }
 
-  /// Everything again from the top (pull to refresh, filter, search).
+  /// The summary, the user's row and the page shown (pull to refresh).
   Future<void> reload() async {
     final generation = ++_generation;
-    final search = state.search;
-    final noMiss = state.noMiss;
     state = state.copyWith(loading: true, clearError: true);
     try {
       final source = _source;
       final results = await Future.wait([
         source.summary(),
-        source.page(offset: 0, limit: pageSize, search: search, noMiss: noMiss),
-        source.aroundMe(),
+        _fetch(state.page, state.search, state.noMiss),
+        source.aroundMe(radius: 0),
       ]);
       if (generation != _generation || !ref.mounted) return;
-      final rows = results[1] as List<ChallengeLeaderboardRow>;
-      state = state.copyWith(
+      final page = results[1] as (List<ChallengeLeaderboardRow>, bool);
+      ChallengeLeaderboardRow? mine;
+      for (final row in results[2] as List<ChallengeLeaderboardRow>) {
+        if (row.isMe) mine = row;
+      }
+      state = ChallengeLeaderboardState(
         summary: results[0] as ChallengeLeaderboardSummary,
-        rows: rows,
-        around: results[2] as List<ChallengeLeaderboardRow>,
-        hasMore: rows.length == pageSize,
+        rows: page.$1,
+        mine: mine,
+        page: state.page,
+        hasNext: page.$2,
         loading: false,
-        loadingMore: false,
-      );
-    } catch (error) {
-      if (generation != _generation || !ref.mounted) return;
-      state = state.copyWith(loading: false, loadingMore: false, error: error);
-    }
-  }
-
-  /// The next page (when the list nears its end).
-  Future<void> loadMore() async {
-    if (state.loading || state.loadingMore || !state.hasMore) return;
-    final generation = _generation;
-    state = state.copyWith(loadingMore: true);
-    try {
-      final next = await _source.page(
-        offset: state.rows.length,
-        limit: pageSize,
         search: state.search,
         noMiss: state.noMiss,
       );
+    } catch (error) {
+      if (generation != _generation || !ref.mounted) return;
+      state = state.copyWith(loading: false, error: error);
+    }
+  }
+
+  /// One page, and whether another comes after it.
+  Future<(List<ChallengeLeaderboardRow>, bool)> _fetch(
+    int page,
+    String search,
+    bool noMiss,
+  ) async {
+    final rows = await _source.page(
+      offset: (page - 1) * pageSize,
+      limit: pageSize + 1,
+      search: search,
+      noMiss: noMiss,
+    );
+    return (rows.take(pageSize).toList(), rows.length > pageSize);
+  }
+
+  /// Shows [page] (from 1) of the list as it is filtered now.
+  Future<void> goToPage(int page) async {
+    final last = state.pageCount;
+    if (page < 1 || (last != null && page > last)) return;
+    final generation = ++_generation;
+    state = state.copyWith(page: page, loading: true, clearError: true);
+    try {
+      final result = await _fetch(page, state.search, state.noMiss);
       if (generation != _generation || !ref.mounted) return;
       state = state.copyWith(
-        rows: [...state.rows, ...next],
-        hasMore: next.length == pageSize,
-        loadingMore: false,
+        rows: result.$1,
+        hasNext: result.$2,
+        loading: false,
       );
-    } catch (_) {
+    } catch (error) {
       if (generation != _generation || !ref.mounted) return;
-      state = state.copyWith(loadingMore: false);
+      state = state.copyWith(loading: false, error: error);
     }
   }
 
   void setSearch(String search) {
     if (search.trim() == state.search.trim()) return;
     state = state.copyWith(search: search);
-    unawaited(reload());
+    unawaited(goToPage(1));
   }
 
   void setNoMiss(bool noMiss) {
     if (noMiss == state.noMiss) return;
     state = state.copyWith(noMiss: noMiss);
-    unawaited(reload());
+    unawaited(goToPage(1));
+  }
+
+  /// The whole board at the page that has the user.
+  Future<void> showMe() async {
+    final page = state.myPage;
+    if (page == null) return;
+    if (!state.filtered && state.page == page && !state.loading) return;
+    state = state.copyWith(search: '', noMiss: false);
+    await goToPage(page);
   }
 }
 

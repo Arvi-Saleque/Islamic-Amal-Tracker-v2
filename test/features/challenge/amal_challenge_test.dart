@@ -356,7 +356,7 @@ void main() {
       );
     }
 
-    test('first 50, the user after a gap, then more pages', () async {
+    test('numbered pages of 20, and "show me" opens the own page', () async {
       final container = container0();
       final provider = challengeLeaderboardControllerProvider(
         niyamahChallenge.id,
@@ -366,37 +366,62 @@ void main() {
       expect(state.loading, isFalse);
       expect(state.summary!.people, 128);
       expect(state.summary!.noMissPeople, 41);
-      expect(state.rows, hasLength(50));
-      expect(state.hasMore, isTrue);
+      expect(state.page, 1);
+      expect(state.rows, hasLength(20));
+      expect(state.rows.first.place, 1);
+      expect(state.hasPrevious, isFalse);
+      expect(state.hasNext, isTrue);
+      expect(state.pageCount, 7);
       expect(state.me!.place, 73);
       expect(state.me!.rankWithOneMoreDay, 42);
-      expect(state.aroundAfterList.map((row) => row.place), [72, 73, 74]);
-      expect(state.gapCount, 21);
+      expect(state.myPage, 4);
 
-      await container.read(provider.notifier).loadMore();
+      await container.read(provider.notifier).goToPage(2);
       state = container.read(provider);
-      expect(state.rows, hasLength(100));
-      expect(state.aroundAfterList, isEmpty);
-      await container.read(provider.notifier).loadMore();
+      expect(state.rows.map((row) => row.place).first, 21);
+      expect(state.firstPosition, 21);
+      expect(state.hasPrevious, isTrue);
+
+      await container.read(provider.notifier).goToPage(7);
       state = container.read(provider);
-      expect(state.rows, hasLength(128));
-      expect(state.hasMore, isFalse);
+      expect(state.rows, hasLength(8));
+      expect(state.rows.last.place, 128);
+      expect(state.hasNext, isFalse);
+
+      // Out of range: nothing changes.
+      await container.read(provider.notifier).goToPage(8);
+      expect(container.read(provider).page, 7);
+
+      await container.read(provider.notifier).showMe();
+      state = container.read(provider);
+      expect(state.page, 4);
+      expect(state.rows.any((row) => row.isMe), isTrue);
     });
 
-    test('filter and search load again from the top', () async {
+    test('filter and search start again at page 1', () async {
       final container = container0();
       final provider = challengeLeaderboardControllerProvider(
         niyamahChallenge.id,
       );
       container.listen(provider, (_, _) {});
       await settle(container);
+      await container.read(provider.notifier).goToPage(3);
       container.read(provider.notifier).setNoMiss(true);
       var state = await settle(container);
-      expect(state.rows, hasLength(41));
-      expect(state.aroundAfterList, isEmpty);
+      expect(state.page, 1);
+      expect(state.rows, hasLength(20));
+      expect(state.pageCount, 3);
+      await container.read(provider.notifier).goToPage(3);
+      state = container.read(provider);
+      expect(state.rows, hasLength(1));
+      expect(state.hasNext, isFalse);
+
       container.read(provider.notifier).setNoMiss(false);
       container.read(provider.notifier).setSearch('ABDULLAH');
       state = await settle(container);
+      expect(state.page, 1);
+      expect(state.pageCount, isNull);
+      expect(state.hasNext, isFalse);
       expect(state.rows.map((row) => row.handle), [
         'abdullah_99',
         'abdullah_99 2',
@@ -406,6 +431,12 @@ void main() {
         'abdullah_99 6',
       ]);
       expect(state.rows.first.rank, 2);
+
+      // "Show me" clears the search and opens the own page.
+      await container.read(provider.notifier).showMe();
+      state = container.read(provider);
+      expect(state.search, isEmpty);
+      expect(state.page, 4);
     });
   });
 }

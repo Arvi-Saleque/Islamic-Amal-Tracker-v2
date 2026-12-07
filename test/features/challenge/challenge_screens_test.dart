@@ -262,11 +262,43 @@ void main() {
     expect(find.text('#৭৩'), findsOneWidget);
     expect(find.text('আমাকে দেখাও'), findsOneWidget);
 
-    // "Show me" scrolls to the own row after the gap (first 50 loaded).
+    // The day marks under each name have height (they were 0 tall).
+    final marks = tester.getSize(
+      find
+          .byWidgetPredicate((w) => w.runtimeType.toString() == '_DayBars')
+          .first,
+    );
+    expect(marks.height, 4);
+    final mark = find
+        .descendant(
+          of: find
+              .byWidgetPredicate((w) => w.runtimeType.toString() == '_DayBars')
+              .first,
+          matching: find.byType(DecoratedBox),
+        )
+        .first;
+    expect(tester.getSize(mark).height, 4);
+
+    // Page numbers, not a long list: 20 people a page.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -20000));
+    await tester.pumpAndSettle();
+    expect(find.text('১২৮ জনের মধ্যে ১–২০'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('পেজ ২'));
+    await tester.pumpAndSettle();
+    expect(find.text('উম্মে মারইয়াম'), findsNothing); // no podium
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -20000));
+    await tester.pumpAndSettle();
+    expect(find.text('১২৮ জনের মধ্যে ২১–৪০'), findsOneWidget);
+
+    // "Show me" opens the own page and shows the own row.
     await tester.tap(find.text('আমাকে দেখাও'));
     await tester.pumpAndSettle();
-    expect(find.text('⋯ ২১ জন ⋯'), findsOneWidget);
     expect(find.text('আব্দুর রহমান (আপনি)'), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -20000));
+    await tester.pumpAndSettle();
+    expect(find.text('১২৮ জনের মধ্যে ৬১–৮০'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('পেজ ১'));
+    await tester.pumpAndSettle();
 
     // Only people who missed no day.
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 20000));
@@ -276,9 +308,13 @@ void main() {
     await tester.tap(find.text('কোনো দিন বাদ নেই'));
     await tester.pumpAndSettle();
     expect(find.text('উম্মে মারইয়াম'), findsOneWidget);
-    expect(find.text('⋯ ২১ জন ⋯'), findsNothing);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -20000));
+    await tester.pumpAndSettle();
+    expect(find.text('৪১ জনের মধ্যে ১–২০'), findsOneWidget);
 
     // Search a name.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 20000));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('নাম খুঁজুন'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('নাম খুঁজুন'));

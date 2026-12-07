@@ -4127,11 +4127,17 @@ The owner, 2026-12-06: the first version is basic, no prayers.
   time has an amal chip next to the dhikr (the owner, 2026-12-06).
 - Leaderboard for 100+ people (the owner picked the second design,
   2026-12-07): `challenge_leaderboard_view.dart` + `challenge_leaderboard.dart`
-  (controller: pages of 50, `loadMore` near the end, search and the
-  "no day missed" filter reload from the top, the user's neighbours after a
-  "⋯ n জন ⋯" gap). Summary card (people, no day missed, total), podium for
-  the top three, compact rows with 7 day bars, the own bar pinned at the
-  bottom with "আমাকে দেখাও" and "আজ পূর্ণ করলে ~#n". **No hardcoded colours**
+  (controller: **numbered pages of 20**, not a long scroll (the owner,
+  2026-12-07): `goToPage`, fetches limit+1 to know a next page, page count
+  from the summary (unknown while searching: back/forward only); search and
+  the "no day missed" filter start at page 1; `showMe` clears them and opens
+  the user's page). Pager under the list: ‹ 1 2 3 4 5 … 7 › and
+  "১২৮ জনের মধ্যে ১–২০". Summary card (people, no day missed, total), podium
+  for the top three (page 1 only), compact rows with 7 day bars (the Row
+  must stretch: an empty DecoratedBox is 0 tall), the own bar floating above
+  the app's bottom bar (`MediaQuery.paddingOf(context).bottom`, which the
+  shell's `extendBody` nav sets; hidden while the keyboard is open) with
+  "আমাকে দেখাও" and "আজ পূর্ণ করলে ~#n". **No hardcoded colours**
   (the owner): all from `AppThemeTokens` (summary card = textPrimary on
   pageBackground turned around; podium 1/2/3 = primaryAccent / textMuted /
   secondaryAccent; text on a colour picked by contrast). Server: migration
