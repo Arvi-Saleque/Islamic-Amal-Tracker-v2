@@ -2500,6 +2500,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get settingsRemindersTitle => 'রিমাইন্ডার সেটিংস';
 
   @override
+  String get settingsDuroodIstighfarTitle => 'দরুদ ও ইস্তিগফার রিমাইন্ডার';
+
+  @override
   String get settingsRemindersDescription =>
       'নামাজ, আমল, জিকির, দোয়া এবং কাস্টম রিমাইন্ডার পরিচালনা করুন।';
 

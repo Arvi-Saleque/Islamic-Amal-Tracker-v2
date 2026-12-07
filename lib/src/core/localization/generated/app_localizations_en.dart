@@ -2485,6 +2485,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRemindersTitle => 'Reminder Settings';
 
   @override
+  String get settingsDuroodIstighfarTitle => 'Durood & Istighfar reminders';
+
+  @override
   String get settingsRemindersDescription =>
       'Manage prayer, amal, dhikr, dua, and custom reminders.';
 

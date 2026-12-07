@@ -4434,6 +4434,12 @@ abstract class AppLocalizations {
   /// **'Reminder Settings'**
   String get settingsRemindersTitle;
 
+  /// No description provided for @settingsDuroodIstighfarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood & Istighfar reminders'**
+  String get settingsDuroodIstighfarTitle;
+
   /// No description provided for @settingsRemindersDescription.
   ///
   /// In en, this message translates to:
