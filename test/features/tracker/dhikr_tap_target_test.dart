@@ -52,8 +52,11 @@ void main() {
       expect(full.next, isNull);
     });
 
-    test('after Asr a missed Asr is made up', () {
-      expect(resolve([asr], {asr.key: 20}, at(21)).slot, asr.key);
+    test('after Asr a missed Asr is not counted any more (2026-12-07)', () {
+      expect(
+        resolve([asr], {asr.key: 20}, at(21)).blocked,
+        DhikrTapBlock.timeOver,
+      );
       expect(
         resolve([asr], {asr.key: 0}, at(21)).blocked,
         DhikrTapBlock.allDone,
@@ -74,11 +77,10 @@ void main() {
       expect(full.next, maghrib);
     });
 
-    test('between them a missed Fajr is made up, never Maghrib early', () {
-      expect(
-        resolve(both, {fajr.key: 10, maghrib.key: 25}, at(12)).slot,
-        fajr.key,
-      );
+    test('between them nothing counts: no late Fajr, no early Maghrib', () {
+      final missed = resolve(both, {fajr.key: 10, maghrib.key: 25}, at(12));
+      expect(missed.blocked, DhikrTapBlock.notStarted);
+      expect(missed.next, maghrib);
       final done = resolve(both, {fajr.key: 0, maghrib.key: 25}, at(12));
       expect(done.blocked, DhikrTapBlock.notStarted);
       expect(done.next, maghrib);
@@ -89,14 +91,14 @@ void main() {
       expect(target.blocked, DhikrTapBlock.timeFull);
     });
 
-    test('at night the latest time with room comes first', () {
+    test('at night every time is over: nothing is made up', () {
       expect(
-        resolve(both, {fajr.key: 15, maghrib.key: 5}, at(22)).slot,
-        maghrib.key,
+        resolve(both, {fajr.key: 15, maghrib.key: 5}, at(22)).blocked,
+        DhikrTapBlock.timeOver,
       );
       expect(
-        resolve(both, {fajr.key: 15, maghrib.key: 0}, at(22)).slot,
-        fajr.key,
+        resolve(both, {fajr.key: 15, maghrib.key: 0}, at(22)).blocked,
+        DhikrTapBlock.timeOver,
       );
       expect(
         resolve(both, {fajr.key: 0, maghrib.key: 0}, at(22)).blocked,

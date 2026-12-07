@@ -48,6 +48,7 @@ import '../routine_showcase.dart';
 import '../../../focus/domain/focus_timer.dart';
 import '../../../focus/presentation/focus_start_sheet.dart';
 import '../../../tracker/presentation/widgets/arabic_name.dart';
+import '../../../tracker/presentation/dhikr/utils/dhikr_tap_target.dart';
 
 /// The routine page's day: the prayers and the routine times in time
 /// order, the "now" line, and each time with its items (built-in times) or
@@ -1050,6 +1051,20 @@ class _RoutineItemCard extends ConsumerWidget {
     final note = duaAwareItemDescription(context, ref, item);
     final sectionColor = _sectionColor(tokens, item.section);
     final isDone = progressData.isComplete;
+    // A dhikr with its own count here is counted only while this time runs
+    // (the user's rule, 2026-12-07): say when it opens, or that it is over.
+    final gateNote = item.section.toLowerCase().trim() == 'dhikr' && !isDone
+        ? dhikrGateNote(
+            l10n,
+            dhikrTimeGate(
+              item: item,
+              key: slot,
+              view: ref.watch(routineDayViewProvider(logDay)).value,
+              date: logDay,
+              now: ref.watch(minuteTickerProvider),
+            ),
+          )
+        : null;
     final categoryChip = _buildCategoryChip(
       context,
       item,
@@ -1214,6 +1229,15 @@ class _RoutineItemCard extends ConsumerWidget {
                               fontSize: 10,
                             ),
                           ),
+                          if (gateNote != null)
+                            Text(
+                              '• $gateNote',
+                              style: textTheme.labelSmall?.copyWith(
+                                color: tokens.textMuted,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 10,
+                              ),
+                            ),
                         ],
                       ),
                     ],
@@ -1606,9 +1630,39 @@ class _DhikrActionButtonState extends ConsumerState<_DhikrActionButton> {
 
   bool _submitting = false;
 
+  DhikrTimeGate _gate() => dhikrTimeGate(
+    item: widget.item,
+    key: widget.slot,
+    view: ref.read(routineDayViewProvider(widget.logDay)).value,
+    date: widget.logDay,
+    now: DateTime.now(),
+  );
+
+  /// "✓ করেছিলাম": this time, over and not full, marked done at once.
+  Future<void> _markDone() async {
+    final overall =
+        widget.progressData.targetCount?.toInt() ??
+        widget.item.targetValue?.toInt() ??
+        0;
+    await ref
+        .read(trackerRepositoryProvider)
+        .markDhikrTimesDone(
+          trackerItemId: widget.item.id,
+          date: widget.logDay,
+          targets: {
+            widget.slot: dhikrRoutineSlotTarget(widget.item, widget.slot),
+          },
+          targetCount: overall == 0 ? null : overall,
+        );
+  }
+
   Future<void> _submit(String value) async {
     final raw = value.trim();
     if (raw.isEmpty || _submitting) return;
+    if (!_gate().isOpen) {
+      _controller.clear();
+      return;
+    }
 
     _submitting = true;
     _controller.clear();
@@ -1663,6 +1717,49 @@ class _DhikrActionButtonState extends ConsumerState<_DhikrActionButton> {
 
   @override
   Widget build(BuildContext context) {
+    final gate = dhikrTimeGate(
+      item: widget.item,
+      key: widget.slot,
+      view: ref.watch(routineDayViewProvider(widget.logDay)).value,
+      date: widget.logDay,
+      now: ref.watch(minuteTickerProvider),
+    );
+    if (!gate.isOpen) {
+      final own = dhikrRoutineSlotTarget(widget.item, widget.slot);
+      final count = widget.progressData.sessionCounts?[widget.slot.value] ?? 0;
+      if (gate.canMarkDone && count < own) {
+        return TextButton.icon(
+          onPressed: _markDone,
+          icon: Icon(Icons.check_rounded, size: 14, color: widget.sectionColor),
+          style: TextButton.styleFrom(
+            foregroundColor: widget.sectionColor,
+            visualDensity: VisualDensity.compact,
+            minimumSize: const Size(0, 28),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            backgroundColor: widget.sectionColor.withValues(alpha: 0.08),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+            ),
+          ),
+          label: Text(
+            AppLocalizations.of(context).dhikrMarkDone,
+            style: widget.textTheme.labelSmall?.copyWith(
+              color: widget.sectionColor,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        );
+      }
+      return SizedBox(
+        width: 56,
+        height: 28,
+        child: Icon(
+          Icons.schedule_rounded,
+          size: 18,
+          color: widget.sectionColor.withValues(alpha: 0.4),
+        ),
+      );
+    }
     return SizedBox(
       width: 56,
       height: 28,

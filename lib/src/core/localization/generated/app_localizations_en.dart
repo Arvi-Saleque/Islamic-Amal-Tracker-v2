@@ -13786,33 +13786,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challengeIntro =>
-      'Five prayers, Istighfar and Durood 40 times after each prayer (200 a day), and the morning and evening amal, for 7 days.';
+      'Istighfar and Durood 100 times a day (any time), and the three Quls and 3 duas morning and evening, for 7 days.';
 
   @override
   String get challengeJoinTitle => 'Join the challenge';
 
   @override
   String get challengeJoinBody =>
-      'These go to your Dhikr page in their routine times. One you already have only gets a higher count if it is lower; nothing is made twice.';
+      'The dhikr go to your Dhikr page and miswak to your Amal page. One you already have is not made twice; its target only goes up if it is lower.';
 
   @override
   String get challengeConsent =>
-      'By joining, the organizers can see your prayers, Istighfar, Durood and morning and evening amal for the 7 days of the challenge, to check them.';
+      'By joining, everyone can see this name and your Istighfar, Durood and morning and evening amal counts for the 7 days on the leaderboard. Your email is not shown.';
 
   @override
   String get challengeItemPresent => 'Already there';
 
   @override
   String get challengeItemAdd => 'Will be added';
-
-  @override
-  String challengePerTime(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '$countString times after each';
-  }
 
   @override
   String get challengeJoined => 'You joined the challenge';
@@ -13829,9 +13820,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return '$doneString of $totalString days complete';
   }
-
-  @override
-  String get challengeFivePrayers => 'Five prayers';
 
   @override
   String get challengeTodayLeft => 'Left today';
@@ -13863,9 +13851,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challengeNotStarted => 'The challenge has not started yet.';
-
-  @override
-  String get challengePrayersHeading => 'Prayers';
 
   @override
   String get challengeDhikrTargetHeading => 'Dhikr (day target)';
@@ -13906,4 +13891,418 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challengeShortHasbiyallah => 'Hasbiyallah';
+
+  @override
+  String challengePerDay(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString times a day';
+  }
+
+  @override
+  String challengePerMorningEvening(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString times morning and evening';
+  }
+
+  @override
+  String get challengeAfterFivePrayers => 'After the five daily prayers';
+
+  @override
+  String get challengeHandleLabel => 'Your name on the leaderboard';
+
+  @override
+  String get challengeHandleHelper =>
+      '3-20 characters: letters, digits, _ and . (not your email)';
+
+  @override
+  String get challengeHandleEmpty => 'Write a name';
+
+  @override
+  String get challengeHandleInvalid =>
+      'Use 3 to 20 characters: letters, digits, _ and . only';
+
+  @override
+  String get challengeHandleTaken =>
+      'Someone already has this name. Names must be unique, try another one.';
+
+  @override
+  String get challengeHandleOffline =>
+      'Checking the name needs the internet. Check your connection and try again.';
+
+  @override
+  String get challengeTabMine => 'My record';
+
+  @override
+  String get challengeTabLeaderboard => 'Leaderboard';
+
+  @override
+  String get challengeLeaderboardTitle => 'Amal Challenge Week 1';
+
+  @override
+  String challengeLeaderboardSummary(int done, int days, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$doneString/$daysString days complete · $totalString dhikr in all';
+  }
+
+  @override
+  String challengeLeaderboardRank(int rank) {
+    final intl.NumberFormat rankNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rankString = rankNumberFormat.format(rank);
+
+    return '#$rankString';
+  }
+
+  @override
+  String get challengeLeaderboardYou => 'you';
+
+  @override
+  String challengeLeaderboardYourRank(int rank) {
+    final intl.NumberFormat rankNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rankString = rankNumberFormat.format(rank);
+
+    return 'Your place: #$rankString';
+  }
+
+  @override
+  String get challengeLeaderboardEmpty => 'No one here yet.';
+
+  @override
+  String get challengeLeaderboardError =>
+      'Couldn\'t load the leaderboard. Check your internet and try again.';
+
+  @override
+  String get challengeLeaderboardRetry => 'Try again';
+
+  @override
+  String get challengeLeaderboardNote =>
+      'Ranked by complete days, then by all dhikr. Counts reach it a few seconds after you count; pull down to refresh.';
+
+  @override
+  String challengeLbDayStatus(int day, int left) {
+    final intl.NumberFormat dayNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String dayString = dayNumberFormat.format(day);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Day $dayString today · $leftString days left';
+  }
+
+  @override
+  String get challengeLbLastDay => 'Last day today';
+
+  @override
+  String challengeLbStartsOn(String date) {
+    return 'Starts $date';
+  }
+
+  @override
+  String get challengeLbEnded => 'The challenge is over';
+
+  @override
+  String get challengeLbPeople => 'taking part';
+
+  @override
+  String get challengeLbNoMissPeople => 'missed no day';
+
+  @override
+  String get challengeLbTotalDhikr => 'dhikr in all';
+
+  @override
+  String challengeLbFilterAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Everyone · $countString';
+  }
+
+  @override
+  String get challengeLbFilterNoMiss => 'No day missed';
+
+  @override
+  String get challengeLbSearch => 'Search a name';
+
+  @override
+  String get challengeLbSearchClear => 'Close search';
+
+  @override
+  String get challengeLbNoMatch => 'No one found';
+
+  @override
+  String challengeLbDays(int done, int days) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+
+    return '$doneString/$daysString days';
+  }
+
+  @override
+  String challengeLbRange(int from, int to, int total) {
+    final intl.NumberFormat fromNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String fromString = fromNumberFormat.format(from);
+    final intl.NumberFormat toNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String toString = toNumberFormat.format(to);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$fromString–$toString of $totalString';
+  }
+
+  @override
+  String challengeLbRangeOpen(int from, int to) {
+    final intl.NumberFormat fromNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String fromString = fromNumberFormat.format(from);
+    final intl.NumberFormat toNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String toString = toNumberFormat.format(to);
+
+    return '$fromString–$toString';
+  }
+
+  @override
+  String challengeLbPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'Page $pageString';
+  }
+
+  @override
+  String get challengeLbPrevious => 'Previous page';
+
+  @override
+  String get challengeLbNext => 'Next page';
+
+  @override
+  String get challengeLbOrderNote =>
+      'More complete days first; on a tie, more dhikr. Pull down to refresh.';
+
+  @override
+  String challengeLbMeTitle(String handle) {
+    return 'You · $handle';
+  }
+
+  @override
+  String challengeLbMeLine(int done, int days, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$doneString/$daysString days · $totalString dhikr';
+  }
+
+  @override
+  String challengeLbMeHint(int rank) {
+    final intl.NumberFormat rankNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rankString = rankNumberFormat.format(rank);
+
+    return '~#$rankString if you complete today';
+  }
+
+  @override
+  String get challengeLbShowMe => 'Show me';
+
+  @override
+  String challengeLbRank(int rank) {
+    final intl.NumberFormat rankNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rankString = rankNumberFormat.format(rank);
+
+    return '#$rankString';
+  }
+
+  @override
+  String get dhikrTapTimeOver => 'This dhikr\'s times are over today';
+
+  @override
+  String dhikrGateFrom(String clock) {
+    return 'Counts from $clock';
+  }
+
+  @override
+  String dhikrGateOver(String done, String target) {
+    return 'Time over · $done/$target';
+  }
+
+  @override
+  String get dhikrGateOverShort => 'Time over';
+
+  @override
+  String get dhikrGateAllDone => 'All of today\'s times done';
+
+  @override
+  String get dhikrMarkDone => 'I did it';
+
+  @override
+  String get dhikrMarkDoneHint =>
+      'Read it without the phone? Mark the whole count at once.';
+
+  @override
+  String dhikrSessionNotYet(String time, String clock) {
+    return '$time starts at $clock. You can count then; for now you can read.';
+  }
+
+  @override
+  String dhikrSessionOver(String time) {
+    return '$time is over. Read it without the phone? Tap “I did it”.';
+  }
+
+  @override
+  String dhikrSessionClosed(String time) {
+    return '$time is over; it can no longer be changed.';
+  }
+
+  @override
+  String get dhikrRulesTooltip => 'How dhikr is counted';
+
+  @override
+  String get dhikrRulesTitle => 'How dhikr is counted';
+
+  @override
+  String get dhikrRulesIntro =>
+      'One rule everywhere: the Dhikr page, the routine and the widget. Wherever you count, it adds to the same count.';
+
+  @override
+  String get dhikrRuleTimedTitle => 'Dhikr of a time';
+
+  @override
+  String get dhikrRuleTimedBody =>
+      'A dhikr set for a time (after Fajr, after Maghrib…) is counted only while that time runs. Its card shows only that time\'s count, e.g. 3/7.';
+
+  @override
+  String get dhikrRuleEarlyTitle => 'Before its time';
+
+  @override
+  String get dhikrRuleEarlyBody =>
+      'The + button stays grey and says when counting opens, e.g. “Counts from 5:41 PM”.';
+
+  @override
+  String get dhikrRuleLateTitle => 'After its time';
+
+  @override
+  String get dhikrRuleLateBody =>
+      'It is no longer counted. If you read it without the phone at hand, tap “I did it” on its card until midnight that day: the whole count is marked at once.';
+
+  @override
+  String get dhikrRuleAnytimeTitle => 'Anytime dhikr';
+
+  @override
+  String get dhikrRuleAnytimeBody =>
+      'Durood, Istighfar or any dhikr without a time can be counted all day. To count a dhikr all day, edit it and remove its times.';
+
+  @override
+  String get dhikrRulePastTitle => 'Earlier days';
+
+  @override
+  String get dhikrRulePastBody =>
+      'A time\'s dhikr of an earlier day can no longer be changed.';
+
+  @override
+  String get challengeRulesTooltip => 'Challenge rules';
+
+  @override
+  String get challengeRulesTitle => 'Challenge rules';
+
+  @override
+  String challengeRulesIntro(String days) {
+    return 'Complete each day\'s amal, $days days in a row.';
+  }
+
+  @override
+  String get challengeRuleDatesTitle => 'When';
+
+  @override
+  String challengeRuleDatesBody(String from, String to, String days) {
+    return '$from to $to, $days days in a row. You can do the amal before it starts too, to get used to it; the challenge record and the leaderboard start on $from.';
+  }
+
+  @override
+  String get challengeRuleDailyTitle => 'Each day\'s amal';
+
+  @override
+  String get challengeRuleCompleteTitle => 'A complete day';
+
+  @override
+  String get challengeRuleCompleteBody =>
+      'A day is complete when every dhikr reaches its target: the “Day complete” row gets a tick. If even one is left, the day is not complete.';
+
+  @override
+  String get challengeRuleTimesTitle => 'Morning and evening dhikr';
+
+  @override
+  String get challengeRuleTimesBody =>
+      'These are counted only within their time, after Fajr and after Maghrib, not before or after it. Read them without the phone at hand? Tap “I did it” on the card until midnight that day to mark the whole count. Istighfar and Durood count at any time of the day.';
+
+  @override
+  String get challengeRuleBoardTitle => 'Leaderboard';
+
+  @override
+  String get challengeRuleBoardBody =>
+      'More complete days come first; on a tie, the total dhikr decides. Counts reach the leaderboard a few seconds after you count; this needs the internet.';
+
+  @override
+  String get challengeRuleNameTitle => 'Your name';
+
+  @override
+  String get challengeRuleNameBody =>
+      'Everyone sees the name you chose and your counts on the leaderboard. Nobody sees your email.';
+
+  @override
+  String get challengeRuleHonestyTitle => 'Intention';
+
+  @override
+  String get challengeRuleHonestyBody =>
+      'The app only keeps what you count; it cannot check what was read. Count honestly, for the pleasure of Allah.';
 }

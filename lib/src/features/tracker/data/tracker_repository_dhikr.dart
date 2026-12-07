@@ -326,13 +326,38 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
 
         final appliedDelta = safeNextCount - existing.completedCount;
 
+        // A time with its own target and room, stopped only because the day
+        // is full of counts made for the day alone (in no time): the time
+        // takes those, and the day's count does not grow. Else Maghrib could
+        // never count after Fajr 7 + 7 for the day (14/14 with Maghrib 0/7,
+        // the owner's video, 2026-12-07). Counts in no time below the day's
+        // limit stay where they are (20 for the day + 33 at Fajr = 53/100).
+        var absorbed = 0;
+        if (sessionKey != null &&
+            !fromReminder &&
+            slotTarget > 0 &&
+            effectiveAmount > appliedDelta &&
+            appliedDelta >= 0) {
+          var timesSum = 0;
+          countsMap.forEach((key, value) {
+            if (key != dhikrReminderBucketKey && value is num) {
+              timesSum += value.toInt();
+            }
+          });
+          final reminder =
+              (countsMap[dhikrReminderBucketKey] as num?)?.toInt() ?? 0;
+          final unplaced = existing.completedCount - reminder - timesSum;
+          final short = effectiveAmount - appliedDelta;
+          if (unplaced > 0) absorbed = unplaced < short ? unplaced : short;
+        }
+
         String? updatedSessionCountsJson;
         if (sessionKey != null) {
           final currentSlotCount = slotCountBefore;
           // Taken from the day's count beyond the time's: the time keeps 0.
           final slotDelta = appliedDelta < -currentSlotCount
               ? -currentSlotCount
-              : appliedDelta;
+              : appliedDelta + absorbed;
           final nextSlotCount = currentSlotCount + slotDelta;
 
           if (nextSlotCount <= 0) {
@@ -900,6 +925,52 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
             ...counts.sessionCounts,
             routineSlot.value: safeCount,
           },
+        );
+      },
+    );
+  }
+
+  /// "✓ করেছিলাম" (the user's rule, 2026-12-07): routine times of a dhikr
+  /// that are over, marked done at once. Each time in [targets] (time → its
+  /// own target) goes up to its target and the day's count by as much; a
+  /// day count that no time holds (left by older versions) is used first,
+  /// so the day never counts the same taps twice.
+  Future<void> markDhikrTimesDone({
+    required String trackerItemId,
+    required DateTime date,
+    required Map<RoutineTimeKey, int> targets,
+    int? targetCount,
+  }) {
+    return _writeDhikrCounts(
+      trackerItemId: trackerItemId,
+      date: date,
+      targetCount: targetCount,
+      next: (log) {
+        final counts = DhikrLogCounts.of(log);
+        final sessions = {...counts.sessionCounts};
+        var timesSum = 0;
+        for (final entry in sessions.entries) {
+          if (entry.key != dhikrReminderBucketKey) timesSum += entry.value;
+        }
+        var unplaced =
+            counts.completedCount -
+            (sessions[dhikrReminderBucketKey] ?? 0) -
+            timesSum;
+        var completed = counts.completedCount;
+        for (final entry in targets.entries) {
+          final before = sessions[entry.key.value] ?? 0;
+          if (entry.value <= before) continue;
+          final added = entry.value - before;
+          sessions[entry.key.value] = entry.value;
+          final absorbed = unplaced > 0
+              ? (unplaced < added ? unplaced : added)
+              : 0;
+          unplaced -= absorbed;
+          completed += added - absorbed;
+        }
+        return DhikrLogCounts(
+          completedCount: completed,
+          sessionCounts: sessions,
         );
       },
     );

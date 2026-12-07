@@ -23655,7 +23655,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengeIntro.
   ///
   /// In en, this message translates to:
-  /// **'Five prayers, Istighfar and Durood 40 times after each prayer (200 a day), and the morning and evening amal, for 7 days.'**
+  /// **'Istighfar and Durood 100 times a day (any time), and the three Quls and 3 duas morning and evening, for 7 days.'**
   String get challengeIntro;
 
   /// No description provided for @challengeJoinTitle.
@@ -23667,13 +23667,13 @@ abstract class AppLocalizations {
   /// No description provided for @challengeJoinBody.
   ///
   /// In en, this message translates to:
-  /// **'These go to your Dhikr page in their routine times. One you already have only gets a higher count if it is lower; nothing is made twice.'**
+  /// **'The dhikr go to your Dhikr page and miswak to your Amal page. One you already have is not made twice; its target only goes up if it is lower.'**
   String get challengeJoinBody;
 
   /// No description provided for @challengeConsent.
   ///
   /// In en, this message translates to:
-  /// **'By joining, the organizers can see your prayers, Istighfar, Durood and morning and evening amal for the 7 days of the challenge, to check them.'**
+  /// **'By joining, everyone can see this name and your Istighfar, Durood and morning and evening amal counts for the 7 days on the leaderboard. Your email is not shown.'**
   String get challengeConsent;
 
   /// No description provided for @challengeItemPresent.
@@ -23688,12 +23688,6 @@ abstract class AppLocalizations {
   /// **'Will be added'**
   String get challengeItemAdd;
 
-  /// No description provided for @challengePerTime.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} times after each'**
-  String challengePerTime(int count);
-
   /// No description provided for @challengeJoined.
   ///
   /// In en, this message translates to:
@@ -23705,12 +23699,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{done} of {total} days complete'**
   String challengeDaysDone(int done, int total);
-
-  /// No description provided for @challengeFivePrayers.
-  ///
-  /// In en, this message translates to:
-  /// **'Five prayers'**
-  String get challengeFivePrayers;
 
   /// No description provided for @challengeTodayLeft.
   ///
@@ -23759,12 +23747,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The challenge has not started yet.'**
   String get challengeNotStarted;
-
-  /// No description provided for @challengePrayersHeading.
-  ///
-  /// In en, this message translates to:
-  /// **'Prayers'**
-  String get challengePrayersHeading;
 
   /// No description provided for @challengeDhikrTargetHeading.
   ///
@@ -23831,6 +23813,504 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hasbiyallah'**
   String get challengeShortHasbiyallah;
+
+  /// No description provided for @challengePerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} times a day'**
+  String challengePerDay(int count);
+
+  /// No description provided for @challengePerMorningEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} times morning and evening'**
+  String challengePerMorningEvening(int count);
+
+  /// No description provided for @challengeAfterFivePrayers.
+  ///
+  /// In en, this message translates to:
+  /// **'After the five daily prayers'**
+  String get challengeAfterFivePrayers;
+
+  /// No description provided for @challengeHandleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name on the leaderboard'**
+  String get challengeHandleLabel;
+
+  /// No description provided for @challengeHandleHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'3-20 characters: letters, digits, _ and . (not your email)'**
+  String get challengeHandleHelper;
+
+  /// No description provided for @challengeHandleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a name'**
+  String get challengeHandleEmpty;
+
+  /// No description provided for @challengeHandleInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3 to 20 characters: letters, digits, _ and . only'**
+  String get challengeHandleInvalid;
+
+  /// No description provided for @challengeHandleTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone already has this name. Names must be unique, try another one.'**
+  String get challengeHandleTaken;
+
+  /// No description provided for @challengeHandleOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the name needs the internet. Check your connection and try again.'**
+  String get challengeHandleOffline;
+
+  /// No description provided for @challengeTabMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My record'**
+  String get challengeTabMine;
+
+  /// No description provided for @challengeTabLeaderboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get challengeTabLeaderboard;
+
+  /// No description provided for @challengeLeaderboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal Challenge Week 1'**
+  String get challengeLeaderboardTitle;
+
+  /// No description provided for @challengeLeaderboardSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{days} days complete · {total} dhikr in all'**
+  String challengeLeaderboardSummary(int done, int days, int total);
+
+  /// No description provided for @challengeLeaderboardRank.
+  ///
+  /// In en, this message translates to:
+  /// **'#{rank}'**
+  String challengeLeaderboardRank(int rank);
+
+  /// No description provided for @challengeLeaderboardYou.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get challengeLeaderboardYou;
+
+  /// No description provided for @challengeLeaderboardYourRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place: #{rank}'**
+  String challengeLeaderboardYourRank(int rank);
+
+  /// No description provided for @challengeLeaderboardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No one here yet.'**
+  String get challengeLeaderboardEmpty;
+
+  /// No description provided for @challengeLeaderboardError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the leaderboard. Check your internet and try again.'**
+  String get challengeLeaderboardError;
+
+  /// No description provided for @challengeLeaderboardRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get challengeLeaderboardRetry;
+
+  /// No description provided for @challengeLeaderboardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by complete days, then by all dhikr. Counts reach it a few seconds after you count; pull down to refresh.'**
+  String get challengeLeaderboardNote;
+
+  /// No description provided for @challengeLbDayStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} today · {left} days left'**
+  String challengeLbDayStatus(int day, int left);
+
+  /// No description provided for @challengeLbLastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day today'**
+  String get challengeLbLastDay;
+
+  /// No description provided for @challengeLbStartsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String challengeLbStartsOn(String date);
+
+  /// No description provided for @challengeLbEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'The challenge is over'**
+  String get challengeLbEnded;
+
+  /// No description provided for @challengeLbPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'taking part'**
+  String get challengeLbPeople;
+
+  /// No description provided for @challengeLbNoMissPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'missed no day'**
+  String get challengeLbNoMissPeople;
+
+  /// No description provided for @challengeLbTotalDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'dhikr in all'**
+  String get challengeLbTotalDhikr;
+
+  /// No description provided for @challengeLbFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone · {count}'**
+  String challengeLbFilterAll(int count);
+
+  /// No description provided for @challengeLbFilterNoMiss.
+  ///
+  /// In en, this message translates to:
+  /// **'No day missed'**
+  String get challengeLbFilterNoMiss;
+
+  /// No description provided for @challengeLbSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a name'**
+  String get challengeLbSearch;
+
+  /// No description provided for @challengeLbSearchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get challengeLbSearchClear;
+
+  /// No description provided for @challengeLbNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No one found'**
+  String get challengeLbNoMatch;
+
+  /// No description provided for @challengeLbDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{days} days'**
+  String challengeLbDays(int done, int days);
+
+  /// No description provided for @challengeLbRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from}–{to} of {total}'**
+  String challengeLbRange(int from, int to, int total);
+
+  /// No description provided for @challengeLbRangeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{from}–{to}'**
+  String challengeLbRangeOpen(int from, int to);
+
+  /// No description provided for @challengeLbPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String challengeLbPage(int page);
+
+  /// No description provided for @challengeLbPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get challengeLbPrevious;
+
+  /// No description provided for @challengeLbNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get challengeLbNext;
+
+  /// No description provided for @challengeLbOrderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'More complete days first; on a tie, more dhikr. Pull down to refresh.'**
+  String get challengeLbOrderNote;
+
+  /// No description provided for @challengeLbMeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You · {handle}'**
+  String challengeLbMeTitle(String handle);
+
+  /// No description provided for @challengeLbMeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{days} days · {total} dhikr'**
+  String challengeLbMeLine(int done, int days, int total);
+
+  /// No description provided for @challengeLbMeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'~#{rank} if you complete today'**
+  String challengeLbMeHint(int rank);
+
+  /// No description provided for @challengeLbShowMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Show me'**
+  String get challengeLbShowMe;
+
+  /// No description provided for @challengeLbRank.
+  ///
+  /// In en, this message translates to:
+  /// **'#{rank}'**
+  String challengeLbRank(int rank);
+
+  /// No description provided for @dhikrTapTimeOver.
+  ///
+  /// In en, this message translates to:
+  /// **'This dhikr\'s times are over today'**
+  String get dhikrTapTimeOver;
+
+  /// No description provided for @dhikrGateFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts from {clock}'**
+  String dhikrGateFrom(String clock);
+
+  /// No description provided for @dhikrGateOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Time over · {done}/{target}'**
+  String dhikrGateOver(String done, String target);
+
+  /// No description provided for @dhikrGateOverShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Time over'**
+  String get dhikrGateOverShort;
+
+  /// No description provided for @dhikrGateAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All of today\'s times done'**
+  String get dhikrGateAllDone;
+
+  /// No description provided for @dhikrMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'I did it'**
+  String get dhikrMarkDone;
+
+  /// No description provided for @dhikrMarkDoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Read it without the phone? Mark the whole count at once.'**
+  String get dhikrMarkDoneHint;
+
+  /// No description provided for @dhikrSessionNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} starts at {clock}. You can count then; for now you can read.'**
+  String dhikrSessionNotYet(String time, String clock);
+
+  /// No description provided for @dhikrSessionOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} is over. Read it without the phone? Tap “I did it”.'**
+  String dhikrSessionOver(String time);
+
+  /// No description provided for @dhikrSessionClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} is over; it can no longer be changed.'**
+  String dhikrSessionClosed(String time);
+
+  /// No description provided for @dhikrRulesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'How dhikr is counted'**
+  String get dhikrRulesTooltip;
+
+  /// No description provided for @dhikrRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How dhikr is counted'**
+  String get dhikrRulesTitle;
+
+  /// No description provided for @dhikrRulesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'One rule everywhere: the Dhikr page, the routine and the widget. Wherever you count, it adds to the same count.'**
+  String get dhikrRulesIntro;
+
+  /// No description provided for @dhikrRuleTimedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr of a time'**
+  String get dhikrRuleTimedTitle;
+
+  /// No description provided for @dhikrRuleTimedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A dhikr set for a time (after Fajr, after Maghrib…) is counted only while that time runs. Its card shows only that time\'s count, e.g. 3/7.'**
+  String get dhikrRuleTimedBody;
+
+  /// No description provided for @dhikrRuleEarlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before its time'**
+  String get dhikrRuleEarlyTitle;
+
+  /// No description provided for @dhikrRuleEarlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The + button stays grey and says when counting opens, e.g. “Counts from 5:41 PM”.'**
+  String get dhikrRuleEarlyBody;
+
+  /// No description provided for @dhikrRuleLateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'After its time'**
+  String get dhikrRuleLateTitle;
+
+  /// No description provided for @dhikrRuleLateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is no longer counted. If you read it without the phone at hand, tap “I did it” on its card until midnight that day: the whole count is marked at once.'**
+  String get dhikrRuleLateBody;
+
+  /// No description provided for @dhikrRuleAnytimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anytime dhikr'**
+  String get dhikrRuleAnytimeTitle;
+
+  /// No description provided for @dhikrRuleAnytimeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood, Istighfar or any dhikr without a time can be counted all day. To count a dhikr all day, edit it and remove its times.'**
+  String get dhikrRuleAnytimeBody;
+
+  /// No description provided for @dhikrRulePastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier days'**
+  String get dhikrRulePastTitle;
+
+  /// No description provided for @dhikrRulePastBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A time\'s dhikr of an earlier day can no longer be changed.'**
+  String get dhikrRulePastBody;
+
+  /// No description provided for @challengeRulesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge rules'**
+  String get challengeRulesTooltip;
+
+  /// No description provided for @challengeRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge rules'**
+  String get challengeRulesTitle;
+
+  /// No description provided for @challengeRulesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete each day\'s amal, {days} days in a row.'**
+  String challengeRulesIntro(String days);
+
+  /// No description provided for @challengeRuleDatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get challengeRuleDatesTitle;
+
+  /// No description provided for @challengeRuleDatesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}, {days} days in a row. You can do the amal before it starts too, to get used to it; the challenge record and the leaderboard start on {from}.'**
+  String challengeRuleDatesBody(String from, String to, String days);
+
+  /// No description provided for @challengeRuleDailyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Each day\'s amal'**
+  String get challengeRuleDailyTitle;
+
+  /// No description provided for @challengeRuleCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A complete day'**
+  String get challengeRuleCompleteTitle;
+
+  /// No description provided for @challengeRuleCompleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A day is complete when every dhikr reaches its target: the “Day complete” row gets a tick. If even one is left, the day is not complete.'**
+  String get challengeRuleCompleteBody;
+
+  /// No description provided for @challengeRuleTimesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning and evening dhikr'**
+  String get challengeRuleTimesTitle;
+
+  /// No description provided for @challengeRuleTimesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These are counted only within their time, after Fajr and after Maghrib, not before or after it. Read them without the phone at hand? Tap “I did it” on the card until midnight that day to mark the whole count. Istighfar and Durood count at any time of the day.'**
+  String get challengeRuleTimesBody;
+
+  /// No description provided for @challengeRuleBoardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get challengeRuleBoardTitle;
+
+  /// No description provided for @challengeRuleBoardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'More complete days come first; on a tie, the total dhikr decides. Counts reach the leaderboard a few seconds after you count; this needs the internet.'**
+  String get challengeRuleBoardBody;
+
+  /// No description provided for @challengeRuleNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get challengeRuleNameTitle;
+
+  /// No description provided for @challengeRuleNameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone sees the name you chose and your counts on the leaderboard. Nobody sees your email.'**
+  String get challengeRuleNameBody;
+
+  /// No description provided for @challengeRuleHonestyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Intention'**
+  String get challengeRuleHonestyTitle;
+
+  /// No description provided for @challengeRuleHonestyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app only keeps what you count; it cannot check what was read. Count honestly, for the pleasure of Allah.'**
+  String get challengeRuleHonestyBody;
 }
 
 class _AppLocalizationsDelegate

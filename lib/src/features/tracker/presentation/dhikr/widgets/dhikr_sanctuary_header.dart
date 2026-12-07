@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
+import 'dhikr_rules_sheet.dart';
 
 class DhikrSanctuaryHeader extends ConsumerWidget {
   const DhikrSanctuaryHeader({super.key});
@@ -106,14 +107,33 @@ class DhikrSanctuaryHeader extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          l10n.dhikr,
-                          style: textTheme.headlineMedium?.copyWith(
-                            color: tokens.textPrimary,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 26,
-                            height: 1.1,
-                          ),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                l10n.dhikr,
+                                style: textTheme.headlineMedium?.copyWith(
+                                  color: tokens.textPrimary,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 26,
+                                  height: 1.1,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            // How counting works (2026-12-07).
+                            IconButton(
+                              key: const ValueKey('dhikr-rules-info'),
+                              tooltip: l10n.dhikrRulesTooltip,
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () => showDhikrRulesSheet(context),
+                              icon: Icon(
+                                Icons.info_outline_rounded,
+                                color: accent,
+                                size: 22,
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 5),
                         Text(

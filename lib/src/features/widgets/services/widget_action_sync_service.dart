@@ -358,7 +358,14 @@ class WidgetActionSyncService {
                   .first)
               .where((log) => log.trackerItemId == trackerItemId)
               .firstOrNull;
-      final view = await _ref.read(routineDayViewProvider(date).future);
+      RoutineDayView? view;
+      try {
+        view = await _ref.read(routineDayViewProvider(date).future);
+      } catch (_) {
+        // Without the day view a dhikr with per-time counts still goes to
+        // one of its times (dhikrTapTargetFor), never to the day alone.
+        view = null;
+      }
       return dhikrTapTargetFor(
         item: item,
         log: log,

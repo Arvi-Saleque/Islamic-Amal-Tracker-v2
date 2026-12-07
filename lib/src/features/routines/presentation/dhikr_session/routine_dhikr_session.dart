@@ -6,7 +6,10 @@ import '../../../../core/database/routine_time_key.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
+import '../../../../shared/providers/minute_ticker_provider.dart';
+import '../../../routine_times/routine_times_providers.dart';
 import '../../../tracker/data/tracker_repository.dart';
+import '../../../tracker/presentation/dhikr/utils/dhikr_tap_target.dart';
 import '../../../tracker/presentation/dhikr/widgets/dhikr_tasbih_counter.dart';
 import '../models/routine_item_progress.dart';
 import '../providers/routine_dua_title.dart';
@@ -159,7 +162,44 @@ class _RoutineDhikrSessionPageState
     return overall == 0 ? null : overall;
   }
 
+  /// Whether [progress]'s dhikr counts in this time now (the user's rule,
+  /// 2026-12-07: only while the time runs).
+  DhikrTimeGate _gateOf(
+    RoutineItemProgress progress,
+    RoutineDayView? view,
+    DateTime now,
+  ) => dhikrTimeGate(
+    item: progress.item,
+    key: widget.slot,
+    view: view,
+    date: widget.day,
+    now: now,
+  );
+
+  /// "✓ করেছিলাম": this time of [progress]'s dhikr, over and not full,
+  /// marked done at once.
+  Future<void> _markDone(RoutineItemProgress progress) {
+    return ref
+        .read(trackerRepositoryProvider)
+        .markDhikrTimesDone(
+          trackerItemId: progress.item.id,
+          date: widget.day,
+          targets: {
+            widget.slot: dhikrRoutineSlotTarget(progress.item, widget.slot),
+          },
+          targetCount: _overallTarget(progress),
+        );
+  }
+
   Future<void> _add(RoutineItemProgress progress, int amount) {
+    if (amount > 0 &&
+        !_gateOf(
+          progress,
+          ref.read(routineDayViewProvider(widget.day)).value,
+          DateTime.now(),
+        ).isOpen) {
+      return Future.value();
+    }
     final current = routineDhikrCount(progress, widget.slot);
     var delta = amount;
     // Never below zero, never past the target. The repository caps the
@@ -260,6 +300,28 @@ class _RoutineDhikrSessionPageState
         .where((id) => byId[id]?.isComplete ?? false)
         .length;
     final onFinish = _index >= _count;
+    final view = ref.watch(routineDayViewProvider(widget.day)).value;
+    final now = ref.watch(minuteTickerProvider);
+    // What the top says when this time is not running: when it opens, or
+    // that it is over.
+    String? banner;
+    if (!onFinish) {
+      final progress = byId[widget.itemIds[_index]];
+      if (progress != null) {
+        final gate = _gateOf(progress, view, now);
+        banner = switch (gate.state) {
+          DhikrTimeGateState.open => null,
+          DhikrTimeGateState.notYet => l10n.dhikrSessionNotYet(
+            widget.timeName,
+            dhikrGateClock(l10n, gate.start!),
+          ),
+          DhikrTimeGateState.over =>
+            gate.canMarkDone
+                ? l10n.dhikrSessionOver(widget.timeName)
+                : l10n.dhikrSessionClosed(widget.timeName),
+        };
+      }
+    }
 
     if (!onFinish) {
       final id = widget.itemIds[_index];
@@ -327,6 +389,45 @@ class _RoutineDhikrSessionPageState
                     byId[id]?.isComplete ?? false,
                 ],
               ),
+            if (banner != null)
+              Container(
+                margin: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.xs,
+                  AppSpacing.lg,
+                  0,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                decoration: BoxDecoration(
+                  color: tokens.dhikrAccent.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(
+                    color: tokens.dhikrAccent.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.schedule_rounded,
+                      size: 18,
+                      color: tokens.dhikrAccent,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        banner,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: tokens.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             Expanded(
               child: PageView.builder(
                 controller: _pages,
@@ -355,6 +456,9 @@ class _RoutineDhikrSessionPageState
                     return const Center(child: CircularProgressIndicator());
                   }
                   final count = routineDhikrCount(progress, widget.slot);
+                  final gate = _gateOf(progress, view, now);
+                  final full =
+                      count.target > 0 && count.current >= count.target;
                   return SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.lg,
@@ -374,6 +478,18 @@ class _RoutineDhikrSessionPageState
                       onCustomAmount: (amount) => _add(progress, amount),
                       onReset: () => _reset(progress),
                       captureRestore: () => _captureRestore(progress),
+                      lockNote: full
+                          ? null
+                          : dhikrGateNote(
+                              l10n,
+                              gate,
+                              done: count.current,
+                              target: count.target,
+                            ),
+                      onMarkDone:
+                          !full && gate.canMarkDone && _ownTarget(progress)
+                          ? () => _markDone(progress)
+                          : null,
                     ),
                   );
                 },

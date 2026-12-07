@@ -13766,33 +13766,24 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challengeIntro =>
-      '৫ ওয়াক্ত নামাজ, প্রতি নামাজের পর ইস্তিগফার আর দরুদ ৪০ বার করে (দিনে ২০০), আর সকাল-সন্ধ্যার আমল, টানা ৭ দিন।';
+      'দিনে ১০০ বার ইস্তিগফার আর ১০০ বার দরুদ (যেকোনো সময়), সকাল-সন্ধ্যায় তিন কুল আর ৩টা দোয়া, টানা ৭ দিন।';
 
   @override
   String get challengeJoinTitle => 'চ্যালেঞ্জে যোগ দিন';
 
   @override
   String get challengeJoinBody =>
-      'নিচের জিকিরগুলো আপনার জিকির পাতায় রুটিনের সময়ে বসে যাবে। যেটা আগে থেকে আছে, তার সংখ্যা কম হলে শুধু বাড়বে; কিছু দুইবার হবে না।';
+      'নিচের জিকিরগুলো আপনার জিকির পাতায় আর মিসওয়াক আমল পাতায় বসে যাবে। যেটা আগে থেকে আছে সেটা দুইবার হবে না; তার লক্ষ্য কম হলে শুধু বাড়বে।';
 
   @override
   String get challengeConsent =>
-      'যোগ দিলে আয়োজকরা যাচাইয়ের জন্য চ্যালেঞ্জের এই ৭ দিনের নামাজ, ইস্তিগফার, দরুদ আর সকাল-সন্ধ্যার আমলের হিসাব দেখতে পারবেন।';
+      'যোগ দিলে এই নাম আর চ্যালেঞ্জের ৭ দিনের ইস্তিগফার, দরুদ ও সকাল-সন্ধ্যার আমলের সংখ্যা লিডারবোর্ডে সবাই দেখতে পাবে। আপনার email কেউ দেখবে না।';
 
   @override
   String get challengeItemPresent => 'আগে থেকেই আছে';
 
   @override
   String get challengeItemAdd => 'যোগ হবে';
-
-  @override
-  String challengePerTime(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return 'প্রতিবার $countString বার';
-  }
 
   @override
   String get challengeJoined => 'চ্যালেঞ্জে যোগ দিয়েছেন';
@@ -13809,9 +13800,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
     return '$totalString দিনের $doneString দিন পূর্ণ';
   }
-
-  @override
-  String get challengeFivePrayers => '৫ ওয়াক্ত নামাজ';
 
   @override
   String get challengeTodayLeft => 'আজ বাকি';
@@ -13843,9 +13831,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challengeNotStarted => 'চ্যালেঞ্জ এখনো শুরু হয়নি।';
-
-  @override
-  String get challengePrayersHeading => 'নামাজ';
 
   @override
   String get challengeDhikrTargetHeading => 'জিকির (দিনের লক্ষ্য)';
@@ -13886,4 +13871,417 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challengeShortHasbiyallah => 'হাসবিয়াল্লাহ';
+
+  @override
+  String challengePerDay(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'দিনে $countString বার';
+  }
+
+  @override
+  String challengePerMorningEvening(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'সকালে ও সন্ধ্যায় $countString বার করে';
+  }
+
+  @override
+  String get challengeAfterFivePrayers => '৫ ওয়াক্ত নামাজের পর';
+
+  @override
+  String get challengeHandleLabel => 'লিডারবোর্ডে আপনার নাম';
+
+  @override
+  String get challengeHandleHelper =>
+      '৩-২০ অক্ষর: বাংলা বা ইংরেজি অক্ষর, সংখ্যা, _ আর . (email নয়)';
+
+  @override
+  String get challengeHandleEmpty => 'নাম লিখুন';
+
+  @override
+  String get challengeHandleInvalid =>
+      '৩ থেকে ২০ অক্ষরের নাম দিন; শুধু অক্ষর, সংখ্যা, _ আর . চলবে';
+
+  @override
+  String get challengeHandleTaken =>
+      'এই নামটা আগে থেকেই কেউ নিয়েছে। নাম আলাদা হতে হবে, অন্য একটা লিখুন।';
+
+  @override
+  String get challengeHandleOffline =>
+      'নাম যাচাই করতে ইন্টারনেট লাগবে। সংযোগ দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get challengeTabMine => 'আমার হিসাব';
+
+  @override
+  String get challengeTabLeaderboard => 'লিডারবোর্ড';
+
+  @override
+  String get challengeLeaderboardTitle => 'আমল চ্যালেঞ্জ সপ্তাহ ১';
+
+  @override
+  String challengeLeaderboardSummary(int done, int days, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$doneString/$daysString দিন পূর্ণ · মোট $totalString জিকির';
+  }
+
+  @override
+  String challengeLeaderboardRank(int rank) {
+    final intl.NumberFormat rankNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rankString = rankNumberFormat.format(rank);
+
+    return '#$rankString';
+  }
+
+  @override
+  String get challengeLeaderboardYou => 'আপনি';
+
+  @override
+  String challengeLeaderboardYourRank(int rank) {
+    final intl.NumberFormat rankNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rankString = rankNumberFormat.format(rank);
+
+    return 'আপনার অবস্থান: #$rankString';
+  }
+
+  @override
+  String get challengeLeaderboardEmpty => 'এখনো কেউ নেই।';
+
+  @override
+  String get challengeLeaderboardError =>
+      'লিডারবোর্ড আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get challengeLeaderboardRetry => 'আবার চেষ্টা করুন';
+
+  @override
+  String get challengeLeaderboardNote =>
+      'পূর্ণ দিন বেশি যার, সে আগে; সমান হলে মোট জিকির দেখে। গোনার কয়েক সেকেন্ড পর সংখ্যা এখানে আসে; নতুন করে দেখতে নিচে টানুন।';
+
+  @override
+  String challengeLbDayStatus(int day, int left) {
+    final intl.NumberFormat dayNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String dayString = dayNumberFormat.format(day);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'আজ $dayString নম্বর দিন · $leftString দিন বাকি';
+  }
+
+  @override
+  String get challengeLbLastDay => 'আজ শেষ দিন';
+
+  @override
+  String challengeLbStartsOn(String date) {
+    return 'শুরু $date';
+  }
+
+  @override
+  String get challengeLbEnded => 'চ্যালেঞ্জ শেষ হয়েছে';
+
+  @override
+  String get challengeLbPeople => 'জন অংশ নিচ্ছেন';
+
+  @override
+  String get challengeLbNoMissPeople => 'জন কোনো দিন বাদ দেননি';
+
+  @override
+  String get challengeLbTotalDhikr => 'মোট জিকির';
+
+  @override
+  String challengeLbFilterAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'সবাই · $countString';
+  }
+
+  @override
+  String get challengeLbFilterNoMiss => 'কোনো দিন বাদ নেই';
+
+  @override
+  String get challengeLbSearch => 'নাম খুঁজুন';
+
+  @override
+  String get challengeLbSearchClear => 'খোঁজা বন্ধ';
+
+  @override
+  String get challengeLbNoMatch => 'কাউকে পাওয়া যায়নি';
+
+  @override
+  String challengeLbDays(int done, int days) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+
+    return '$doneString/$daysString দিন';
+  }
+
+  @override
+  String challengeLbRange(int from, int to, int total) {
+    final intl.NumberFormat fromNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String fromString = fromNumberFormat.format(from);
+    final intl.NumberFormat toNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String toString = toNumberFormat.format(to);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalString জনের মধ্যে $fromString–$toString';
+  }
+
+  @override
+  String challengeLbRangeOpen(int from, int to) {
+    final intl.NumberFormat fromNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String fromString = fromNumberFormat.format(from);
+    final intl.NumberFormat toNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String toString = toNumberFormat.format(to);
+
+    return '$fromString–$toString';
+  }
+
+  @override
+  String challengeLbPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'পেজ $pageString';
+  }
+
+  @override
+  String get challengeLbPrevious => 'আগের পেজ';
+
+  @override
+  String get challengeLbNext => 'পরের পেজ';
+
+  @override
+  String get challengeLbOrderNote =>
+      'বেশি দিন পূর্ণ যার সে আগে; সমান হলে মোট জিকির দেখে। নতুন করে দেখতে নিচে টানুন।';
+
+  @override
+  String challengeLbMeTitle(String handle) {
+    return 'আপনি · $handle';
+  }
+
+  @override
+  String challengeLbMeLine(int done, int days, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$doneString/$daysString দিন · $totalString জিকির';
+  }
+
+  @override
+  String challengeLbMeHint(int rank) {
+    final intl.NumberFormat rankNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rankString = rankNumberFormat.format(rank);
+
+    return 'আজ পূর্ণ করলে ~#$rankString';
+  }
+
+  @override
+  String get challengeLbShowMe => 'আমাকে দেখাও';
+
+  @override
+  String challengeLbRank(int rank) {
+    final intl.NumberFormat rankNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rankString = rankNumberFormat.format(rank);
+
+    return '#$rankString';
+  }
+
+  @override
+  String get dhikrTapTimeOver => 'আজ এই জিকিরের সময় শেষ';
+
+  @override
+  String dhikrGateFrom(String clock) {
+    return '$clock থেকে গোনা যাবে';
+  }
+
+  @override
+  String dhikrGateOver(String done, String target) {
+    return 'সময় শেষ · $done/$target';
+  }
+
+  @override
+  String get dhikrGateOverShort => 'সময় শেষ';
+
+  @override
+  String get dhikrGateAllDone => 'আজকের সব সময় পূর্ণ';
+
+  @override
+  String get dhikrMarkDone => 'করেছিলাম';
+
+  @override
+  String get dhikrMarkDoneHint =>
+      'ফোন ছাড়া পড়ে থাকলে এক চাপে পুরো সংখ্যা বসিয়ে দিন।';
+
+  @override
+  String dhikrSessionNotYet(String time, String clock) {
+    return '$time শুরু হবে $clock-এ। তখন গোনা যাবে, এখন শুধু পড়ে দেখতে পারেন।';
+  }
+
+  @override
+  String dhikrSessionOver(String time) {
+    return '$time-এর সময় শেষ। ফোন ছাড়া পড়ে থাকলে \"করেছিলাম\" চাপুন।';
+  }
+
+  @override
+  String dhikrSessionClosed(String time) {
+    return '$time-এর সময় শেষ, এখন আর বদলানো যাবে না।';
+  }
+
+  @override
+  String get dhikrRulesTooltip => 'জিকির গোনার নিয়ম';
+
+  @override
+  String get dhikrRulesTitle => 'জিকির গোনার নিয়ম';
+
+  @override
+  String get dhikrRulesIntro =>
+      'জিকির পেজ, রুটিন আর উইজেট, সব জায়গায় একই নিয়ম। যেখান থেকেই গুনুন, গোনা একই জায়গায় যোগ হয়।';
+
+  @override
+  String get dhikrRuleTimedTitle => 'সময়ের জিকির';
+
+  @override
+  String get dhikrRuleTimedBody =>
+      'যে জিকির কোনো সময়ের জন্য রাখা (ফজরের পর, মাগরিবের পর…), সেটা শুধু ওই সময় চলাকালীন গোনা যায়। কার্ডে শুধু ওই সময়ের সংখ্যা থাকে, যেমন ৩/৭।';
+
+  @override
+  String get dhikrRuleEarlyTitle => 'সময় আসার আগে';
+
+  @override
+  String get dhikrRuleEarlyBody =>
+      '+ বাটন ধূসর থাকে, পাশে লেখা থাকে কখন থেকে গোনা যাবে, যেমন \"৫:৪১ PM থেকে গোনা যাবে\"।';
+
+  @override
+  String get dhikrRuleLateTitle => 'সময় পার হলে';
+
+  @override
+  String get dhikrRuleLateBody =>
+      'আর গোনা যায় না। ফোন হাতে না থাকলেও যদি পড়ে থাকেন, সেদিন রাত ১২টা পর্যন্ত কার্ডের \"করেছিলাম\" চাপুন, এক চাপে পুরো সংখ্যা বসে যাবে।';
+
+  @override
+  String get dhikrRuleAnytimeTitle => 'যেকোনো সময়ের জিকির';
+
+  @override
+  String get dhikrRuleAnytimeBody =>
+      'দরুদ, ইস্তিগফার বা যে জিকিরের কোনো সময় বাছাই করা নেই, সেটা সারাদিন গোনা যায়। কোনো জিকির সারাদিন গুনতে চাইলে জিকিরটা এডিট করে তার সময়গুলো তুলে দিন।';
+
+  @override
+  String get dhikrRulePastTitle => 'আগের দিন';
+
+  @override
+  String get dhikrRulePastBody => 'আগের দিনের সময়ের জিকির আর বদলানো যায় না।';
+
+  @override
+  String get challengeRulesTooltip => 'চ্যালেঞ্জের নিয়ম';
+
+  @override
+  String get challengeRulesTitle => 'চ্যালেঞ্জের নিয়ম';
+
+  @override
+  String challengeRulesIntro(String days) {
+    return 'প্রতিদিনের আমলগুলো পূর্ণ করা, টানা $days দিন।';
+  }
+
+  @override
+  String get challengeRuleDatesTitle => 'কবে';
+
+  @override
+  String challengeRuleDatesBody(String from, String to, String days) {
+    return '$from থেকে $to, টানা $days দিন। শুরুর আগেও আমলগুলো করতে পারবেন, অভ্যাস করে নিতে পারেন; তবে চ্যালেঞ্জের হিসাব আর লিডারবোর্ড শুরু হবে $from থেকে।';
+  }
+
+  @override
+  String get challengeRuleDailyTitle => 'প্রতিদিনের আমল';
+
+  @override
+  String get challengeRuleCompleteTitle => 'দিন পূর্ণ';
+
+  @override
+  String get challengeRuleCompleteBody =>
+      'সবগুলো জিকির লক্ষ্য পর্যন্ত হলে দিনটা পূর্ণ হয়, \"দিন পূর্ণ\" সারিতে টিক পড়ে। একটাও বাকি থাকলে দিনটা পূর্ণ হয় না।';
+
+  @override
+  String get challengeRuleTimesTitle => 'সকাল-সন্ধ্যার জিকির';
+
+  @override
+  String get challengeRuleTimesBody =>
+      'এগুলো শুধু ফজরের পর আর মাগরিবের পরের সময়ের ভেতরেই গোনা যায়, আগে বা পরে নয়। ফোন হাতে না থাকলেও পড়ে থাকলে সেদিন রাত ১২টা পর্যন্ত কার্ডের \"করেছিলাম\" চেপে পুরো সংখ্যা বসাতে পারবেন। ইস্তিগফার আর দরুদ দিনের যেকোনো সময় গোনা যায়।';
+
+  @override
+  String get challengeRuleBoardTitle => 'লিডারবোর্ড';
+
+  @override
+  String get challengeRuleBoardBody =>
+      'যার পূর্ণ দিন বেশি সে আগে; সমান হলে মোট জিকির দেখে। গোনার কয়েক সেকেন্ড পর সংখ্যা লিডারবোর্ডে যায়, এর জন্য ইন্টারনেট লাগে।';
+
+  @override
+  String get challengeRuleNameTitle => 'আপনার নাম';
+
+  @override
+  String get challengeRuleNameBody =>
+      'লিডারবোর্ডে সবাই আপনার বাছাই করা নাম আর সংখ্যা দেখে। আপনার email কেউ দেখে না।';
+
+  @override
+  String get challengeRuleHonestyTitle => 'নিয়ত';
+
+  @override
+  String get challengeRuleHonestyBody =>
+      'অ্যাপ শুধু আপনার গোনার হিসাব রাখে, কে সত্যি পড়েছে তা যাচাই করে না। আল্লাহর সন্তুষ্টির জন্য সততার সাথে গুনুন।';
 }

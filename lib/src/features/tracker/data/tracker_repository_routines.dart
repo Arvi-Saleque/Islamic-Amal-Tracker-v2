@@ -247,6 +247,50 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
     return true;
   }
 
+  /// Raises a dhikr's day target to at least [minimum]; a day target at or
+  /// above it stays as it is (Niyamah challenge, the owner, 2026-12-06:
+  /// "100 a day, if someone has more, leave it"). In routine times every
+  /// time gets at least its share (`minimum / times`, rounded up); without
+  /// times the day target is raised and kept as the user's own
+  /// ([dhikrUserDayTargetKey]) so a reminder target does not lower it.
+  /// Returns whether it changed.
+  Future<bool> raiseDhikrDayTargetMinimum(
+    String trackerItemId,
+    double minimum,
+  ) async {
+    final item = await _getTrackerItem(trackerItemId);
+    if (item == null || item.section != TrackerSection.dhikr.value) {
+      return false;
+    }
+    if ((item.targetValue ?? 0) >= minimum) return false;
+    final keys = RoutineTimeKey.listFromValue(item.routineSlot);
+    if (keys.isNotEmpty) {
+      return raiseDhikrPerTimeMinimum(
+        trackerItemId,
+        (minimum / keys.length).ceilToDouble(),
+      );
+    }
+    final metadata = _decodeRoutineMetadata(item.metadataJson);
+    final user = metadata[dhikrUserDayTargetKey];
+    if (user is! num || user < minimum) {
+      metadata[dhikrUserDayTargetKey] = minimum.round();
+    }
+    final nextJson = jsonEncode(metadata);
+    await _updateTrackerItemAndEnqueue(
+      trackerItemId: item.id,
+      update: (existing, now, syncIdentity) => existing.copyWith(
+        userId: Value(existing.userId ?? syncIdentity.userId),
+        targetValue: Value(minimum),
+        metadataJson: Value(nextJson),
+        syncStatus: syncIdentity.syncStatus,
+        updatedAt: now,
+        version: existing.version + 1,
+        sourceDeviceId: Value(syncIdentity.deviceId),
+      ),
+    );
+    return true;
+  }
+
   /// Moves the item from [from] (the time a single choice showed) to [to],
   /// keeping its other times. [to] == null takes it out of every time.
   Future<void> moveItemTime({

@@ -4080,6 +4080,104 @@ rules are decided on 12-06; until then hide it and release.
 - To bring it back: un-comment both lines, set the new dates in
   `niyamahWeek1`, run `test/features/challenge/amal_challenge_test.dart`.
 
+### 121. Niyamah challenge 8-14 Dec, leaderboard (2026-12-06, branch feat/challenge-v2, 2.3.13+4105)
+The owner, 2026-12-06: the first version is basic, no prayers.
+- `niyamahChallenge` (`amal_challenge.dart`, id `niyamah_2026_12`, **7-13 Dec**;
+  moved from 8 Dec to start on 7 Dec by the owner 2026-12-07, migration
+  **0079_challenge_starts_dec7.sql** moves the server row too). **TEMPORARY,
+  only to show it (the owner): put it back to 8 Dec (app `start` +
+  server row, `Claude outputs\revert-challenge-to-dec8.sql`) before any
+  Play release; never upload a 7 Dec build**:
+  Istighfar and Durood 100 a day at any time (`ChallengeDhikr.anyTime`, no
+  slots); after Fajr and after Maghrib: three Quls 3, Allahumma ajirni 7,
+  Bismillahilladhi 3, Hasbiyallahu 7. A day is complete when the six dhikr
+  reach their day targets. Prayers are out everywhere (card, record page,
+  texts, preview).
+- Counting: every dhikr item whose canonical title key matches counts
+  (several items add up); `challengeKeyAliases` maps the Durood reminder
+  item ("Durood" / "দরুদ", `onboardingItemDurood`) to `durood_shareef`.
+- Join: no copies; an any-time dhikr goes through
+  `raiseDhikrDayTargetMinimum` (a day target of 100 or more stays, the owner:
+  "if someone has more, leave it"; with times every time gets
+  ceil(100 / times); without times `user_day_target` = 100, because the day
+  count is capped at the day target). The old `challenge.niyamah_w1` setting
+  is cleared on join (`oldChallengeIds`).
+- Leaderboard name (`challenge_handle.dart`): 3-20 letters (Bangla too),
+  digits, `_ .` and spaces; unique, case ignored; synced setting
+  `challenge.handle`; the card and the record page show it instead of the
+  email. Join sheet errors: empty = "নাম লিখুন", taken = "এই নামটা আগে
+  থেকেই কেউ নিয়েছে...", offline.
+- Server: migration **0076_amal_challenge.sql** (run live by the owner,
+  2026-12-06): `challenges`, `challenge_handles`, `challenge_participants`,
+  `challenge_days`; read-own RLS, writes only through
+  `claim_challenge_handle` ('ok' / 'taken' / 'invalid'), `join_challenge`,
+  `report_challenge_day` (days of the challenge up to tomorrow, counts
+  capped at 100000) and `challenge_leaderboard` (rank, handle, complete
+  days, total, is_me; top 50 + own row; authenticated only). Counts come
+  from the phone (can be made up; prizes stay on FB). Next migration: 0080.
+- `challengeDayReporterProvider` (watched in `amal_tracker_app.dart`) sends
+  changed days 5 s after a count changes. Record page: tabs "আমার হিসাব" /
+  "লিডারবোর্ড" (headline "আমল চ্যালেঞ্জ সপ্তাহ ১", rank, name, "x/7 দিন
+  পূর্ণ · মোট n জিকির", own line marked, "আপনার অবস্থান").
+- `CHALLENGE_PREVIEW=true` also shows a made-up leaderboard with the user's
+  own name at #3 (for the video). Never upload such a build.
+- Card back on Home (section 120 undone). Tests:
+  `test/features/challenge/` (22). Full suite 1992/1992 (10 prayer-time
+  tests need the Asia/Dhaka time zone).
+- Video build join (2026-12-06): the join is real on the phone (name
+  setting, dhikr items, join day; they sync) but nothing goes to the
+  challenge server, so a demo account is never on the real board.
+- Join also adds "Use miswak" after the five prayers (amal page,
+  `challengeExtraAmalItems`), not counted by the challenge, so each prayer
+  time has an amal chip next to the dhikr (the owner, 2026-12-06).
+- Leaderboard for 100+ people (the owner picked the second design,
+  2026-12-07): `challenge_leaderboard_view.dart` + `challenge_leaderboard.dart`
+  (controller: **numbered pages of 20**, not a long scroll (the owner,
+  2026-12-07): `goToPage`, fetches limit+1 to know a next page, page count
+  from the summary (unknown while searching: back/forward only); search and
+  the "no day missed" filter start at page 1; `showMe` clears them and opens
+  the user's page). Pager under the list: ‹ 1 2 3 4 5 … 7 › and
+  "১২৮ জনের মধ্যে ১–২০". Summary card (people, no day missed, total), podium
+  for the top three (page 1 only), compact rows with 7 day bars (the Row
+  must stretch: an empty DecoratedBox is 0 tall), the own bar floating above
+  the app's bottom bar (`MediaQuery.paddingOf(context).bottom`, which the
+  shell's `extendBody` nav sets; hidden while the keyboard is open) with
+  "আমাকে দেখাও" and "আজ পূর্ণ করলে ~#n". **No hardcoded colours**
+  (the owner): all from `AppThemeTokens` (summary card = textPrimary on
+  pageBackground turned around; podium 1/2/3 = primaryAccent / textMuted /
+  secondaryAccent; text on a colour picked by contrast). Server: migration
+  **0078_challenge_leaderboard_pages.sql** (`challenge_leaderboard_page`,
+  `challenge_leaderboard_around_me`, `challenge_leaderboard_summary`; rows
+  carry `place` and `day_flags`; "no day missed" = every day before today,
+  Asia/Dhaka, complete). 0077 is the reminder `prayer_offset` fix.
+  The video build uses 128 made-up people, the user #73.
+- **One dhikr rule everywhere** (the owner, 2026-12-07, replaces the
+  "missed time is made up" part of section 104): a dhikr with its own count
+  in a routine time is counted **only while that time runs**, on the Dhikr
+  page (cards under a time, the big counter, the "সব" list), the routine
+  row ("+#") and the routine's dhikr session, and the widget. Before its
+  time the "+" is grey with "৫:৪১ PM থেকে গোনা যাবে"; after it "সময় শেষ ·
+  ৪/৭" and **"করেছিলাম"** (`markDhikrTimesDone`: the whole count at once,
+  using a day count no time holds first) until the midnight after the time
+  ended; later days are closed. "Anytime" dhikr (no own count in a time)
+  stay open all day. Without the routine's day view the time stays open (a
+  count is never lost). Code: `dhikrTimeGate`, `dhikrMarkableTimes`,
+  `dhikrGateNote` in `dhikr_tap_target.dart` (`DhikrTapBlock.timeOver`).
+  Cards under a time show only that time's count (7/7, a tick when full),
+  not the day's. "i" next to the Dhikr page headline opens
+  `dhikr_rules_sheet.dart`. Tests: `dhikr_time_gate_test.dart`.
+- "i" next to the challenge record's title ("চ্যালেঞ্জের হিসাব") opens
+  `challenge_rules_sheet.dart` (dates and each day's dhikr from the
+  challenge, a complete day, morning/evening times, leaderboard order, the
+  name, honesty); both sheets use `shared/widgets/layout/info_rules_sheet.dart`.
+- **Dates (the owner, 2026-12-07 17:00):** the 7 Dec start stays for the
+  testers: **2.3.14+4106** (AAB + APK, `build-tester-4106.ps1`) is built
+  with 7-13 Dec and may go to Play for them. The real challenge starts on
+  **10 Dec (1 Rajab)**, 10-16 Dec: after the testers, set
+  `DateTime(2026, 12, 10)` in `amal_challenge.dart`, a migration setting
+  `starts_on = '2026-12-10'` (the owner runs it), and a new build (4107).
+  Until then users get to know the app.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

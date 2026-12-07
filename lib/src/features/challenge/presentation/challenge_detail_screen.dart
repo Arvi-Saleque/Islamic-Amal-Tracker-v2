@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
-import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
 
-import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
-import '../../prayer/presentation/widgets/prayer_helpers.dart';
 import '../data/amal_challenge_service.dart';
+import '../data/challenge_handle.dart';
 import '../data/challenge_preview.dart';
 import '../domain/amal_challenge.dart';
+import 'challenge_leaderboard_view.dart';
+import 'challenge_rules_sheet.dart';
 
 /// Opens the 7-day record of [challenge].
 Future<void> openChallengeDetail(
@@ -25,7 +24,8 @@ Future<void> openChallengeDetail(
 }
 
 /// The whole challenge on one screen (the owner, 2026-12-05): a column per
-/// day, a row per prayer and per dhikr, and a "day complete" row, so one
+/// day, a row per dhikr, and a "day complete" row (no prayers in the
+/// 7-13 Dec challenge, the owner 2026-12-06), so one
 /// screenshot shows every day.
 class ChallengeDetailScreen extends ConsumerWidget {
   const ChallengeDetailScreen({super.key, required this.challenge});
@@ -38,8 +38,7 @@ class ChallengeDetailScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final today = ref.watch(challengeTodayProvider);
-    final auth = ref.watch(authNotifierProvider);
-    final email = auth is AuthAuthenticated ? auth.user.email : null;
+    final handle = ref.watch(challengeHandleProvider).value;
     final days =
         ref.watch(challengeDaysProvider(challenge.id)).value ??
         const <ChallengeDay>[];
@@ -51,84 +50,115 @@ class ChallengeDetailScreen extends ConsumerWidget {
         ? todayIndex + 1
         : null;
 
-    return Scaffold(
-      backgroundColor: tokens.pageBackground,
-      appBar: AppBar(
-        title: Text(l10n.challengeDetailTitle),
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
         backgroundColor: tokens.pageBackground,
-        surfaceTintColor: Colors.transparent,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 120),
-        children: [
-          Container(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-            decoration: BoxDecoration(
-              color: tokens.primaryAccent.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(tokens.cardRadius),
-              border: Border.all(
-                color: tokens.primaryAccent.withValues(alpha: 0.3),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.emoji_events_outlined,
-                      color: tokens.primaryAccent,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        l10n.challengeNiyamahWeek1,
-                        style: text.labelLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: tokens.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ],
+        appBar: AppBar(
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: Text(l10n.challengeDetailTitle)),
+              // Every rule of the challenge (the owner, 2026-12-07).
+              IconButton(
+                key: const ValueKey('challenge-rules-info'),
+                tooltip: l10n.challengeRulesTooltip,
+                visualDensity: VisualDensity.compact,
+                onPressed: () => showChallengeRulesSheet(context, challenge),
+                icon: Icon(
+                  Icons.info_outline_rounded,
+                  color: tokens.primaryAccent,
+                  size: 22,
                 ),
-                if (email != null)
-                  Text(
-                    email,
-                    style: text.bodySmall?.copyWith(
-                      color: tokens.textSecondary,
+              ),
+            ],
+          ),
+          backgroundColor: tokens.pageBackground,
+          surfaceTintColor: Colors.transparent,
+          bottom: TabBar(
+            tabs: [
+              Tab(text: l10n.challengeTabMine),
+              Tab(text: l10n.challengeTabLeaderboard),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            ListView(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 120),
+              children: [
+                Container(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                  decoration: BoxDecoration(
+                    color: tokens.primaryAccent.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(tokens.cardRadius),
+                    border: Border.all(
+                      color: tokens.primaryAccent.withValues(alpha: 0.3),
                     ),
                   ),
-                const SizedBox(height: 2),
-                Text(
-                  [
-                    l10n.challengeDaysDone(completed, challenge.days),
-                    if (runningDay != null)
-                      l10n.challengeDayRunning(runningDay),
-                  ].join(' · '),
-                  style: text.labelMedium?.copyWith(
-                    color: tokens.textPrimary,
-                    fontWeight: FontWeight.w600,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.emoji_events_outlined,
+                            color: tokens.primaryAccent,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              l10n.challengeNiyamahWeek1,
+                              style: text.labelLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: tokens.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (handle != null)
+                        Text(
+                          handle,
+                          style: text.bodySmall?.copyWith(
+                            color: tokens.textSecondary,
+                          ),
+                        ),
+                      const SizedBox(height: 2),
+                      Text(
+                        [
+                          l10n.challengeDaysDone(completed, challenge.days),
+                          if (runningDay != null)
+                            l10n.challengeDayRunning(runningDay),
+                        ].join(' · '),
+                        style: text.labelMedium?.copyWith(
+                          color: tokens.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+                  decoration: BoxDecoration(
+                    color: tokens.cardBackground,
+                    borderRadius: BorderRadius.circular(tokens.cardRadius),
+                    border: Border.all(color: tokens.borderColor),
+                  ),
+                  child: _ChallengeGrid(
+                    challenge: challenge,
+                    days: days,
+                    today: today,
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
-            decoration: BoxDecoration(
-              color: tokens.cardBackground,
-              borderRadius: BorderRadius.circular(tokens.cardRadius),
-              border: Border.all(color: tokens.borderColor),
-            ),
-            child: _ChallengeGrid(
-              challenge: challenge,
-              days: days,
-              today: today,
-            ),
-          ),
-        ],
+            ChallengeLeaderboardView(challenge: challenge),
+          ],
+        ),
       ),
     );
   }
@@ -158,22 +188,6 @@ class _ChallengeGrid extends StatelessWidget {
 
     ChallengeDay? dayAt(int index) => index < days.length ? days[index] : null;
     bool isPast(int index) => challenge.dayAt(index).isBefore(today);
-
-    // Only ✓ or ✗ (the owner, 2026-12-05: week 1 stays simple). Prayed,
-    // kaza, Jumu'ah or Dhuhr instead = ✓ (as ChallengePrayerMark.counts);
-    // missed, excused or a past day left unmarked = ✗; today unmarked = –.
-    _Cell prayerCell(int index, String name) {
-      final day = dayAt(index);
-      if (day == null) return ('', null);
-      final mark = day.prayerMarks[name];
-      if (mark != null && mark.counts) return ('✓', tokens.successColor);
-      final status = mark == null
-          ? null
-          : (mark.isJumuah ? mark.jumuahStatus : mark.fardStatus);
-      final marked = status != null && status != FardStatus.notMarked.value;
-      if (marked || isPast(index)) return ('✗', tokens.dangerColor);
-      return ('–', tokens.textMuted);
-    }
 
     // ✓ when the day's target is met, otherwise the count so far (0 too).
     _Cell dhikrCell(int index, ChallengeDhikr dhikr) {
@@ -331,18 +345,6 @@ class _ChallengeGrid extends StatelessWidget {
           defaultVerticalAlignment: TableCellVerticalAlignment.middle,
           children: [
             row(const SizedBox(), [for (final i in columns) header(i)]),
-          ],
-        ),
-        section(l10n.challengePrayersHeading),
-        Table(
-          columnWidths: widths,
-          defaultColumnWidth: const FlexColumnWidth(),
-          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-          children: [
-            for (final name in challengePrayerNames)
-              row(label(prayerNameLabel(l10n, name)), [
-                for (final i in columns) cell(prayerCell(i, name)),
-              ]),
           ],
         ),
         section(l10n.challengeDhikrTargetHeading),
