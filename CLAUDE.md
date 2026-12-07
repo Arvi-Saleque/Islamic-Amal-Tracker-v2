@@ -4082,7 +4082,12 @@ rules are decided on 12-06; until then hide it and release.
 
 ### 121. Niyamah challenge 8-14 Dec, leaderboard (2026-12-06, branch feat/challenge-v2, 2.3.13+4105)
 The owner, 2026-12-06: the first version is basic, no prayers.
-- `niyamahChallenge` (`amal_challenge.dart`, id `niyamah_2026_12`, 8-14 Dec):
+- `niyamahChallenge` (`amal_challenge.dart`, id `niyamah_2026_12`, **7-13 Dec**;
+  moved from 8 Dec to start on 7 Dec by the owner 2026-12-07, migration
+  **0079_challenge_starts_dec7.sql** moves the server row too). **TEMPORARY,
+  only to show it (the owner): put it back to 8 Dec (app `start` +
+  server row, `Claude outputs\revert-challenge-to-dec8.sql`) before any
+  Play release; never upload a 7 Dec build**:
   Istighfar and Durood 100 a day at any time (`ChallengeDhikr.anyTime`, no
   slots); after Fajr and after Maghrib: three Quls 3, Allahumma ajirni 7,
   Bismillahilladhi 3, Hasbiyallahu 7. A day is complete when the six dhikr
@@ -4109,7 +4114,7 @@ The owner, 2026-12-06: the first version is basic, no prayers.
   `report_challenge_day` (days of the challenge up to tomorrow, counts
   capped at 100000) and `challenge_leaderboard` (rank, handle, complete
   days, total, is_me; top 50 + own row; authenticated only). Counts come
-  from the phone (can be made up; prizes stay on FB). Next migration: 0079.
+  from the phone (can be made up; prizes stay on FB). Next migration: 0080.
 - `challengeDayReporterProvider` (watched in `amal_tracker_app.dart`) sends
   changed days 5 s after a count changes. Record page: tabs "আমার হিসাব" /
   "লিডারবোর্ড" (headline "আমল চ্যালেঞ্জ সপ্তাহ ১", rank, name, "x/7 দিন

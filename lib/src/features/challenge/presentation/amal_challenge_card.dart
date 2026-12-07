@@ -19,7 +19,7 @@ import '../data/challenge_server.dart';
 import '../domain/amal_challenge.dart';
 import 'challenge_detail_screen.dart';
 
-/// Home card of the running amal challenge (Niyamah, 8-14 Dec 2026):
+/// Home card of the running amal challenge (Niyamah, 7-13 Dec 2026):
 /// sign in, join, then the days and what is left today. Shown from a few
 /// days before the start until a week after the end.
 class AmalChallengeCard extends ConsumerWidget {

@@ -24,7 +24,7 @@ Future<void> openChallengeDetail(
 
 /// The whole challenge on one screen (the owner, 2026-12-05): a column per
 /// day, a row per dhikr, and a "day complete" row (no prayers in the
-/// 8-14 Dec challenge, the owner 2026-12-06), so one
+/// 7-13 Dec challenge, the owner 2026-12-06), so one
 /// screenshot shows every day.
 class ChallengeDetailScreen extends ConsumerWidget {
   const ChallengeDetailScreen({super.key, required this.challenge});

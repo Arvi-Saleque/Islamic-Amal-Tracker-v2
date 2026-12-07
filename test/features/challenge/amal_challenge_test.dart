@@ -28,10 +28,10 @@ void main() {
   group('niyamah challenge', () {
     test('runs 8-14 December', () {
       expect(niyamahChallenge.id, 'niyamah_2026_12');
-      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 7)), isNull);
-      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 8)), 0);
-      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 14, 23)), 6);
-      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 15)), isNull);
+      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 6)), isNull);
+      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 7)), 0);
+      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 13, 23)), 6);
+      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 14)), isNull);
     });
 
     test('istighfar and durood 100 a day at any time', () {
@@ -53,10 +53,10 @@ void main() {
     });
 
     test('card shows from 4 days before until a week after', () {
-      expect(currentAmalChallenge(DateTime(2026, 12, 3)), isNull);
-      expect(currentAmalChallenge(DateTime(2026, 12, 4)), niyamahChallenge);
-      expect(currentAmalChallenge(DateTime(2026, 12, 21)), niyamahChallenge);
-      expect(currentAmalChallenge(DateTime(2026, 12, 22)), isNull);
+      expect(currentAmalChallenge(DateTime(2026, 12, 2)), isNull);
+      expect(currentAmalChallenge(DateTime(2026, 12, 3)), niyamahChallenge);
+      expect(currentAmalChallenge(DateTime(2026, 12, 20)), niyamahChallenge);
+      expect(currentAmalChallenge(DateTime(2026, 12, 21)), isNull);
     });
 
     test('the reminder item "দরুদ" / "Durood" counts as durood', () {
@@ -68,7 +68,7 @@ void main() {
 
   group('ChallengeDay', () {
     ChallengeDay day(Map<String, int> counts) => ChallengeDay(
-      date: DateTime(2026, 12, 8),
+      date: DateTime(2026, 12, 7),
       dhikrCounts: counts,
       challenge: niyamahChallenge,
     );
@@ -273,13 +273,13 @@ void main() {
   group('server', () {
     test('a day goes up as its counts and whether it is complete', () {
       final day = ChallengeDay(
-        date: DateTime(2026, 12, 9),
+        date: DateTime(2026, 12, 8),
         dhikrCounts: {..._fullDhikr(), 'astaghfirullah': 130, 'other': 5},
         challenge: niyamahChallenge,
       );
       final params = challengeDayParams(niyamahChallenge, day);
       expect(params['p_challenge_id'], 'niyamah_2026_12');
-      expect(params['p_day'], '2026-12-09');
+      expect(params['p_day'], '2026-12-08');
       expect(params['p_complete'], isTrue);
       final counts = params['p_counts']! as Map<String, int>;
       expect(counts.keys, niyamahChallenge.dhikr.map((d) => d.key));
