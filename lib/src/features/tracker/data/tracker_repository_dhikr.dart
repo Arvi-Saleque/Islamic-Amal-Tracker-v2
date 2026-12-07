@@ -90,6 +90,137 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     );
   }
 
+  /// Moves every day's counts of the dhikr [fromItemId] into [intoItemId]
+  /// and hides [fromItemId] (archived, not deleted), for a second copy of
+  /// the same dhikr (a Durood/Istighfar card the reminder made beside the
+  /// user's own, 2026-12-07). A day only [fromItemId] has moves as it is;
+  /// a day both have adds up into [intoItemId]'s log, the routine times'
+  /// and the reminder's counts too, and [fromItemId]'s log keeps 0. No day
+  /// is counted twice, so running it again changes nothing. Past days move
+  /// too: it is the same dhikr, not an edit of history. Returns the days
+  /// moved.
+  Future<int> mergeDhikrItemInto({
+    required String fromItemId,
+    required String intoItemId,
+  }) async {
+    if (fromItemId == intoItemId) return 0;
+    final into = await _getTrackerItem(intoItemId);
+    final from = await _getTrackerItem(fromItemId);
+    if (into == null || into.deletedAt != null || from == null) return 0;
+    final syncIdentity = await _syncIdentity();
+    var moved = 0;
+    await _syncTransaction.runSyncWrite(() async {
+      final fromLogs =
+          await (_database.select(_database.dhikrLogs)..where(
+                (log) =>
+                    log.trackerItemId.equals(fromItemId) &
+                    log.deletedAt.isNull() &
+                    log.completedCount.isBiggerThanValue(0),
+              ))
+              .get();
+      for (final log in fromLogs) {
+        final now = DateTime.now();
+        final target =
+            await (_database.select(_database.dhikrLogs)..where(
+                  (other) =>
+                      other.trackerItemId.equals(intoItemId) &
+                      other.logDate.equalsValue(log.logDate),
+                ))
+                .getSingleOrNull();
+        if (target == null) {
+          final repointed = log.copyWith(
+            trackerItemId: intoItemId,
+            syncStatus: syncIdentity.syncStatus,
+            updatedAt: now,
+            version: log.version + 1,
+            sourceDeviceId: Value(syncIdentity.deviceId),
+          );
+          await (_database.update(_database.dhikrLogs)
+                ..where((row) => row.id.equals(log.id)))
+              .write(repointed.toCompanion(false));
+          if (syncIdentity.shouldEnqueueSync) {
+            await _enqueueDhikrLogUpsert(
+              repointed,
+              baseVersion: _baseVersionForLocalSyncRow(log),
+            );
+          }
+          moved++;
+          continue;
+        }
+        final a = DhikrLogCounts.of(target.deletedAt == null ? target : null);
+        final b = DhikrLogCounts.of(log);
+        final sessions = {...a.sessionCounts};
+        for (final entry in b.sessionCounts.entries) {
+          sessions[entry.key] = (sessions[entry.key] ?? 0) + entry.value;
+        }
+        final completed = a.completedCount + b.completedCount;
+        final goal = target.targetCount;
+        final done = goal != null && goal > 0 && completed >= goal;
+        final merged = target.copyWith(
+          completedCount: completed,
+          sessionCountsJson: Value(
+            sessions.isEmpty ? null : jsonEncode(sessions),
+          ),
+          sessionCount: target.sessionCount == 0 ? 1 : target.sessionCount,
+          completedAt: Value(done ? target.completedAt ?? now : null),
+          syncStatus: syncIdentity.syncStatus,
+          updatedAt: now,
+          deletedAt: const Value(null),
+          version: target.version + 1,
+          sourceDeviceId: Value(syncIdentity.deviceId),
+        );
+        final emptied = log.copyWith(
+          completedCount: 0,
+          sessionCountsJson: const Value(null),
+          sessionCount: 0,
+          completedAt: const Value(null),
+          syncStatus: syncIdentity.syncStatus,
+          updatedAt: now,
+          version: log.version + 1,
+          sourceDeviceId: Value(syncIdentity.deviceId),
+        );
+        await (_database.update(_database.dhikrLogs)
+              ..where((row) => row.id.equals(target.id)))
+            .write(merged.toCompanion(false));
+        await (_database.update(_database.dhikrLogs)
+              ..where((row) => row.id.equals(log.id)))
+            .write(emptied.toCompanion(false));
+        if (syncIdentity.shouldEnqueueSync) {
+          await _enqueueDhikrLogUpsert(
+            merged,
+            baseVersion: _baseVersionForLocalSyncRow(target),
+          );
+          await _enqueueDhikrLogUpsert(
+            emptied,
+            baseVersion: _baseVersionForLocalSyncRow(log),
+          );
+        }
+        moved++;
+      }
+    });
+    if (!from.isArchived && from.deletedAt == null) {
+      await _updateTrackerItemAndEnqueue(
+        trackerItemId: fromItemId,
+        update: (existing, now, syncIdentity) {
+          final metadata = Map<String, Object?>.of(
+            _decodeMetadata(existing.metadataJson),
+          )..[dhikrMergedIntoKey] = into.remoteId;
+          return existing.copyWith(
+            userId: Value(existing.userId ?? syncIdentity.userId),
+            isArchived: true,
+            reminderEnabled: false,
+            metadataJson: Value(jsonEncode(metadata)),
+            syncStatus: syncIdentity.syncStatus,
+            updatedAt: now,
+            version: existing.version + 1,
+            sourceDeviceId: Value(syncIdentity.deviceId),
+          );
+        },
+      );
+    }
+    return moved;
+  }
+
   Future<void> addDhikrCount({
     required String trackerItemId,
     required DateTime date,
@@ -1267,6 +1398,10 @@ const dhikrReminderTargetKey = 'reminder_target';
 /// the Durood/Istighfar reminders keep ([TrackerRepositoryDhikrExtension
 /// .applyDhikrReminderTarget]); the app's own default (100) is not one.
 const dhikrUserDayTargetKey = 'user_day_target';
+
+/// The metadata key of a dhikr hidden by [TrackerRepositoryDhikrExtension
+/// .mergeDhikrItemInto]: the remote id of the dhikr it went into.
+const dhikrMergedIntoKey = 'merged_into';
 
 /// The sum of a dhikr's own targets in its routine times (0 with none).
 int dhikrRoutineTargetSum(TrackerItem item) {

@@ -14250,6 +14250,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'A time\'s dhikr of an earlier day can no longer be changed.';
 
   @override
+  String get dhikrRuleReminderTitle => 'Durood & Istighfar reminders';
+
+  @override
+  String get dhikrRuleReminderBody =>
+      'Durood and Istighfar reminders are on from the start, every 30 minutes. Tap \"Recited\" on the notification or \"+\" on the card: both count on the same card, all day. How often, how many and until when can all be changed from \"Reminder\" in the card\'s menu, or in Settings. So there is no need to make your own dhikr for these two.';
+
+  @override
+  String dhikrReminderScheduleNote(String interval, String count) {
+    return 'Every $interval, $count each';
+  }
+
+  @override
+  String get dhikrAddDuroodHint =>
+      'No need to add Durood or Istighfar yourself. Their reminders are on from the start (every 30 minutes), and the first \"Recited\" puts their card on the Dhikr page. How often and how many can be changed.';
+
+  @override
+  String get dhikrAddDuroodHintAction => 'Reminder settings';
+
+  @override
   String get challengeRulesTooltip => 'Challenge rules';
 
   @override

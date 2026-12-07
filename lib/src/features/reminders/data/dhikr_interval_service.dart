@@ -18,6 +18,7 @@ import '../../prayer/data/prayer_time_service.dart';
 import '../../prayer/data/prayer_time_zone.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../tracker/data/tracker_repository.dart';
+import '../../tracker/presentation/dhikr/utils/dhikr_l10n_helper.dart';
 import '../../smart/data/smart_event_types.dart';
 import 'dhikr_interval_ios.dart';
 import 'dhikr_interval_ios_notifications.dart';
@@ -207,24 +208,60 @@ class DhikrIntervalService {
 
   /// An active dhikr item for [kind] without creating one: the item
   /// [preferredId] names (remote or local id), else the app's own
-  /// Durood/Istighfar item (a known key). No guess by category any more
+  /// Durood/Istighfar item ([isDhikrIntervalItem]). No guess by category
   /// (2026-11-24): a user's own dhikr in the Durood category, like
-  /// "দরুদে ইবরাহিম", got the reminder's counts.
+  /// "দরুদে ইবরাহিম", got the reminder's counts. The user's card (the
+  /// preset's, the challenge's) comes before one the reminder made, also
+  /// when [preferredId] names the reminder's (2026-12-07: two cards).
   Future<TrackerItem?> findTrackerItem(
     DhikrIntervalKind kind,
     String? preferredId,
   ) async {
     final items = await _tracker.getItems(TrackerSection.dhikr);
+    final matches = dhikrIntervalItemsOf(kind, items);
     if (preferredId != null && preferredId.isNotEmpty) {
       for (final item in items) {
         if (item.remoteId == preferredId || item.id == preferredId) {
+          if (_isReminderMade(item) && matches.isNotEmpty) {
+            return matches.first;
+          }
           return item;
         }
       }
     }
-    final keys = _knownItemKeys(kind);
-    final byKey = items.where((item) => keys.contains(_metadataKey(item)));
-    return byKey.firstOrNull;
+    return matches.firstOrNull;
+  }
+
+  /// One card per kind: a Durood/Istighfar card the reminder made beside
+  /// the user's own (the preset's, the challenge's) goes into it, counts
+  /// of every day too, and is hidden, not deleted (2026-12-07). Runs before
+  /// every push (start, resume, a dhikr added).
+  Future<void> mergeDuplicateItems() async {
+    for (final kind in DhikrIntervalKind.values) {
+      try {
+        final items = await _tracker.getItems(TrackerSection.dhikr);
+        final all = dhikrIntervalItemsOf(kind, items);
+        if (all.length < 2) continue;
+        final into = all.first;
+        if (_isReminderMade(into)) continue;
+        for (final extra in all.skip(1).where(_isReminderMade)) {
+          await _tracker.mergeDhikrItemInto(
+            fromItemId: extra.id,
+            intoItemId: into.id,
+          );
+        }
+        final settings = await read(kind);
+        final id = settings.trackerItemId;
+        if (id != null && id != into.remoteId && id != into.id) {
+          await _settings.setSettingValue(
+            kind.settingKey,
+            settings.copyWith(trackerItemId: into.remoteId).encode(),
+          );
+        }
+      } catch (error) {
+        debugPrint('Dhikr reminder merge for ${kind.id} failed: $error');
+      }
+    }
   }
 
   Future<String> _ensureCategory(
@@ -253,6 +290,7 @@ class DhikrIntervalService {
   Future<bool> pushToNative({
     List<DhikrIntervalKind> resumeKinds = const [],
   }) async {
+    await mergeDuplicateItems();
     if (!_isAndroid) return _pushToIos();
     try {
       final l10n = await _loadL10n();
@@ -494,21 +532,10 @@ class DhikrIntervalService {
   static String _categoryName(DhikrIntervalKind kind) =>
       kind == DhikrIntervalKind.durood ? 'Durood' : 'Istighfar';
 
-  static Set<String> _knownItemKeys(DhikrIntervalKind kind) =>
-      kind == DhikrIntervalKind.durood
-      ? const {'dhikr_quran_durood_100', 'dhikr_interval_durood'}
-      : const {'dhikr_quran_astaghfirullah_100', 'dhikr_interval_istighfar'};
+  static bool _isReminderMade(TrackerItem item) =>
+      (_metadataKey(item) ?? '').startsWith('dhikr_interval_');
 
-  static String? _metadataKey(TrackerItem item) {
-    final raw = item.metadataJson;
-    if (raw == null || raw.trim().isEmpty) return null;
-    try {
-      final decoded = jsonDecode(raw);
-      return decoded is Map ? decoded['key'] as String? : null;
-    } catch (_) {
-      return null;
-    }
-  }
+  static String? _metadataKey(TrackerItem item) => dhikrItemMetadataKey(item);
 }
 
 /// What native code reports about the Durood/Istighfar schedule.
@@ -630,4 +657,68 @@ DhikrIntervalKind? dhikrIntervalKindForPendingItemId(String id) {
     if (kind.id == kindId) return kind;
   }
   return null;
+}
+
+/// The metadata keys of the app's own Durood/Istighfar items: the old
+/// onboarding's and the reminder's.
+Set<String> _dhikrIntervalItemKeys(DhikrIntervalKind kind) =>
+    kind == DhikrIntervalKind.durood
+    ? const {'dhikr_quran_durood_100', 'dhikr_interval_durood'}
+    : const {'dhikr_quran_astaghfirullah_100', 'dhikr_interval_istighfar'};
+
+/// The title keys ([DhikrL10nHelper.canonicalItemTitleKey]) of the app's
+/// own Durood/Istighfar items, in both languages: the preset's and the
+/// challenge's "দরুদ শরিফ"/"আস্তাগফিরুল্লাহ" and the reminder's "দরুদ".
+Set<String> _dhikrIntervalTitleKeys(DhikrIntervalKind kind) =>
+    kind == DhikrIntervalKind.durood
+    ? const {'durood_shareef', 'durood', 'দরুদ', 'দরূদ'}
+    : const {'astaghfirullah'};
+
+/// The `key` in [item]'s metadata, if any.
+String? dhikrItemMetadataKey(TrackerItem item) {
+  final raw = item.metadataJson;
+  if (raw == null || raw.trim().isEmpty) return null;
+  try {
+    final decoded = jsonDecode(raw);
+    final key = decoded is Map ? decoded['key'] : null;
+    return key is String ? key : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Whether [item] is the app's own Durood/Istighfar (from a preset, the
+/// challenge or the reminder; 2026-12-07): by its key or its exact title.
+/// A dhikr the user named themselves ("দরুদে ইবরাহিম") is not.
+bool isDhikrIntervalItem(DhikrIntervalKind kind, TrackerItem item) {
+  final key = dhikrItemMetadataKey(item);
+  if (key != null && _dhikrIntervalItemKeys(kind).contains(key)) return true;
+  final title = DhikrL10nHelper.canonicalItemTitleKey(item.title);
+  return _dhikrIntervalTitleKeys(kind).contains(title);
+}
+
+/// Which reminder [item] is the app's own card of, if any.
+DhikrIntervalKind? dhikrIntervalKindOf(TrackerItem item) {
+  for (final kind in DhikrIntervalKind.values) {
+    if (isDhikrIntervalItem(kind, item)) return kind;
+  }
+  return null;
+}
+
+/// [items] that are [kind]'s own card, the user's first (not one the
+/// reminder made), then the oldest.
+List<TrackerItem> dhikrIntervalItemsOf(
+  DhikrIntervalKind kind,
+  List<TrackerItem> items,
+) {
+  bool reminderMade(TrackerItem item) =>
+      (dhikrItemMetadataKey(item) ?? '').startsWith('dhikr_interval_');
+  return [
+    for (final item in items)
+      if (isDhikrIntervalItem(kind, item)) item,
+  ]..sort((a, b) {
+    final made = (reminderMade(a) ? 1 : 0) - (reminderMade(b) ? 1 : 0);
+    if (made != 0) return made;
+    return a.createdAt.compareTo(b.createdAt);
+  });
 }

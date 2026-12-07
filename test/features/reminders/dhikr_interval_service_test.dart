@@ -327,4 +327,164 @@ void main() {
     expect(empty.paused, isEmpty);
     expect(DhikrIntervalStatus.fromNative({'nextFire': null}).paused, isEmpty);
   });
+
+  group('one Durood/Istighfar card (2026-12-07)', () {
+    final today = DateTime.now();
+    final day = DateTime(today.year, today.month, today.day);
+    final yesterday = day.subtract(const Duration(days: 1));
+
+    Future<String> card(String title, {String? key}) async {
+      final category = await tracker.createCategory(
+        section: TrackerSection.dhikr,
+        name: 'Durood',
+        iconKey: 'repeat',
+        colorToken: 'dhikr',
+      );
+      return tracker.createTrackerItem(
+        section: TrackerSection.dhikr,
+        categoryId: category,
+        title: title,
+        trackerType: TrackerType.counter,
+        targetValue: 100,
+        unit: 'count',
+        iconKey: 'repeat',
+        colorToken: 'dhikr',
+        metadataJson: key == null ? null : jsonEncode({'key': key}),
+      );
+    }
+
+    Future<List<DhikrLog>> logsOf(String itemId) => (database.select(
+      database.dhikrLogs,
+    )..where((log) => log.trackerItemId.equals(itemId))).get();
+
+    test('the preset\'s "দরুদ শরিফ" is used, no second card', () async {
+      final preset = await card('দরুদ শরিফ');
+      final saved = await service.save(
+        const DhikrIntervalSettings(
+          kind: DhikrIntervalKind.durood,
+          enabled: true,
+        ),
+      );
+      final items = await tracker.getItems(TrackerSection.dhikr);
+      expect(items.map((item) => item.id), [preset]);
+      expect(saved.trackerItemId, items.single.remoteId);
+    });
+
+    test('the Astaghfirullah of the challenge is used too', () async {
+      final own = await card('আস্তাগফিরুল্লাহ', key: 'astaghfirullah');
+      await service.save(
+        const DhikrIntervalSettings(
+          kind: DhikrIntervalKind.istighfar,
+          enabled: true,
+        ),
+      );
+      final items = await tracker.getItems(TrackerSection.dhikr);
+      expect(items.map((item) => item.id), [own]);
+    });
+
+    test('a card the reminder made goes into the user\'s card', () async {
+      final made = await service.save(
+        const DhikrIntervalSettings(
+          kind: DhikrIntervalKind.durood,
+          enabled: true,
+        ),
+      );
+      final extra = (await tracker.getItems(TrackerSection.dhikr)).single;
+      expect(made.trackerItemId, extra.remoteId);
+      await tracker.addDhikrCount(
+        trackerItemId: extra.id,
+        date: day,
+        amount: 25,
+        fromReminder: true,
+      );
+      await tracker.addDhikrCount(
+        trackerItemId: extra.id,
+        date: yesterday,
+        amount: 7,
+        fromReminder: true,
+      );
+      final preset = await card('দরুদ শরিফ');
+      await tracker.addDhikrCount(trackerItemId: preset, date: day, amount: 40);
+
+      await service.pushToNative();
+      // A second push changes nothing: no day is counted twice.
+      await service.pushToNative();
+
+      final items = await tracker.getItems(TrackerSection.dhikr);
+      expect(items.map((item) => item.id), [preset]);
+      final logs = await logsOf(preset);
+      final todayLog = logs.singleWhere((log) => log.logDate == day);
+      expect(todayLog.completedCount, 65);
+      expect(DhikrLogCounts.of(todayLog).sessionCounts['reminder'], 25);
+      expect(
+        logs.singleWhere((log) => log.logDate == yesterday).completedCount,
+        7,
+      );
+      // Hidden, not deleted, and its counts moved (none left there).
+      final hidden = await (database.select(
+        database.trackerItems,
+      )..where((row) => row.id.equals(extra.id))).getSingle();
+      expect(hidden.isArchived, isTrue);
+      expect(hidden.deletedAt, isNull);
+      final left = await logsOf(extra.id);
+      expect(left.fold<int>(0, (sum, log) => sum + log.completedCount), 0);
+      // The reminder now counts into the user's card.
+      final settings = await service.read(DhikrIntervalKind.durood);
+      expect(settings.trackerItemId, items.single.remoteId);
+      expect(nativeRule(DhikrIntervalKind.durood)['trackerItemId'], preset);
+    });
+
+    test('a dhikr the user named stays apart', () async {
+      final own = await card('দরুদে ইবরাহিম');
+      await service.save(
+        const DhikrIntervalSettings(
+          kind: DhikrIntervalKind.durood,
+          enabled: true,
+        ),
+      );
+      await service.pushToNative();
+      final items = await tracker.getItems(TrackerSection.dhikr);
+      expect(items.length, 2);
+      expect(items.map((item) => item.id), contains(own));
+    });
+
+    test('isDhikrIntervalItem knows the app\'s cards only', () {
+      TrackerItem item(String title, [String? key]) => TrackerItem(
+        id: title,
+        remoteId: title,
+        section: 'dhikr',
+        categoryId: 'c',
+        title: title,
+        trackerType: 'counter',
+        iconKey: 'repeat',
+        colorToken: 'dhikr',
+        sortOrder: 1,
+        isDefault: false,
+        isFavorite: false,
+        isArchived: false,
+        reminderEnabled: false,
+        metadataJson: key == null ? null : jsonEncode({'key': key}),
+        syncStatus: 'pending',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+        version: 1,
+      );
+      const durood = DhikrIntervalKind.durood;
+      const istighfar = DhikrIntervalKind.istighfar;
+      expect(isDhikrIntervalItem(durood, item('দরুদ শরিফ')), isTrue);
+      expect(isDhikrIntervalItem(durood, item('Durood Shareef')), isTrue);
+      expect(isDhikrIntervalItem(durood, item('দরুদ')), isTrue);
+      expect(
+        isDhikrIntervalItem(durood, item('x', 'dhikr_quran_durood_100')),
+        isTrue,
+      );
+      expect(isDhikrIntervalItem(durood, item('দরুদে ইবরাহিম')), isFalse);
+      expect(isDhikrIntervalItem(istighfar, item('আস্তাগফিরুল্লাহ')), isTrue);
+      expect(
+        isDhikrIntervalItem(istighfar, item('সাইয়্যেদুল ইস্তিগফার')),
+        isFalse,
+      );
+      expect(dhikrIntervalKindOf(item('Astaghfirullah')), istighfar);
+    });
+  });
 }

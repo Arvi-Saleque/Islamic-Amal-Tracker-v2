@@ -40,6 +40,11 @@ List<InfoRule> dhikrRules(AppLocalizations l10n) => [
     l10n.dhikrRuleAnytimeBody,
   ),
   InfoRule(
+    Icons.notifications_active_rounded,
+    l10n.dhikrRuleReminderTitle,
+    l10n.dhikrRuleReminderBody,
+  ),
+  InfoRule(
     Icons.event_busy_rounded,
     l10n.dhikrRulePastTitle,
     l10n.dhikrRulePastBody,

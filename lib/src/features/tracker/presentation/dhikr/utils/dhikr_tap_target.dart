@@ -230,6 +230,10 @@ DhikrTapTarget dhikrTapTargetFor({
 String dhikrTapLastNightMessage(AppLocalizations l10n, RoutineTime time) =>
     l10n.dhikrTapCountedLastNight(routineTimeName(l10n, time));
 
+/// How long a counter waits after a save before it shows the saved count
+/// in place of its own (a save that added less than shown).
+const dhikrCountSettleDelay = Duration(milliseconds: 900);
+
 /// Thrown by a "+" that adds nothing because of [DhikrTapBlock]; the
 /// counters put their shown count back and show [message].
 class DhikrCountNotAdded implements Exception {

@@ -24216,6 +24216,36 @@ abstract class AppLocalizations {
   /// **'A time\'s dhikr of an earlier day can no longer be changed.'**
   String get dhikrRulePastBody;
 
+  /// No description provided for @dhikrRuleReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood & Istighfar reminders'**
+  String get dhikrRuleReminderTitle;
+
+  /// No description provided for @dhikrRuleReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood and Istighfar reminders are on from the start, every 30 minutes. Tap \"Recited\" on the notification or \"+\" on the card: both count on the same card, all day. How often, how many and until when can all be changed from \"Reminder\" in the card\'s menu, or in Settings. So there is no need to make your own dhikr for these two.'**
+  String get dhikrRuleReminderBody;
+
+  /// No description provided for @dhikrReminderScheduleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {interval}, {count} each'**
+  String dhikrReminderScheduleNote(String interval, String count);
+
+  /// No description provided for @dhikrAddDuroodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No need to add Durood or Istighfar yourself. Their reminders are on from the start (every 30 minutes), and the first \"Recited\" puts their card on the Dhikr page. How often and how many can be changed.'**
+  String get dhikrAddDuroodHint;
+
+  /// No description provided for @dhikrAddDuroodHintAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder settings'**
+  String get dhikrAddDuroodHintAction;
+
   /// No description provided for @challengeRulesTooltip.
   ///
   /// In en, this message translates to:
