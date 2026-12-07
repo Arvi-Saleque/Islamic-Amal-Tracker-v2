@@ -22,22 +22,44 @@ import android.view.WindowInsetsController
 internal object SystemBars {
     val BACKGROUND: Int = Color.rgb(8, 35, 38)
 
+    /**
+     * Never throws: the bars are cosmetic, and a crash here closed the
+     * Durood/Istighfar and reminder screens (4104, Play vitals 2026-12-08:
+     * NullPointerException in SystemBars.apply on Android 15+, where
+     * `window.insetsController` was read before the activity had a decor
+     * view; it runs before setContentView). The decor view is made first.
+     */
     fun apply(activity: Activity) {
-        val window = activity.window
+        try {
+            applyBars(activity)
+        } catch (error: Throwable) {
+            android.util.Log.w("SystemBars", "system bars not styled", error)
+        }
+    }
+
+    private fun applyBars(activity: Activity) {
+        val window = activity.window ?: return
         window.setBackgroundDrawable(ColorDrawable(BACKGROUND))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            // getDecorView() makes the decor view, which the insets
+            // controller and android.R.id.content need.
+            val decor = window.decorView
             // Light icons on the dark background.
-            window.insetsController?.setSystemBarsAppearance(
+            decor.windowInsetsController?.setSystemBarsAppearance(
                 0,
                 WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                     WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
             )
-            val content = activity.findViewById<View>(android.R.id.content) ?: return
+            val content = decor.findViewById<View>(android.R.id.content) ?: return
             content.setOnApplyWindowInsetsListener { view, insets ->
-                val bars = insets.getInsets(
-                    WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout(),
-                )
-                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                try {
+                    val bars = insets.getInsets(
+                        WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout(),
+                    )
+                    view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                } catch (error: Throwable) {
+                    android.util.Log.w("SystemBars", "insets not applied", error)
+                }
                 insets
             }
             content.requestApplyInsets()
