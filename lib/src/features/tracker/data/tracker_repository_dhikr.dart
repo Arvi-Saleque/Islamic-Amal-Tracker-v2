@@ -930,6 +930,52 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     );
   }
 
+  /// "✓ করেছিলাম" (the user's rule, 2026-12-07): routine times of a dhikr
+  /// that are over, marked done at once. Each time in [targets] (time → its
+  /// own target) goes up to its target and the day's count by as much; a
+  /// day count that no time holds (left by older versions) is used first,
+  /// so the day never counts the same taps twice.
+  Future<void> markDhikrTimesDone({
+    required String trackerItemId,
+    required DateTime date,
+    required Map<RoutineTimeKey, int> targets,
+    int? targetCount,
+  }) {
+    return _writeDhikrCounts(
+      trackerItemId: trackerItemId,
+      date: date,
+      targetCount: targetCount,
+      next: (log) {
+        final counts = DhikrLogCounts.of(log);
+        final sessions = {...counts.sessionCounts};
+        var timesSum = 0;
+        for (final entry in sessions.entries) {
+          if (entry.key != dhikrReminderBucketKey) timesSum += entry.value;
+        }
+        var unplaced =
+            counts.completedCount -
+            (sessions[dhikrReminderBucketKey] ?? 0) -
+            timesSum;
+        var completed = counts.completedCount;
+        for (final entry in targets.entries) {
+          final before = sessions[entry.key.value] ?? 0;
+          if (entry.value <= before) continue;
+          final added = entry.value - before;
+          sessions[entry.key.value] = entry.value;
+          final absorbed = unplaced > 0
+              ? (unplaced < added ? unplaced : added)
+              : 0;
+          unplaced -= absorbed;
+          completed += added - absorbed;
+        }
+        return DhikrLogCounts(
+          completedCount: completed,
+          sessionCounts: sessions,
+        );
+      },
+    );
+  }
+
   /// Puts a dhikr's log back to [counts] (the day's count and every
   /// routine time's): the undo of a reset (routine review #1, #3, #4).
   Future<void> restoreDhikrLog({

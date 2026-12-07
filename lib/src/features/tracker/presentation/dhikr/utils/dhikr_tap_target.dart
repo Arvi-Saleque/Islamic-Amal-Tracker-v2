@@ -5,6 +5,7 @@ import '../../../../../core/database/routine_time_key.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/utils/app_time_formatter.dart';
 import '../../../../routine_times/domain/routine_time.dart';
+import '../../../../day_planner/domain/plan_block_time.dart';
 import '../../../../routine_times/routine_times_providers.dart';
 import '../../../data/tracker_repository.dart';
 
@@ -18,6 +19,11 @@ enum DhikrTapBlock {
 
   /// Every time of the dhikr today is full.
   allDone,
+
+  /// No time of the dhikr runs now or is still to come, and one that is
+  /// over was not filled: it is not counted any more (the user's rule,
+  /// 2026-12-07; "✓ করেছিলাম" marks it instead).
+  timeOver,
 }
 
 /// One routine time of a dhikr today: its window in minutes after 00:00.
@@ -81,8 +87,10 @@ class DhikrTapTarget {
 ///
 /// * A time of the dhikr running now, while it has room.
 /// * When the running time is full, nothing (no spill into another time).
-/// * With none running, the latest time already over that still has room
-///   (making up a missed one), never a time still to come.
+/// * With none running, nothing: a time still to come is not counted early
+///   and a time already over is not counted late (the user's rule,
+///   2026-12-07, which replaced making up a missed time; a missed time is
+///   marked with "✓ করেছিলাম" on its own card instead).
 ///
 /// [roomIn] is what a time can still take (its own target minus its count);
 /// [lastNightRoomIn] the same on yesterday's log, for a [DhikrTapWindow]
@@ -121,19 +129,17 @@ DhikrTapTarget resolveDhikrTapTarget({
     );
   }
 
-  final over =
-      byStart
-          .where((window) => !window.lastNight && window.end <= nowMinute)
-          .toList()
-        ..sort((a, b) => b.end.compareTo(a.end));
-  for (final window in over) {
-    if (room(window) > 0) return DhikrTapTarget.slot(window.key);
-  }
   final upcoming = next();
   if (upcoming != null) {
     return DhikrTapTarget.blocked(DhikrTapBlock.notStarted, next: upcoming);
   }
-  return const DhikrTapTarget.blocked(DhikrTapBlock.allDone);
+  final missed = byStart.any(
+    (window) =>
+        !window.lastNight && window.end <= nowMinute && room(window) > 0,
+  );
+  return DhikrTapTarget.blocked(
+    missed ? DhikrTapBlock.timeOver : DhikrTapBlock.allDone,
+  );
 }
 
 /// Today's windows of [item]'s routine times that have their own target,
@@ -166,8 +172,9 @@ List<DhikrTapWindow> dhikrTapWindows(TrackerItem item, RoutineDayView view) {
   return windows;
 }
 
-/// [resolveDhikrTapTarget] for [item] on [date] at [now]: a past day counts
-/// as over (every time can be made up), today goes by the clock. Without
+/// [resolveDhikrTapTarget] for [item] on [date] at [now], by the clock (on
+/// a past day every time is over, but last night's time that runs past
+/// midnight while it still runs). Without
 /// the routine's day view (or with none of the item's times in it) a dhikr
 /// with its own per-time counts goes to its first time with room; only a
 /// dhikr without them counts for the day.
@@ -204,9 +211,10 @@ DhikrTapTarget dhikrTapTargetFor({
     return const DhikrTapTarget.blocked(DhikrTapBlock.allDone);
   }
   final yesterday = DhikrLogCounts.of(yesterdayLog);
-  final today = DateTime(now.year, now.month, now.day);
-  final day = DateTime(date.year, date.month, date.day);
-  final nowMinute = day.isBefore(today) ? 24 * 60 : now.hour * 60 + now.minute;
+  // Minutes after [date]'s 00:00: past 1440 on an earlier day, so last
+  // night's time that runs past midnight still counts there while it runs
+  // and every other time of a past day is over.
+  final nowMinute = dhikrMinutesIntoDay(date, now);
   return resolveDhikrTapTarget(
     windows: windows,
     roomIn: roomIn,
@@ -255,8 +263,149 @@ String dhikrTapBlockedMessage(AppLocalizations l10n, DhikrTapTarget target) {
         routineTimeName(l10n, next!.time),
         clock(next.start),
       );
+    case DhikrTapBlock.timeOver:
+      return l10n.dhikrTapTimeOver;
     case DhikrTapBlock.allDone:
     case null:
       return l10n.dhikrTapAllDone;
   }
+}
+
+/// Minutes from [day]'s 00:00 to [now]: past 1440 when [day] is earlier
+/// than today, below 0 when it is later.
+int dhikrMinutesIntoDay(DateTime day, DateTime now) {
+  final from = DateTime.utc(day.year, day.month, day.day);
+  final to = DateTime.utc(now.year, now.month, now.day);
+  return to.difference(from).inDays * 1440 + now.hour * 60 + now.minute;
+}
+
+/// Whether a dhikr can be counted in one routine time now.
+enum DhikrTimeGateState {
+  /// It counts: its time runs now, or the time has no clock rule (a dhikr
+  /// without its own count there, an "anytime" dhikr, no prayer times yet).
+  open,
+
+  /// Its time has not started ([DhikrTimeGate.start]).
+  notYet,
+
+  /// Its time is over; [DhikrTimeGate.canMarkDone] says whether it may
+  /// still be marked done.
+  over,
+}
+
+/// The user's rule (2026-12-07), the same on the Dhikr page, the routine
+/// page and the routine's dhikr session: a dhikr with its own count in a
+/// routine time is counted only while that time runs. Once the time is
+/// over it is not counted, but "✓ করেছিলাম" may mark it done (the whole
+/// count at once) until the midnight after the time ended, for whoever did
+/// it without the phone at hand. Later days are closed.
+class DhikrTimeGate {
+  const DhikrTimeGate.open()
+    : state = DhikrTimeGateState.open,
+      start = null,
+      canMarkDone = false;
+
+  const DhikrTimeGate.notYet(int this.start)
+    : state = DhikrTimeGateState.notYet,
+      canMarkDone = false;
+
+  const DhikrTimeGate.over({required this.canMarkDone})
+    : state = DhikrTimeGateState.over,
+      start = null;
+
+  final DhikrTimeGateState state;
+
+  /// Minutes after the day's 00:00 the time starts ([DhikrTimeGateState.notYet]).
+  final int? start;
+  final bool canMarkDone;
+
+  bool get isOpen => state == DhikrTimeGateState.open;
+}
+
+/// The span of routine time [key] on [view]'s own day (not last night's
+/// part carried past midnight), or null when the time is not on that day.
+PlanBlockSpan? dhikrTimeSpan(RoutineDayView view, RoutineTimeKey key) {
+  for (final block in view.plan.blocks) {
+    if (block.carriedOver) continue;
+    if (view.timeOf(block)?.key == key) return block.span;
+  }
+  return null;
+}
+
+/// [DhikrTimeGate] of [item] in routine time [key] for the log of [date]
+/// at [now]. [view] is the routine's day view of [date]; without it (not
+/// loaded, no prayer times) the time stays open, as a count must never be
+/// lost to a missing clock.
+DhikrTimeGate dhikrTimeGate({
+  required TrackerItem item,
+  required RoutineTimeKey? key,
+  required RoutineDayView? view,
+  required DateTime date,
+  required DateTime now,
+}) {
+  if (key == null || view == null) return const DhikrTimeGate.open();
+  if (dhikrRoutineSlotTarget(item, key) <= 0) return const DhikrTimeGate.open();
+  final span = dhikrTimeSpan(view, key);
+  if (span == null) return const DhikrTimeGate.open();
+  final minute = dhikrMinutesIntoDay(date, now);
+  if (minute < span.start) return DhikrTimeGate.notYet(span.start);
+  if (minute < span.end) return const DhikrTimeGate.open();
+  final midnightAfter = ((span.end - 1) ~/ 1440 + 1) * 1440;
+  return DhikrTimeGate.over(canMarkDone: minute < midnightAfter);
+}
+
+/// The routine times of [item] on [date] that are over, not full and may
+/// still be marked done ("✓ করেছিলাম" on a card that is not under one time:
+/// it marks all of them).
+List<RoutineTimeKey> dhikrMarkableTimes({
+  required TrackerItem item,
+  required DhikrLog? log,
+  required RoutineDayView? view,
+  required DateTime date,
+  required DateTime now,
+}) {
+  final counts = DhikrLogCounts.of(log);
+  return [
+    for (final key in RoutineTimeKey.listFromValue(item.routineSlot))
+      if ((counts.sessionCounts[key.value] ?? 0) <
+              dhikrRoutineSlotTarget(item, key) &&
+          dhikrTimeGate(
+            item: item,
+            key: key,
+            view: view,
+            date: date,
+            now: now,
+          ).canMarkDone)
+        key,
+  ];
+}
+
+/// "{clock}" of a minute after a day's 00:00 (past midnight wraps).
+String dhikrGateClock(AppLocalizations l10n, int minute) =>
+    AppTimeFormatter.formatTimeOfDay(
+      TimeOfDay(hour: (minute ~/ 60) % 24, minute: minute % 60),
+      l10n.localeName,
+    );
+
+/// What a closed time says under its count: "৫:৪১ PM থেকে গোনা যাবে"
+/// before it, "সময় শেষ · ৪/৭" after it (just "সময় শেষ" without a
+/// [target]); null while it runs.
+String? dhikrGateNote(
+  AppLocalizations l10n,
+  DhikrTimeGate gate, {
+  int done = 0,
+  int target = 0,
+}) {
+  String n(int value) =>
+      AppTimeFormatter.localizeDigits('$value', l10n.localeName);
+  return switch (gate.state) {
+    DhikrTimeGateState.open => null,
+    DhikrTimeGateState.notYet => l10n.dhikrGateFrom(
+      dhikrGateClock(l10n, gate.start!),
+    ),
+    DhikrTimeGateState.over =>
+      target > 0
+          ? l10n.dhikrGateOver(n(done), n(target))
+          : l10n.dhikrGateOverShort,
+  };
 }

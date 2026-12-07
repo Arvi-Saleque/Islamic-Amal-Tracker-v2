@@ -14162,4 +14162,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return '#$rankString';
   }
+
+  @override
+  String get dhikrTapTimeOver => 'This dhikr\'s times are over today';
+
+  @override
+  String dhikrGateFrom(String clock) {
+    return 'Counts from $clock';
+  }
+
+  @override
+  String dhikrGateOver(String done, String target) {
+    return 'Time over · $done/$target';
+  }
+
+  @override
+  String get dhikrGateOverShort => 'Time over';
+
+  @override
+  String get dhikrGateAllDone => 'All of today\'s times done';
+
+  @override
+  String get dhikrMarkDone => 'I did it';
+
+  @override
+  String get dhikrMarkDoneHint =>
+      'Read it without the phone? Mark the whole count at once.';
+
+  @override
+  String dhikrSessionNotYet(String time, String clock) {
+    return '$time starts at $clock. You can count then; for now you can read.';
+  }
+
+  @override
+  String dhikrSessionOver(String time) {
+    return '$time is over. Read it without the phone? Tap “I did it”.';
+  }
+
+  @override
+  String dhikrSessionClosed(String time) {
+    return '$time is over; it can no longer be changed.';
+  }
+
+  @override
+  String get dhikrRulesTooltip => 'How dhikr is counted';
+
+  @override
+  String get dhikrRulesTitle => 'How dhikr is counted';
+
+  @override
+  String get dhikrRulesIntro =>
+      'One rule everywhere: the Dhikr page, the routine and the widget. Wherever you count, it adds to the same count.';
+
+  @override
+  String get dhikrRuleTimedTitle => 'Dhikr of a time';
+
+  @override
+  String get dhikrRuleTimedBody =>
+      'A dhikr set for a time (after Fajr, after Maghrib…) is counted only while that time runs. Its card shows only that time\'s count, e.g. 3/7.';
+
+  @override
+  String get dhikrRuleEarlyTitle => 'Before its time';
+
+  @override
+  String get dhikrRuleEarlyBody =>
+      'The + button stays grey and says when counting opens, e.g. “Counts from 5:41 PM”.';
+
+  @override
+  String get dhikrRuleLateTitle => 'After its time';
+
+  @override
+  String get dhikrRuleLateBody =>
+      'It is no longer counted. If you read it without the phone at hand, tap “I did it” on its card until midnight that day: the whole count is marked at once.';
+
+  @override
+  String get dhikrRuleAnytimeTitle => 'Anytime dhikr';
+
+  @override
+  String get dhikrRuleAnytimeBody =>
+      'Durood, Istighfar or any dhikr without a time can be counted all day. To count a dhikr all day, edit it and remove its times.';
+
+  @override
+  String get dhikrRulePastTitle => 'Earlier days';
+
+  @override
+  String get dhikrRulePastBody =>
+      'A time\'s dhikr of an earlier day can no longer be changed.';
 }

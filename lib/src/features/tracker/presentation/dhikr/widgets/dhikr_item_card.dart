@@ -26,6 +26,10 @@ class DhikrItemCard extends StatefulWidget {
     required this.onSelected,
     required this.onIncrement,
     this.timeNote,
+    this.count,
+    this.target,
+    this.lockNote,
+    this.onMarkDone,
     super.key,
   });
 
@@ -42,6 +46,18 @@ class DhikrItemCard extends StatefulWidget {
   /// Dhikr page's by-time view.
   final String? timeNote;
 
+  /// The count and target shown instead of the day's: one routine time's
+  /// own (the Dhikr page's by-time view, 2026-12-07).
+  final int? count;
+  final int? target;
+
+  /// Set when "+" may not count now (its time has not come, or is over):
+  /// the button is grey and this says why, e.g. "৫:৪১ PM থেকে গোনা যাবে".
+  final String? lockNote;
+
+  /// "✓ করেছিলাম": marks a time that is over done at once.
+  final Future<void> Function()? onMarkDone;
+
   @override
   State<DhikrItemCard> createState() => _DhikrItemCardState();
 }
@@ -50,12 +66,19 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
   int? _localCompleted;
   bool _isIncrementing = false;
 
-  int get _completed => _localCompleted ?? widget.log?.completedCount ?? 0;
+  bool _marking = false;
+
+  static int _savedOf(DhikrItemCard card) =>
+      card.count ?? card.log?.completedCount ?? 0;
+
+  int get _saved => _savedOf(widget);
+
+  int get _completed => _localCompleted ?? _saved;
 
   @override
   void initState() {
     super.initState();
-    _localCompleted = widget.log?.completedCount ?? 0;
+    _localCompleted = _saved;
   }
 
   @override
@@ -63,8 +86,29 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.item.id != widget.item.id ||
         oldWidget.date != widget.date ||
-        oldWidget.log?.completedCount != widget.log?.completedCount) {
-      _localCompleted = widget.log?.completedCount ?? 0;
+        _savedOf(oldWidget) != _saved) {
+      _localCompleted = _saved;
+    }
+  }
+
+  Future<void> _markDone() async {
+    final onMarkDone = widget.onMarkDone;
+    if (onMarkDone == null || _marking) return;
+    setState(() => _marking = true);
+    try {
+      await onMarkDone();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).commonSomethingWentWrong,
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _marking = false);
     }
   }
 
@@ -102,7 +146,7 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
         return;
       }
       setState(() {
-        _localCompleted = widget.log?.completedCount ?? current;
+        _localCompleted = _saved;
       });
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
@@ -113,7 +157,7 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
       }
 
       setState(() {
-        _localCompleted = widget.log?.completedCount ?? current;
+        _localCompleted = _saved;
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -136,10 +180,11 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
     final textTheme = Theme.of(context).textTheme;
     final tokens = context.tokens;
     final completed = _completed;
-    final target = dhikrTargetFor(widget.item, widget.log);
+    final target = widget.target ?? dhikrTargetFor(widget.item, widget.log);
     final progress = target == 0 ? 0.0 : (completed / target).clamp(0.0, 1.0);
     final isTargetReached = target > 0 && completed >= target;
-    final isIncrementDisabled = isTargetReached || _isIncrementing;
+    final locked = widget.lockNote != null;
+    final isIncrementDisabled = isTargetReached || _isIncrementing || locked;
 
     final localizedTitle = DhikrL10nHelper.localizeItemTitle(
       context,
@@ -259,6 +304,60 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
                         height: 6,
                       ),
                     ],
+                    if (widget.lockNote != null) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.schedule_rounded,
+                            size: 12,
+                            color: tokens.textMuted,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              widget.lockNote!,
+                              style: textTheme.labelSmall?.copyWith(
+                                color: tokens.textSecondary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    if (widget.onMarkDone != null) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: OutlinedButton.icon(
+                          onPressed: _marking ? null : _markDone,
+                          icon: Icon(
+                            Icons.check_rounded,
+                            size: 16,
+                            color: tokens.dhikrAccent,
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: tokens.dhikrAccent,
+                            side: BorderSide(
+                              color: tokens.dhikrAccent.withValues(alpha: 0.5),
+                            ),
+                            visualDensity: VisualDensity.compact,
+                            minimumSize: const Size(0, 32),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                            ),
+                          ),
+                          label: Text(
+                            l10n.dhikrMarkDone,
+                            style: textTheme.labelMedium?.copyWith(
+                              color: tokens.dhikrAccent,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                     if (widget.timeNote != null) ...[
                       const SizedBox(height: AppSpacing.xs),
                       Text(
@@ -305,7 +404,9 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
               ),
               const SizedBox(width: AppSpacing.xl),
               Material(
-                color: isIncrementDisabled
+                color: isTargetReached
+                    ? tokens.success.withValues(alpha: 0.12)
+                    : isIncrementDisabled
                     ? tokens.textMuted.withValues(alpha: 0.1)
                     : tokens.dhikrAccent.withValues(alpha: 0.1),
                 shape: const CircleBorder(),
@@ -315,8 +416,11 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     child: Icon(
-                      Icons.add_rounded,
-                      color: isIncrementDisabled
+                      // Full: a tick, so a done time reads as done (7/7 ✓).
+                      isTargetReached ? Icons.check_rounded : Icons.add_rounded,
+                      color: isTargetReached
+                          ? tokens.success
+                          : isIncrementDisabled
                           ? tokens.textMuted
                           : tokens.dhikrAccent,
                       size: AppIconSizes.lg,

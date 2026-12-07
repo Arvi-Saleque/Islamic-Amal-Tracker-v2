@@ -25,6 +25,8 @@ class DhikrTasbihCounter extends StatefulWidget {
     this.onCustomAmount,
     this.isMissionMode = false,
     this.targetLabel,
+    this.lockNote,
+    this.onMarkDone,
     super.key,
   });
 
@@ -51,6 +53,14 @@ class DhikrTasbihCounter extends StatefulWidget {
   /// when the counter counts one routine time and the cards show the day.
   final String? targetLabel;
 
+  /// Set when the counter may not count now (its routine time has not come,
+  /// or is over; the user's rule, 2026-12-07): taps, the amount field and
+  /// reset do nothing and this says why under the circle.
+  final String? lockNote;
+
+  /// "✓ করেছিলাম" under [lockNote]: marks a time that is over done at once.
+  final Future<void> Function()? onMarkDone;
+
   @override
   State<DhikrTasbihCounter> createState() => _DhikrTasbihCounterState();
 }
@@ -61,6 +71,9 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
   late Animation<double> _scaleAnimation;
   late TextEditingController _inputController;
   int? _localCompleted;
+  bool _marking = false;
+
+  bool get _locked => widget.lockNote != null;
 
   int get _completed => _localCompleted ?? widget.completed;
 
@@ -126,7 +139,16 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
     FocusScope.of(context).unfocus();
   }
 
+  Future<void> _markDone() async {
+    final onMarkDone = widget.onMarkDone;
+    if (onMarkDone == null || _marking) return;
+    setState(() => _marking = true);
+    await _save(onMarkDone);
+    if (mounted) setState(() => _marking = false);
+  }
+
   void _handleTap() {
+    if (_locked) return;
     if (widget.target > 0 && _completed >= widget.target) return;
     setState(() {
       _localCompleted = _completed + 1;
@@ -138,6 +160,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
   /// Count to 0, with a few seconds to take it back (a mistaken tap lost
   /// the whole count before).
   void _reset() {
+    if (_locked) return;
     final before = _completed;
     if (before == 0) return;
     final restore = widget.captureRestore?.call();
@@ -377,6 +400,57 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
             ),
           ),
         ),
+        if (widget.lockNote != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.schedule_rounded,
+                  size: 16,
+                  color: tokens.textSecondary,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    widget.lockNote!,
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: tokens.textSecondary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (widget.onMarkDone != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          FilledButton.icon(
+            onPressed: _marking ? null : _markDone,
+            icon: const Icon(Icons.check_rounded),
+            style: FilledButton.styleFrom(
+              backgroundColor: tokens.dhikrAccent,
+              minimumSize: const Size(200, 46),
+            ),
+            label: Text(
+              l10n.dhikrMarkDone,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+            child: Text(
+              l10n.dhikrMarkDoneHint,
+              textAlign: TextAlign.center,
+              style: textTheme.labelSmall?.copyWith(color: tokens.textMuted),
+            ),
+          ),
+        ],
         if (!widget.isMissionMode) ...[
           const SizedBox(height: AppSpacing.xxl),
 
@@ -394,7 +468,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                         signed: false,
                         decimal: false,
                       ),
-                      enabled: !isComplete,
+                      enabled: !isComplete && !_locked,
                       style: textTheme.bodyMedium?.copyWith(
                         color: isComplete
                             ? tokens.textMuted
@@ -454,7 +528,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                 _ActionButton(
                   icon: Icons.refresh_rounded,
                   label: l10n.reset,
-                  onTap: _reset,
+                  onTap: _locked ? null : _reset,
                   color: tokens.textSecondary,
                   tokens: tokens,
                 ),

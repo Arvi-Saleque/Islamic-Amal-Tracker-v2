@@ -4,6 +4,7 @@ import '../../../../../core/localization/generated/app_localizations.dart';
 
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
+import '../../../../../shared/providers/minute_ticker_provider.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
 import '../../../data/tracker_repository.dart';
 import '../providers/selected_dhikr_item_controller.dart';
@@ -192,6 +193,18 @@ class DhikrDashboard extends ConsumerWidget {
     // count; else the day's count, as before.
     final counter = dhikrCounterIn(effective, log, counterRoutineTime);
     final ownTime = counter.own ? counterTime : null;
+    // Counted only while its time runs (the user's rule, 2026-12-07).
+    final view = ref.watch(routineDayViewProvider(date)).value;
+    final now = ref.watch(minuteTickerProvider);
+    DhikrTimeGate gateOf(TrackerItem item, RoutineTime? time) => dhikrTimeGate(
+      item: item,
+      key: time?.key,
+      view: view,
+      date: date,
+      now: now,
+    );
+    final counterGate = gateOf(effective, counterRoutineTime);
+    final counterFull = counter.target > 0 && counter.current >= counter.target;
     final category = findDhikrCategory(categories, effective.categoryId);
     final toggles = ref.watch(dhikrSectionToggleProvider);
 
@@ -224,6 +237,17 @@ class DhikrDashboard extends ConsumerWidget {
         // time's own (e.g. 15 of 33 here, 15/165 for the day).
         targetLabel: counter.own
             ? l10n.ofTargetThisTime(n(counter.target))
+            : null,
+        lockNote: counterFull
+            ? null
+            : dhikrGateNote(
+                l10n,
+                counterGate,
+                done: counter.current,
+                target: counter.target,
+              ),
+        onMarkDone: counter.own && !counterFull && counterGate.canMarkDone
+            ? () => _markDone(ref, effective, log, [counterTime!])
             : null,
         onAdd: () => _addCount(
           ref,
@@ -303,41 +327,50 @@ class DhikrDashboard extends ConsumerWidget {
               ),
           children: [
             for (final item in section.items) ...[
-              DhikrItemCard(
-                key: ValueKey(
-                  '${item.id}-${section.key}-${shortDhikrDate(date)}',
-                ),
-                date: date,
-                item: item,
-                log: logsByItemId[item.id],
-                category: findDhikrCategory(categories, item.categoryId),
-                reminder: remindersByItemId[item.id],
-                selected: item.id == effective.id,
-                onSelected: () => ref
-                    .read(selectedDhikrItemIdProvider.notifier)
-                    .select(item.id),
-                onIncrement: (amount) => _addInTime(
-                  l10n,
-                  ref,
-                  item,
-                  logsByItemId[item.id],
-                  amount,
-                  section.time,
-                ),
-                timeNote: () {
-                  final own = ownTimeTarget(item, section.time);
-                  if (own == null) return null;
-                  return l10n.timeOwnCount(
-                    n(
-                      sessionAmount(
-                        logsByItemId[item.id]?.sessionCountsJson,
+              () {
+                // Under a time with its own target the card shows only that
+                // time's count (7/7 under Fajr, 0/7 under Maghrib), not the
+                // day's 7/14 under both (the user's ask, 2026-12-07).
+                final log = logsByItemId[item.id];
+                final own = ownTimeTarget(item, section.time)?.round();
+                final count = own == null
+                    ? null
+                    : sessionAmount(
+                        log?.sessionCountsJson,
                         section.time!,
-                      ),
-                    ),
-                    n(own),
-                  );
-                }(),
-              ),
+                      ).round();
+                final gate = gateOf(item, section.time);
+                final full = own != null && count! >= own;
+                return DhikrItemCard(
+                  key: ValueKey(
+                    '${item.id}-${section.key}-${shortDhikrDate(date)}',
+                  ),
+                  date: date,
+                  item: item,
+                  log: log,
+                  category: findDhikrCategory(categories, item.categoryId),
+                  reminder: remindersByItemId[item.id],
+                  selected: item.id == effective.id,
+                  onSelected: () => ref
+                      .read(selectedDhikrItemIdProvider.notifier)
+                      .select(item.id),
+                  count: count,
+                  target: own,
+                  lockNote: full
+                      ? null
+                      : dhikrGateNote(
+                          l10n,
+                          gate,
+                          done: count ?? 0,
+                          target: own ?? 0,
+                        ),
+                  onMarkDone: own != null && !full && gate.canMarkDone
+                      ? () => _markDone(ref, item, log, [section.time!.key])
+                      : null,
+                  onIncrement: (amount) =>
+                      _addInTime(l10n, ref, item, log, amount, section.time),
+                );
+              }(),
               const SizedBox(height: AppSpacing.sm),
             ],
           ],
@@ -349,6 +382,36 @@ class DhikrDashboard extends ConsumerWidget {
 
   Widget _buildAllView(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    // No time picked: a dhikr in routine times counts into the time the
+    // clock says; when none takes a count the "+" is grey and says why,
+    // and times that are over may be marked done at once.
+    final view = ref.watch(routineDayViewProvider(date)).value;
+    final now = ref.watch(minuteTickerProvider);
+    ({String? lockNote, List<RoutineTimeKey> markable}) clockOf(
+      TrackerItem item,
+      DhikrLog? log,
+    ) {
+      final target = dhikrTapTargetFor(
+        item: item,
+        log: log,
+        view: view,
+        date: date,
+        now: now,
+      );
+      return (
+        lockNote: target.blocked == null
+            ? null
+            : dhikrTapBlockedMessage(l10n, target),
+        markable: dhikrMarkableTimes(
+          item: item,
+          log: log,
+          view: view,
+          date: date,
+          now: now,
+        ),
+      );
+    }
+
     final selectedItemId = ref.watch(selectedDhikrItemIdProvider);
     final items = progress.items;
     final logsByItemId = progress.logsByItemId;
@@ -471,6 +534,17 @@ class DhikrDashboard extends ConsumerWidget {
                 ),
                 // No time picked: a dhikr in routine times counts into the
                 // time the clock says (_addTapped).
+                lockNote: clockOf(
+                  effectiveItem,
+                  logsByItemId[effectiveItem.id],
+                ).lockNote,
+                onMarkDone: () {
+                  final log = logsByItemId[effectiveItem.id];
+                  final markable = clockOf(effectiveItem, log).markable;
+                  return markable.isEmpty
+                      ? null
+                      : () => _markDone(ref, effectiveItem, log, markable);
+                }(),
                 onAdd: () => _addTapped(
                   context,
                   ref,
@@ -527,6 +601,7 @@ class DhikrDashboard extends ConsumerWidget {
             _buildShowcaseDhikrItem(
               context,
               ref,
+              clockOf,
               i,
               items[i],
               logsByItemId[items[i].id],
@@ -549,6 +624,11 @@ class DhikrDashboard extends ConsumerWidget {
   Widget _buildShowcaseDhikrItem(
     BuildContext context,
     WidgetRef ref,
+    ({String? lockNote, List<RoutineTimeKey> markable}) Function(
+      TrackerItem item,
+      DhikrLog? log,
+    )
+    clockOf,
     int i,
     TrackerItem item,
     DhikrLog? log,
@@ -561,6 +641,7 @@ class DhikrDashboard extends ConsumerWidget {
     required int? istighfarIdx,
     required int? duroodIdx,
   }) {
+    final clock = clockOf(item, log);
     final itemWidget = DhikrItemCard(
       key: ValueKey('${item.id}-${shortDhikrDate(date)}'),
       date: date,
@@ -569,6 +650,10 @@ class DhikrDashboard extends ConsumerWidget {
       category: category,
       reminder: reminder,
       selected: selected,
+      lockNote: clock.lockNote,
+      onMarkDone: clock.markable.isEmpty
+          ? null
+          : () => _markDone(ref, item, log, clock.markable),
       onSelected: () =>
           ref.read(selectedDhikrItemIdProvider.notifier).select(item.id),
       onIncrement: (amount) => _addTapped(context, ref, item, log, amount),
@@ -625,6 +710,37 @@ class DhikrDashboard extends ConsumerWidget {
         );
   }
 
+  /// The routine's day view of [date], or null while it cannot be built
+  /// (no prayer times yet): then no time is closed.
+  Future<RoutineDayView?> _viewOf(WidgetRef ref) async {
+    try {
+      return await ref.read(routineDayViewProvider(date).future);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// "✓ করেছিলাম": routine times [keys] of [item] (over, not full) marked
+  /// done at once, each up to its own target.
+  Future<void> _markDone(
+    WidgetRef ref,
+    TrackerItem item,
+    DhikrLog? log,
+    List<RoutineTimeKey> keys,
+  ) {
+    final target = dhikrTargetFor(item, log);
+    return ref
+        .read(trackerRepositoryProvider)
+        .markDhikrTimesDone(
+          trackerItemId: item.id,
+          date: date,
+          targets: {
+            for (final key in keys) key: dhikrRoutineSlotTarget(item, key),
+          },
+          targetCount: target == 0 ? null : target,
+        );
+  }
+
   /// A "+" on a card under routine time [time]: counts into that time.
   /// When the time's own target is already reached nothing would be added,
   /// so it throws [DhikrCountNotAdded] and the card puts its shown count
@@ -639,6 +755,19 @@ class DhikrDashboard extends ConsumerWidget {
     RoutineTime? time,
   ) async {
     if (amount > 0 && time != null) {
+      final view = await _viewOf(ref);
+      final gate = dhikrTimeGate(
+        item: item,
+        key: time.key,
+        view: view,
+        date: date,
+        now: DateTime.now(),
+      );
+      if (!gate.isOpen) {
+        throw DhikrCountNotAdded(
+          dhikrGateNote(l10n, gate) ?? l10n.dhikrGateOverShort,
+        );
+      }
       final own = ownTimeTarget(item, time);
       if (own != null && sessionAmount(log?.sessionCountsJson, time) >= own) {
         throw DhikrCountNotAdded(

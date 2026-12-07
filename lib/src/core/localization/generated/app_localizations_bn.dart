@@ -14142,4 +14142,89 @@ class AppLocalizationsBn extends AppLocalizations {
 
     return '#$rankString';
   }
+
+  @override
+  String get dhikrTapTimeOver => 'আজ এই জিকিরের সময় শেষ';
+
+  @override
+  String dhikrGateFrom(String clock) {
+    return '$clock থেকে গোনা যাবে';
+  }
+
+  @override
+  String dhikrGateOver(String done, String target) {
+    return 'সময় শেষ · $done/$target';
+  }
+
+  @override
+  String get dhikrGateOverShort => 'সময় শেষ';
+
+  @override
+  String get dhikrGateAllDone => 'আজকের সব সময় পূর্ণ';
+
+  @override
+  String get dhikrMarkDone => 'করেছিলাম';
+
+  @override
+  String get dhikrMarkDoneHint =>
+      'ফোন ছাড়া পড়ে থাকলে এক চাপে পুরো সংখ্যা বসিয়ে দিন।';
+
+  @override
+  String dhikrSessionNotYet(String time, String clock) {
+    return '$time শুরু হবে $clock-এ। তখন গোনা যাবে, এখন শুধু পড়ে দেখতে পারেন।';
+  }
+
+  @override
+  String dhikrSessionOver(String time) {
+    return '$time-এর সময় শেষ। ফোন ছাড়া পড়ে থাকলে \"করেছিলাম\" চাপুন।';
+  }
+
+  @override
+  String dhikrSessionClosed(String time) {
+    return '$time-এর সময় শেষ, এখন আর বদলানো যাবে না।';
+  }
+
+  @override
+  String get dhikrRulesTooltip => 'জিকির গোনার নিয়ম';
+
+  @override
+  String get dhikrRulesTitle => 'জিকির গোনার নিয়ম';
+
+  @override
+  String get dhikrRulesIntro =>
+      'জিকির পেজ, রুটিন আর উইজেট, সব জায়গায় একই নিয়ম। যেখান থেকেই গুনুন, গোনা একই জায়গায় যোগ হয়।';
+
+  @override
+  String get dhikrRuleTimedTitle => 'সময়ের জিকির';
+
+  @override
+  String get dhikrRuleTimedBody =>
+      'যে জিকির কোনো সময়ের জন্য রাখা (ফজরের পর, মাগরিবের পর…), সেটা শুধু ওই সময় চলাকালীন গোনা যায়। কার্ডে শুধু ওই সময়ের সংখ্যা থাকে, যেমন ৩/৭।';
+
+  @override
+  String get dhikrRuleEarlyTitle => 'সময় আসার আগে';
+
+  @override
+  String get dhikrRuleEarlyBody =>
+      '+ বাটন ধূসর থাকে, পাশে লেখা থাকে কখন থেকে গোনা যাবে, যেমন \"৫:৪১ PM থেকে গোনা যাবে\"।';
+
+  @override
+  String get dhikrRuleLateTitle => 'সময় পার হলে';
+
+  @override
+  String get dhikrRuleLateBody =>
+      'আর গোনা যায় না। ফোন হাতে না থাকলেও যদি পড়ে থাকেন, সেদিন রাত ১২টা পর্যন্ত কার্ডের \"করেছিলাম\" চাপুন, এক চাপে পুরো সংখ্যা বসে যাবে।';
+
+  @override
+  String get dhikrRuleAnytimeTitle => 'যেকোনো সময়ের জিকির';
+
+  @override
+  String get dhikrRuleAnytimeBody =>
+      'দরুদ, ইস্তিগফার বা যে জিকিরের কোনো সময় বাছাই করা নেই, সেটা সারাদিন গোনা যায়। কোনো জিকির সারাদিন গুনতে চাইলে জিকিরটা এডিট করে তার সময়গুলো তুলে দিন।';
+
+  @override
+  String get dhikrRulePastTitle => 'আগের দিন';
+
+  @override
+  String get dhikrRulePastBody => 'আগের দিনের সময়ের জিকির আর বদলানো যায় না।';
 }

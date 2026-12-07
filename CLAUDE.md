@@ -4151,6 +4151,21 @@ The owner, 2026-12-06: the first version is basic, no prayers.
   carry `place` and `day_flags`; "no day missed" = every day before today,
   Asia/Dhaka, complete). 0077 is the reminder `prayer_offset` fix.
   The video build uses 128 made-up people, the user #73.
+- **One dhikr rule everywhere** (the owner, 2026-12-07, replaces the
+  "missed time is made up" part of section 104): a dhikr with its own count
+  in a routine time is counted **only while that time runs**, on the Dhikr
+  page (cards under a time, the big counter, the "সব" list), the routine
+  row ("+#") and the routine's dhikr session, and the widget. Before its
+  time the "+" is grey with "৫:৪১ PM থেকে গোনা যাবে"; after it "সময় শেষ ·
+  ৪/৭" and **"করেছিলাম"** (`markDhikrTimesDone`: the whole count at once,
+  using a day count no time holds first) until the midnight after the time
+  ended; later days are closed. "Anytime" dhikr (no own count in a time)
+  stay open all day. Without the routine's day view the time stays open (a
+  count is never lost). Code: `dhikrTimeGate`, `dhikrMarkableTimes`,
+  `dhikrGateNote` in `dhikr_tap_target.dart` (`DhikrTapBlock.timeOver`).
+  Cards under a time show only that time's count (7/7, a tick when full),
+  not the day's. "i" next to the Dhikr page headline opens
+  `dhikr_rules_sheet.dart`. Tests: `dhikr_time_gate_test.dart`.
 
 ## Open items (in priority order)
 

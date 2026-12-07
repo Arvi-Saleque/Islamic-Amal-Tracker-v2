@@ -24077,6 +24077,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'#{rank}'**
   String challengeLbRank(int rank);
+
+  /// No description provided for @dhikrTapTimeOver.
+  ///
+  /// In en, this message translates to:
+  /// **'This dhikr\'s times are over today'**
+  String get dhikrTapTimeOver;
+
+  /// No description provided for @dhikrGateFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts from {clock}'**
+  String dhikrGateFrom(String clock);
+
+  /// No description provided for @dhikrGateOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Time over · {done}/{target}'**
+  String dhikrGateOver(String done, String target);
+
+  /// No description provided for @dhikrGateOverShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Time over'**
+  String get dhikrGateOverShort;
+
+  /// No description provided for @dhikrGateAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All of today\'s times done'**
+  String get dhikrGateAllDone;
+
+  /// No description provided for @dhikrMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'I did it'**
+  String get dhikrMarkDone;
+
+  /// No description provided for @dhikrMarkDoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Read it without the phone? Mark the whole count at once.'**
+  String get dhikrMarkDoneHint;
+
+  /// No description provided for @dhikrSessionNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} starts at {clock}. You can count then; for now you can read.'**
+  String dhikrSessionNotYet(String time, String clock);
+
+  /// No description provided for @dhikrSessionOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} is over. Read it without the phone? Tap “I did it”.'**
+  String dhikrSessionOver(String time);
+
+  /// No description provided for @dhikrSessionClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} is over; it can no longer be changed.'**
+  String dhikrSessionClosed(String time);
+
+  /// No description provided for @dhikrRulesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'How dhikr is counted'**
+  String get dhikrRulesTooltip;
+
+  /// No description provided for @dhikrRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How dhikr is counted'**
+  String get dhikrRulesTitle;
+
+  /// No description provided for @dhikrRulesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'One rule everywhere: the Dhikr page, the routine and the widget. Wherever you count, it adds to the same count.'**
+  String get dhikrRulesIntro;
+
+  /// No description provided for @dhikrRuleTimedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr of a time'**
+  String get dhikrRuleTimedTitle;
+
+  /// No description provided for @dhikrRuleTimedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A dhikr set for a time (after Fajr, after Maghrib…) is counted only while that time runs. Its card shows only that time\'s count, e.g. 3/7.'**
+  String get dhikrRuleTimedBody;
+
+  /// No description provided for @dhikrRuleEarlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before its time'**
+  String get dhikrRuleEarlyTitle;
+
+  /// No description provided for @dhikrRuleEarlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The + button stays grey and says when counting opens, e.g. “Counts from 5:41 PM”.'**
+  String get dhikrRuleEarlyBody;
+
+  /// No description provided for @dhikrRuleLateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'After its time'**
+  String get dhikrRuleLateTitle;
+
+  /// No description provided for @dhikrRuleLateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is no longer counted. If you read it without the phone at hand, tap “I did it” on its card until midnight that day: the whole count is marked at once.'**
+  String get dhikrRuleLateBody;
+
+  /// No description provided for @dhikrRuleAnytimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anytime dhikr'**
+  String get dhikrRuleAnytimeTitle;
+
+  /// No description provided for @dhikrRuleAnytimeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood, Istighfar or any dhikr without a time can be counted all day. To count a dhikr all day, edit it and remove its times.'**
+  String get dhikrRuleAnytimeBody;
+
+  /// No description provided for @dhikrRulePastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier days'**
+  String get dhikrRulePastTitle;
+
+  /// No description provided for @dhikrRulePastBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A time\'s dhikr of an earlier day can no longer be changed.'**
+  String get dhikrRulePastBody;
 }
 
 class _AppLocalizationsDelegate
