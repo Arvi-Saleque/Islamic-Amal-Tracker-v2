@@ -6498,7 +6498,7 @@
   "challengeRulesIntro": "Complete each day's amal, {days} days in a row.",
   "@challengeRulesIntro": {"placeholders": {"days": {"type": "String"}}},
   "challengeRuleDatesTitle": "When",
-  "challengeRuleDatesBody": "{from} to {to}, {days} days in a row. You can start the amal before it; the record starts on the first day.",
+  "challengeRuleDatesBody": "{from} to {to}, {days} days in a row. You can do the amal before it starts too, to get used to it; the challenge record and the leaderboard start on {from}.",
   "@challengeRuleDatesBody": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}, "days": {"type": "String"}}},
   "challengeRuleDailyTitle": "Each day's amal",
   "challengeRuleCompleteTitle": "A complete day",

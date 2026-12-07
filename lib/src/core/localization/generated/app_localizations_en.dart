@@ -14265,7 +14265,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String challengeRuleDatesBody(String from, String to, String days) {
-    return '$from to $to, $days days in a row. You can start the amal before it; the record starts on the first day.';
+    return '$from to $to, $days days in a row. You can do the amal before it starts too, to get used to it; the challenge record and the leaderboard start on $from.';
   }
 
   @override

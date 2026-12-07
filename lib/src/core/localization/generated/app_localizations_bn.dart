@@ -14244,7 +14244,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String challengeRuleDatesBody(String from, String to, String days) {
-    return '$from থেকে $to, টানা $days দিন। শুরুর আগেও আমলগুলো করতে পারেন, তবে হিসাব শুরু হয় প্রথম দিন থেকে।';
+    return '$from থেকে $to, টানা $days দিন। শুরুর আগেও আমলগুলো করতে পারবেন, অভ্যাস করে নিতে পারেন; তবে চ্যালেঞ্জের হিসাব আর লিডারবোর্ড শুরু হবে $from থেকে।';
   }
 
   @override

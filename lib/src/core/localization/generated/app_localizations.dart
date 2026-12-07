@@ -24243,7 +24243,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengeRuleDatesBody.
   ///
   /// In en, this message translates to:
-  /// **'{from} to {to}, {days} days in a row. You can start the amal before it; the record starts on the first day.'**
+  /// **'{from} to {to}, {days} days in a row. You can do the amal before it starts too, to get used to it; the challenge record and the leaderboard start on {from}.'**
   String challengeRuleDatesBody(String from, String to, String days);
 
   /// No description provided for @challengeRuleDailyTitle.

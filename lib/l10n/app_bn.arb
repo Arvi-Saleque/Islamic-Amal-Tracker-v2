@@ -5549,7 +5549,7 @@
   "challengeRulesTitle": "চ্যালেঞ্জের নিয়ম",
   "challengeRulesIntro": "প্রতিদিনের আমলগুলো পূর্ণ করা, টানা {days} দিন।",
   "challengeRuleDatesTitle": "কবে",
-  "challengeRuleDatesBody": "{from} থেকে {to}, টানা {days} দিন। শুরুর আগেও আমলগুলো করতে পারেন, তবে হিসাব শুরু হয় প্রথম দিন থেকে।",
+  "challengeRuleDatesBody": "{from} থেকে {to}, টানা {days} দিন। শুরুর আগেও আমলগুলো করতে পারবেন, অভ্যাস করে নিতে পারেন; তবে চ্যালেঞ্জের হিসাব আর লিডারবোর্ড শুরু হবে {from} থেকে।",
   "challengeRuleDailyTitle": "প্রতিদিনের আমল",
   "challengeRuleCompleteTitle": "দিন পূর্ণ",
   "challengeRuleCompleteBody": "সবগুলো জিকির লক্ষ্য পর্যন্ত হলে দিনটা পূর্ণ হয়, \"দিন পূর্ণ\" সারিতে টিক পড়ে। একটাও বাকি থাকলে দিনটা পূর্ণ হয় না।",
