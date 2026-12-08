@@ -166,4 +166,36 @@ void main() {
     },
     skip: !kChallengePreview,
   );
+
+  testWidgets('joined before the start: the card still opens the details '
+      '(2026-12-08)', (tester) async {
+    final before = niyamahChallenge.start.subtract(const Duration(days: 2));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authNotifierProvider.overrideWith(_SignedIn.new),
+          challengeTodayProvider.overrideWithValue(before),
+          challengeJoinedProvider(
+            niyamahChallenge.id,
+          ).overrideWith((ref) => Stream.value('2026-12-08')),
+          challengeDaysProvider(
+            niyamahChallenge.id,
+          ).overrideWithValue(const AsyncValue.data(<ChallengeDay>[])),
+          challengeHandleProvider.overrideWith((ref) => Stream.value('alif')),
+        ],
+        child: MaterialApp(
+          locale: const Locale('bn'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.fromPreset(AppThemePreset.iamLight),
+          home: const Scaffold(
+            body: SingleChildScrollView(child: AmalChallengeCard()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('শুরু'), findsOneWidget);
+    expect(find.byKey(const ValueKey('challenge-see-details')), findsOneWidget);
+  });
 }

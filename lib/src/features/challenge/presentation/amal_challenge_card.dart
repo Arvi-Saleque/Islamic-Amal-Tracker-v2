@@ -189,15 +189,18 @@ class AmalChallengeCard extends ConsumerWidget {
             style: text.bodySmall?.copyWith(color: tokens.textMuted),
           ),
         ],
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: () => openChallengeDetail(context, challenge),
-            icon: const Icon(Icons.chevron_right_rounded, size: 18),
-            label: Text(l10n.challengeSeeDetails),
-          ),
-        ),
       ],
+      // Before the start too: the record, leaderboard and rules open from
+      // the day of joining (the owner, 2026-12-08).
+      Align(
+        alignment: Alignment.centerRight,
+        child: TextButton.icon(
+          key: const ValueKey('challenge-see-details'),
+          onPressed: () => openChallengeDetail(context, challenge),
+          icon: const Icon(Icons.chevron_right_rounded, size: 18),
+          label: Text(l10n.challengeSeeDetails),
+        ),
+      ),
     ];
   }
 }
