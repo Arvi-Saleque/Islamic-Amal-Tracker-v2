@@ -27,6 +27,7 @@ import '../timeline/timeline_amal_item.dart';
 import '../../../amal_showcase.dart';
 import '../../providers/amal_daily_progress_provider.dart';
 import '../../../../../routine_times/presentation/item_reminder_sheet.dart';
+import '../../../widgets/anytime_more_hint.dart';
 import '../../../widgets/time_entries.dart';
 import '../../../widgets/time_section_card.dart';
 import '../../../widgets/time_section_chips.dart';
@@ -200,7 +201,7 @@ class DailyAmalDashboard extends ConsumerWidget {
             body: l10n.addFirstAmal,
             accentColor: tokens.amal,
           )
-        else if (!choice.isAll)
+        else if (!choice.isAll) ...[
           ..._timeSections(
             context,
             ref,
@@ -216,8 +217,16 @@ class DailyAmalDashboard extends ConsumerWidget {
             onToggle: (key, open) => ref
                 .read(amalSectionToggleProvider.notifier)
                 .toggle(key, open: open),
-          )
-        else if (visibleItems.isEmpty)
+          ),
+          if (showAnytimeMoreHint(choice, anytimeItemCount(sections)))
+            AnytimeMoreHint(
+              count: anytimeItemCount(sections),
+              accent: tokens.amal,
+              onTap: () => viewController.pick(
+                const AmalViewChoice.group(AmalTimeGroup.anytime),
+              ),
+            ),
+        ] else if (visibleItems.isEmpty)
           const NoItemsInCategoryCard()
         else ...[
           for (var i = 0; i < visibleItems.length; i++)

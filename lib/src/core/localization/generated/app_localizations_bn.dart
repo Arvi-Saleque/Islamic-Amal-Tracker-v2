@@ -11809,6 +11809,14 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String timeAnytimeMore(String count) {
+    return 'যেকোনো সময়ের আরও $countটি আছে';
+  }
+
+  @override
+  String get timeAnytimeMoreAction => 'দেখুন';
+
+  @override
   String get timeGroupEmpty => 'এই সময়ে এখনো কিছু রাখা নেই';
 
   @override

@@ -18,6 +18,7 @@ import '../../daily_amal/models/amal_time_group.dart';
 import '../../daily_amal/providers/amal_view_controller.dart';
 import '../../daily_amal/widgets/sun_path/amal_sun_path_card.dart';
 import '../../widgets/sun_path_day.dart';
+import '../../widgets/anytime_more_hint.dart';
 import '../../widgets/time_entries.dart';
 import '../../widgets/time_section_card.dart';
 import '../../widgets/time_section_chips.dart';
@@ -121,6 +122,14 @@ class ReadingDashboard extends ConsumerWidget {
             openGroup: choice.group!,
             currentGroup: current,
             prayers: day.prayers,
+          ),
+        if (showAnytimeMoreHint(choice, anytimeItemCount(sections)))
+          AnytimeMoreHint(
+            count: anytimeItemCount(sections),
+            accent: tokens.readingAccent,
+            onTap: () => viewController.pick(
+              const AmalViewChoice.group(AmalTimeGroup.anytime),
+            ),
           ),
       ],
     );

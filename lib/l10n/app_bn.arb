@@ -4871,6 +4871,8 @@
   "readingSunDone": "{done}/{total} পড়া পূর্ণ",
   "readingSunAll": "সব পড়া",
   "timeSunDotSemantics": "{prayer}: {total}টির মধ্যে {done}টি পূর্ণ",
+  "timeAnytimeMore": "যেকোনো সময়ের আরও {count}টি আছে",
+  "timeAnytimeMoreAction": "দেখুন",
   "timeGroupEmpty": "এই সময়ে এখনো কিছু রাখা নেই",
   "timeGroupEmptyBody": "কোনো কিছুর \"রুটিনে যোগ করুন\" থেকে এই সময় দিলে এখানে আসবে।",
   "timeOwnCount": "এই সময়ে: {done}/{target}",

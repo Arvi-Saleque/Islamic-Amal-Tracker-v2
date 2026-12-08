@@ -11815,6 +11815,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String timeAnytimeMore(String count) {
+    return '$count more for any time';
+  }
+
+  @override
+  String get timeAnytimeMoreAction => 'Show';
+
+  @override
   String get timeGroupEmpty => 'Nothing set for this time yet';
 
   @override
