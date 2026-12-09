@@ -4191,6 +4191,14 @@ The owner, 2026-12-06: the first version is basic, no prayers.
   has `DateTime(2026, 12, 10)`, migration `0080_challenge_starts_dec10.sql`
   (the owner runs it), the SystemBars crash fix (4104, Android 15+), one
   Durood/Istighfar card, and the settings rename (`build-4107.ps1`).
+  **2.3.16+4108** (2026-12-08): the joined card's "see details" shows
+  before the start too. **2.3.17+4109** (2026-12-08): a user whose own
+  dhikr/amal had no time joined, the pages then opened at a prayer showing
+  only the challenge's timed items and she thought hers were deleted (the
+  server had them all). A prayer's by-time view now ends with
+  `AnytimeMoreHint` ("যেকোনো সময়ের আরও ১৪টি আছে · দেখুন", opens the "any
+  time" tab) on the Amal, Dhikr and Reading pages; the prayers stay apart
+  (the owner chose a line, not mixing any-time items into each prayer).
 
 ## Open items (in priority order)
 

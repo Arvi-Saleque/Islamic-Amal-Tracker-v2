@@ -20292,6 +20292,18 @@ abstract class AppLocalizations {
   /// **'{prayer}: {done} of {total} complete'**
   String timeSunDotSemantics(String prayer, String done, String total);
 
+  /// No description provided for @timeAnytimeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more for any time'**
+  String timeAnytimeMore(String count);
+
+  /// No description provided for @timeAnytimeMoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get timeAnytimeMoreAction;
+
   /// No description provided for @timeGroupEmpty.
   ///
   /// In en, this message translates to:

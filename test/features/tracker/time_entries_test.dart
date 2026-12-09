@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
@@ -11,6 +12,10 @@ import 'package:islamic_amal_tracker_v2/src/features/routine_times/domain/routin
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/daily_amal/models/amal_time_group.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/daily_amal/providers/amal_view_controller.dart';
+import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
+import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
+import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
+import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/widgets/anytime_more_hint.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/widgets/time_entries.dart';
 
 import '../../helpers/tracker_repository_test_factory.dart';
@@ -314,5 +319,58 @@ void main() {
   test('a ring fills by its own fraction when one is given', () {
     expect(const AmalGroupProgress(0, 2, fraction: 0.4).fraction, 0.4);
     expect(const AmalGroupProgress(1, 4).fraction, 0.25);
+  });
+
+  // A user's own items had no time; after the challenge put some in Fajr
+  // and Maghrib, the page opened at a prayer and hers looked gone
+  // (2026-12-08). The prayer's view points at them, nothing is mixed in.
+  test('a prayer view points at the any-time items', () async {
+    final fajr = await dhikr('Three Quls', [RoutineSlot.afterFajr]);
+    final own = await dhikr('Durood', const []);
+    final own2 = await dhikr('SubhanAllah', const []);
+    final sections = itemsByEveryTime(
+      [fajr, own, own2],
+      times,
+      PrayerMinutes.fallback,
+    );
+
+    expect(anytimeItemCount(sections), 2);
+    const fajrView = AmalViewChoice.group(AmalTimeGroup.fajr);
+    expect(showAnytimeMoreHint(fajrView, 2), isTrue);
+    expect(
+      [
+        for (final s in sectionsForChoice(
+          sections,
+          fajrView,
+          PrayerMinutes.fallback,
+        ))
+          s.time?.builtin,
+      ],
+      [RoutineSlot.afterFajr],
+    );
+    expect(showAnytimeMoreHint(const AmalViewChoice.all(), 2), isFalse);
+    expect(
+      showAnytimeMoreHint(const AmalViewChoice.group(AmalTimeGroup.anytime), 2),
+      isFalse,
+    );
+    expect(showAnytimeMoreHint(fajrView, 0), isFalse);
+  });
+
+  testWidgets('the any-time line says how many and opens on a tap', (
+    tester,
+  ) async {
+    var tapped = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('bn'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.fromPreset(AppThemePreset.iamLight),
+        home: Scaffold(body: AnytimeMoreHint(count: 14, onTap: () => tapped++)),
+      ),
+    );
+    expect(find.text('যেকোনো সময়ের আরও ১৪টি আছে'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('anytime-more-hint')));
+    expect(tapped, 1);
   });
 }
