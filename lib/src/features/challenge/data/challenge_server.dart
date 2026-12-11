@@ -103,7 +103,7 @@ class ChallengeServer {
         'p_no_miss': noMiss,
       },
     );
-    return _rows(rows);
+    return _rows(rows, challenge);
   }
 
   /// The user's row and [radius] rows above and below (empty when not on
@@ -118,7 +118,7 @@ class ChallengeServer {
       'challenge_leaderboard_around_me',
       params: {'p_challenge_id': challenge.id, 'p_radius': radius},
     );
-    return _rows(rows);
+    return _rows(rows, challenge);
   }
 
   /// People, people who missed no day, everyone's total.
@@ -144,9 +144,15 @@ class ChallengeServer {
     );
   }
 
-  static List<ChallengeLeaderboardRow> _rows(Object? rows) => [
+  static List<ChallengeLeaderboardRow> _rows(
+    Object? rows,
+    AmalChallenge challenge,
+  ) => [
     for (final row in rows as List)
-      ChallengeLeaderboardRow.fromJson(Map<String, dynamic>.from(row as Map)),
+      ChallengeLeaderboardRow.fromJson(
+        Map<String, dynamic>.from(row as Map),
+        skipDays: challenge.boardDaysBefore,
+      ),
   ];
 
   /// The top [limit] and the user's own row.
@@ -193,7 +199,12 @@ class ChallengeLeaderboardRow {
     this.rankWithOneMoreDay,
   }) : place = place ?? rank;
 
-  factory ChallengeLeaderboardRow.fromJson(Map<String, dynamic> json) {
+  /// [skipDays]: the server's day flags start that many days before the
+  /// app's first day ([AmalChallenge.boardDaysBefore]).
+  factory ChallengeLeaderboardRow.fromJson(
+    Map<String, dynamic> json, {
+    int skipDays = 0,
+  }) {
     final rank = (json['rank'] as num).toInt();
     final flags = json['day_flags'];
     final oneMore = json['rank_with_one_more_day'];
@@ -205,7 +216,7 @@ class ChallengeLeaderboardRow {
       total: (json['total'] as num).toInt(),
       isMe: json['is_me'] == true,
       dayFlags: flags is String
-          ? [for (final char in flags.split('')) char == '1']
+          ? [for (final char in flags.split('').skip(skipDays)) char == '1']
           : const [],
       rankWithOneMoreDay: oneMore is num ? oneMore.toInt() : null,
     );
@@ -279,6 +290,8 @@ final challengeDayReporterProvider = Provider<void>((ref) {
   if (ref.watch(authNotifierProvider) is! AuthAuthenticated) return;
   final joined = ref.watch(challengeJoinedProvider(challenge.id)).value;
   if (joined == null) return;
+  // Builds up to 4110 joined without tagging the challenge's cards.
+  ref.watch(challengeCardTaggerProvider(challenge.id));
   final server = ref.watch(challengeServerProvider);
 
   final sent = <String, String>{};

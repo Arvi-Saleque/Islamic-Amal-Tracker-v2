@@ -1,3 +1,4 @@
+import '../../app_update/app_update_prompt.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
 import 'package:flutter/material.dart';
 
@@ -53,6 +54,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         .storage
         .isTourCompleted(ShowcaseTourId.home);
     if (!tourDone || !mounted) return;
+    // A newer version on Google Play: asked first, and nothing else today.
+    if (await maybePromptAppUpdate(context)) return;
+    if (!mounted) return;
     final show = await ref
         .read(reliabilityPromptCoordinatorProvider)
         .shouldShow(ReliabilityPromptTrigger.appStart);

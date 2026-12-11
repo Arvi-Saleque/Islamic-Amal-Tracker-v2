@@ -8,6 +8,8 @@ import '../../controllers/tracker_archive_controller.dart';
 import '../models/dhikr_item_action.dart';
 import '../sheets/add_edit_dhikr_sheet.dart';
 import '../utils/dhikr_l10n_helper.dart';
+import '../../../../challenge/data/challenge_cards.dart';
+import '../../../../challenge/presentation/challenge_card_badge.dart';
 import '../../../../routine_times/presentation/item_reminder_sheet.dart';
 import '../../../../settings/presentation/settings_detail_pages.dart';
 import '../../../data/tracker_repository.dart';
@@ -31,6 +33,20 @@ class DhikrItemMenu extends StatelessWidget {
     return PopupMenuButton<DhikrItemAction>(
       tooltip: '',
       onSelected: (action) async {
+        // The challenge's morning/evening cards keep their count and times
+        // until it ends (the owner, 2026-12-11).
+        if ((action == DhikrItemAction.edit ||
+                action == DhikrItemAction.routine) &&
+            isLockedChallengeCard(item, DateTime.now())) {
+          showChallengeCardLocked(context);
+          return;
+        }
+        // None of the challenge's 6 cards can be removed until it ends.
+        if (action == DhikrItemAction.remove &&
+            isProtectedChallengeCard(item, DateTime.now())) {
+          showChallengeCardNoRemove(context);
+          return;
+        }
         switch (action) {
           case DhikrItemAction.edit:
             await showAppBottomSheet<void>(

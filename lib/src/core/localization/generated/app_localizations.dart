@@ -23685,7 +23685,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengeIntro.
   ///
   /// In en, this message translates to:
-  /// **'Istighfar and Durood 100 times a day (any time), and the three Quls and 3 duas morning and evening, for 7 days.'**
+  /// **'Istighfar and Durood at least 100 times a day (any time, as many as you like), and the three Quls and 3 duas morning and evening, for 5 days.'**
   String get challengeIntro;
 
   /// No description provided for @challengeJoinTitle.
@@ -23703,7 +23703,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengeConsent.
   ///
   /// In en, this message translates to:
-  /// **'By joining, everyone can see this name and your Istighfar, Durood and morning and evening amal counts for the 7 days on the leaderboard. Your email is not shown.'**
+  /// **'By joining, everyone can see this name and your Istighfar, Durood and morning and evening amal counts for the challenge days on the leaderboard. Your email is not shown.'**
   String get challengeConsent;
 
   /// No description provided for @challengeItemPresent.
@@ -23763,7 +23763,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengeSeeDetails.
   ///
   /// In en, this message translates to:
-  /// **'See all 7 days'**
+  /// **'See all days'**
   String get challengeSeeDetails;
 
   /// No description provided for @challengeDhikrHeading.
@@ -23847,7 +23847,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengePerDay.
   ///
   /// In en, this message translates to:
-  /// **'{count} times a day'**
+  /// **'at least {count} times a day, as many as you like'**
   String challengePerDay(int count);
 
   /// No description provided for @challengePerMorningEvening.
@@ -24371,6 +24371,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The app only keeps what you count; it cannot check what was read. Count honestly, for the pleasure of Allah.'**
   String get challengeRuleHonestyBody;
+
+  /// No description provided for @challengeCardBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal challenge'**
+  String get challengeCardBadge;
+
+  /// No description provided for @challengeCardLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an amal challenge card. Its count and times can\'t be changed until the challenge ends.'**
+  String get challengeCardLocked;
+
+  /// No description provided for @challengeCardNoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an amal challenge card. You can remove it after the challenge ends on 16 December.'**
+  String get challengeCardNoRemove;
+
+  /// No description provided for @challengeTodayDhikrButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s dhikr'**
+  String get challengeTodayDhikrButton;
+
+  /// No description provided for @challengeTodayDhikrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s challenge dhikr'**
+  String get challengeTodayDhikrTitle;
+
+  /// No description provided for @challengeTodayDhikrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The 4 morning/evening dhikr count only in the times after Fajr and after Maghrib. Once a time is over, tap \"I did it\" until midnight. Istighfar and Durood: all day, as many as you like.'**
+  String get challengeTodayDhikrHint;
+
+  /// No description provided for @challengeTodayDhikrEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The challenge\'s cards aren\'t here yet. Open this again in a moment.'**
+  String get challengeTodayDhikrEmpty;
+
+  /// No description provided for @challengeRuleCardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which cards count'**
+  String get challengeRuleCardsTitle;
+
+  /// No description provided for @challengeRuleCardsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the 6 cards added when you joined count; they say \"Amal challenge\". Other cards you made yourself are not counted.\n• Istighfar and Durood: 100 completes the day, and you can keep counting as many as you like. \"Recited\" on the Durood/Istighfar reminder adds to these cards too.\n• The 4 morning and evening dhikr: each time has a fixed count (20 in the morning, 20 in the evening); more is not counted.'**
+  String get challengeRuleCardsBody;
+
+  /// No description provided for @appUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A new update is here'**
+  String get appUpdateTitle;
+
+  /// No description provided for @appUpdateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version of the app is available. Update now so everything works as it should.'**
+  String get appUpdateBody;
+
+  /// No description provided for @appUpdateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get appUpdateNow;
+
+  /// No description provided for @appUpdateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get appUpdateLater;
 }
 
 class _AppLocalizationsDelegate

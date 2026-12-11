@@ -13803,7 +13803,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challengeIntro =>
-      'Istighfar and Durood 100 times a day (any time), and the three Quls and 3 duas morning and evening, for 7 days.';
+      'Istighfar and Durood at least 100 times a day (any time, as many as you like), and the three Quls and 3 duas morning and evening, for 5 days.';
 
   @override
   String get challengeJoinTitle => 'Join the challenge';
@@ -13814,7 +13814,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challengeConsent =>
-      'By joining, everyone can see this name and your Istighfar, Durood and morning and evening amal counts for the 7 days on the leaderboard. Your email is not shown.';
+      'By joining, everyone can see this name and your Istighfar, Durood and morning and evening amal counts for the challenge days on the leaderboard. Your email is not shown.';
 
   @override
   String get challengeItemPresent => 'Already there';
@@ -13861,7 +13861,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get challengeDetailTitle => 'Challenge record';
 
   @override
-  String get challengeSeeDetails => 'See all 7 days';
+  String get challengeSeeDetails => 'See all days';
 
   @override
   String get challengeDhikrHeading => 'Dhikr';
@@ -13915,7 +13915,7 @@ class AppLocalizationsEn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '$countString times a day';
+    return 'at least $countString times a day, as many as you like';
   }
 
   @override
@@ -14341,4 +14341,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get challengeRuleHonestyBody =>
       'The app only keeps what you count; it cannot check what was read. Count honestly, for the pleasure of Allah.';
+
+  @override
+  String get challengeCardBadge => 'Amal challenge';
+
+  @override
+  String get challengeCardLocked =>
+      'This is an amal challenge card. Its count and times can\'t be changed until the challenge ends.';
+
+  @override
+  String get challengeCardNoRemove =>
+      'This is an amal challenge card. You can remove it after the challenge ends on 16 December.';
+
+  @override
+  String get challengeTodayDhikrButton => 'Today\'s dhikr';
+
+  @override
+  String get challengeTodayDhikrTitle => 'Today\'s challenge dhikr';
+
+  @override
+  String get challengeTodayDhikrHint =>
+      'The 4 morning/evening dhikr count only in the times after Fajr and after Maghrib. Once a time is over, tap \"I did it\" until midnight. Istighfar and Durood: all day, as many as you like.';
+
+  @override
+  String get challengeTodayDhikrEmpty =>
+      'The challenge\'s cards aren\'t here yet. Open this again in a moment.';
+
+  @override
+  String get challengeRuleCardsTitle => 'Which cards count';
+
+  @override
+  String get challengeRuleCardsBody =>
+      'Only the 6 cards added when you joined count; they say \"Amal challenge\". Other cards you made yourself are not counted.\n• Istighfar and Durood: 100 completes the day, and you can keep counting as many as you like. \"Recited\" on the Durood/Istighfar reminder adds to these cards too.\n• The 4 morning and evening dhikr: each time has a fixed count (20 in the morning, 20 in the evening); more is not counted.';
+
+  @override
+  String get appUpdateTitle => 'A new update is here';
+
+  @override
+  String get appUpdateBody =>
+      'A new version of the app is available. Update now so everything works as it should.';
+
+  @override
+  String get appUpdateNow => 'Update';
+
+  @override
+  String get appUpdateLater => 'Later';
 }

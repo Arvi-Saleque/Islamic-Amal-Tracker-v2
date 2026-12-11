@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/database/app_database.dart';
+import '../../../../../core/database/database_enums.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
 import '../../controllers/tracker_archive_controller.dart';
+import '../../../data/tracker_repository.dart';
+import '../../../../challenge/data/challenge_cards.dart';
+import '../../../../challenge/presentation/challenge_card_badge.dart';
 import '../utils/dhikr_l10n_helper.dart';
 import '../models/dhikr_item_action.dart';
 import '../sheets/add_edit_dhikr_category_sheet.dart';
@@ -47,6 +51,21 @@ class DhikrCategoryManagementTile extends ConsumerWidget {
                           AddEditDhikrCategorySheet(category: category),
                     );
                   case DhikrItemAction.remove:
+                    // Removing a category removes its cards: not while it
+                    // holds one of the challenge's 6 cards.
+                    final today = DateTime.now();
+                    final cards = await ref
+                        .read(trackerRepositoryProvider)
+                        .getItems(TrackerSection.dhikr);
+                    if (cards.any(
+                      (item) =>
+                          item.categoryId == category.id &&
+                          isProtectedChallengeCard(item, today),
+                    )) {
+                      if (context.mounted) showChallengeCardNoRemove(context);
+                      return;
+                    }
+                    if (!context.mounted) return;
                     final confirmed = await _showConfirmDialog(
                       context: context,
                       title: l10n.archiveCategoryTitle,

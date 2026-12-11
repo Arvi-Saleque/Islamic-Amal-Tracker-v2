@@ -19,7 +19,17 @@ class ChallengeDhikr {
 
   /// What a full day needs.
   int get dayTarget => anyTime ? perTime : perTime * slots.length;
+
+  /// The most a day counts (the owner, 2026-12-11): a dhikr in routine
+  /// times exactly its target (3 + 3, 7 + 7: "fixed"); an any-time one
+  /// (Istighfar, Durood) "as many as one reads", up to
+  /// [challengeAnyTimeDayMax] against typing mistakes. The server
+  /// (`challenges.rules`, migration 0081) has the same numbers.
+  int get dayMax => anyTime ? challengeAnyTimeDayMax : dayTarget;
 }
+
+/// See [ChallengeDhikr.dayMax].
+const challengeAnyTimeDayMax = 10000;
 
 /// A week-long amal challenge (Niyamah's paper sheet, now in the app;
 /// 2026-12-04, the owner). The whole definition lives here: a later week
@@ -30,7 +40,8 @@ class AmalChallenge {
     required this.start,
     required this.days,
     required this.dhikr,
-  });
+    DateTime? boardStart,
+  }) : _boardStart = boardStart;
 
   /// Also the synced setting key's suffix (`challenge.<id>`) and the
   /// server's challenge id.
@@ -40,6 +51,21 @@ class AmalChallenge {
   final DateTime start;
   final int days;
   final List<ChallengeDhikr> dhikr;
+
+  final DateTime? _boardStart;
+
+  /// The server's `starts_on` when it is earlier than [start] (week 1 began
+  /// again on 12 Dec; the server kept 10 Dec for builds up to 4110). The
+  /// leaderboard's day flags start there.
+  DateTime get boardStart => _boardStart ?? start;
+
+  /// Days of the server's day flags before [start].
+  int get boardDaysBefore {
+    final from = DateTime(boardStart.year, boardStart.month, boardStart.day);
+    final to = DateTime(start.year, start.month, start.day);
+    final days = to.difference(from).inDays;
+    return days > 0 ? days : 0;
+  }
 
   DateTime dayAt(int index) =>
       DateTime(start.year, start.month, start.day + index);
@@ -65,15 +91,17 @@ class AmalChallenge {
 
 const _morningEvening = [RoutineSlot.afterFajr, RoutineSlot.afterMaghrib];
 
-/// Niyamah amal challenge, 10-16 Dec 2026 (1 Rajab; the owner, 2026-12-07,
-/// after the testers' 7 Dec build 4106): no
-/// prayers in this first version; Istighfar and Durood 100 a day at any
-/// time; morning and evening: three Quls 3, Allahumma ajirni 7,
-/// Bismillahilladhi 3, Hasbiyallahu 7.
+/// Niyamah amal challenge week 1: no prayers in this first version;
+/// Istighfar and Durood 100 a day or more at any time; morning and evening:
+/// three Quls 3, Allahumma ajirni 7, Bismillahilladhi 3, Hasbiyallahu 7.
+/// Began 10 Dec (1 Rajab); started again on 12 Dec for 5 days, 12-16 Dec,
+/// with the counting fix (the owner, 2026-12-11). The server keeps
+/// `starts_on` 10 Dec and counts from 12 Dec (`counts_from`, 0081).
 final niyamahChallenge = AmalChallenge(
   id: 'niyamah_2026_12',
-  start: DateTime(2026, 12, 10),
-  days: 7,
+  start: DateTime(2026, 12, 12),
+  days: 5,
+  boardStart: DateTime(2026, 12, 10),
   dhikr: const [
     ChallengeDhikr(key: 'astaghfirullah', perTime: 100),
     ChallengeDhikr(key: 'durood_shareef', perTime: 100),
