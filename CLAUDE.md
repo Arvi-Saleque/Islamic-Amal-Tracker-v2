@@ -1,9 +1,9 @@
 # Islamic Amal Tracker v2: context for Claude
 
 Read this first in every new session. It sums up the work done so far, how the
-user likes to work, and what is still open. Last updated: 2026-12-05
-(2.3.12+4104 built, sections 117-120; see "Where things stand
-(2026-12-05)" below). Sections are numbered in order; the newest is the
+user likes to work, and what is still open. Last updated: 2026-12-11
+(Amal Challenge running, 2.3.17+4109; see "Where things stand
+(2026-12-11)" below and `docs/notes/amal-challenge.md`). Sections are numbered in order; the newest is the
 last one before "Open items".
 
 The full work log (research, every issue found, test history, decisions) is in
@@ -28,7 +28,31 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
-### Where things stand (2026-12-05)
+### Where things stand (2026-12-11)
+- **Niyamah Amal Challenge week 1 runs 10-16 Dec 2026** (id
+  `niyamah_2026_12`). Everything about it (rules, code map, join flow,
+  counting rules, Supabase tables/RPCs 0076-0080, leaderboard, preview
+  builds, join video, builds 4103-4109, open items) is in
+  **`docs/notes/amal-challenge.md`**: read it before any challenge work.
+  History in date order: sections 118, 120, 121 below.
+- `main` = 2.3.17+4109 (PR #226). Play production: 4108 at 100 % since
+  12-08; 4109 uploaded 12-09. Next upload needs **4110**. Next migration
+  **0081**. Build with the pinned Flutter 3.41.1
+  (`D:\tools\flutter-3.41.1-pinned\bin\flutter`).
+- Work happens in the worktree `.worktrees\challenge-v2` (branch
+  `feat/challenge-v2`); the main checkout is on an older branch.
+- Day 1 (12-10): 75 joined. Found: the leaderboard also sums days before
+  the start (one user, fix 0081 prepared, not run); taps stop at a card's
+  target, so extra reading counts only after raising it (expected). Details
+  in the doc, sections 5 and 6.
+- Open: check Play Console Crashes and ANRs for 4108/4109 (the Android 15+
+  `SystemBars` NullPointerException of 4104 should be gone); after 16 Dec,
+  results for the FB group and the week 2 plan with the owner.
+- PRs are squash-merged, so a new PR branch from `.worktrees\challenge-v2`
+  is rebased with `git rebase --onto FETCH_HEAD <last merged commit>` on the
+  fetched `main`.
+
+### Where things stood (2026-12-05)
 - `main` holds everything up to 2.3.11+4103: #216 (section 117), #217 +
   #218 (challenge, section 118) and routine support (section 119; its PR
   #219 was merged into `feat/challenge-detail`, but the #218 squash on
@@ -4075,7 +4099,7 @@ rules are decided on 12-06; until then hide it and release.
 - `home_screen.dart`: the `AmalChallengeCard()` line and its import are
   commented out (nothing else changes; joining, progress and the record
   page stay in the code, a joined user's setting stays synced).
-- Version 2.3.12+4104, built with Flutter 3.41.1 (see "Where things stand
+- Version 2.3.12+4104, built with Flutter 3.41.1 (see "Where things stood
   (2026-12-05)" for the SDK note).
 - To bring it back: un-comment both lines, set the new dates in
   `niyamahWeek1`, run `test/features/challenge/amal_challenge_test.dart`.
@@ -4237,7 +4261,7 @@ The owner, 2026-12-06: the first version is basic, no prayers.
    - Strong alarm rollover: set a fixed-time strong alarm a few minutes ahead,
      let it ring, then check reminder diagnostics for next week's occurrence.
 2. 2.3.12+4104 is built (2026-12-05). Next: the challenge dates (8 Dec)
-   and the open list in "Where things stand (2026-12-05)". Bump the build
+   and the open list in "Where things stood (2026-12-05)". Bump the build
    number for every upload (next 4105).
 2a. **Planned features (not started; read the plan before any work):**
    - Full Quran ("কুরআন ও দোয়া"): `docs/notes/claude_quran.md` (project
