@@ -140,6 +140,8 @@ l10n keys all start with `challenge…` in `lib/l10n/app_bn.arb` / `app_en.arb`.
 | `0078_challenge_leaderboard_pages.sql` | `challenge_board_rows`, `challenge_leaderboard_page(id, offset, limit, search, no_miss)`, `challenge_leaderboard_around_me(id, radius)`, `challenge_leaderboard_summary(id)`; rows carry `place`, `day_flags` ('1'/'0' per day), `no_miss` | yes |
 | `0079_challenge_starts_dec7.sql` | testers' start 7 Dec (build 4106) | superseded |
 | `0080_challenge_starts_dec10.sql` | `starts_on = 2026-12-10` | yes (owner ran it) |
+| `0081_challenge_counting_rules.sql` | `counts_from`, `rules`, rules applied on the server (section 13) | check |
+| `0082_challenge_admin.sql` | `challenge_report_log` (every report), `excluded_at` (take off the board), admin RPCs for the Effy panel (section 14) | not yet |
 
 - RLS: read own rows only; all writes go through the security-definer RPCs.
 - `report_challenge_day(challenge_id, day, counts jsonb, complete)`: days of
@@ -167,7 +169,7 @@ l10n keys all start with `challenge…` in `lib/l10n/app_bn.arb` / `app_en.arb`.
   `/mnt/project-files/challenge-docs/leaderboard-fix/` (`top3-dec10.sql`,
   `fariya-timeline.sql`, …; they name a user's handle, change it before
   reuse). A per-input log would need a new table + build.
-- **Next migration number: 0082** (0081 = counting rules, section 13).
+- **Next migration number: 0083** (0082 = admin view and report log, section 14).
 - Handy read-only SQL for support cases:
   `/mnt/project-files/investigations/challenge-join-data-loss.sql` and
   `challenge-join-items.sql` (project shared folder; take the email out
@@ -336,3 +338,45 @@ What changed:
   differences are the 100 tap stop and a same-named own Istighfar card.
   Tested on a local Postgres 16 with the 0076/0078/0080 schema.
 - **Next migration number: 0082.**
+
+## 14. Owner's admin view and fraud checks (2026-12-11, migration 0082)
+
+The owner asked to see every detail of the challenge, fraud checks
+included, in the Effy admin panel: effytechbd.com/admin/amal-tracker/challenge
+(website repo `Arvi-Saleque/Effy-Tech`, tab "Challenge").
+
+- **`0082_challenge_admin.sql`** (needs 0073 and 0081; run before 12 Dec
+  00:00 Dhaka so the whole counted week is logged; safe to run again):
+  - `challenge_report_log`: one row per `report_challenge_day` call, kept
+    for good: `sent` (what the phone sent), `counted` / `total` /
+    `complete` (after the rules), `cut` ({key: sent} above max), `dropped`
+    (keys not in the rules), `ignored` (day before `counts_from`),
+    `client` (x-client-info header), `received_at`. No API access (RLS on,
+    no policies).
+  - `challenge_participants.excluded_at` / `excluded_reason`:
+    `challenge_board_rows` leaves taken-off people out for everyone but
+    themselves (all board functions read it). They keep reporting.
+  - Service-role-only RPCs: `admin_challenge_overview(id)` (challenge,
+    counted days with per-key sums, every participant with raw signals:
+    totals per key, days, report counts, cut/dropped maxima, biggest jump
+    and fastest growth between two reports of a day, reports that raised a
+    day after it ended, phones from `sync_operation_log.device_id` and
+    other accounts on them), `admin_challenge_person(id, pid)` (saved days,
+    every report, tagged and logged dhikr cards, `dhikr_logs` of the
+    challenge days, sync pushes of logs and cards, phones),
+    `admin_challenge_set_excluded(id, pid, excluded, reason)`. People are
+    named by handle and 0073's `A-` account id; no email.
+  - Tested on a local Postgres 16 with 0076/0078/0080/0081 and a stub
+    auth schema: reports logged (cut 18 -> 6, dropped extra key, ignored
+    10 Dec), overview and person output, shared phone found, take off /
+    put back, board without the person for others and with them for
+    themselves, no access for `authenticated`, re-run clean.
+- The panel turns the signals into flags (thresholds in
+  `src/lib/admin/amal-challenge-flags.js` of the website repo): above max,
+  shared phone, too fast (150+/min), big jump (1,000+ in one report), near
+  the 10,000 cap, late raise, outlier (5x the median and 2,000+), same or
+  round open counts on several days, non-challenge keys. A flag is a
+  reason to look, not proof (a typed number is allowed).
+- Check after running it: `select count(*) from challenge_report_log;`
+  grows as phones report.
+
