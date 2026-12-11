@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/app_localizations_provider.dart';
 import '../../../../shared/providers/minute_ticker_provider.dart';
+import '../../../prayer/data/prayer_settings_repository.dart';
 import 'home_dashboard_provider.dart';
 import '../smart/home_smart_context.dart';
 
@@ -12,6 +13,9 @@ final homeSmartContextProvider = Provider<AsyncValue<HomeSmartContext>>((ref) {
   final prayerHero = ref.watch(homePrayerHeroProvider);
   final now = ref.watch(minuteTickerProvider);
   final l10n = ref.watch(appLocalizationsProvider);
+  final jumuahToday = ref.watch(
+    jumuahOnDateProvider(DateTime(now.year, now.month, now.day)),
+  );
 
   if (prayerAsync.isLoading || amalAsync.isLoading || dhikrAsync.isLoading) {
     return const AsyncValue.loading();
@@ -41,6 +45,7 @@ final homeSmartContextProvider = Provider<AsyncValue<HomeSmartContext>>((ref) {
       dhikr: dhikr,
       now: now,
       l10n: l10n,
+      jumuahToday: jumuahToday,
     ),
   );
 });

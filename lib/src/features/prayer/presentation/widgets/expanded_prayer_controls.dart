@@ -167,7 +167,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
 
     final isFriday = log.prayerDate.weekday == DateTime.friday;
     final isDhuhr = log.prayerName == 'dhuhr';
-    final jumuahEnabledAsync = ref.watch(jumuahTrackingEnabledProvider);
+    final jumuahEnabledAsync = ref.watch(jumuahSwitchProvider);
     final jumuahEnabled = jumuahEnabledAsync.value ?? false;
     // What fits the person (gender plan, 2026-11-17).
     final gender = ref.watch(prayerGenderProvider).value;
@@ -211,7 +211,9 @@ class ExpandedPrayerControls extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (isFriday && isDhuhr && jumuahAllowedFor(gender)) ...[
+        // A brother's Friday Dhuhr is always Jumu'ah (the owner,
+        // 2026-12-11), so the switch is only for one who did not say.
+        if (isFriday && isDhuhr && gender == null) ...[
           Container(
             width: double.infinity,
             margin: const EdgeInsets.only(bottom: AppSpacing.md),

@@ -6,6 +6,7 @@ import '../../core/database/database_enums.dart';
 import '../../core/database/routine_time_key.dart';
 import '../../core/localization/generated/app_localizations.dart';
 import '../day_planner/domain/day_plan.dart';
+import '../day_planner/domain/plan_block_time.dart';
 import '../day_planner/domain/plan_templates.dart';
 import '../day_planner/presentation/providers/day_planner_providers.dart';
 import '../routines/presentation/widgets/routine_helpers.dart';
@@ -44,9 +45,14 @@ class RoutineDayView {
     required this.timesByRuleId,
     required this.estimated,
     required this.timezone,
+    this.prayers,
   });
 
   final DayPlan plan;
+
+  /// The day's prayer times (minutes after 00:00), for the waqt a
+  /// prayer-tied time counts in ([dhikrCountSpan]); null in old tests.
+  final PrayerMinutes? prayers;
 
   /// The routine time of each timeline rule id (`RoutineTime.toPlanRules`).
   final Map<String, RoutineTime> timesByRuleId;
@@ -88,6 +94,7 @@ final routineDayViewProvider = FutureProvider.family<RoutineDayView, DateTime>((
     timesByRuleId: byId,
     estimated: today.estimated,
     timezone: today.timezone,
+    prayers: today.minutes,
   );
 });
 
@@ -102,8 +109,18 @@ String routineBlockTitle(AppLocalizations l10n, PlanBlockRule rule) {
 
 /// A routine time's name: a built-in time's from the translations, the
 /// user's own time's title.
-String routineTimeName(AppLocalizations l10n, RoutineTime time) {
+///
+/// [jumuah]: a brother's Friday, when "After Dhuhr" is "After Jumu'ah"
+/// (the owner, 2026-12-11: Jumu'ah everywhere on Friday).
+String routineTimeName(
+  AppLocalizations l10n,
+  RoutineTime time, {
+  bool jumuah = false,
+}) {
   final slot = time.builtin;
+  if (jumuah && slot == RoutineSlot.afterDhuhr) {
+    return l10n.routineSlotAfterJumuah;
+  }
   return slot == null
       ? planBlockTitleFor(time.title ?? '', l10n.localeName)
       : routineSlotLabel(l10n, slot);

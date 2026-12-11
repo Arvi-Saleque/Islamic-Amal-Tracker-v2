@@ -2327,6 +2327,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get routineSlotTahajjud => 'তাহাজ্জুদ';
 
   @override
+  String get routineSlotAfterJumuah => 'জুমুআর পর';
+
+  @override
   String get routineSlotAfterDhuhr => 'জোহরের পর';
 
   @override
@@ -4308,6 +4311,9 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get coreReminderJamaatBodyPlain =>
       'মসজিদে জামাতের সাথে নামাজ আদায়ের চেষ্টা করুন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
+
+  @override
+  String get coreReminderJumuahTitle => 'জুমুআর নামাজ';
 
   @override
   String get coreReminderJumuahBody =>

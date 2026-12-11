@@ -56,9 +56,19 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
     final tomorrow = date.add(const Duration(days: 1));
     final tomorrowTimesAsync = ref.watch(prayerTimesProvider(tomorrow));
     final tomorrowTimes = tomorrowTimesAsync.value?.times;
+    final yesterdayTimes = ref
+        .watch(
+          prayerTimesProvider(DateTime(date.year, date.month, date.day - 1)),
+        )
+        .value
+        ?.times;
 
     const resolver = PrayerWindowResolver();
-    final todayWindows = resolver.resolveWindows(times, tomorrowTimes);
+    final todayWindows = resolver.resolveWindows(
+      times,
+      tomorrowTimes,
+      yesterdayTimes,
+    );
 
     // Identify active or upcoming hero window
     final PrayerWindow heroWindow;
@@ -69,6 +79,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
         times,
         now,
         tomorrowTimes,
+        yesterdayTimes,
       );
       if (activeWindow != null) {
         heroWindow = activeWindow;
@@ -121,12 +132,21 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
 
     final timeRange = AppTimeFormatter.formatRange(
       heroWindow.startTime,
-      heroWindow.endTime,
+      heroWindow.shownEnd,
       localeCode,
     );
-    final title = PrayerNameLocalizer.localizeWindowType(
+    final title = PrayerNameLocalizer.localizeWindowTypeOn(
       context,
       heroWindow.type,
+      jumuah: ref.watch(
+        jumuahOnDateProvider(
+          DateTime(
+            heroWindow.startTime.year,
+            heroWindow.startTime.month,
+            heroWindow.startTime.day,
+          ),
+        ),
+      ),
     );
     final badgeText = _badgeTextForWindowType(context, heroWindow.type);
     final iconData = _iconForWindowType(heroWindow.type);

@@ -143,7 +143,7 @@ object PrayerWidgetLargeRenderer {
             views.setProgressBar(R.id.pb_pwl_window, 100, RoutineWidgetRows.windowPercent(active, nowMs), false)
             WidgetThemeUtils.applyProgressTint(views, R.id.pb_pwl_window, colors.accent, WidgetThemeUtils.withAlpha(colors.accent, 0x33))
             val prefix = snapshot.timeRemainingPrefix.ifBlank { strings.getString(R.string.routine_widget_left) }
-            countdown(views, active.endMillis - nowMs, "$prefix %s")
+            countdown(views, active.shownEndMillis - nowMs, "$prefix %s")
             val range = listOf(active.startText, active.endText).filter { it.isNotBlank() }.joinToString(" – ")
             views.setTextViewText(R.id.tv_pwl_range, range)
             views.setViewVisibility(R.id.tv_pwl_range, if (range.isNotBlank() && height >= RANGE_MIN_HEIGHT_DP) View.VISIBLE else View.GONE)

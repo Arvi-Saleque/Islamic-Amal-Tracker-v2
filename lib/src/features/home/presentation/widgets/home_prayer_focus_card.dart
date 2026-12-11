@@ -9,6 +9,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../core/utils/prayer_name_localizer.dart';
+import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../prayer/data/prayer_time_models.dart';
 import '../../../prayer/domain/prayer_window_resolver.dart';
 import '../models/home_dashboard_data.dart';
@@ -239,13 +240,13 @@ class _PrayerTimesLoadingPanel extends StatelessWidget {
   }
 }
 
-class _NextPrayerPanel extends StatelessWidget {
+class _NextPrayerPanel extends ConsumerWidget {
   const _NextPrayerPanel({required this.state});
 
   final HomePrayerHeroState state;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
 
@@ -274,9 +275,10 @@ class _NextPrayerPanel extends StatelessWidget {
             children: [
               _HalfRingProgressIndicator(
                 progress: state.currentWindowProgress ?? 0.0,
-                prayerName: PrayerNameLocalizer.localizeWindowType(
+                prayerName: PrayerNameLocalizer.localizeWindowTypeOn(
                   context,
                   currentWindow,
+                  jumuah: watchJumuahToday(ref),
                 ),
                 timeRange: currentRange,
                 isForbidden:
@@ -294,13 +296,13 @@ class _NextPrayerPanel extends StatelessWidget {
   }
 }
 
-class _CountdownPillSection extends StatelessWidget {
+class _CountdownPillSection extends ConsumerWidget {
   const _CountdownPillSection({required this.state});
 
   final HomePrayerHeroState state;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
 
@@ -334,9 +336,10 @@ class _CountdownPillSection extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: l10n.prayerNextIn(
-                        PrayerNameLocalizer.localizeWindowType(
+                        PrayerNameLocalizer.localizeWindowTypeOn(
                           context,
                           nextWindow,
+                          jumuah: watchJumuahToday(ref),
                         ),
                       ),
                       style: TextStyle(
@@ -993,7 +996,7 @@ class _PrayerDivider extends StatelessWidget {
   }
 }
 
-class _PrayerStatusColumn extends StatelessWidget {
+class _PrayerStatusColumn extends ConsumerWidget {
   const _PrayerStatusColumn({
     required this.item,
     required this.isNext,
@@ -1005,7 +1008,7 @@ class _PrayerStatusColumn extends StatelessWidget {
   final DailyPrayerTimes? times;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final isPerformed =
         item.status == FardStatus.prayed || item.status == FardStatus.kaza;
@@ -1076,7 +1079,11 @@ class _PrayerStatusColumn extends StatelessWidget {
         statusWidget,
         const SizedBox(height: 6),
         Text(
-          PrayerNameLocalizer.localize(context, item.type.name),
+          PrayerNameLocalizer.localizeWithL10n(
+            AppLocalizations.of(context),
+            item.type.name,
+            jumuah: watchJumuahToday(ref),
+          ),
           style: TextStyle(
             color: isPerformed
                 ? tokens.primaryAccent

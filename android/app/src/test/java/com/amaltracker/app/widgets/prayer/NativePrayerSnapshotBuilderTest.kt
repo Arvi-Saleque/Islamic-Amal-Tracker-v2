@@ -63,7 +63,12 @@ class NativePrayerSnapshotBuilderTest {
         assertEquals("2026-10-14", snapshot.getString("snapshotDateIso"))
 
         val windows = prayers.objects()
-        assertEquals(wednesday.atStartOfDay(dhaka).millis(), windows.first().getLong("startMillis"))
+        // The first night window starts at last night's Islamic midnight, before 00:00.
+        val lastNight = PrayerTimeEngine.calculate(config.calculation, wednesday.minusDays(1), dhaka)
+        val today = PrayerTimeEngine.calculate(config.calculation, wednesday, dhaka)
+        val lastNightMidnight = PrayerWindowResolver.islamicMidnight(lastNight.maghrib, lastNight.isha, today.fajr)
+        assertEquals(lastNightMidnight.millis(), windows.first().getLong("startMillis"))
+        assertTrue(lastNightMidnight.millis() < wednesday.atStartOfDay(dhaka).millis())
         windows.zipWithNext().forEach { (a, b) ->
             assertEquals("windows are contiguous", a.getLong("endMillis"), b.getLong("startMillis"))
         }
@@ -81,6 +86,12 @@ class NativePrayerSnapshotBuilderTest {
         assertEquals(times.fajr.millis(), fajr.getLong("startMillis"))
         assertEquals(times.sunrise.millis(), fajr.getLong("endMillis"))
         assertEquals(config.clockFormat.format(times.fajr), fajr.getString("startText"))
+        // Asr's window gives way at the makruh time, but it shows (and counts
+        // down to) the waqt end at Maghrib.
+        val asr = build(wednesday).prayer("asr")
+        assertEquals(times.maghrib.minusMinutes(config.windowRules.sunsetForbiddenMinutes).millis(), asr.getLong("endMillis"))
+        assertEquals(times.maghrib.millis(), asr.getLong("waqtEndMillis"))
+        assertEquals(config.clockFormat.format(times.maghrib), asr.getString("endText"))
     }
 
     @Test

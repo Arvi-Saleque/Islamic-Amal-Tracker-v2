@@ -7,7 +7,12 @@ class PrayerNameLocalizer {
     return localizeWithL10n(AppLocalizations.of(context), rawName);
   }
 
-  static String localizeWithL10n(AppLocalizations l10n, String rawName) {
+  static String localizeWithL10n(
+    AppLocalizations l10n,
+    String rawName, {
+    bool jumuah = false,
+  }) {
+    if (jumuah && rawName.toLowerCase() == 'dhuhr') return l10n.jumuah;
     switch (rawName.toLowerCase()) {
       case 'tahajjud (best time)':
         return l10n.prayerWindowTahajjudBest;
@@ -47,10 +52,24 @@ class PrayerNameLocalizer {
     return localizeWindowTypeWithL10n(AppLocalizations.of(context), type);
   }
 
+  /// [localizeWindowType], but Dhuhr is "জুমুয়া" when [jumuah] (a
+  /// brother's Friday).
+  static String localizeWindowTypeOn(
+    BuildContext context,
+    PrayerWindowType type, {
+    required bool jumuah,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    if (jumuah && type == PrayerWindowType.dhuhr) return l10n.jumuah;
+    return localizeWindowTypeWithL10n(l10n, type);
+  }
+
   static String localizeWindowTypeWithL10n(
     AppLocalizations l10n,
-    PrayerWindowType type,
-  ) {
+    PrayerWindowType type, {
+    bool jumuah = false,
+  }) {
+    if (jumuah && type == PrayerWindowType.dhuhr) return l10n.jumuah;
     switch (type) {
       case PrayerWindowType.fajr:
         return l10n.prayerFajr;

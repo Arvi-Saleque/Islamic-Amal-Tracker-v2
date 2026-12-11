@@ -43,7 +43,8 @@ object NativePrayerSnapshotBuilder {
     ): NativePrayerDay {
         val today = PrayerTimeEngine.calculate(config.calculation, date, zone)
         val tomorrow = PrayerTimeEngine.calculate(config.calculation, date.plusDays(1), zone)
-        val windows = PrayerWindowResolver.resolve(today, tomorrow, config.windowRules)
+        val yesterday = PrayerTimeEngine.calculate(config.calculation, date.minusDays(1), zone)
+        val windows = PrayerWindowResolver.resolve(today, tomorrow, config.windowRules, yesterday)
         val deadlines = PrayerWindowResolver.fardDeadlines(today, tomorrow)
 
         val dateIso = date.toString()
@@ -51,7 +52,6 @@ object NativePrayerSnapshotBuilder {
         val isFriday = date.dayOfWeek == DayOfWeek.FRIDAY
         val marks = WidgetMarks.from(pendingActions)
         val carriedIsha = carriedIshaStatuses(previousSnapshot, previousDateIso)
-        val midnight = date.atStartOfDay(zone)
 
         val prayers = JSONArray()
         for (window in windows) {
@@ -74,7 +74,9 @@ object NativePrayerSnapshotBuilder {
                 // Islamic midnight today's.
                 config.prayers[ISHA]?.let { isha ->
                     label = config.labels.nightIsha
-                    parts = if (window.start == midnight) {
+                    // The early-morning one ends at today's Fajr (it starts at last
+                    // night's Islamic midnight, before 00:00).
+                    parts = if (!window.end.isAfter(today.fajr)) {
                         instantiate(isha, PREVIOUS_DAY_PART_PREFIX, previousDateIso) { type ->
                             marks.statusFor(previousDateIso, ISHA, type) ?: carriedIsha[type]
                         }
@@ -91,9 +93,10 @@ object NativePrayerSnapshotBuilder {
                     .put("prayerKey", key)
                     .put("prayerLabel", label)
                     .put("startText", config.clockFormat.format(window.start))
-                    .put("endText", config.clockFormat.format(window.end))
+                    .put("endText", config.clockFormat.format(window.shownEnd))
                     .put("startMillis", window.start.toInstant().toEpochMilli())
                     .put("endMillis", window.end.toInstant().toEpochMilli())
+                    .put("waqtEndMillis", window.shownEnd.toInstant().toEpochMilli())
                     .put("isJumuah", isJumuah)
                     .put("parts", parts)
             )

@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart' show TimeOfDay;
 
 import '../../../../../core/database/app_database.dart';
+import '../../../../../core/database/database_enums.dart';
 import '../../../../../core/database/routine_time_key.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/utils/app_time_formatter.dart';
@@ -160,13 +163,11 @@ List<DhikrTapWindow> dhikrTapWindows(TrackerItem item, RoutineDayView view) {
     if (seen.contains(id)) continue;
     if (dhikrRoutineSlotTarget(item, time.key) <= 0) continue;
     seen.add(id);
+    final span = block.carriedOver
+        ? block.span
+        : dhikrCountSpan(view, time, block.span);
     windows.add(
-      DhikrTapWindow(
-        time,
-        block.span.start,
-        block.span.end,
-        lastNight: block.carriedOver,
-      ),
+      DhikrTapWindow(time, span.start, span.end, lastNight: block.carriedOver),
     );
   }
   return windows;
@@ -331,9 +332,38 @@ class DhikrTimeGate {
 PlanBlockSpan? dhikrTimeSpan(RoutineDayView view, RoutineTimeKey key) {
   for (final block in view.plan.blocks) {
     if (block.carriedOver) continue;
-    if (view.timeOf(block)?.key == key) return block.span;
+    final time = view.timeOf(block);
+    if (time?.key == key) return dhikrCountSpan(view, time!, block.span);
   }
   return null;
+}
+
+/// When a dhikr in routine time [time] can be counted on [view]'s day: it
+/// opens when the time starts, as before (Friday's After Dhuhr after
+/// Jumu'ah), but no longer closes while the waqt of the prayer it follows
+/// still runs (the owner's screenshot, 2026-12-11: Friday 1:42 PM, Dhuhr
+/// shown as now, Astaghfirullah said "সময় শেষ" because After Dhuhr ended at
+/// 1:38). The five "after a prayer" times end at that waqt's end: Fajr at
+/// sunrise, Dhuhr at Asr, Asr at Maghrib, Maghrib at Isha, Isha at midnight
+/// (the day's log ends there). Other times (Duha, Tahajjud, before sleep,
+/// the user's own) keep their window.
+PlanBlockSpan dhikrCountSpan(
+  RoutineDayView view,
+  RoutineTime time,
+  PlanBlockSpan span,
+) {
+  final prayers = view.prayers;
+  if (prayers == null) return span;
+  final waqtEnd = switch (time.builtin) {
+    RoutineSlot.afterFajr => prayers.sunrise,
+    RoutineSlot.afterDhuhr => prayers.asr,
+    RoutineSlot.afterAsr => prayers.maghrib,
+    RoutineSlot.afterMaghrib => prayers.isha,
+    RoutineSlot.afterIsha => 1440,
+    _ => null,
+  };
+  if (waqtEnd == null || waqtEnd <= span.start) return span;
+  return PlanBlockSpan(span.start, math.max(span.end, waqtEnd));
 }
 
 /// [DhikrTimeGate] of [item] in routine time [key] for the log of [date]
@@ -356,6 +386,24 @@ DhikrTimeGate dhikrTimeGate({
   if (minute < span.end) return const DhikrTimeGate.open();
   final midnightAfter = ((span.end - 1) ~/ 1440 + 1) * 1440;
   return DhikrTimeGate.over(canMarkDone: minute < midnightAfter);
+}
+
+/// Which of a dhikr's [times] (in page order) a counter counts into: the
+/// one running now, else the next to start, else the first.
+RoutineTime? dhikrCounterTime(
+  List<RoutineTime?> times,
+  DhikrTimeGate Function(RoutineTime? time) gateOf,
+) {
+  int rank(RoutineTime? time) => switch (gateOf(time).state) {
+    DhikrTimeGateState.open => 0,
+    DhikrTimeGateState.notYet => 1,
+    DhikrTimeGateState.over => 2,
+  };
+  var best = times.first;
+  for (final time in times.skip(1)) {
+    if (rank(time) < rank(best)) best = time;
+  }
+  return best;
 }
 
 /// The routine times of [item] on [date] that are over, not full and may

@@ -214,6 +214,45 @@ const _corePrayerTitleKeys = {
   'corePrayerIsha',
 };
 
+/// Whether a core reminder is Friday's Jumu'ah: the Dhuhr one, ringing on a
+/// Friday, for a brother (or, not answered, with the Jumu'ah switch on;
+/// [jumuahActiveFor]). The owner, 2026-12-11: on that day a brother's
+/// reminder says Jumu'ah, never Dhuhr.
+bool isJumuahCoreReminder(
+  String? titleKey, {
+  DateTime? notifyAt,
+  PrayerGender? gender,
+  bool jumuahSwitch = false,
+}) {
+  final isDhuhr =
+      titleKey == 'core_reminder_dhuhr' || titleKey == 'corePrayerDhuhr';
+  if (!isDhuhr || notifyAt == null) return false;
+  return isJumuahOn(
+    notifyAt.toLocal(),
+    jumuahActive: jumuahActiveFor(gender, trackingSetting: jumuahSwitch),
+  );
+}
+
+/// Title of a core reminder when it differs from its stored one: "জুমুআর
+/// নামাজ" for [isJumuahCoreReminder]; otherwise null.
+String? coreReminderTitle(
+  AppLocalizations l10n,
+  String? titleKey, {
+  DateTime? notifyAt,
+  PrayerGender? gender,
+  bool jumuahSwitch = false,
+}) {
+  if (isJumuahCoreReminder(
+    titleKey,
+    notifyAt: notifyAt,
+    gender: gender,
+    jumuahSwitch: jumuahSwitch,
+  )) {
+    return l10n.coreReminderJumuahTitle;
+  }
+  return null;
+}
+
 /// Body of a core reminder. Prayer reminders get the time left until
 /// [windowEnd] when it is known and still ahead of [notifyAt]; otherwise the
 /// same text without it.
@@ -227,19 +266,21 @@ String? coreReminderBody(
   DateTime? notifyAt,
   DateTime? windowEnd,
   PrayerGender? gender,
+  bool jumuahSwitch = false,
 }) {
+  if (isJumuahCoreReminder(
+    titleKey,
+    notifyAt: notifyAt,
+    gender: gender,
+    jumuahSwitch: jumuahSwitch,
+  )) {
+    return l10n.coreReminderJumuahBody;
+  }
   String? remaining;
   if (notifyAt != null && windowEnd != null && windowEnd.isAfter(notifyAt)) {
     remaining = formatReminderRemaining(l10n, windowEnd.difference(notifyAt));
   }
   if (gender != null && _corePrayerTitleKeys.contains(titleKey)) {
-    final isDhuhr =
-        titleKey == 'core_reminder_dhuhr' || titleKey == 'corePrayerDhuhr';
-    if (gender == PrayerGender.male &&
-        isDhuhr &&
-        notifyAt?.toLocal().weekday == DateTime.friday) {
-      return l10n.coreReminderJumuahBody;
-    }
     if (gender == PrayerGender.female) {
       return remaining == null
           ? l10n.coreReminderAwalBodyPlain

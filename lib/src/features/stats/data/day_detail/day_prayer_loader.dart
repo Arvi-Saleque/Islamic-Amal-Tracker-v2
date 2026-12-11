@@ -12,12 +12,21 @@ Future<List<DayPrayerRecord>> _loadPrayerRecords(
             ]))
           .get();
 
-  final jumuahSetting =
+  final settingRows =
       await (database.select(database.appSettings)..where(
-            (setting) => setting.key.equals('prayer.jumuah_tracking_enabled'),
+            (setting) =>
+                (setting.key.equals('prayer.jumuah_tracking_enabled') |
+                    setting.key.equals(prayerGenderSettingKey)) &
+                setting.deletedAt.isNull(),
           ))
-          .getSingleOrNull();
-  final jumuahTrackingEnabled = jumuahSetting?.value == 'true';
+          .get();
+  String? settingValue(String key) =>
+      settingRows.where((row) => row.key == key).firstOrNull?.value;
+  // A brother's Friday Dhuhr is always Jumu'ah ([jumuahActiveFor]).
+  final jumuahTrackingEnabled = jumuahActiveFor(
+    prayerGenderFromValue(settingValue(prayerGenderSettingKey)),
+    trackingSetting: settingValue('prayer.jumuah_tracking_enabled') == 'true',
+  );
 
   final logs =
       await (database.select(database.prayerLogs)..where(

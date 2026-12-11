@@ -27,6 +27,7 @@ import '../../../routine_times/domain/routine_time.dart';
 import '../../../routine_times/presentation/routine_nudge_sync.dart';
 import '../../../routine_times/presentation/routine_sticky_sync.dart';
 import '../../../routine_times/presentation/routine_time_editor.dart';
+import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../routine_times/routine_times_providers.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import '../../../tracker/presentation/reading/widgets/reading_helpers.dart';
@@ -535,7 +536,11 @@ class _RoutineSlotSection extends ConsumerWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    routineTimeName(l10n, time),
+                    routineTimeName(
+                      l10n,
+                      time,
+                      jumuah: ref.watch(jumuahOnDateProvider(logDay)),
+                    ),
                     style: textTheme.titleSmall?.copyWith(
                       color: running
                           ? tokens.primaryAccent

@@ -2314,6 +2314,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routineSlotTahajjud => 'Tahajjud';
 
   @override
+  String get routineSlotAfterJumuah => 'After Jumu\'ah';
+
+  @override
   String get routineSlotAfterDhuhr => 'After Dhuhr';
 
   @override
@@ -4336,6 +4339,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coreReminderJamaatBodyPlain =>
       'Try to pray with the jama\'ah in the mosque. Don\'t forget miswak during wudu.';
+
+  @override
+  String get coreReminderJumuahTitle => 'Jumu\'ah Prayer';
 
   @override
   String get coreReminderJumuahBody =>

@@ -137,6 +137,7 @@ class PrayerWidgetSnapshotService {
       final tomorrow = DateTime(today.year, today.month, today.day + 1);
       final yesterday = DateTime(today.year, today.month, today.day - 1);
       final tomorrowTimes = await _readTomorrowTimes(tomorrow);
+      final yesterdayTimes = await _readTomorrowTimes(yesterday);
       final logs = await repository.getPrayerLogsForDate(today);
       final yesterdayLogs = await repository.getPrayerLogsForDate(yesterday);
 
@@ -171,6 +172,7 @@ class PrayerWidgetSnapshotService {
           now: now,
           times: todayTimesResult.times,
           tomorrowTimes: tomorrowTimes,
+          yesterdayTimes: yesterdayTimes,
           logs: logs,
           previousDayLogs: yesterdayLogs,
           previousDateIso: _dateIso(yesterday),
@@ -191,9 +193,10 @@ class PrayerWidgetSnapshotService {
     }
   }
 
-  Future<DailyPrayerTimes?> _readTomorrowTimes(DateTime tomorrow) async {
+  /// Another day's times ([day]: tomorrow or yesterday), null on failure.
+  Future<DailyPrayerTimes?> _readTomorrowTimes(DateTime day) async {
     try {
-      final result = await _ref.read(prayerTimesProvider(tomorrow).future);
+      final result = await _ref.read(prayerTimesProvider(day).future);
       return result?.times;
     } catch (_) {
       return null;
@@ -209,6 +212,7 @@ class PrayerWidgetSnapshotService {
     required DateTime now,
     required DailyPrayerTimes times,
     required DailyPrayerTimes? tomorrowTimes,
+    DailyPrayerTimes? yesterdayTimes,
     required List<PrayerLog> logs,
     required List<PrayerLog> previousDayLogs,
     required String previousDateIso,
@@ -218,6 +222,7 @@ class PrayerWidgetSnapshotService {
       times,
       now,
       tomorrowTimes,
+      yesterdayTimes,
     );
     final activeFardWindow = currentWindow?.isFard == true
         ? currentWindow
@@ -240,7 +245,7 @@ class PrayerWidgetSnapshotService {
     String displayEnd = '';
 
     if (displayWindow != null) {
-      final difference = displayWindow.endTime.difference(now);
+      final difference = displayWindow.shownEnd.difference(now);
       if (!difference.isNegative) {
         final hours = difference.inHours;
         final minutes = difference.inMinutes.remainder(60);
@@ -252,7 +257,7 @@ class PrayerWidgetSnapshotService {
           localeCode,
         );
         displayEnd = AppTimeFormatter.formatDateTime(
-          displayWindow.endTime,
+          displayWindow.shownEnd,
           localeCode,
         );
       }
@@ -262,6 +267,7 @@ class PrayerWidgetSnapshotService {
       localeCode: localeCode,
       times: times,
       tomorrowTimes: tomorrowTimes,
+      yesterdayTimes: yesterdayTimes,
       logs: logs,
       previousDayLogs: previousDayLogs,
       previousDateIso: previousDateIso,
@@ -635,19 +641,20 @@ List<PrayerWidgetPrayerSnapshot> buildPrayerDaySnapshots({
   required String localeCode,
   required DailyPrayerTimes times,
   required DailyPrayerTimes? tomorrowTimes,
+  DailyPrayerTimes? yesterdayTimes,
   required List<PrayerLog> logs,
   List<PrayerLog> previousDayLogs = const [],
   String? previousDateIso,
 }) {
   final windows = const PrayerWindowResolver()
-      .resolveWindows(times, tomorrowTimes)
+      .resolveWindows(times, tomorrowTimes, yesterdayTimes)
       .toList();
-  // The resolver starts the early-morning night window at 00:00 on the prayer
-  // location's clock, as a TZDateTime. Compare instants: a TZDateTime is never
-  // `==` to a plain DateTime, so `==` here never matched.
-  final midnight = prayerWallClockDateTime(
+  // The early-morning night window is the one that ends at today's Fajr
+  // (it starts at last night's Islamic midnight, before 00:00). Compare
+  // instants: a TZDateTime is never `==` to a plain DateTime.
+  final fajrToday = prayerWallClockDateTime(
     date: AppDateUtils.dateOnly(times.date),
-    time: const TimeOfDay(hour: 0, minute: 0),
+    time: times.fajr,
     timezone: times.timezone,
   );
 
@@ -662,7 +669,7 @@ List<PrayerWidgetPrayerSnapshot> buildPrayerDaySnapshots({
     String? partsDateIso;
 
     if (window.type == PrayerWindowType.tahajjudNight) {
-      final isEarlyMorning = window.startTime.isAtSameMomentAs(midnight);
+      final isEarlyMorning = !window.endTime.isAfter(fajrToday);
       final ishaLog = isEarlyMorning
           ? (previousDateIso == null
                 ? null
@@ -683,9 +690,10 @@ List<PrayerWidgetPrayerSnapshot> buildPrayerDaySnapshots({
       prayerKey: prayerKey,
       prayerLabel: prayerLabel,
       startText: AppTimeFormatter.formatDateTime(window.startTime, localeCode),
-      endText: AppTimeFormatter.formatDateTime(window.endTime, localeCode),
+      endText: AppTimeFormatter.formatDateTime(window.shownEnd, localeCode),
       startMillis: window.startTime.millisecondsSinceEpoch,
       endMillis: window.endTime.millisecondsSinceEpoch,
+      waqtEndMillis: window.shownEnd.millisecondsSinceEpoch,
       isJumuah: log?.isJumuah ?? false,
       parts: log == null
           ? const []

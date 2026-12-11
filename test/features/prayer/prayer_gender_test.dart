@@ -205,6 +205,7 @@ void main() {
             jumuahTrackingEnabledProvider.overrideWith(
               (ref) => Stream.value(false),
             ),
+            jumuahSwitchProvider.overrideWith((ref) => Stream.value(false)),
           ],
           child: MaterialApp(
             locale: const Locale('bn'),

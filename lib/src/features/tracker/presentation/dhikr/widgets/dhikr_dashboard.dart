@@ -23,6 +23,7 @@ import '../../../../../core/database/routine_time_key.dart';
 import '../../../../../core/utils/app_time_formatter.dart';
 import '../../../../day_planner/domain/plan_block_time.dart';
 import '../../../../routine_times/domain/routine_time.dart';
+import '../../../../prayer/data/prayer_settings_repository.dart';
 import '../../../../routine_times/routine_times_providers.dart';
 import '../../daily_amal/models/amal_time_group.dart';
 import '../../daily_amal/providers/amal_view_controller.dart';
@@ -80,6 +81,7 @@ class DhikrDashboard extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AmalSunPathCard(
+          jumuah: ref.watch(jumuahOnDateProvider(date)),
           accent: tokens.dhikrAccent,
           headline: l10n.dhikrSunDone(
             n(progress.completedItems),
@@ -174,23 +176,51 @@ class DhikrDashboard extends ConsumerWidget {
     double progressIn(TrackerItem item, RoutineTime? time) =>
         dhikrTimeProgress(item, logsByItemId[item.id], time);
 
-    // The dhikr of this prayer, each once, and the routine time each first
-    // shows under (the counter counts into that time, like the routine page).
+    // Counted only while its time runs (the user's rule, 2026-12-07).
+    final view = ref.watch(routineDayViewProvider(date)).value;
+    final now = ref.watch(minuteTickerProvider);
+    DhikrTimeGate gateOf(TrackerItem item, RoutineTime? time) => dhikrTimeGate(
+      item: item,
+      key: time?.key,
+      view: view,
+      date: date,
+      now: now,
+    );
+
+    // The dhikr of this prayer, each once, and the routine time the counter
+    // counts into (like the routine page): of its times under this prayer
+    // the one running now, else the next to start, else the first. On a
+    // Friday "Friday" (until Dhuhr) comes before "After Dhuhr", so the first
+    // one alone said "সময় শেষ" at 1:42 PM while After Dhuhr ran (a user's
+    // screenshot, 2026-12-11).
     final shown = <TrackerItem>[];
     final firstTime = <String, RoutineTime?>{};
+    final timesOf = <String, List<RoutineTime?>>{};
     for (final section in sections) {
       for (final item in section.items) {
-        if (firstTime.containsKey(item.id)) continue;
-        firstTime[item.id] = section.time;
-        shown.add(item);
+        if (!timesOf.containsKey(item.id)) shown.add(item);
+        (timesOf[item.id] ??= []).add(section.time);
       }
     }
+    for (final item in shown) {
+      firstTime[item.id] = dhikrCounterTime(
+        timesOf[item.id]!,
+        (time) => gateOf(item, time),
+      );
+    }
+    final openNow = <String>{};
+    for (final item in shown) {
+      if (gateOf(item, firstTime[item.id]).isOpen) openNow.add(item.id);
+    }
+    bool unfinished(TrackerItem item) =>
+        progressIn(item, firstTime[item.id]) < 1;
     final selectedId = ref.watch(selectedDhikrItemIdProvider);
     final effective =
         shown.where((item) => item.id == selectedId).firstOrNull ??
         shown
-            .where((item) => progressIn(item, firstTime[item.id]) < 1)
+            .where((item) => openNow.contains(item.id) && unfinished(item))
             .firstOrNull ??
+        shown.where(unfinished).firstOrNull ??
         shown.first;
     final counterRoutineTime = firstTime[effective.id];
     final counterTime = counterRoutineTime?.key;
@@ -202,16 +232,6 @@ class DhikrDashboard extends ConsumerWidget {
     // count; else the day's count, as before.
     final counter = dhikrCounterIn(effective, log, counterRoutineTime);
     final ownTime = counter.own ? counterTime : null;
-    // Counted only while its time runs (the user's rule, 2026-12-07).
-    final view = ref.watch(routineDayViewProvider(date)).value;
-    final now = ref.watch(minuteTickerProvider);
-    DhikrTimeGate gateOf(TrackerItem item, RoutineTime? time) => dhikrTimeGate(
-      item: item,
-      key: time?.key,
-      view: view,
-      date: date,
-      now: now,
-    );
     final counterGate = gateOf(effective, counterRoutineTime);
     final counterFull = counter.target > 0 && counter.current >= counter.target;
     final category = findDhikrCategory(categories, effective.categoryId);
@@ -313,7 +333,11 @@ class DhikrDashboard extends ConsumerWidget {
           accent: tokens.dhikrAccent,
           title: section.time == null
               ? l10n.amalSunAnytime
-              : routineTimeName(l10n, section.time!),
+              : routineTimeName(
+                  l10n,
+                  section.time!,
+                  jumuah: ref.watch(jumuahOnDateProvider(date)),
+                ),
           done: section.items
               .where((item) => progressIn(item, section.time) >= 1)
               .length,

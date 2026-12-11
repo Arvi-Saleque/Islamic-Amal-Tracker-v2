@@ -51,8 +51,12 @@ class AmalSunPathCard extends StatelessWidget {
     this.headline,
     this.allLabel,
     this.dotSemantics,
+    this.jumuah = false,
     super.key,
   });
+
+  /// A brother's Friday: the Dhuhr dot says Jumu'ah (2026-12-11).
+  final bool jumuah;
 
   final Map<AmalTimeGroup, AmalGroupProgress> progress;
   final int completed;
@@ -168,7 +172,7 @@ class AmalSunPathCard extends StatelessWidget {
                       ),
                     ),
                     dot(AmalTimeGroup.fajr, l10n.fajr),
-                    dot(AmalTimeGroup.dhuhr, l10n.dhuhr),
+                    dot(AmalTimeGroup.dhuhr, jumuah ? l10n.jumuah : l10n.dhuhr),
                     dot(AmalTimeGroup.asr, l10n.asr),
                     dot(AmalTimeGroup.maghrib, l10n.maghrib),
                     dot(AmalTimeGroup.isha, l10n.isha),

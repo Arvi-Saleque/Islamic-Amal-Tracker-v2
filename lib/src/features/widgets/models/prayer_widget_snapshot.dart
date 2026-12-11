@@ -380,6 +380,7 @@ class PrayerWidgetPrayerSnapshot {
     required this.endMillis,
     required this.isJumuah,
     required this.parts,
+    this.waqtEndMillis = 0,
   });
 
   final String prayerKey;
@@ -391,6 +392,11 @@ class PrayerWidgetPrayerSnapshot {
   final bool isJumuah;
   final List<PrayerWidgetPartSnapshot> parts;
 
+  /// When the window's shown time ends: a fard prayer's waqt end (it becomes
+  /// qaza), any other window's own end; 0 = unknown. The widgets' countdown
+  /// and bar run to it, [endMillis] still says when the window gives way.
+  final int waqtEndMillis;
+
   Map<String, dynamic> toJson() {
     return {
       'prayerKey': prayerKey,
@@ -401,6 +407,7 @@ class PrayerWidgetPrayerSnapshot {
       'endMillis': endMillis,
       'isJumuah': isJumuah,
       'parts': parts.map((part) => part.toJson()).toList(),
+      'waqtEndMillis': waqtEndMillis,
     };
   }
 
@@ -417,6 +424,7 @@ class PrayerWidgetPrayerSnapshot {
           .whereType<Map<String, dynamic>>()
           .map(PrayerWidgetPartSnapshot.fromJson)
           .toList(),
+      waqtEndMillis: json['waqtEndMillis'] as int? ?? 0,
     );
   }
 }

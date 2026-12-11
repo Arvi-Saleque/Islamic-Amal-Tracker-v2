@@ -45,7 +45,11 @@ class DayEndingCompletionRule extends HomeSmartRule {
     if (missingPrayer != null) {
       final windowType = _windowTypeFromFard(missingPrayer.type);
       final localizedPrayer = windowType != null
-          ? PrayerNameLocalizer.localizeWindowTypeWithL10n(l10n, windowType)
+          ? PrayerNameLocalizer.localizeWindowTypeWithL10n(
+              l10n,
+              windowType,
+              jumuah: context.jumuahToday,
+            )
           : missingPrayer.type.name;
       itemName = localizedPrayer;
       destination = HomeSmartActionDestination.prayer;

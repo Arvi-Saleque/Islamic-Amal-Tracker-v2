@@ -130,6 +130,10 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
 
     final tomorrow = today.add(const Duration(days: 1));
     final tomorrowTimesAsync = ref.watch(prayerTimesProvider(tomorrow));
+    // Last night's Islamic midnight starts the early-morning night window.
+    final yesterdayTimesAsync = ref.watch(
+      prayerTimesProvider(DateTime(today.year, today.month, today.day - 1)),
+    );
 
     // Determine if we strictly need tomorrow's times (after Isha)
     final ishaDateTime = DateTime(
@@ -168,6 +172,7 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
     return _calculateDynamicState(
       times.times,
       tomorrowTimesAsync.value?.times,
+      yesterdayTimesAsync.value?.times,
       summary,
       now,
       localeCode,
@@ -281,6 +286,7 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
   HomePrayerHeroState _calculateDynamicState(
     DailyPrayerTimes times,
     DailyPrayerTimes? tomorrowTimes,
+    DailyPrayerTimes? yesterdayTimes,
     HomePrayerSummary summary,
     DateTime now,
     String? localeCode,
@@ -291,6 +297,7 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
       times,
       now,
       tomorrowTimes,
+      yesterdayTimes,
     );
     final nextFardWindow = resolver.resolveNextFard(times, now, tomorrowTimes);
 
@@ -325,7 +332,7 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
       currentWindowType: currentWindow.type,
       currentPrayerRange: AppTimeFormatter.formatRange(
         currentWindow.startTime,
-        currentWindow.endTime,
+        currentWindow.shownEnd,
         localeCode,
       ),
       currentWindowStart: currentWindow.startTime,

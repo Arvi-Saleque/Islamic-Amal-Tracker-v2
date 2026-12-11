@@ -2705,7 +2705,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
     await initialize();
     if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
       final minutes = snoozeMinutesForRule(rule);
-      final resolved = await resolveTitleAndBody(rule);
+      final resolved = await resolveTitleAndBody(
+        rule,
+        notifyAt: DateTime.now().add(Duration(minutes: minutes)),
+      );
       final l10n = await loadL10n();
       final activeTrigger = activeStrongAlarmTriggerNotifier.value;
 
@@ -2774,7 +2777,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
     await initialize();
     try {
       final minutes = snoozeMinutesForRule(rule);
-      final resolved = await resolveTitleAndBody(rule);
+      final resolved = await resolveTitleAndBody(
+        rule,
+        notifyAt: DateTime.now().add(Duration(minutes: minutes)),
+      );
       final l10n = await loadL10n();
       final result = await _nativeAlarmChannel
           .invokeMethod<bool>('snoozeStrongAlarm', {
@@ -3037,7 +3043,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final baseId = _notificationIdFor(rule.id);
     final snoozeId = baseId + 999;
     final deliveryMode = deliveryModeFromValue(rule.deliveryMode);
-    final resolved = await resolveTitleAndBody(rule);
+    final resolved = await resolveTitleAndBody(rule, notifyAt: time);
     final l10n = await loadL10n();
     final titleText = l10n.snoozeReminderTitle(resolved.$1);
     final bodyText = resolved.$2;
@@ -3382,7 +3388,20 @@ class ReminderNotificationService with WidgetsBindingObserver {
       // A core reminder whose row lost its key still gets its own text, and
       // a stored English/Bangla app or preset name follows the app language.
       final titleKey = reminderTitleKeyOf(rule);
-      final title = reminderTitleText(l10n, titleKey, rule.title);
+      final gender = rule.isCore ? await _readPrayerGender() : null;
+      final jumuahSwitch = rule.isCore && await _readJumuahSwitch();
+      // Friday's Dhuhr reminder is Jumu'ah for a brother (2026-12-11).
+      final title =
+          (rule.isCore
+              ? coreReminderTitle(
+                  l10n,
+                  titleKey,
+                  notifyAt: notifyAt,
+                  gender: gender,
+                  jumuahSwitch: jumuahSwitch,
+                )
+              : null) ??
+          reminderTitleText(l10n, titleKey, rule.title);
 
       String body = rule.note?.trim() ?? '';
       if (body.isEmpty &&
@@ -3405,7 +3424,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
               titleKey,
               notifyAt: notifyAt,
               windowEnd: windowEnd,
-              gender: rule.isCore ? await _readPrayerGender() : null,
+              gender: gender,
+              jumuahSwitch: jumuahSwitch,
             ) ??
             '';
       }
@@ -3435,6 +3455,22 @@ class ReminderNotificationService with WidgetsBindingObserver {
       return prayerGenderFromValue(row.firstOrNull?.value);
     } catch (_) {
       return null;
+    }
+  }
+
+  /// The "Jumu'ah on Friday" switch (false without a database here).
+  Future<bool> _readJumuahSwitch() async {
+    final database = _database;
+    if (database == null) return false;
+    try {
+      final rows = await (database.select(database.appSettings)..where(
+            (setting) => setting.key.equals('prayer.jumuah_tracking_enabled'),
+          ))
+          .get();
+      final row = rows.where((setting) => setting.deletedAt == null);
+      return row.firstOrNull?.value == 'true';
+    } catch (_) {
+      return false;
     }
   }
 

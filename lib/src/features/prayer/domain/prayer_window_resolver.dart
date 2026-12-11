@@ -23,13 +23,25 @@ class PrayerWindow {
     required this.endTime,
     required this.isForbidden,
     required this.isFard,
+    this.waqtEnd,
   });
 
   final PrayerWindowType type;
   final DateTime startTime;
+
+  /// When this window gives way to the next one (Asr to the makruh sunset
+  /// time, Isha to the night after the Islamic midnight).
   final DateTime endTime;
   final bool isForbidden;
   final bool isFard;
+
+  /// A fard prayer's whole waqt: when it becomes qaza
+  /// ([PrayerWindowResolver.resolveFardDeadlines]). Null for other windows.
+  final DateTime? waqtEnd;
+
+  /// The end every screen shows (2026-12-11: one time everywhere): a fard
+  /// prayer's waqt end, any other window's own end.
+  DateTime get shownEnd => waqtEnd ?? endTime;
 }
 
 class PrayerWindowResolver {
@@ -40,9 +52,13 @@ class PrayerWindowResolver {
   static const zawalBeforeDhuhr = Duration(minutes: 10);
   static const sunsetForbiddenBeforeMaghrib = Duration(minutes: 15);
 
+  /// The day's windows. [yesterdayTimes] makes the early-morning night
+  /// window start at last night's Islamic midnight exactly; without them it
+  /// is reckoned from today's Maghrib and Isha (a minute off at most).
   List<PrayerWindow> resolveWindows(
     DailyPrayerTimes times, [
     DailyPrayerTimes? tomorrowTimes,
+    DailyPrayerTimes? yesterdayTimes,
   ]) {
     final d = times.date;
 
@@ -87,6 +103,33 @@ class PrayerWindowResolver {
     // (see [resolveFardDeadlines]).
     final midnightToday = toDateTime(const TimeOfDay(hour: 0, minute: 0));
     final nextFajr = fajrTomorrow ?? _approximateNextFajr(times);
+    // Last night's part after its Islamic midnight (the same time the night
+    // window showed last evening, 2026-12-11: it said 12:00 AM here and
+    // 11:18 PM on the card). Never later than 00:00, so the night after
+    // midnight always has a window.
+    final previousDay = DateTime(d.year, d.month, d.day - 1);
+    final lastNightMidnight = yesterdayTimes != null
+        ? _islamicMidnight(
+            maghrib: prayerWallClockDateTime(
+              date: yesterdayTimes.date,
+              time: yesterdayTimes.maghrib,
+              timezone: yesterdayTimes.timezone,
+            ),
+            isha: prayerWallClockDateTime(
+              date: yesterdayTimes.date,
+              time: yesterdayTimes.isha,
+              timezone: yesterdayTimes.timezone,
+            ),
+            nextFajr: fajrToday,
+          )
+        : _islamicMidnight(
+            maghrib: toDateTime(times.maghrib, previousDay),
+            isha: toDateTime(times.isha, previousDay),
+            nextFajr: fajrToday,
+          );
+    final earlyNightStart = lastNightMidnight.isBefore(midnightToday)
+        ? lastNightMidnight
+        : midnightToday;
     final ishaPreferredEnd = _islamicMidnight(
       maghrib: maghribToday,
       isha: ishaToday,
@@ -97,7 +140,7 @@ class PrayerWindowResolver {
       // Tahajjud / Night split for yesterday's night (Midnight to Fajr today)
       PrayerWindow(
         type: PrayerWindowType.tahajjudNight,
-        startTime: midnightToday,
+        startTime: earlyNightStart,
         endTime: fajrToday,
         isForbidden: false,
         isFard: false,
@@ -109,6 +152,7 @@ class PrayerWindowResolver {
         endTime: sunriseToday,
         isForbidden: false,
         isFard: true,
+        waqtEnd: sunriseToday,
       ),
       PrayerWindow(
         type: PrayerWindowType.forbiddenSunrise,
@@ -144,6 +188,7 @@ class PrayerWindowResolver {
         endTime: asrToday,
         isForbidden: false,
         isFard: true,
+        waqtEnd: asrToday,
       ),
       PrayerWindow(
         type: PrayerWindowType.asr,
@@ -151,6 +196,7 @@ class PrayerWindowResolver {
         endTime: sunsetForbiddenStart,
         isForbidden: false,
         isFard: true,
+        waqtEnd: maghribToday,
       ),
       PrayerWindow(
         type: PrayerWindowType.forbiddenSunset,
@@ -165,6 +211,7 @@ class PrayerWindowResolver {
         endTime: ishaToday,
         isForbidden: false,
         isFard: true,
+        waqtEnd: ishaToday,
       ),
       // Today's Isha: its preferred time runs until the Islamic midnight.
       PrayerWindow(
@@ -173,6 +220,7 @@ class PrayerWindowResolver {
         endTime: ishaPreferredEnd,
         isForbidden: false,
         isFard: true,
+        waqtEnd: nextFajr,
       ),
       // Rest of the night until the next Fajr (approximated from today's Fajr
       // when tomorrow's times are not given), so there is never a gap
@@ -278,14 +326,34 @@ class PrayerWindowResolver {
     DailyPrayerTimes times,
     DateTime now, [
     DailyPrayerTimes? tomorrowTimes,
+    DailyPrayerTimes? yesterdayTimes,
   ]) {
-    final windows = resolveWindows(times, tomorrowTimes);
+    final windows = resolveWindows(times, tomorrowTimes, yesterdayTimes);
     for (final w in windows) {
       if (!now.isBefore(w.startTime) && now.isBefore(w.endTime)) {
         return w;
       }
     }
     return null;
+  }
+
+  /// The one night (Tahajjud) window a list shows for [times]' day: last
+  /// night's part while it still runs at [now] (before today's Fajr),
+  /// otherwise tonight's (after the Islamic midnight until tomorrow's Fajr),
+  /// the same window the prayer card shows then.
+  PrayerWindow nightWindowFor(
+    DailyPrayerTimes times,
+    DateTime now, [
+    DailyPrayerTimes? tomorrowTimes,
+    DailyPrayerTimes? yesterdayTimes,
+  ]) {
+    final nights = resolveWindows(times, tomorrowTimes, yesterdayTimes)
+        .where((w) => w.type == PrayerWindowType.tahajjudNight)
+        .toList();
+    final early = nights.first;
+    return now.isBefore(early.endTime) && !now.isBefore(early.startTime)
+        ? early
+        : nights.last;
   }
 
   ({PrayerWindow sunrise, PrayerWindow zawal, PrayerWindow sunset})
@@ -334,6 +402,7 @@ class PrayerWindowResolver {
         endTime: end,
         isForbidden: false,
         isFard: true,
+        waqtEnd: end,
       );
     }
 

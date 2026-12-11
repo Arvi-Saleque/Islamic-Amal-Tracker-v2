@@ -85,7 +85,11 @@ class PostPrayerFollowUpRule extends HomeSmartRule {
 
     final windowType = _windowTypeFromFard(recentlyCompleted.type);
     final prayerName = windowType != null
-        ? PrayerNameLocalizer.localizeWindowTypeWithL10n(l10n, windowType)
+        ? PrayerNameLocalizer.localizeWindowTypeWithL10n(
+            l10n,
+            windowType,
+            jumuah: context.jumuahToday,
+          )
         : recentlyCompleted.type.name;
 
     return HomeSmartAction(
