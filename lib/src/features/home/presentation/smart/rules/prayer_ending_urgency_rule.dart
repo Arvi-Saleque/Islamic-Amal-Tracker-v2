@@ -58,6 +58,7 @@ class PrayerEndingUrgencyRule extends HomeSmartRule {
     final prayerName = PrayerNameLocalizer.localizeWithL10n(
       l10n,
       activePrayerItem.type.name,
+      jumuah: context.jumuahToday,
     );
 
     return HomeSmartAction(

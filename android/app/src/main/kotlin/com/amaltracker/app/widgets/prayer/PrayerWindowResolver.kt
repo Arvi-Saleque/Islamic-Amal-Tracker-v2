@@ -21,8 +21,13 @@ enum class PrayerWindowType(val key: String, val isFard: Boolean, val isForbidde
 data class PrayerWindow(
     val type: PrayerWindowType,
     val start: ZonedDateTime,
-    val end: ZonedDateTime
-)
+    val end: ZonedDateTime,
+    /** A fard prayer's whole waqt (when it becomes qaza); null for other windows. */
+    val waqtEnd: ZonedDateTime? = null
+) {
+    /** The end every screen shows: a fard prayer's waqt end, else the window's own end. */
+    val shownEnd: ZonedDateTime get() = waqtEnd ?: end
+}
 
 /**
  * Port of the app's `PrayerWindowResolver` (Dart). Keep the two in sync —
@@ -34,9 +39,25 @@ data class PrayerWindow(
  */
 object PrayerWindowResolver {
 
-    /** The day's windows, from midnight to the next Fajr, in order. */
-    fun resolve(today: DayPrayerTimes, tomorrow: DayPrayerTimes, rules: WindowRules): List<PrayerWindow> {
+    /**
+     * The day's windows, from last night's Islamic midnight to the next Fajr,
+     * in order. Without [yesterday] last night is reckoned from today's
+     * Maghrib and Isha clock times on the previous date (like Dart).
+     */
+    fun resolve(
+        today: DayPrayerTimes,
+        tomorrow: DayPrayerTimes,
+        rules: WindowRules,
+        yesterday: DayPrayerTimes? = null
+    ): List<PrayerWindow> {
         val midnight = today.date.atStartOfDay(today.fajr.zone)
+        val lastNightMidnight = if (yesterday != null) {
+            islamicMidnight(yesterday.maghrib, yesterday.isha, today.fajr)
+        } else {
+            islamicMidnight(today.maghrib.minusDays(1), today.isha.minusDays(1), today.fajr)
+        }
+        // Never later than 00:00, so the night after midnight always has a window.
+        val earlyNightStart = if (lastNightMidnight.isBefore(midnight)) lastNightMidnight else midnight
         val sunriseForbiddenEnd = today.sunrise.plusMinutes(rules.sunriseForbiddenMinutes)
         val ishraqEnd = today.sunrise.plusMinutes(rules.ishraqMinutesAfterSunrise)
         val zawalStart = today.dhuhr.minusMinutes(rules.zawalMinutesBeforeDhuhr)
@@ -44,17 +65,17 @@ object PrayerWindowResolver {
         val ishaPreferredEnd = islamicMidnight(today.maghrib, today.isha, tomorrow.fajr)
 
         return listOf(
-            PrayerWindow(PrayerWindowType.TAHAJJUD_NIGHT, midnight, today.fajr),
-            PrayerWindow(PrayerWindowType.FAJR, today.fajr, today.sunrise),
+            PrayerWindow(PrayerWindowType.TAHAJJUD_NIGHT, earlyNightStart, today.fajr),
+            PrayerWindow(PrayerWindowType.FAJR, today.fajr, today.sunrise, today.sunrise),
             PrayerWindow(PrayerWindowType.FORBIDDEN_SUNRISE, today.sunrise, sunriseForbiddenEnd),
             PrayerWindow(PrayerWindowType.ISHRAQ, sunriseForbiddenEnd, ishraqEnd),
             PrayerWindow(PrayerWindowType.CHASHT, ishraqEnd, zawalStart),
             PrayerWindow(PrayerWindowType.FORBIDDEN_ZAWAL, zawalStart, today.dhuhr),
-            PrayerWindow(PrayerWindowType.DHUHR, today.dhuhr, today.asr),
-            PrayerWindow(PrayerWindowType.ASR, today.asr, sunsetForbiddenStart),
+            PrayerWindow(PrayerWindowType.DHUHR, today.dhuhr, today.asr, today.asr),
+            PrayerWindow(PrayerWindowType.ASR, today.asr, sunsetForbiddenStart, today.maghrib),
             PrayerWindow(PrayerWindowType.FORBIDDEN_SUNSET, sunsetForbiddenStart, today.maghrib),
-            PrayerWindow(PrayerWindowType.MAGHRIB, today.maghrib, today.isha),
-            PrayerWindow(PrayerWindowType.ISHA, today.isha, ishaPreferredEnd),
+            PrayerWindow(PrayerWindowType.MAGHRIB, today.maghrib, today.isha, today.isha),
+            PrayerWindow(PrayerWindowType.ISHA, today.isha, ishaPreferredEnd, tomorrow.fajr),
             PrayerWindow(PrayerWindowType.TAHAJJUD_NIGHT, ishaPreferredEnd, tomorrow.fajr)
         )
     }

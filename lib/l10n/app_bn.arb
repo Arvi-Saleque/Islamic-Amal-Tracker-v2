@@ -955,6 +955,7 @@
   "routineSlotBeforeSleep": "ঘুমানোর আগে",
   "routineSlotFriday": "শুক্রবার",
   "routineSlotTahajjud": "তাহাজ্জুদ",
+  "routineSlotAfterJumuah": "জুমুআর পর",
   "routineSlotAfterDhuhr": "জোহরের পর",
   "assignToRoutine": "রুটিনে যোগ করুন",
   "routineCurrentlyIn": "বর্তমানে {slots}-এ রয়েছে",
@@ -2129,6 +2130,7 @@
     }
   },
   "coreReminderJamaatBodyPlain": "মসজিদে জামাতের সাথে নামাজ আদায়ের চেষ্টা করুন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
+  "coreReminderJumuahTitle": "জুমুআর নামাজ",
   "coreReminderJumuahBody": "আজ জুমুআ। গোসল করে আগে আগে মসজিদে যান, মন দিয়ে খুতবা শুনুন।",
   "core_reminder_fajr_body_plain": "ফজরের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
   "core_reminder_dhuhr_body_plain": "যোহরের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",

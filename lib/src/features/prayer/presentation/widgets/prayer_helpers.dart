@@ -32,7 +32,13 @@ String longPrayerDate(BuildContext context, DateTime date) {
   return AppTimeFormatter.localizeDigits(formatted, l10n.localeName);
 }
 
-String prayerNameLabel(AppLocalizations l10n, String prayerName) {
+/// A prayer's name; Dhuhr is "জুমুয়া" when [jumuah] (a brother's Friday).
+String prayerNameLabel(
+  AppLocalizations l10n,
+  String prayerName, {
+  bool jumuah = false,
+}) {
+  if (jumuah && prayerName == 'dhuhr') return l10n.jumuah;
   return switch (prayerName) {
     'fajr' => l10n.fajr,
     'dhuhr' => l10n.dhuhr,

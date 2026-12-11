@@ -17,6 +17,7 @@ import '../../../../../day_planner/presentation/providers/day_planner_providers.
 import '../../../../../home/presentation/providers/home_date_provider.dart';
 import '../../../../../../core/utils/app_date_utils.dart';
 import '../../../../../routine_times/domain/routine_time.dart';
+import '../../../../../prayer/data/prayer_settings_repository.dart';
 import '../../../../../routine_times/routine_times_providers.dart';
 import '../../models/amal_time_group.dart';
 import '../../providers/amal_view_controller.dart';
@@ -169,6 +170,7 @@ class DailyAmalDashboard extends ConsumerWidget {
           context,
           hasCategories: categoriesWithItems.isNotEmpty,
           child: AmalSunPathCard(
+            jumuah: ref.watch(jumuahOnDateProvider(selectedDate)),
             progress: groupProgress,
             completed: totalCompleted,
             total: total,
@@ -400,7 +402,11 @@ class DailyAmalDashboard extends ConsumerWidget {
         TimeSectionCard(
           title: time == null
               ? l10n.amalSunAnytime
-              : routineTimeName(l10n, time),
+              : routineTimeName(
+                  l10n,
+                  time,
+                  jumuah: ref.watch(jumuahOnDateProvider(selectedDate)),
+                ),
           done: done,
           total: inSlot.length,
           isNow: group == currentGroup,

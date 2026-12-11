@@ -129,8 +129,12 @@ data class PrayerWidgetPrayerSnapshot(
     val startMillis: Long,
     val endMillis: Long,
     val isJumuah: Boolean,
-    val parts: List<PrayerWidgetPartSnapshot>
-)
+    val parts: List<PrayerWidgetPartSnapshot>,
+    /** When the prayer's waqt ends (0 in older snapshots): the countdown and bar run to it. */
+    val waqtEndMillis: Long = 0L
+) {
+    val shownEndMillis: Long get() = if (waqtEndMillis > 0L) waqtEndMillis else endMillis
+}
 
 data class PrayerWidgetPartSnapshot(
     val id: String,
@@ -526,7 +530,8 @@ object PrayerWidgetDataStore {
                     startMillis = prayer.optLong("startMillis"),
                     endMillis = prayer.optLong("endMillis"),
                     isJumuah = prayer.optBoolean("isJumuah"),
-                    parts = parseParts(prayer.optJSONArray("parts"))
+                    parts = parseParts(prayer.optJSONArray("parts")),
+                    waqtEndMillis = prayer.optLong("waqtEndMillis")
                 )
             )
         }

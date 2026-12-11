@@ -171,7 +171,7 @@ object RoutineWidgetRows {
 
     /** How much of [prayer]'s window has passed at [nowMillis], 0-100. */
     fun windowPercent(prayer: PrayerWidgetPrayerSnapshot, nowMillis: Long): Int {
-        val total = prayer.endMillis - prayer.startMillis
+        val total = prayer.shownEndMillis - prayer.startMillis
         if (total <= 0) return 0
         return ((nowMillis - prayer.startMillis) * 100 / total).toInt().coerceIn(0, 100)
     }

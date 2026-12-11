@@ -4128,6 +4128,12 @@ abstract class AppLocalizations {
   /// **'Tahajjud'**
   String get routineSlotTahajjud;
 
+  /// No description provided for @routineSlotAfterJumuah.
+  ///
+  /// In en, this message translates to:
+  /// **'After Jumu\'ah'**
+  String get routineSlotAfterJumuah;
+
   /// No description provided for @routineSlotAfterDhuhr.
   ///
   /// In en, this message translates to:
@@ -7301,6 +7307,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try to pray with the jama\'ah in the mosque. Don\'t forget miswak during wudu.'**
   String get coreReminderJamaatBodyPlain;
+
+  /// No description provided for @coreReminderJumuahTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu\'ah Prayer'**
+  String get coreReminderJumuahTitle;
 
   /// No description provided for @coreReminderJumuahBody.
   ///

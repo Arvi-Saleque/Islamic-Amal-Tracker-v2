@@ -2,7 +2,7 @@
 
 Read this first in every new session. It sums up the work done so far, how the
 user likes to work, and what is still open. Last updated: 2026-12-11
-(Amal Challenge running, 2.3.17+4109; see "Where things stand
+(Amal Challenge running, 2.3.18+4110 built; see "Where things stand
 (2026-12-11)" below and `docs/notes/amal-challenge.md`). Sections are numbered in order; the newest is the
 last one before "Open items".
 
@@ -36,7 +36,11 @@ gotchas.
   **`docs/notes/amal-challenge.md`**: read it before any challenge work.
   History in date order: sections 118, 120, 121 below.
 - `main` = 2.3.17+4109 (PR #226). Play production: 4108 at 100 % since
-  12-08; 4109 uploaded 12-09. Next upload needs **4110**. Next migration
+  12-08; 4109 uploaded 12-09. **2.3.18+4110** (section 122: Jumu'ah for
+  brothers, one waqt everywhere, dhikr open through the waqt) is a PR
+  from branch `claude/project-thread-nt3cz2`; AAB in
+  `D:\work\Products\Amal Tracker\releases\amal-tracker-2.3.18-4110.aab`,
+  the owner uploads it. Next upload needs **4111**. Next migration
   **0081**. Build with the pinned Flutter 3.41.1
   (`D:\tools\flutter-3.41.1-pinned\bin\flutter`).
 - Work happens in the worktree `.worktrees\challenge-v2` (branch
@@ -4223,6 +4227,36 @@ The owner, 2026-12-06: the first version is basic, no prayers.
   `AnytimeMoreHint` ("যেকোনো সময়ের আরও ১৪টি আছে · দেখুন", opens the "any
   time" tab) on the Amal, Dhikr and Reading pages; the prayers stay apart
   (the owner chose a line, not mixing any-time items into each prayer).
+
+### 122. 2.3.18+4110: Jumu'ah for brothers, one waqt everywhere (2026-12-11)
+The owner's report (a Friday, 500+ daily users): the Dhuhr reminder said
+"যোহর", the Tahajjud time differed between the prayer card and the full
+list, and an "After Dhuhr" dhikr said "সময় শেষ" at 1:42 PM while Dhuhr ran.
+- Jumu'ah: `jumuahActiveFor(gender, trackingSetting:)`
+  (`prayer_gender.dart`): a brother always, a sister never, not answered =
+  the "Jumu'ah on Friday" switch (`jumuahSwitchProvider`, shown only then).
+  `jumuahTrackingEnabledProvider` / `jumuahOnDateProvider` (Home, reminders,
+  Dhuhr names on every page) follow it; a brother's Friday Dhuhr log is
+  always Jumu'ah.
+- One waqt source: `PrayerWindow.waqtEnd` (fard: Fajr→sunrise, Dhuhr→Asr,
+  Asr→Maghrib, Maghrib→Isha, Isha→next Fajr) and `shownEnd`; every screen
+  and the widget snapshot show `shownEnd`. The early-morning night window
+  starts at last night's Islamic midnight (never after 00:00;
+  `resolveWindows(times, tomorrow, yesterday)`, `nightWindowFor`).
+- Widget: Kotlin `PrayerWindowResolver` mirrors both (optional
+  `yesterday`; the native builder computes it), snapshot JSON
+  `waqtEndMillis` (Dart model and Kotlin; 0 in older snapshots = old
+  behaviour); countdown and bar run to it, `endMillis` still decides the
+  active window. Parity fixture regenerated.
+- Dhikr: `dhikrCountSpan` keeps a routine time's own start and extends an
+  "after a prayer" time's end to that waqt's end (Isha: midnight), so the
+  challenge's After Fajr / After Maghrib count exactly as in 4109. The big
+  counter on a prayer's view takes the item's time running now
+  (`dhikrCounterTime`), not the first listed (Friday's "Friday" time).
+  Known: a dhikr in both After Isha and Before sleep now fills After Isha
+  first at night.
+- Tests: `jumuah_and_waqt_sync_test.dart`, `dhikr_tap_target_test.dart`,
+  Kotlin `NativePrayerSnapshotBuilderTest`, `PrayerWidgetParityTest`.
 
 ## Open items (in priority order)
 

@@ -216,9 +216,10 @@ l10n keys all start with `challenge…` in `lib/l10n/app_bn.arb` / `app_en.arb`.
 | 2.3.15+4107 | 12-07 | real dates 10-16 Dec, SystemBars crash fix, one Durood/Istighfar card, settings rename "দরুদ ও ইস্তিগফার রিমাইন্ডার" — PR #224 |
 | 2.3.16+4108 | 12-08 | "বিস্তারিত দেখুন" before the start — PR #225; production 100 % on 12-08 |
 | 2.3.17+4109 | 12-09 | any-time hint — PR #226 merged; AAB `D:\work\Products\Amal Tracker\releases\amal-tracker-2.3.17-4109.aab` |
+| 2.3.18+4110 | 12-11 | Jumu'ah for brothers, one waqt everywhere, "after a prayer" dhikr open until the waqt ends (start unchanged, challenge counting as 4109); CLAUDE.md section 122; AAB `D:\work\Products\Amal Tracker\releases\amal-tracker-2.3.18-4110.aab` |
 
 - Build scripts: `Claude outputs\build-4107.ps1` … `build-4109.ps1`.
-  Next upload needs **4110**.
+  Next upload needs **4111**.
 - Git: work happens in the worktree `.worktrees\challenge-v2` (branch
   `feat/challenge-v2`); the main checkout is on an older branch. The owner
   **squash-merges** PRs, so each new PR branch is made with

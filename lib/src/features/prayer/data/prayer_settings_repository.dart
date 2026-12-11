@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../settings/data/settings_repository.dart';
+import '../domain/prayer_gender.dart';
 import 'prayer_time_models.dart';
 
 const _jumuahTrackingEnabledKey = 'prayer.jumuah_tracking_enabled';
@@ -30,10 +31,33 @@ final prayerSettingsRepositoryProvider = Provider<PrayerSettingsRepository>((
   );
 });
 
+/// Whether Friday's Dhuhr is Jumu'ah for this person ([jumuahActiveFor]).
 final jumuahTrackingEnabledProvider = StreamProvider<bool>((ref) {
   return ref
       .watch(prayerSettingsRepositoryProvider)
       .watchJumuahTrackingEnabled();
+});
+
+/// Whether [date]'s Dhuhr is shown as Jumu'ah (a Friday, [jumuahActiveFor]).
+/// Every place that names Dhuhr on a day reads this, so a brother sees
+/// Jumu'ah everywhere on Friday (the owner, 2026-12-11).
+final jumuahOnDateProvider = Provider.family<bool, DateTime>((ref, date) {
+  if (date.weekday != DateTime.friday) return false;
+  return ref.watch(jumuahTrackingEnabledProvider).value ?? false;
+});
+
+/// [jumuahOnDateProvider] for today (Home shows today only).
+bool watchJumuahToday(WidgetRef ref) {
+  final now = DateTime.now();
+  return ref.watch(
+    jumuahOnDateProvider(DateTime(now.year, now.month, now.day)),
+  );
+}
+
+/// The "Jumu'ah on Friday" switch itself (only asked when the person did not
+/// say brother or sister).
+final jumuahSwitchProvider = StreamProvider<bool>((ref) {
+  return ref.watch(prayerSettingsRepositoryProvider).watchJumuahSwitch();
 });
 
 final prayerTimeSettingsProvider = StreamProvider<PrayerTimeSettings>((ref) {
@@ -50,22 +74,50 @@ class PrayerSettingsRepository {
   final AppDatabase _database;
   final SettingsRepository _settingsRepository;
 
+  /// Whether Friday's Dhuhr is Jumu'ah ([jumuahActiveFor]): a brother
+  /// always, a sister never, otherwise the switch. Prayer logs, widgets,
+  /// reminders and the prayer page all read this.
   Stream<bool> watchJumuahTrackingEnabled() {
+    final query = _database.select(_database.appSettings)
+      ..where(
+        (setting) =>
+            (setting.key.equals(_jumuahTrackingEnabledKey) |
+                setting.key.equals(prayerGenderSettingKey)) &
+            setting.deletedAt.isNull(),
+      );
+
+    return query.watch().map((rows) {
+      String? value(String key) =>
+          rows.where((row) => row.key == key).firstOrNull?.value;
+      return jumuahActiveFor(
+        prayerGenderFromValue(value(prayerGenderSettingKey)),
+        trackingSetting: value(_jumuahTrackingEnabledKey) == 'true',
+      );
+    }).distinct();
+  }
+
+  /// The switch alone ("শুক্রবার জুমুয়া ব্যবহার করুন"), for the switch.
+  Stream<bool> watchJumuahSwitch() {
     final query = _database.select(_database.appSettings)
       ..where(
         (setting) =>
             setting.key.equals(_jumuahTrackingEnabledKey) &
             setting.deletedAt.isNull(),
       );
-
     return query.watchSingleOrNull().map((setting) => setting?.value == 'true');
   }
 
   Future<bool> getJumuahTrackingEnabled() async {
-    return await _settingsRepository.getSettingValue(
-          _jumuahTrackingEnabledKey,
-        ) ==
-        'true';
+    return jumuahActiveFor(
+      prayerGenderFromValue(
+        await _settingsRepository.getSettingValue(prayerGenderSettingKey),
+      ),
+      trackingSetting:
+          await _settingsRepository.getSettingValue(
+            _jumuahTrackingEnabledKey,
+          ) ==
+          'true',
+    );
   }
 
   Future<void> setJumuahTrackingEnabled(bool enabled) {

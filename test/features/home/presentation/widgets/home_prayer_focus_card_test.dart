@@ -6,6 +6,7 @@ import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/models/home_dashboard_data.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/domain/prayer_window_resolver.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
+import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_settings_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
@@ -50,7 +51,12 @@ void main() {
     FakeHomePrayerHeroNotifier notifier,
   ) {
     return ProviderScope(
-      overrides: [homePrayerHeroProvider.overrideWith(() => notifier)],
+      overrides: [
+        homePrayerHeroProvider.overrideWith(() => notifier),
+        jumuahTrackingEnabledProvider.overrideWith(
+          (ref) => Stream.value(false),
+        ),
+      ],
       child: MaterialApp(
         theme: AppTheme.fromPreset(AppThemePreset.minimalWhite),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

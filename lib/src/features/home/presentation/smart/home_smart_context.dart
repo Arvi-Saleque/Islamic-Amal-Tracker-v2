@@ -17,6 +17,7 @@ class HomeSmartContext {
     required this.dhikr,
     required this.now,
     required this.l10n,
+    this.jumuahToday = false,
   });
 
   final List<HomeAmalItem> pendingAmalCandidates;
@@ -28,14 +29,25 @@ class HomeSmartContext {
   final DateTime now;
   final AppLocalizations l10n;
 
+  /// Today is a brother's Friday: Dhuhr is named Jumu'ah (2026-12-11).
+  final bool jumuahToday;
+
   DateTime get today => DateTime(now.year, now.month, now.day);
 
   // Prayer Info
   String? get currentPrayerName => currentWindowType != null
-      ? PrayerNameLocalizer.localizeWindowTypeWithL10n(l10n, currentWindowType!)
+      ? PrayerNameLocalizer.localizeWindowTypeWithL10n(
+          l10n,
+          currentWindowType!,
+          jumuah: jumuahToday,
+        )
       : null;
   String? get nextPrayerName => nextWindowType != null
-      ? PrayerNameLocalizer.localizeWindowTypeWithL10n(l10n, nextWindowType!)
+      ? PrayerNameLocalizer.localizeWindowTypeWithL10n(
+          l10n,
+          nextWindowType!,
+          jumuah: jumuahToday,
+        )
       : null;
 
   PrayerWindowType? get currentWindowType => prayerHero?.currentWindowType;

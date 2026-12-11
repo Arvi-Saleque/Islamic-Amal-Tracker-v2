@@ -156,4 +156,24 @@ void main() {
       expect(target.lastNight, isFalse);
     });
   });
+  test('the counter takes the time running now, not the first one', () {
+    // A user's screenshot, 2026-12-11 (Friday 1:42 PM): "Friday" (until
+    // Dhuhr) came first under Dhuhr, so the counter said "সময় শেষ" while
+    // After Dhuhr ran.
+    final friday = time(RoutineSlot.friday);
+    final afterDhuhr = time(RoutineSlot.afterDhuhr);
+    final afterAsr = time(RoutineSlot.afterAsr);
+    final gates = {
+      friday: const DhikrTimeGate.over(canMarkDone: true),
+      afterDhuhr: const DhikrTimeGate.open(),
+      afterAsr: const DhikrTimeGate.notYet(930),
+    };
+    DhikrTimeGate gateOf(RoutineTime? t) => gates[t]!;
+    expect(
+      dhikrCounterTime([friday, afterDhuhr, afterAsr], gateOf),
+      afterDhuhr,
+    );
+    expect(dhikrCounterTime([friday, afterAsr], gateOf), afterAsr);
+    expect(dhikrCounterTime([friday], gateOf), friday);
+  });
 }

@@ -13,6 +13,7 @@ import 'reading_item_card.dart';
 import 'reading_list_title.dart';
 import '../../reading_showcase.dart';
 import '../../../../day_planner/domain/plan_block_time.dart';
+import '../../../../prayer/data/prayer_settings_repository.dart';
 import '../../../../routine_times/routine_times_providers.dart';
 import '../../daily_amal/models/amal_time_group.dart';
 import '../../daily_amal/providers/amal_view_controller.dart';
@@ -74,6 +75,7 @@ class ReadingDashboard extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AmalSunPathCard(
+          jumuah: ref.watch(jumuahOnDateProvider(date)),
           accent: tokens.readingAccent,
           headline: l10n.readingSunDone(n(completed), n(items.length)),
           allLabel: l10n.readingSunAll,
@@ -174,7 +176,11 @@ class ReadingDashboard extends ConsumerWidget {
             accent: tokens.readingAccent,
             title: section.time == null
                 ? l10n.amalSunAnytime
-                : routineTimeName(l10n, section.time!),
+                : routineTimeName(
+                    l10n,
+                    section.time!,
+                    jumuah: ref.watch(jumuahOnDateProvider(date)),
+                  ),
             done: section.items
                 .where(
                   (item) =>

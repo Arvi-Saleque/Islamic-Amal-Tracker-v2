@@ -37,6 +37,7 @@ class PrayerTimesCard extends ConsumerWidget {
           times: loadResult.times,
           compact: compact,
           locationLabel: locationLabel,
+          jumuah: ref.watch(jumuahOnDateProvider(date)),
         );
       },
       error: (error, _) =>
@@ -109,11 +110,15 @@ class _PrayerTimesContent extends StatelessWidget {
     required this.times,
     required this.compact,
     this.locationLabel,
+    this.jumuah = false,
   });
 
   final DailyPrayerTimes times;
   final bool compact;
   final String? locationLabel;
+
+  /// A brother's Friday: Dhuhr is named Jumu'ah.
+  final bool jumuah;
 
   @override
   Widget build(BuildContext context) {
@@ -169,7 +174,11 @@ class _PrayerTimesContent extends StatelessWidget {
               for (final entry in times.entries())
                 PremiumMetricChip(
                   icon: _iconForPrayer(entry.name),
-                  label: _prayerNameLabel(l10n, entry.name),
+                  label: prayerNameLabel(
+                    l10n,
+                    entry.name,
+                    jumuah: jumuah,
+                  ),
                   value: _formatTime(context, entry.time),
                   accent: tokens.prayer,
                   orientation: compact ? Axis.vertical : Axis.horizontal,
@@ -206,17 +215,6 @@ void showPrayerTimeSettings(BuildContext context) {
 String _formatTime(BuildContext context, TimeOfDay time) {
   final materialLocalizations = MaterialLocalizations.of(context);
   return materialLocalizations.formatTimeOfDay(time);
-}
-
-String _prayerNameLabel(AppLocalizations l10n, String prayerName) {
-  return switch (prayerName) {
-    'fajr' => l10n.fajr,
-    'dhuhr' => l10n.dhuhr,
-    'asr' => l10n.asr,
-    'maghrib' => l10n.maghrib,
-    'isha' => l10n.isha,
-    _ => prayerName,
-  };
 }
 
 IconData _iconForPrayer(String prayerName) {

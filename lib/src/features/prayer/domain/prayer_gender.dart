@@ -91,6 +91,21 @@ bool excusedAllowedFor(PrayerGender? gender) => gender != PrayerGender.male;
 /// Jumu'ah tracking: not for women.
 bool jumuahAllowedFor(PrayerGender? gender) => gender != PrayerGender.female;
 
+/// Whether Friday's Dhuhr is Jumu'ah for this person (the owner,
+/// 2026-12-11: "for a brother it must be Jumu'ah everywhere on Friday").
+/// A brother always; a sister never; not answered yet: the "Jumu'ah on
+/// Friday" switch decides, as before.
+bool jumuahActiveFor(PrayerGender? gender, {required bool trackingSetting}) =>
+    switch (gender) {
+      PrayerGender.male => true,
+      PrayerGender.female => false,
+      null => trackingSetting,
+    };
+
+/// Whether [date]'s Dhuhr is Jumu'ah (a Friday with [jumuahActive]).
+bool isJumuahOn(DateTime date, {required bool jumuahActive}) =>
+    jumuahActive && date.weekday == DateTime.friday;
+
 FardMark? fardMarkForWidgetType(String type) {
   for (final mark in FardMark.values) {
     if (mark.widgetType == type) return mark;

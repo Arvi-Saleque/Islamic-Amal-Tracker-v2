@@ -26,7 +26,7 @@ class _PrayerRulesStepState extends ConsumerState<PrayerRulesStep> {
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(prayerTimeSettingsProvider);
-    final jumuahTracking = ref.watch(jumuahTrackingEnabledProvider);
+    final jumuahTracking = ref.watch(jumuahSwitchProvider);
 
     return settings.when(
       data: (value) {

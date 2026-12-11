@@ -109,7 +109,7 @@ object RoutineWidgetRenderer {
             views.setProgressBar(R.id.pb_routine_window, 100, RoutineWidgetRows.windowPercent(active, nowMs), false)
             WidgetThemeUtils.applyProgressTint(views, R.id.pb_routine_window, accent, WidgetThemeUtils.withAlpha(accent, 0x33))
             val prefix = prayer.timeRemainingPrefix.ifBlank { strings.getString(R.string.routine_widget_left) }
-            startCountdown(views, active.endMillis - nowMs, "$prefix %s")
+            startCountdown(views, active.shownEndMillis - nowMs, "$prefix %s")
             renderPrayerButtons(context, views, widgetId, prayer, active, strings, colors)
         } else {
             views.setViewVisibility(R.id.pb_routine_window, View.GONE)

@@ -51,12 +51,40 @@ class AllPrayerTimesSheet extends ConsumerWidget {
     final tomorrowTimesAsync = ref.watch(prayerTimesProvider(tomorrow));
     final DailyPrayerTimes? tomorrowTimes = tomorrowTimesAsync.value?.times;
 
+    // A brother's Friday Dhuhr is named Jumu'ah here too (2026-12-11).
+    final jumuahToday = ref.watch(jumuahOnDateProvider(date));
+
+    final yesterdayTimes = ref
+        .watch(
+          prayerTimesProvider(DateTime(date.year, date.month, date.day - 1)),
+        )
+        .value
+        ?.times;
+
+    // Every time here comes from the one resolver the prayer card uses
+    // (2026-12-11: the card said Tahajjud 11:18 PM, this list 12:00 AM).
     const resolver = PrayerWindowResolver();
-    final windows = resolver.resolveWindows(times, tomorrowTimes);
+    final windows = resolver.resolveWindows(
+      times,
+      tomorrowTimes,
+      yesterdayTimes,
+    );
+    final fardWindows = {
+      for (final w in windows)
+        if (w.isFard) w.type.name: w,
+    };
+    final nightWindow = resolver.nightWindowFor(
+      times,
+      now,
+      tomorrowTimes,
+      yesterdayTimes,
+    );
 
     // Determine current active fard prayer window if date is today
     final activeWindow = _isToday(now)
-        ? resolver.resolveCurrentWindow(times, now, tomorrowTimes)?.type
+        ? resolver
+              .resolveCurrentWindow(times, now, tomorrowTimes, yesterdayTimes)
+              ?.type
         : null;
 
     final forbiddenWindows = windows.where((w) => w.isForbidden).toList();
@@ -70,7 +98,9 @@ class AllPrayerTimesSheet extends ConsumerWidget {
         continue;
       }
       seenNaflTypes.add(w.type);
-      naflWindows.add(w);
+      // The night: the part that runs now, or tonight's (never last night's
+      // part once it is over).
+      naflWindows.add(w.type == PrayerWindowType.tahajjudNight ? nightWindow : w);
     }
 
     return PremiumBottomSheet(
@@ -95,11 +125,14 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                 _isToday(now) && _isPrayerActive(entry.name, activeWindow);
             final timeRange = _getPrayerRange(
               entry,
-              times,
-              tomorrowTimes,
+              fardWindows[entry.name],
               context,
             );
-            final localizedName = prayerNameLabel(l10n, entry.name);
+            final localizedName = prayerNameLabel(
+              l10n,
+              entry.name,
+              jumuah: jumuahToday,
+            );
 
             // Distinctive active style
             final List<Color> gradientColors = isActive
@@ -535,54 +568,24 @@ class AllPrayerTimesSheet extends ConsumerWidget {
     };
   }
 
+  /// A fard prayer's whole waqt ([PrayerWindow.shownEnd]), as on the
+  /// prayer card and in the reminders.
   String _getPrayerRange(
     PrayerTimeEntry entry,
-    DailyPrayerTimes times,
-    DailyPrayerTimes? tomorrowTimes,
+    PrayerWindow? window,
     BuildContext context,
   ) {
     final localeCode = Localizations.localeOf(context).languageCode;
-
-    DateTime start = DateTime(2000, 1, 1, entry.time.hour, entry.time.minute);
-    DateTime? end;
-
-    switch (entry.name) {
-      case 'fajr':
-        end = DateTime(2000, 1, 1, times.sunrise.hour, times.sunrise.minute);
-        break;
-      case 'dhuhr':
-        end = DateTime(2000, 1, 1, times.asr.hour, times.asr.minute);
-        break;
-      case 'asr':
-        end = DateTime(2000, 1, 1, times.maghrib.hour, times.maghrib.minute);
-        break;
-      case 'maghrib':
-        end = DateTime(2000, 1, 1, times.isha.hour, times.isha.minute);
-        break;
-      case 'isha':
-        if (tomorrowTimes != null) {
-          end = DateTime(
-            2000,
-            1,
-            2,
-            tomorrowTimes.fajr.hour,
-            tomorrowTimes.fajr.minute,
-          );
-        } else {
-          final matLoc = MaterialLocalizations.of(context);
-          final formattedStart = matLoc.formatTimeOfDay(entry.time);
-          return '$formattedStart - --:--';
-        }
-        break;
+    if (window != null) {
+      return AppTimeFormatter.formatRange(
+        window.startTime,
+        window.shownEnd,
+        localeCode,
+      );
     }
-
-    if (end != null) {
-      return AppTimeFormatter.formatRange(start, end, localeCode);
-    } else {
-      final matLoc = MaterialLocalizations.of(context);
-      return matLoc.formatTimeOfDay(entry.time);
-    }
+    return MaterialLocalizations.of(context).formatTimeOfDay(entry.time);
   }
+
 
   IconData _iconForPrayer(String prayerName) {
     return switch (prayerName) {

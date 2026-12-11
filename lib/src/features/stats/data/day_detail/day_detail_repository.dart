@@ -6,6 +6,7 @@ import '../../../../core/database/routine_habit_filter.dart';
 import '../../../../core/utils/app_date_utils.dart';
 import '../prayer_stats_rules.dart';
 import '../stats_models.dart';
+import '../../../prayer/domain/prayer_gender.dart';
 
 part 'day_amal_loader.dart';
 part 'day_dhikr_loader.dart';
