@@ -41,7 +41,8 @@ gotchas.
   from branch `claude/project-thread-nt3cz2`; AAB in
   `D:\work\Products\Amal Tracker\releases\amal-tracker-2.3.18-4110.aab`,
   the owner uploads it. Next upload needs **4111**. Next migration
-  **0081**. Build with the pinned Flutter 3.41.1
+  **0083** (0082 = challenge admin view and report log for the Effy
+  panel, `docs/notes/amal-challenge.md` section 14). Build with the pinned Flutter 3.41.1
   (`D:\tools\flutter-3.41.1-pinned\bin\flutter`).
 - Work happens in the worktree `.worktrees\challenge-v2` (branch
   `feat/challenge-v2`); the main checkout is on an older branch.
