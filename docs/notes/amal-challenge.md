@@ -1,0 +1,262 @@
+# Niyamah Amal Challenge: everything in one place
+
+Last updated 2026-12-11 (challenge day 2). Read this before any challenge
+work. CLAUDE.md sections 118, 120 and 121 hold the same history in date
+order; this file is the summary by topic, plus what is still open.
+
+## 1. What it is
+
+- The Niyamah Facebook group ran its amal challenge on a paper sheet. The
+  owner moved the tracking into the app (2026-12-04). Prizes, the draw and
+  the announcements stay on Facebook; the app only tracks and ranks.
+- **Week 1 runs 10-16 Dec 2026 (1 Rajab).** Challenge id `niyamah_2026_12`.
+- Users must be signed in to join (the leaderboard needs an account).
+  Guests see "sign in to join".
+
+## 2. Rules (week 1)
+
+Defined in one place: `lib/src/features/challenge/domain/amal_challenge.dart`
+(`niyamahChallenge`).
+
+| Dhikr (canonical key) | Target |
+|---|---|
+| Istighfar `astaghfirullah` | 100 a day, any time |
+| Durood `durood_shareef` | 100 a day, any time |
+| Three Quls `three_quls` | 3 after Fajr + 3 after Maghrib |
+| Allahumma ajirni `allahumma_ajirni` | 7 + 7 |
+| Bismillahilladhi `bismillahilladhi` | 3 + 3 |
+| Hasbiyallahu `hasbiyallahu` | 7 + 7 |
+
+- A day is **complete** when all six reach their day target.
+- **No prayers** in week 1 (the owner, 2026-12-06: "basic first version").
+  The first design (6-12 Dec, `niyamahWeek1`, section 118) had the five
+  prayers and 40 after each prayer; it never ran.
+- Join also adds the amal "Use miswak" (মিসওয়াক ব্যবহার) after the five
+  prayers (`challengeExtraAmalItems`). It is **not counted**; it is there so
+  each prayer time has an amal chip.
+- Leaderboard order: complete days, then total count (tie-break). Rank is
+  shared on ties.
+- A later week = a new `AmalChallenge` (new id), a server row in
+  `challenges`, and a release. `oldChallengeIds` lists setting keys of old
+  challenges that are cleared on join.
+
+## 3. Code map (`lib/src/features/challenge/`)
+
+| File | What |
+|---|---|
+| `domain/amal_challenge.dart` | `AmalChallenge`, `ChallengeDhikr`, `ChallengeDay`, `niyamahChallenge`, `currentAmalChallenge`, `challengeKeyAliases`, `oldChallengeIds` |
+| `data/amal_challenge_service.dart` | `AmalChallengeService.join`, `challengeJoinedProvider`, `challengeDaysProvider` (progress from local dhikr logs) |
+| `data/challenge_handle.dart` | leaderboard name rules + synced setting `challenge.handle` |
+| `data/challenge_server.dart` | `ChallengeServer` (all RPCs), `challengeDayReporterProvider` |
+| `data/challenge_leaderboard.dart` | paged leaderboard controller, server / in-memory sources |
+| `data/challenge_preview.dart` | `CHALLENGE_PREVIEW` screenshot/video build data |
+| `presentation/amal_challenge_card.dart` | Home card (sign in / join sheet / joined state) |
+| `presentation/challenge_detail_screen.dart` | record page, tabs "আমার হিসাব" / "লিডারবোর্ড" |
+| `presentation/challenge_leaderboard_view.dart` | leaderboard UI |
+| `presentation/challenge_rules_sheet.dart` | "i" rules sheet (uses `shared/widgets/layout/info_rules_sheet.dart`) |
+
+Tests: `test/features/challenge/` (`amal_challenge_test.dart`,
+`challenge_preview_test.dart`, `challenge_screens_test.dart`), plus the dhikr
+rule tests in `test/features/tracker/` (`dhikr_time_gate_test.dart`,
+`dhikr_tap_target_test.dart`, `time_entries_test.dart`).
+l10n keys all start with `challenge…` in `lib/l10n/app_bn.arb` / `app_en.arb`.
+
+## 4. Home card and join flow
+
+- `AmalChallengeCard` shows from 4 days before the start to 7 days after the
+  end (`showsOn`). States: signed out → "যোগ দিতে সাইন ইন করুন"; signed
+  in → "join"; joined → handle, 7 day dots, "x of 7 days complete", what is
+  left today, and "বিস্তারিত দেখুন" (from 4108 also **before** the start).
+- Join sheet: the leaderboard name (handle), the list of dhikr (each marked
+  "আগে থেকেই আছে" or "যোগ হবে"), the miswak line, and the consent line
+  (name + counts are public, email never shown).
+- `AmalChallengeService.join`:
+  1. `claim_challenge_handle` on the server ('ok' / 'taken' / 'invalid';
+     errors "নাম লিখুন", "এই নামটা আগে থেকেই কেউ নিয়েছে...", offline).
+  2. Dhikr through `RoutineAmalSetService.apply(pageItemsOnly: true)`: **no
+     copies**; an existing item is reused by canonical title key.
+  3. Counts are only raised, never lowered. Any-time dhikr:
+     `raiseDhikrDayTargetMinimum` (a target ≥100 stays; with times each time
+     gets ceil(100 / times); without times `user_day_target` = 100).
+     Timed dhikr: `raiseDhikrPerTimeMinimum`, or `challengeSlotTargets` +
+     `setDhikrPerTime` for new times.
+  4. Miswak amal is added after the five prayers.
+  5. `join_challenge` on the server; synced setting
+     `challenge.niyamah_2026_12` = join day; old `challenge.niyamah_w1`
+     cleared.
+- Handle (`challenge_handle.dart`): 3-20 chars, Bangla or English letters,
+  digits, `_`, `.`, spaces; unique ignoring case; not an email.
+
+## 5. Counting progress
+
+- `challengeDaysProvider` reads the local dhikr logs of the 7 days. A log
+  counts by its item's **canonical title key**
+  (`DhikrL10nHelper.canonicalItemTitleKey`; snapshot title for a deleted
+  item). Several items with the same key add up.
+- `challengeKeyAliases`: the item the Durood reminder makes ("Durood" /
+  "দরুদ", `onboardingItemDurood`) counts as `durood_shareef`. A user-named
+  spelling such as "দুরুদ" (with ু) is **not** recognised and gets a second
+  "দরুদ শরিফ" card on join (seen 2026-12-08; adding the spelling was
+  suggested but the owner said users manage their own items).
+- **One Durood/Istighfar card** (4107): the interval reminder always uses
+  the app's own Durood/Istighfar card (`isDhikrIntervalItem`), and a
+  duplicate the reminder made is merged into it (`mergeDhikrItemInto`,
+  archived with `merged_into`, never deleted).
+- **One dhikr time rule everywhere** (2026-12-07, replaces section 104's
+  "missed time is made up"): a dhikr with its own count in a routine time is
+  counted **only while that time runs** (Dhikr page, big counter, routine
+  row, routine dhikr session, widget). Before: grey "+" with "৫:৪১ PM থেকে
+  গোনা যাবে". After: "সময় শেষ · ৪/৭" and **"করেছিলাম"**
+  (`markDhikrTimesDone`) until midnight after the time; later days closed.
+  Any-time dhikr stay open all day. Code: `dhikrTimeGate`,
+  `dhikrMarkableTimes`, `dhikrGateNote` in
+  `tracker/presentation/dhikr/utils/dhikr_tap_target.dart`. Rules sheet:
+  `dhikr_rules_sheet.dart` ("i" on the Dhikr page).
+- **Taps stop at the target** (`tracker_repository_dhikr.dart`, the cap of
+  routine review #2): a tap or a typed number never takes an item past its
+  day target (a timed dhikr: past each time's own target). Reminder counts
+  are not capped. So a user whose Istighfar/Durood target is 100 shows
+  exactly 240 on a complete day (100 + 100 + 4 × 2 × (3/7)), and extra
+  reading only counts after raising the card's target. Leaders on day 1 had
+  1,000-2,100 Istighfar/Durood (higher own targets, kept on join, or
+  reminders). A participant asked about this on 12-10; it is expected, not a
+  bug. Possible change for a later build: no cap for the challenge dhikr.
+- Several items with the same key add up, so a user with her own extra
+  "three Quls" card can show more than 6 (seen 12-10: 18).
+- **Any-time hint** (4109): after join, pages open at the current prayer
+  and show only that time's items, so a user whose own items had no time
+  thought they were deleted (they were all on the server). Each prayer's
+  view now ends with `AnytimeMoreHint` ("যেকোনো সময়ের আরও ১৪টি আছে ·
+  দেখুন", opens the "any time" tab) on Amal, Dhikr and Reading. The owner
+  chose this over mixing any-time items into each prayer.
+
+## 6. Server (Supabase)
+
+| Migration | What | Live? |
+|---|---|---|
+| `0076_amal_challenge.sql` | tables `challenges`, `challenge_handles`, `challenge_participants`, `challenge_days`; RPCs `claim_challenge_handle`, `join_challenge`, `report_challenge_day`, `challenge_leaderboard` (top 50 + own row, kept for old builds) | yes (2026-12-06) |
+| `0077_reminder_prayer_offset_fix.sql` | not challenge: reminder `prayer_offset` fix | yes |
+| `0078_challenge_leaderboard_pages.sql` | `challenge_board_rows`, `challenge_leaderboard_page(id, offset, limit, search, no_miss)`, `challenge_leaderboard_around_me(id, radius)`, `challenge_leaderboard_summary(id)`; rows carry `place`, `day_flags` ('1'/'0' per day), `no_miss` | yes |
+| `0079_challenge_starts_dec7.sql` | testers' start 7 Dec (build 4106) | superseded |
+| `0080_challenge_starts_dec10.sql` | `starts_on = 2026-12-10` | yes (owner ran it) |
+
+- RLS: read own rows only; all writes go through the security-definer RPCs.
+- `report_challenge_day(challenge_id, day, counts jsonb, complete)`: days of
+  the challenge up to tomorrow (time-zone slack), ≤20 keys, each count
+  0-100000; the total is summed on the server.
+- "No day missed" = every day before today (Asia/Dhaka) complete.
+- Counts come from the phone and **can be faked**; accepted for week 1
+  (prizes are decided on Facebook).
+- `challengeDayReporterProvider` (watched in `app/amal_tracker_app.dart`)
+  reports changed days ~5 s after a count changes.
+- **Leaderboard bug found 12-10:** `challenge_board_rows` (0078) and
+  `challenge_leaderboard` (0076) sum **every** saved `challenge_days` row of
+  a user, not only `starts_on .. starts_on + days - 1`. Rows from the
+  testers' 7 Dec start (0079) stayed: on 12-10 one user had 7-8 Dec rows
+  (456 dhikr, none complete); everyone else only 10 Dec. `day_flags` are
+  fine. Fix prepared, **not in the repo and not run yet** (the owner
+  decides): `/mnt/project-files/challenge-docs/leaderboard-fix/0081_challenge_board_days_in_range.sql`
+  (filters the days, deletes nothing). Copy it to `supabase/migrations/`
+  if it is run.
+- **No input history on the server:** `challenge_days` keeps only the
+  latest counts and `updated_at`. For a fraud check use the synced
+  `dhikr_logs` (one row per card per day: `completed_count`,
+  `session_counts_json` with the reminder bucket, `version` = number of
+  saves) and `sync_operation_log`. Read-only SQL for this in
+  `/mnt/project-files/challenge-docs/leaderboard-fix/` (`top3-dec10.sql`,
+  `fariya-timeline.sql`, …; they name a user's handle, change it before
+  reuse). A per-input log would need a new table + build.
+- **Next migration number: 0081.**
+- Handy read-only SQL for support cases:
+  `/mnt/project-files/investigations/challenge-join-data-loss.sql` and
+  `challenge-join-items.sql` (project shared folder; take the email out
+  before reuse).
+
+## 7. Record page and leaderboard
+
+- Record page "চ্যালেঞ্জের হিসাব": one column per day; rows = the six dhikr
+  (✓ or the count so far) and "day complete". One screen, one screenshot,
+  no legend (the owner).
+- Leaderboard (the owner picked design 2, 2026-12-07): summary card
+  (people, no day missed, total), podium for the top 3 (page 1 only),
+  compact rows with 7 day bars, **numbered pages of 20** (not endless
+  scroll), search, "no day missed" filter, own bar floating above the bottom
+  nav with "আমাকে দেখাও" and "আজ পূর্ণ করলে ~#n".
+- **No hard-coded colours**: everything from `AppThemeTokens`.
+- Screenshots: `/mnt/project-files/challenge-v2/step13/leaderboard-*.png`.
+
+## 8. Preview / video builds
+
+- `--dart-define=CHALLENGE_PREVIEW=true` (`challenge_preview.dart`): today =
+  day 6, made-up days 1-6, made-up board of 128 people with the user #73.
+  The join is real on the phone but nothing goes to the challenge server.
+  **Never upload a preview build.**
+
+## 9. Join guide video (marketing)
+
+- Project folder: `D:\amal challenges\week 1\videos\join-guide\`
+  (recordings in `rec\`, output in `final-videos\`).
+- Final: `join-guide-YT-v3b-720p.mp4` (3:02, 16:9, Bangla TTS voice). Copies
+  and Remotion source in `/mnt/project-files/amal-challenge-join-video/`
+  (`SCRIPT-v3.md`, `RECORDING-CHECKLIST.md`, `remotion-src/JoinGuideYT-v3b.tsx`,
+  `timing-v3.json`, `tts_join.py`).
+- A text or single scene change only needs that part re-rendered and spliced;
+  a changed voice line shifts everything after it.
+- Teaser video "10 lakh dhikr, Amal Challenge coming" went out 2026-12-05
+  (see CLAUDE.md "Where things stood (2026-12-05)").
+
+## 10. Builds and releases (all built with Flutter 3.41.1, pinned copy `D:\tools\flutter-3.41.1-pinned`)
+
+| Build | Date | What |
+|---|---|---|
+| 2.3.11+4103 | 12-04 | first challenge (6-12 Dec, prayers) + routine support |
+| 2.3.12+4104 | 12-05 | challenge card hidden. **Crashes on Android 15+** (SystemBars NPE) |
+| 2.3.13+4105 | 12-06 | challenge v2 (no prayers), handles, server, leaderboard |
+| 2.3.14+4106 | 12-07 | testers only, 7-13 Dec |
+| 2.3.15+4107 | 12-07 | real dates 10-16 Dec, SystemBars crash fix, one Durood/Istighfar card, settings rename "দরুদ ও ইস্তিগফার রিমাইন্ডার" — PR #224 |
+| 2.3.16+4108 | 12-08 | "বিস্তারিত দেখুন" before the start — PR #225; production 100 % on 12-08 |
+| 2.3.17+4109 | 12-09 | any-time hint — PR #226 merged; AAB `D:\work\Products\Amal Tracker\releases\amal-tracker-2.3.17-4109.aab` |
+
+- Build scripts: `Claude outputs\build-4107.ps1` … `build-4109.ps1`.
+  Next upload needs **4110**.
+- Git: work happens in the worktree `.worktrees\challenge-v2` (branch
+  `feat/challenge-v2`); the main checkout is on an older branch. The owner
+  **squash-merges** PRs, so each new PR branch is made with
+  `git rebase --onto FETCH_HEAD <last-merged-commit>` on top of the fetched
+  `main` (suggested: merge with a merge commit instead to avoid this).
+- SystemBars fix: `android/app/src/main/kotlin/com/amaltracker/app/SystemBars.kt`
+  never throws and makes the decor view before reading `insetsController`
+  (Android 15 edge-to-edge). Copy in `/mnt/project-files/challenge-v2/step22/`.
+
+## 11. Open items (2026-12-11)
+
+1. **Crash check:** Play Console → Monitor and improve → Crashes and ANRs,
+   filter app version 4108 / 4109; the `SystemBars` NullPointerException
+   should be gone. Data was not in yet on 12-09. A friend's Android 15+
+   phone test result is also still unknown.
+2. Confirm 4109 is live in production (it was uploaded on 12-09).
+3. Leaderboard date-range fix (0081 above): run or not, the owner decides.
+4. Optional: no tap cap for the challenge dhikr, and a per-input log for
+   fraud checks (both need a build).
+5. Watch for more "my items disappeared after join" reports; 4109's hint is
+   the answer. Tell users: top sun card → "সব জিকির" / "সব আমল".
+6. After 16 Dec: results for the Facebook group (leaderboard
+   `challenge_leaderboard_summary` / page RPCs), then plan week 2 with the
+   owner (prayers back? excused days for sisters? new dhikr?). The card
+   hides itself 7 days after the end.
+7. Not done: an organiser view on the website, an onboarding preset for new
+   users, server-side check of counts (anti-cheat).
+8. Related, not challenge: Google sign-in / email OTP proposal (CLAUDE.md
+   "Where things stood (2026-12-05)").
+
+## 12. Where the step-by-step changes are
+
+The project shared folder `/mnt/project-files/challenge-v2/stepN/` holds the
+files changed in each step (only visible from Claude project sessions, the
+repo has the merged code):
+step4-8b first card/join/server, step9 0077, step10 video join, step11
+miswak, step12 leaderboard pages (0078), step13 leaderboard design, step14
+7 Dec start (0079), step15-16 dhikr time rule, step17-18 challenge rules
+sheet, step19-21 Durood/Istighfar one card, step22 SystemBars crash, step23
+settings rename, step24 10 Dec start (0080), step25 4108 card button,
+step26 4109 any-time hint.
