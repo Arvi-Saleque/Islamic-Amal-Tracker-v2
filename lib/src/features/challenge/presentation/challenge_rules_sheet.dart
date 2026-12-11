@@ -58,6 +58,11 @@ List<InfoRule> challengeRules(AppLocalizations l10n, AmalChallenge challenge) {
       l10n.challengeRuleTimesBody,
     ),
     InfoRule(
+      Icons.style_rounded,
+      l10n.challengeRuleCardsTitle,
+      l10n.challengeRuleCardsBody,
+    ),
+    InfoRule(
       Icons.leaderboard_rounded,
       l10n.challengeRuleBoardTitle,
       l10n.challengeRuleBoardBody,

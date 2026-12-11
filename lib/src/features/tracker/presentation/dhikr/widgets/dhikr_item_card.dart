@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../utils/dhikr_tap_target.dart';
+import '../../../../challenge/data/challenge_cards.dart';
+import '../../../../challenge/presentation/challenge_card_badge.dart';
 import '../../../data/tracker_repository.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../core/utils/app_time_formatter.dart';
@@ -148,6 +150,8 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
     }
 
     final current = _completed;
+    // The amal challenge's Istighfar and Durood count past the target.
+    if (dhikrHasNoCap(widget.item)) target = 0;
     if (target > 0 && current >= target) {
       return;
     }
@@ -215,7 +219,10 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
     final progress = target == 0 ? 0.0 : (completed / target).clamp(0.0, 1.0);
     final isTargetReached = target > 0 && completed >= target;
     final locked = widget.lockNote != null;
-    final isIncrementDisabled = isTargetReached || _isIncrementing || locked;
+    final isIncrementDisabled =
+        (isTargetReached && !dhikrHasNoCap(widget.item)) ||
+        _isIncrementing ||
+        locked;
 
     final localizedTitle = DhikrL10nHelper.localizeItemTitle(
       context,
@@ -273,6 +280,11 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
                             color: tokens.textSecondary,
                           ),
                         ),
+                        if (isCurrentChallengeCard(
+                          widget.item,
+                          DateTime.now(),
+                        ))
+                          const ChallengeCardBadge(),
                         if (widget.item.reminderEnabled)
                           Icon(
                             Icons.notifications_active_rounded,

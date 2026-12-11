@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
@@ -7,12 +8,13 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/database/routine_time_key.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
+import '../../reminders/data/dhikr_interval_service.dart';
 import '../../routine_times/data/routine_amal_set.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../tracker/data/dhikr_per_time.dart';
 import '../../tracker/data/tracker_repository.dart';
-import '../../tracker/presentation/dhikr/utils/dhikr_l10n_helper.dart';
 import '../domain/amal_challenge.dart';
+import 'challenge_cards.dart';
 import 'challenge_preview.dart';
 
 /// The synced setting that says the user joined (value: the day, yyyy-MM-dd).
@@ -271,6 +273,7 @@ class AmalChallengeService {
       );
       await _tracker.setDhikrPerTime(item.id, perTime, slotTargets: slots);
     }
+    await tagCards(l10n, challenge);
     for (final oldId in oldChallengeIds) {
       if (oldId != challenge.id) {
         await _settings.clearSettingValue('challenge.$oldId');
@@ -280,6 +283,107 @@ class AmalChallengeService {
       challengeSettingKey(challenge),
       _isoDay(today),
     );
+  }
+}
+
+extension AmalChallengeCards on AmalChallengeService {
+  /// Puts the challenge's tag on one card per dhikr
+  /// ([challengeCardChoice]) and takes it off any other card; fixes the
+  /// morning/evening cards at the challenge's count in Fajr and Maghrib
+  /// ("3 is 3, 7 is 7"), and lets Istighfar and Durood count past their
+  /// target ([dhikrNoCapKey]). Run on join and when the app starts for a
+  /// user who joined (builds up to 4110 joined without tags). Safe to run
+  /// again. Returns the tagged cards by key.
+  ///
+  /// While the challenge runs (up to its last day), a card the user removed
+  /// comes back (the owner, 2026-12-11: a removed card stopped counting):
+  /// made again the way join makes it, with the removed card's counts moved
+  /// in ([challengeRemovedCards]).
+  Future<Map<String, TrackerItem>> tagCards(
+    AppLocalizations l10n,
+    AmalChallenge challenge, {
+    DateTime? today,
+  }) async {
+    var items = await _tracker.getItems(TrackerSection.dhikr);
+    var choice = challengeCardChoice(
+      challenge: challenge,
+      dhikrItems: items,
+      states: await states(l10n, challenge),
+    );
+    final now = today ?? DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    var removed = const <String, TrackerItem>{};
+    if (!day.isAfter(challenge.lastDay)) {
+      removed = challengeRemovedCards(
+        challenge: challenge,
+        liveItems: items,
+        removedItems: await _tracker.getRemovedDhikrItems(),
+      );
+      final missing = [
+        for (final (dhikr, amal) in challengeAmalItems(l10n, challenge))
+          if (!choice.containsKey(dhikr.key)) amal,
+      ];
+      if (missing.isNotEmpty) {
+        await _amalSet.apply(missing, pageItemsOnly: true);
+        items = await _tracker.getItems(TrackerSection.dhikr);
+        choice = challengeCardChoice(
+          challenge: challenge,
+          dhikrItems: items,
+          states: await states(l10n, challenge),
+        );
+      }
+      for (final entry in removed.entries) {
+        final into = choice[entry.key];
+        if (into == null || into.id == entry.value.id) continue;
+        await _tracker.mergeDhikrItemInto(
+          fromItemId: entry.value.id,
+          intoItemId: into.id,
+        );
+      }
+    }
+    final chosenIds = {for (final item in choice.values) item.id};
+    for (final item in items) {
+      if (!chosenIds.contains(item.id) &&
+          challengeCardKey(item, challenge) != null) {
+        await _tracker.setItemMetadataValues(item.id, {
+          challengeTagKey: null,
+          challengeDhikrTagKey: null,
+          dhikrNoCapKey: null,
+        });
+      }
+    }
+    for (final dhikr in challenge.dhikr) {
+      final item = choice[dhikr.key];
+      if (item == null) continue;
+      await _tracker.setItemMetadataValues(item.id, {
+        challengeTagKey: challenge.id,
+        challengeDhikrTagKey: dhikr.key,
+        dhikrNoCapKey: dhikr.anyTime ? true : null,
+      });
+      if (dhikr.anyTime) {
+        await _tracker.raiseDhikrDayTargetMinimum(
+          item.id,
+          dhikr.dayTarget.toDouble(),
+        );
+        continue;
+      }
+      final has = RoutineTimeKey.listFromValue(item.routineSlot);
+      final needed = [
+        for (final slot in dhikr.slots) RoutineTimeKey.builtin(slot),
+      ];
+      if (!needed.every(has.contains)) {
+        await _tracker.setItemTimeKeys(
+          trackerItemId: item.id,
+          keys: [
+            ...has,
+            for (final key in needed)
+              if (!has.contains(key)) key,
+          ],
+        );
+      }
+      await _tracker.setDhikrPerTime(item.id, dhikr.perTime.toDouble());
+    }
+    return choice;
   }
 }
 
@@ -301,6 +405,31 @@ final challengeJoinedProvider = StreamProvider.family<String?, String>((
 
 AmalChallenge? _challengeById(String id) =>
     niyamahChallenge.id == id ? niyamahChallenge : null;
+
+/// Tags the challenge's cards once per app run for a user who joined
+/// ([AmalChallengeCards.tagCards]; builds up to 4110 joined without tags).
+/// Watched by `challengeDayReporterProvider`.
+final challengeCardTaggerProvider = FutureProvider.family<void, String>((
+  ref,
+  id,
+) async {
+  final challenge = _challengeById(id);
+  if (challenge == null || kChallengePreview) return;
+  await ref
+      .read(amalChallengeServiceProvider)
+      .tagCards(lookupAppLocalizations(const Locale('bn')), challenge);
+  await refreshChallengeReminders(ref);
+});
+
+/// After the challenge's cards are made or tagged: the Durood/Istighfar
+/// reminders point at them and their day target is the reminders' plan
+/// for the rest of today (at least 100) at once, not only after the first
+/// "পড়েছি" (the owner, 2026-12-11). Never throws.
+Future<void> refreshChallengeReminders(Ref ref) async {
+  try {
+    await ref.read(dhikrIntervalServiceProvider).pushToNative();
+  } catch (_) {}
+}
 
 final _challengeDhikrLogsProvider =
     StreamProvider.family<List<DhikrLog>, String>((ref, id) {
@@ -341,20 +470,20 @@ final challengeDaysProvider =
       );
     });
 
-/// Pure part of [challengeDaysProvider] (tested).
+/// Pure part of [challengeDaysProvider] (tested). Only the challenge's
+/// own cards count ([challengeCards]: tagged on join, not by name), each
+/// within the rules ([challengeLogCount]).
 List<ChallengeDay> challengeDays({
   required AmalChallenge challenge,
   required DateTime today,
   required List<DhikrLog> logs,
   required List<TrackerItem> items,
 }) {
-  final keyOfItem = {
-    for (final item in items)
-      item.id: challengeKeyOf(
-        DhikrL10nHelper.canonicalItemTitleKey(item.title),
-      ),
+  final cards = challengeCards(items, challenge);
+  final dhikrOfItem = {
+    for (final entry in cards.entries)
+      entry.value.id: challenge.dhikr.firstWhere((d) => d.key == entry.key),
   };
-  final wanted = {for (final dhikr in challenge.dhikr) dhikr.key};
   final days = <ChallengeDay>[];
   for (var index = 0; index < challenge.days; index++) {
     final date = challenge.dayAt(index);
@@ -362,14 +491,9 @@ List<ChallengeDay> challengeDays({
     final counts = <String, int>{};
     for (final log in logs) {
       if (!_sameDay(log.logDate, date)) continue;
-      final title = log.itemTitleSnapshot ?? log.snapshotItemTitle;
-      final key =
-          keyOfItem[log.trackerItemId] ??
-          (title == null
-              ? null
-              : challengeKeyOf(DhikrL10nHelper.canonicalItemTitleKey(title)));
-      if (key == null || !wanted.contains(key)) continue;
-      counts[key] = (counts[key] ?? 0) + log.completedCount;
+      final dhikr = dhikrOfItem[log.trackerItemId];
+      if (dhikr == null) continue;
+      counts[dhikr.key] = challengeLogCount(dhikr, log);
     }
     days.add(
       ChallengeDay(date: date, dhikrCounts: counts, challenge: challenge),

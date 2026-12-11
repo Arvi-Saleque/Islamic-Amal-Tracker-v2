@@ -13783,7 +13783,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challengeIntro =>
-      'দিনে ১০০ বার ইস্তিগফার আর ১০০ বার দরুদ (যেকোনো সময়), সকাল-সন্ধ্যায় তিন কুল আর ৩টা দোয়া, টানা ৭ দিন।';
+      'দিনে কমপক্ষে ১০০ বার ইস্তিগফার আর ১০০ বার দরুদ (যেকোনো সময়, যত খুশি), সকাল-সন্ধ্যায় তিন কুল আর ৩টা দোয়া, টানা ৫ দিন।';
 
   @override
   String get challengeJoinTitle => 'চ্যালেঞ্জে যোগ দিন';
@@ -13794,7 +13794,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challengeConsent =>
-      'যোগ দিলে এই নাম আর চ্যালেঞ্জের ৭ দিনের ইস্তিগফার, দরুদ ও সকাল-সন্ধ্যার আমলের সংখ্যা লিডারবোর্ডে সবাই দেখতে পাবে। আপনার email কেউ দেখবে না।';
+      'যোগ দিলে এই নাম আর চ্যালেঞ্জের দিনগুলোর ইস্তিগফার, দরুদ ও সকাল-সন্ধ্যার আমলের সংখ্যা লিডারবোর্ডে সবাই দেখতে পাবে। আপনার email কেউ দেখবে না।';
 
   @override
   String get challengeItemPresent => 'আগে থেকেই আছে';
@@ -13841,7 +13841,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get challengeDetailTitle => 'চ্যালেঞ্জের হিসাব';
 
   @override
-  String get challengeSeeDetails => '৭ দিনের হিসাব দেখুন';
+  String get challengeSeeDetails => 'পুরো হিসাব দেখুন';
 
   @override
   String get challengeDhikrHeading => 'জিকির';
@@ -13895,7 +13895,7 @@ class AppLocalizationsBn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'দিনে $countString বার';
+    return 'দিনে কমপক্ষে $countString বার, যত খুশি';
   }
 
   @override
@@ -14320,4 +14320,49 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get challengeRuleHonestyBody =>
       'অ্যাপ শুধু আপনার গোনার হিসাব রাখে, কে সত্যি পড়েছে তা যাচাই করে না। আল্লাহর সন্তুষ্টির জন্য সততার সাথে গুনুন।';
+
+  @override
+  String get challengeCardBadge => 'আমল চ্যালেঞ্জ';
+
+  @override
+  String get challengeCardLocked =>
+      'এটা আমল চ্যালেঞ্জের কার্ড। চ্যালেঞ্জ শেষ না হওয়া পর্যন্ত এর সংখ্যা আর সময় বদলানো যাবে না।';
+
+  @override
+  String get challengeCardNoRemove =>
+      'এটা আমল চ্যালেঞ্জের কার্ড। ১৬ ডিসেম্বর চ্যালেঞ্জ শেষ হওয়ার পর সরাতে পারবেন।';
+
+  @override
+  String get challengeTodayDhikrButton => 'আজকের জিকির';
+
+  @override
+  String get challengeTodayDhikrTitle => 'আজকের চ্যালেঞ্জ জিকির';
+
+  @override
+  String get challengeTodayDhikrHint =>
+      'সকাল-সন্ধ্যার ৪টা জিকির শুধু ফজরের পর আর মাগরিবের পরের সময়ে গোনা যায়। সময় পেরিয়ে গেলে রাত ১২টা পর্যন্ত \"করেছিলাম\" চাপুন। ইস্তিগফার আর দরুদ সারাদিন যত খুশি।';
+
+  @override
+  String get challengeTodayDhikrEmpty =>
+      'চ্যালেঞ্জের কার্ডগুলো এখনো পাওয়া যায়নি। একটু পরে আবার খুলুন।';
+
+  @override
+  String get challengeRuleCardsTitle => 'কোন কার্ড গোনা হয়';
+
+  @override
+  String get challengeRuleCardsBody =>
+      'শুধু চ্যালেঞ্জে যোগ দেওয়ার সময় বসা ৬টা কার্ড গোনা হয়, কার্ডে \"আমল চ্যালেঞ্জ\" লেখা থাকে। নিজের বানানো অন্য কার্ড চ্যালেঞ্জে গোনা হয় না।\n• ইস্তিগফার আর দরুদ: ১০০ হলে দিনের লক্ষ্য পূর্ণ, তারপরও যত খুশি গুনতে পারবেন। দরুদ-ইস্তিগফার রিমাইন্ডারে \"পড়েছি\" চাপলেও এই কার্ডেই যোগ হয়।\n• সকাল-সন্ধ্যার ৪টা জিকির: প্রতি ওয়াক্তে সংখ্যা ঠিক করা (সকালে ২০, সন্ধ্যায় ২০), এর বেশি গোনা হয় না।';
+
+  @override
+  String get appUpdateTitle => 'নতুন আপডেট এসেছে';
+
+  @override
+  String get appUpdateBody =>
+      'অ্যাপের নতুন সংস্করণ এসেছে। সব কিছু ঠিকমতো চলতে এখনই আপডেট করে নিন।';
+
+  @override
+  String get appUpdateNow => 'আপডেট করুন';
+
+  @override
+  String get appUpdateLater => 'পরে';
 }

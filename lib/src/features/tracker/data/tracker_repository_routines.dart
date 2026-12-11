@@ -262,25 +262,31 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
     if (item == null || item.section != TrackerSection.dhikr.value) {
       return false;
     }
-    if ((item.targetValue ?? 0) >= minimum) return false;
     final keys = RoutineTimeKey.listFromValue(item.routineSlot);
-    if (keys.isNotEmpty) {
+    final metadata = _decodeRoutineMetadata(item.metadataJson);
+    final user = metadata[dhikrUserDayTargetKey];
+    final userBelow = user is! num || user < minimum;
+    if ((item.targetValue ?? 0) >= minimum) {
+      // Already there (a card made at 100): the minimum is still kept as
+      // the user's own, so the reminders' plan for the rest of the day
+      // (say 88 after a 5 PM install) never takes it below (2026-12-11).
+      if (keys.isNotEmpty || !userBelow) return false;
+    } else if (keys.isNotEmpty) {
       return raiseDhikrPerTimeMinimum(
         trackerItemId,
         (minimum / keys.length).ceilToDouble(),
       );
     }
-    final metadata = _decodeRoutineMetadata(item.metadataJson);
-    final user = metadata[dhikrUserDayTargetKey];
-    if (user is! num || user < minimum) {
-      metadata[dhikrUserDayTargetKey] = minimum.round();
-    }
+    if (userBelow) metadata[dhikrUserDayTargetKey] = minimum.round();
+    final target = (item.targetValue ?? 0) >= minimum
+        ? item.targetValue!
+        : minimum;
     final nextJson = jsonEncode(metadata);
     await _updateTrackerItemAndEnqueue(
       trackerItemId: item.id,
       update: (existing, now, syncIdentity) => existing.copyWith(
         userId: Value(existing.userId ?? syncIdentity.userId),
-        targetValue: Value(minimum),
+        targetValue: Value(target),
         metadataJson: Value(nextJson),
         syncStatus: syncIdentity.syncStatus,
         updatedAt: now,

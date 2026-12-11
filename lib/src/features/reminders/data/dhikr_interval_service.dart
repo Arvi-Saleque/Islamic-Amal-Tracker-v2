@@ -219,6 +219,11 @@ class DhikrIntervalService {
   ) async {
     final items = await _tracker.getItems(TrackerSection.dhikr);
     final matches = dhikrIntervalItemsOf(kind, items);
+    // The amal challenge's card ([dhikrIntervalItemsOf] puts it first) is
+    // the one: its target follows the reminders too (the owner,
+    // 2026-12-11), whatever card the settings point at.
+    final first = matches.firstOrNull;
+    if (first != null && _challengeDhikrKeyOf(first) != null) return first;
     if (preferredId != null && preferredId.isNotEmpty) {
       for (final item in items) {
         if (item.remoteId == preferredId || item.id == preferredId) {
@@ -696,6 +701,11 @@ String? dhikrItemMetadataKey(TrackerItem item) {
 /// challenge or the reminder; 2026-12-07): by its key or its exact title.
 /// A dhikr the user named themselves ("দরুদে ইবরাহিম") is not.
 bool isDhikrIntervalItem(DhikrIntervalKind kind, TrackerItem item) {
+  final challengeKey = _challengeDhikrKeyOf(item);
+  if (challengeKey != null) {
+    return challengeKey ==
+        (kind == DhikrIntervalKind.durood ? 'durood_shareef' : 'astaghfirullah');
+  }
   final key = dhikrItemMetadataKey(item);
   if (key != null && _dhikrIntervalItemKeys(kind).contains(key)) return true;
   final title = DhikrL10nHelper.canonicalItemTitleKey(item.title);
@@ -710,20 +720,44 @@ DhikrIntervalKind? dhikrIntervalKindOf(TrackerItem item) {
   return null;
 }
 
-/// [items] that are [kind]'s own card, the user's first (not one the
-/// reminder made), then the oldest.
+/// [items] that are [kind]'s own card: the amal challenge's card first
+/// (its tag, even after a rename; the owner, 2026-12-11: reminders count
+/// into the challenge's card), then the user's (not one the reminder
+/// made), then the oldest.
 List<TrackerItem> dhikrIntervalItemsOf(
   DhikrIntervalKind kind,
   List<TrackerItem> items,
 ) {
   bool reminderMade(TrackerItem item) =>
       (dhikrItemMetadataKey(item) ?? '').startsWith('dhikr_interval_');
+  final challengeKey = kind == DhikrIntervalKind.durood
+      ? 'durood_shareef'
+      : 'astaghfirullah';
+  bool challengeCard(TrackerItem item) =>
+      _challengeDhikrKeyOf(item) == challengeKey;
   return [
     for (final item in items)
-      if (isDhikrIntervalItem(kind, item)) item,
+      if (isDhikrIntervalItem(kind, item) || challengeCard(item)) item,
   ]..sort((a, b) {
+    final challenge =
+        (challengeCard(b) ? 1 : 0) - (challengeCard(a) ? 1 : 0);
+    if (challenge != 0) return challenge;
     final made = (reminderMade(a) ? 1 : 0) - (reminderMade(b) ? 1 : 0);
     if (made != 0) return made;
     return a.createdAt.compareTo(b.createdAt);
   });
+}
+
+/// The amal challenge dhikr key in [item]'s metadata (`challenge_key`, see
+/// `features/challenge/data/challenge_cards.dart`), if any.
+String? _challengeDhikrKeyOf(TrackerItem item) {
+  final raw = item.metadataJson;
+  if (raw == null || raw.trim().isEmpty) return null;
+  try {
+    final decoded = jsonDecode(raw);
+    final key = decoded is Map ? decoded['challenge_key'] : null;
+    return key is String ? key : null;
+  } catch (_) {
+    return null;
+  }
 }

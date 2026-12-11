@@ -27,8 +27,13 @@ class DhikrTasbihCounter extends StatefulWidget {
     this.targetLabel,
     this.lockNote,
     this.onMarkDone,
+    this.noCap = false,
     super.key,
   });
+
+  /// Counting goes on past [target] ([dhikrHasNoCap]: the amal challenge's
+  /// Istighfar and Durood); the target only marks the day done.
+  final bool noCap;
 
   final String title;
   final String? subtitle;
@@ -132,7 +137,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
     if (amount == null || amount < 0) return;
 
     final current = _completed;
-    final target = widget.target;
+    final target = widget.noCap ? 0 : widget.target;
 
     int nextCount = current + amount;
     if (target > 0) {
@@ -166,7 +171,11 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
 
   void _handleTap() {
     if (_locked) return;
-    if (widget.target > 0 && _completed >= widget.target) return;
+    if (!widget.noCap &&
+        widget.target > 0 &&
+        _completed >= widget.target) {
+      return;
+    }
     setState(() {
       _localCompleted = _completed + 1;
     });
@@ -489,7 +498,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                         signed: false,
                         decimal: false,
                       ),
-                      enabled: !isComplete && !_locked,
+                      enabled: (widget.noCap || !isComplete) && !_locked,
                       style: textTheme.bodyMedium?.copyWith(
                         color: isComplete
                             ? tokens.textMuted
@@ -530,7 +539,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                             width: 1.5,
                           ),
                         ),
-                        suffixIcon: isComplete
+                        suffixIcon: isComplete && !widget.noCap
                             ? null
                             : IconButton(
                                 icon: Icon(

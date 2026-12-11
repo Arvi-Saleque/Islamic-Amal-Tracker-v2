@@ -129,7 +129,7 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(Durations.long2));
     await tester.pumpAndSettle();
     expect(find.text('লিডারবোর্ডে আপনার নাম'), findsOneWidget);
-    expect(find.text('দিনে ১০০ বার'), findsNWidgets(2));
+    expect(find.text('দিনে কমপক্ষে ১০০ বার, যত খুশি'), findsNWidgets(2));
     expect(
       find.text(lookupAppLocalizations(const Locale('bn')).presetUseMiswak),
       findsOneWidget,

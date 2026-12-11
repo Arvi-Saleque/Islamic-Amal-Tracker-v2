@@ -26,11 +26,11 @@ ChallengeDhikr _dhikr(String key) =>
 
 void main() {
   group('niyamah challenge', () {
-    test('runs 10-16 December', () {
+    test('runs 12-16 December (started again, 2026-12-11)', () {
       expect(niyamahChallenge.id, 'niyamah_2026_12');
-      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 9)), isNull);
-      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 10)), 0);
-      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 16, 23)), 6);
+      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 11)), isNull);
+      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 12)), 0);
+      expect(niyamahChallenge.indexOf(DateTime(2026, 12, 16, 23)), 4);
       expect(niyamahChallenge.indexOf(DateTime(2026, 12, 17)), isNull);
     });
 
@@ -53,8 +53,8 @@ void main() {
     });
 
     test('card shows from 4 days before until a week after', () {
-      expect(currentAmalChallenge(DateTime(2026, 12, 5)), isNull);
-      expect(currentAmalChallenge(DateTime(2026, 12, 6)), niyamahChallenge);
+      expect(currentAmalChallenge(DateTime(2026, 12, 7)), isNull);
+      expect(currentAmalChallenge(DateTime(2026, 12, 8)), niyamahChallenge);
       expect(currentAmalChallenge(DateTime(2026, 12, 23)), niyamahChallenge);
       expect(currentAmalChallenge(DateTime(2026, 12, 24)), isNull);
     });
@@ -167,8 +167,11 @@ void main() {
 
     test('raiseDhikrDayTargetMinimum: 300 a day stays', () async {
       final id = await dhikrItem('Astaghfirullah', 300);
-      expect(await repository.raiseDhikrDayTargetMinimum(id, 100), isFalse);
+      // The target stays; only the 100 is kept as the user's minimum, so
+      // the reminders' plan never takes it below 100 (2026-12-11).
+      await repository.raiseDhikrDayTargetMinimum(id, 100);
       expect((await itemOf(id)).targetValue, 300);
+      expect(await repository.raiseDhikrDayTargetMinimum(id, 100), isFalse);
     });
 
     test('raiseDhikrDayTargetMinimum: 5 times of 40 (200) stay', () async {
@@ -207,44 +210,44 @@ void main() {
       expect((await itemOf(id)).targetValue, 100);
     });
 
-    test('counts every istighfar and durood item, the reminder "দরুদ" '
-        'too', () async {
-      final today = DateTime.now();
-      final day = DateTime(today.year, today.month, today.day);
-      final challenge = AmalChallenge(
-        id: 'test',
-        start: day,
-        days: 7,
-        dhikr: niyamahChallenge.dhikr,
-      );
-      final preset = await dhikrItem('Durood Shareef', 100);
-      final reminder = await dhikrItem('দরুদ', 100);
-      final istighfar = await dhikrItem('আস্তাগফিরুল্লাহ', 100);
-      await repository.addDhikrCount(
-        trackerItemId: preset,
-        date: day,
-        amount: 40,
-      );
-      await repository.addDhikrCount(
-        trackerItemId: reminder,
-        date: day,
-        amount: 60,
-      );
-      await repository.addDhikrCount(
-        trackerItemId: istighfar,
-        date: day,
-        amount: 100,
-      );
-      final days = challengeDays(
-        challenge: challenge,
-        today: day,
-        logs: await repository.watchDhikrLogsBetween(day, day).first,
-        items: await repository.getItems(TrackerSection.dhikr),
-      );
-      expect(days, hasLength(1));
-      expect(days.single.countOf('durood_shareef'), 100);
-      expect(days.single.countOf('astaghfirullah'), 100);
-    });
+    test(
+      'counts only the challenge own cards, not every card with the '
+      'name (2026-12-11; challenge_counting_rules_test has the rules)',
+      () async {
+        final today = DateTime.now();
+        final day = DateTime(today.year, today.month, today.day);
+        final challenge = AmalChallenge(
+          id: 'test',
+          start: day,
+          days: 7,
+          dhikr: niyamahChallenge.dhikr,
+        );
+        final mine = await dhikrItem('Durood Shareef', 100);
+        final other = await dhikrItem('দরুদ', 100);
+        await repository.setItemMetadataValues(mine, {
+          'challenge': 'test',
+          'challenge_key': 'durood_shareef',
+        });
+        await repository.addDhikrCount(
+          trackerItemId: mine,
+          date: day,
+          amount: 40,
+        );
+        await repository.addDhikrCount(
+          trackerItemId: other,
+          date: day,
+          amount: 60,
+        );
+        final days = challengeDays(
+          challenge: challenge,
+          today: day,
+          logs: await repository.watchDhikrLogsBetween(day, day).first,
+          items: await repository.getItems(TrackerSection.dhikr),
+        );
+        expect(days, hasLength(1));
+        expect(days.single.countOf('durood_shareef'), 40);
+      },
+    );
   });
 
   group('leaderboard name', () {

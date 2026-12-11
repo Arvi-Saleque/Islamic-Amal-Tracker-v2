@@ -197,5 +197,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('শুরু'), findsOneWidget);
     expect(find.byKey(const ValueKey('challenge-see-details')), findsOneWidget);
+    // "আজকের জিকির" opens the 6 cards in a sheet (the owner, 2026-12-11).
+    expect(find.byKey(const ValueKey('challenge-today-dhikr')), findsOneWidget);
+    expect(find.text('আজকের জিকির'), findsOneWidget);
   });
 }

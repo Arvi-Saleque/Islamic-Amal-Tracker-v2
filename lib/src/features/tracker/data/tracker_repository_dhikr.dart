@@ -18,6 +18,18 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     return query.watch();
   }
 
+  /// Dhikr items the user removed (archived or deleted); their rows and
+  /// logs stay.
+  Future<List<TrackerItem>> getRemovedDhikrItems() {
+    final query = _database.select(_database.trackerItems)
+      ..where(
+        (item) =>
+            item.section.equals(TrackerSection.dhikr.value) &
+            (item.isArchived.equals(true) | item.deletedAt.isNotNull()),
+      );
+    return query.get();
+  }
+
   Stream<List<DhikrLog>> watchDhikrLogsForDate(DateTime date) {
     final logDate = AppDateUtils.dateOnly(date);
     final query = _database.select(_database.dhikrLogs)
@@ -42,6 +54,45 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
   /// own target, whose counter shows the time's count) at most the time's
   /// count is taken; without it (the counter shows the day's count) the
   /// day's count goes down by [amount] and the time's by as much as it has.
+  /// Sets top-level keys of an item's metadata ([values]; a null value
+  /// removes the key). Other keys stay. Returns whether it changed.
+  Future<bool> setItemMetadataValues(
+    String trackerItemId,
+    Map<String, Object?> values,
+  ) async {
+    final item = await _getTrackerItem(trackerItemId);
+    if (item == null || item.deletedAt != null) return false;
+    final metadata = Map<String, Object?>.of(
+      _decodeMetadata(item.metadataJson),
+    );
+    var changed = false;
+    for (final entry in values.entries) {
+      if (entry.value == null) {
+        if (metadata.containsKey(entry.key)) {
+          metadata.remove(entry.key);
+          changed = true;
+        }
+      } else if (metadata[entry.key] != entry.value) {
+        metadata[entry.key] = entry.value;
+        changed = true;
+      }
+    }
+    if (!changed) return false;
+    final metadataJson = metadata.isEmpty ? null : jsonEncode(metadata);
+    await _updateTrackerItemAndEnqueue(
+      trackerItemId: trackerItemId,
+      update: (existing, now, syncIdentity) => existing.copyWith(
+        userId: Value(existing.userId ?? syncIdentity.userId),
+        metadataJson: Value(metadataJson),
+        syncStatus: syncIdentity.syncStatus,
+        updatedAt: now,
+        version: existing.version + 1,
+        sourceDeviceId: Value(syncIdentity.deviceId),
+      ),
+    );
+    return true;
+  }
+
   /// Keeps a Durood/Istighfar dhikr's day target at what its reminders plan
   /// today ([reminderTarget], the reminders × the count per tap; 0 when
   /// they are off), plus its routine times' own targets. A target the user
@@ -276,7 +327,10 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     final sessionKey = fromReminder
         ? dhikrReminderBucketKey
         : routineSlot?.value;
-    final slotTarget = routineSlot == null || fromReminder
+    // No cap at all: a reminder's "Recited", or a dhikr read as often as
+    // one likes (the amal challenge's Istighfar and Durood, [dhikrNoCapKey]).
+    final noCap = fromReminder || dhikrHasNoCap(item);
+    final slotTarget = routineSlot == null || noCap
         ? 0
         : dhikrRoutineSlotTarget(item, routineSlot);
 
@@ -301,7 +355,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         final remoteId = const Uuid().v4();
         final logId = _idGenerator.newId();
         int insertedCompletedCount = amount < 0 ? 0 : amount;
-        final insertCap = fromReminder
+        final insertCap = noCap
             ? null
             : slotTarget > 0
             ? slotTarget
@@ -456,7 +510,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         // it, counts made for the whole day plus a time's count went past
         // the day (18/17).
         if (effectiveAmount > 0 &&
-            !fromReminder &&
+            !noCap &&
             effectiveTargetCount != null &&
             effectiveTargetCount > 0) {
           final dayLimit = slotTarget > 0
@@ -731,6 +785,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
       expectedSection: TrackerSection.dhikr.value,
     );
     final syncIdentity = await _syncIdentity();
+    final noCap = dhikrHasNoCap(await _getTrackerItem(trackerItemId));
 
     await _syncTransaction.runSyncWrite(() async {
       final existing =
@@ -742,7 +797,8 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               .getSingleOrNull();
       final effectiveTargetCount = targetCount ?? existing?.targetCount;
       var safeCompletedCount = completedCount < 0 ? 0 : completedCount;
-      if (effectiveTargetCount != null &&
+      if (!noCap &&
+          effectiveTargetCount != null &&
           effectiveTargetCount > 0 &&
           safeCompletedCount > effectiveTargetCount) {
         safeCompletedCount = effectiveTargetCount;
@@ -1406,6 +1462,15 @@ final class DhikrLogCounts {
   final int completedCount;
   final Map<String, int> sessionCounts;
 }
+
+/// Metadata key of [dhikrHasNoCap].
+const dhikrNoCapKey = 'no_cap';
+
+/// A dhikr whose count never stops at its target (taps, typed numbers):
+/// the amal challenge's Istighfar and Durood, "as many as one reads" (the
+/// owner, 2026-12-11). Its target still shows when the day is done.
+bool dhikrHasNoCap(TrackerItem? item) =>
+    item != null && _decodeMetadata(item.metadataJson)[dhikrNoCapKey] == true;
 
 /// The `session_counts_json` key of what Durood/Istighfar reminders added
 /// ("Recited"), kept apart from the routine times' counts.

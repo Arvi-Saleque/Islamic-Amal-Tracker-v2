@@ -19,6 +19,7 @@ import 'dhikr_milestone_row.dart';
 import 'dhikr_selector_carousel.dart';
 import '../../dhikr_showcase.dart';
 import '../providers/dhikr_daily_progress_provider.dart';
+import '../providers/selected_dhikr_date_controller.dart';
 import '../../../../../core/database/routine_time_key.dart';
 import '../../../../../core/utils/app_time_formatter.dart';
 import '../../../../day_planner/domain/plan_block_time.dart';
@@ -262,6 +263,7 @@ class DhikrDashboard extends ConsumerWidget {
             : null,
         completed: counter.current,
         target: counter.target,
+        noCap: dhikrHasNoCap(effective),
         // The cards above show the day's count; say that this one is the
         // time's own (e.g. 15 of 33 here, 15/165 for the day).
         targetLabel: counter.own
@@ -413,17 +415,18 @@ class DhikrDashboard extends ConsumerWidget {
     ];
   }
 
-  Widget _buildAllView(BuildContext context, WidgetRef ref) {
+  /// No time picked: a dhikr in routine times counts into the time the
+  /// clock says; when none takes a count the "+" is grey and says why,
+  /// and times that are over may be marked done at once.
+  ({String? lockNote, List<RoutineTimeKey> markable}) Function(
+    TrackerItem item,
+    DhikrLog? log,
+  )
+  _clockOf(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    // No time picked: a dhikr in routine times counts into the time the
-    // clock says; when none takes a count the "+" is grey and says why,
-    // and times that are over may be marked done at once.
     final view = ref.watch(routineDayViewProvider(date)).value;
     final now = ref.watch(minuteTickerProvider);
-    ({String? lockNote, List<RoutineTimeKey> markable}) clockOf(
-      TrackerItem item,
-      DhikrLog? log,
-    ) {
+    return (TrackerItem item, DhikrLog? log) {
       final target = dhikrTapTargetFor(
         item: item,
         log: log,
@@ -443,8 +446,12 @@ class DhikrDashboard extends ConsumerWidget {
           now: now,
         ),
       );
-    }
+    };
+  }
 
+  Widget _buildAllView(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final clockOf = _clockOf(context, ref);
     final selectedItemId = ref.watch(selectedDhikrItemIdProvider);
     final items = progress.items;
     final logsByItemId = progress.logsByItemId;
@@ -565,6 +572,7 @@ class DhikrDashboard extends ConsumerWidget {
                   effectiveItem,
                   logsByItemId[effectiveItem.id],
                 ),
+                noCap: dhikrHasNoCap(effectiveItem),
                 // No time picked: a dhikr in routine times counts into the
                 // time the clock says (_addTapped).
                 lockNote: clockOf(
@@ -924,6 +932,77 @@ class DhikrDashboard extends ConsumerWidget {
       date: day,
       counts: counts,
       targetCount: target == 0 ? null : target,
+    );
+  }
+}
+
+/// Only the cards [itemIds] of [date], in that order, each counted exactly
+/// as on the Dhikr page's list (the clock's time, its lock and
+/// "করেছিলাম"): the amal challenge's "আজকের জিকির" sheet on Home (the
+/// owner, 2026-12-11).
+class DhikrCardList extends ConsumerWidget {
+  const DhikrCardList({required this.date, required this.itemIds, super.key});
+
+  final DateTime date;
+  final List<String> itemIds;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final progressAsync = ref.watch(dhikrDailyProgressProvider(date));
+    final categories =
+        ref.watch(dhikrCategoriesProvider).value ?? const <TrackerCategory>[];
+    final reminders =
+        ref.watch(dhikrReminderRulesProvider).value ?? const <ReminderRule>[];
+    return progressAsync.when(
+      error: (error, _) => PremiumErrorCard(message: error.toString()),
+      loading: () => PremiumLoadingCard(accentColor: tokens.dhikrAccent),
+      data: (progress) {
+        final dashboard = DhikrDashboard(
+          date: date,
+          categories: categories,
+          progress: progress,
+          reminders: reminders,
+        );
+        final clockOf = dashboard._clockOf(context, ref);
+        final byId = {for (final item in progress.items) item.id: item};
+        final remindersByItemId = {
+          for (final reminder in reminders) reminder.targetId: reminder,
+        };
+        final items = [
+          for (final id in itemIds)
+            if (byId[id] != null) byId[id]!,
+        ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final item in items) ...[
+              () {
+                final log = progress.logsByItemId[item.id];
+                final clock = clockOf(item, log);
+                return DhikrItemCard(
+                  key: ValueKey('list-${item.id}-${shortDhikrDate(date)}'),
+                  date: date,
+                  item: item,
+                  log: log,
+                  category: findDhikrCategory(categories, item.categoryId),
+                  reminder: remindersByItemId[item.id],
+                  selected: false,
+                  lockNote: clock.lockNote,
+                  onMarkDone: clock.markable.isEmpty
+                      ? null
+                      : () =>
+                            dashboard._markDone(ref, item, log, clock.markable),
+                  onSelected: () {},
+                  onIncrement: (amount) =>
+                      dashboard._addTapped(context, ref, item, log, amount),
+                );
+              }(),
+              const SizedBox(height: AppSpacing.md),
+            ],
+          ],
+        );
+      },
     );
   }
 }

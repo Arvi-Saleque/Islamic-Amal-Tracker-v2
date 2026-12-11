@@ -1,3 +1,5 @@
+import '../../../challenge/data/challenge_cards.dart';
+import '../../../challenge/presentation/challenge_card_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -154,6 +156,12 @@ class RoutineItemMenu extends ConsumerWidget {
 
     switch (action) {
       case _RoutineItemAction.remove:
+        // The challenge's morning/evening cards keep their Fajr and
+        // Maghrib times until it ends.
+        if (isLockedChallengeCard(item, DateTime.now())) {
+          showChallengeCardNoRemove(context);
+          return;
+        }
         onRemove();
       case _RoutineItemAction.rename:
         final name = await showRoutineHabitNameDialog(
@@ -164,6 +172,10 @@ class RoutineItemMenu extends ConsumerWidget {
         if (name == null || name == item.title) return;
         await repository.renameTrackerItem(item.id, name);
       case _RoutineItemAction.times:
+        if (isLockedChallengeCard(item, DateTime.now())) {
+          showChallengeCardLocked(context);
+          return;
+        }
         final picked = await showRoutineSlotPickerDialog(
           context: context,
           currentKeys: RoutineTimeKey.listFromValue(item.routineSlot),
@@ -197,6 +209,10 @@ class RoutineItemMenu extends ConsumerWidget {
         await repository.setRoutineHabit(item.id, habit: false);
         tell(l10n.routineMovedToAmal);
       case _RoutineItemAction.delete:
+        if (isProtectedChallengeCard(item, DateTime.now())) {
+          showChallengeCardNoRemove(context);
+          return;
+        }
         final confirmed = await showPremiumConfirmDialog(
           context: context,
           title: l10n.routineDeleteHabit,

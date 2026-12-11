@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +12,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
+import '../../reminders/data/dhikr_interval_service.dart';
 import '../../routine_times/data/routine_amal_set.dart';
 import '../../settings/data/settings_repository.dart';
 import '../data/amal_challenge_service.dart';
@@ -18,6 +21,7 @@ import '../data/challenge_preview.dart';
 import '../data/challenge_server.dart';
 import '../domain/amal_challenge.dart';
 import 'challenge_detail_screen.dart';
+import 'challenge_dhikr_sheet.dart';
 
 /// Home card of the running amal challenge (Niyamah, 7-13 Dec 2026):
 /// sign in, join, then the days and what is left today. Shown from a few
@@ -191,15 +195,29 @@ class AmalChallengeCard extends ConsumerWidget {
         ],
       ],
       // Before the start too: the record, leaderboard and rules open from
-      // the day of joining (the owner, 2026-12-08).
-      Align(
-        alignment: Alignment.centerRight,
-        child: TextButton.icon(
-          key: const ValueKey('challenge-see-details'),
-          onPressed: () => openChallengeDetail(context, challenge),
-          icon: const Icon(Icons.chevron_right_rounded, size: 18),
-          label: Text(l10n.challengeSeeDetails),
-        ),
+      // the day of joining (the owner, 2026-12-08). "আজকের জিকির" opens the
+      // 6 cards in a sheet until the last day (the owner, 2026-12-11).
+      const SizedBox(height: 6),
+      Wrap(
+        alignment: WrapAlignment.end,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          if (!today.isAfter(challenge.lastDay))
+            FilledButton.icon(
+              key: const ValueKey('challenge-today-dhikr'),
+              onPressed: () => showChallengeDhikrSheet(context, challenge),
+              icon: const Icon(Icons.touch_app_rounded, size: 18),
+              label: Text(l10n.challengeTodayDhikrButton),
+            ),
+          TextButton.icon(
+            key: const ValueKey('challenge-see-details'),
+            onPressed: () => openChallengeDetail(context, challenge),
+            icon: const Icon(Icons.chevron_right_rounded, size: 18),
+            label: Text(l10n.challengeSeeDetails),
+          ),
+        ],
       ),
     ];
   }
@@ -397,6 +415,13 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
       await ref
           .read(amalChallengeServiceProvider)
           .join(l10n, widget.challenge, ref.read(todayDateProvider));
+      // The reminders' plan on the new Istighfar/Durood cards right away.
+      unawaited(
+        ref
+            .read(dhikrIntervalServiceProvider)
+            .pushToNative()
+            .catchError((Object _) => false),
+      );
       navigator.pop();
       messenger.showSnackBar(SnackBar(content: Text(l10n.challengeJoined)));
       return;

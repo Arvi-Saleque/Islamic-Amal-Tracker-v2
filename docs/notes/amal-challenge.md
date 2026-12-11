@@ -1,6 +1,7 @@
 # Niyamah Amal Challenge: everything in one place
 
-Last updated 2026-12-11 (challenge day 2). Read this before any challenge
+Last updated 2026-12-11 (challenge day 2; restart and counting fix, build
+4111 + migration 0081, see section 13). Read this before any challenge
 work. CLAUDE.md sections 118, 120 and 121 hold the same history in date
 order; this file is the summary by topic, plus what is still open.
 
@@ -166,7 +167,7 @@ l10n keys all start with `challenge…` in `lib/l10n/app_bn.arb` / `app_en.arb`.
   `/mnt/project-files/challenge-docs/leaderboard-fix/` (`top3-dec10.sql`,
   `fariya-timeline.sql`, …; they name a user's handle, change it before
   reuse). A per-input log would need a new table + build.
-- **Next migration number: 0081.**
+- **Next migration number: 0082** (0081 = counting rules, section 13).
 - Handy read-only SQL for support cases:
   `/mnt/project-files/investigations/challenge-join-data-loss.sql` and
   `challenge-join-items.sql` (project shared folder; take the email out
@@ -261,3 +262,77 @@ miswak, step12 leaderboard pages (0078), step13 leaderboard design, step14
 sheet, step19-21 Durood/Istighfar one card, step22 SystemBars crash, step23
 settings rename, step24 10 Dec start (0080), step25 4108 card button,
 step26 4109 any-time hint.
+
+## 13. Restart on 12 Dec and the counting fix (2026-12-11, build 4111)
+
+Found on 12-11 (tests in `test/features/challenge/challenge_counting_rules_test.dart`):
+the phone counted every dhikr card whose **name** matched a challenge dhikr,
+so a user's own extra "তিন কুল" card added up (Fariya's 18), a raised card
+count or an extra time gave more than 20 + 20, a card spelled "দুরুদ" did
+not count, and Istighfar/Durood taps stopped at 100. The owner's rules:
+
+- Only the six dhikr, only the challenge's own cards.
+- Morning/evening: fixed, 3/7 at Fajr + 3/7 at Maghrib = 20 + 20, never more.
+- Istighfar/Durood: 100 completes the day, then as many as one reads
+  (10,000 a day max against typing mistakes); taps, typed numbers and the
+  reminders' "Recited" all count on the same card.
+- Week 1 started again: **12-16 Dec, 5 days**; 10-11 Dec are kept in the
+  database but not shown or counted. Day starts at midnight. Ties share a
+  rank (1, 1, 3). Joining stays open.
+
+What changed:
+- **Tags** (`data/challenge_cards.dart`): join puts `challenge` /
+  `challenge_key` in the metadata of one card per dhikr
+  (`challengeCardChoice`: an already tagged card, else for Istighfar/Durood
+  the reminders' card, else the card join used). Users who joined on
+  4105-4110 get the tags when 4111 starts (`challengeCardTaggerProvider`,
+  watched by the day reporter). Only tagged cards count (`challengeDays`,
+  `challengeLogCount`: morning/evening by each time's own count, at most
+  `perTime` each). Reminders count into the tagged card
+  (`dhikrIntervalItemsOf` puts it first; a renamed card still works).
+- **No cap** for Istighfar/Durood cards: metadata `no_cap` (`dhikrHasNoCap`)
+  in `addDhikrCount`, `setDhikrCount`, the card and the big counter.
+- **Lock**: the four morning/evening cards are set to exactly 3/7 at join
+  and their edit / time menus say "চ্যালেঞ্জ শেষ না হওয়া পর্যন্ত..."
+  (`isLockedChallengeCard`) until the last day.
+- **Can't be removed** (the owner, 2026-12-11: a removed card stopped
+  counting): until the last day none of the six cards can be removed from
+  the dhikr menu, the routine menu ("delete"), or with its category
+  (`isProtectedChallengeCard`, message `challengeCardNoRemove`); the four
+  morning/evening cards can't leave their Fajr/Maghrib time either. A card
+  removed anyway (an older build, another phone) comes back on the next
+  start: `tagCards` makes it again the way join does and moves the removed
+  card's counts into it (`challengeRemovedCards`, `mergeDhikrItemInto`).
+- **"আজকের জিকির"** on the Home card (joined, up to the last day): a
+  bottom sheet with only the six cards (`challenge_dhikr_sheet.dart`). They
+  are the Dhikr page's own cards (`DhikrCardList` in `dhikr_dashboard.dart`,
+  same `_clockOf` / `_addTapped` / `_markDone`), so the Fajr/Maghrib times
+  and "করেছিলাম" work exactly as there; the sheet has its own
+  ScaffoldMessenger so "not counted" messages show on it.
+- **Reminders' plan on the challenge's Istighfar/Durood cards at once**:
+  after join (and the start-up tagging) the Durood/Istighfar reminders are
+  pushed again (`pushToNative` → `refreshReminderTargets`), so the card's
+  target is the rest of today's reminders × count right away, not only
+  after the first "পড়েছি". `findTrackerItem` takes the tagged card first,
+  and `raiseDhikrDayTargetMinimum` keeps 100 as the user's minimum even on
+  a card already at 100, so a small plan (a 5 PM install) never shows less
+  than 100.
+- **Badge** "আমল চ্যালেঞ্জ" on the six cards (`ChallengeCardBadge`); rules
+  sheet has "কোন কার্ড গোনা হয়".
+- `niyamahChallenge`: start 12 Dec, 5 days, `boardStart` 10 Dec (the
+  server's `starts_on`; the board's day flags skip `boardDaysBefore` = 2).
+- In-app update prompt (`features/app_update/app_update_prompt.dart`,
+  package `in_app_update`): once per app run on Home after the tour, when
+  Google Play has a newer version.
+- **Server, `0081_challenge_counting_rules.sql`** (must run before 12 Dec
+  00:00 Dhaka): `challenges.counts_from = 12 Dec` and `challenges.rules`;
+  `report_challenge_day` keeps only the six keys, cuts them to the rules,
+  works out "complete" itself and ignores days before `counts_from` (old
+  builds send 10-11 Dec); every board function counts only
+  `counts_from .. starts_on + days - 1` (replaces the unrun
+  `0081_challenge_board_days_in_range.sql` draft); `starts_on` stays 10 Dec
+  and `days` 7 so builds up to 4110 still report and draw their 7 day bars
+  in place. Old builds stay on the board with the server's cuts; their only
+  differences are the 100 tap stop and a same-named own Istighfar card.
+  Tested on a local Postgres 16 with the 0076/0078/0080 schema.
+- **Next migration number: 0082.**
