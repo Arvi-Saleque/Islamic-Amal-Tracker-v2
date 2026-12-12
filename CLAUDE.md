@@ -4285,6 +4285,17 @@ don't use it.
   package installer windows (`AlarmGuardPolicy.isWatchedPackage`); power
   menu → Back (+ close the shade), a settings page naming this app or an
   uninstall/device-admin page → Back + Home; then the alarm screen again.
+  Fix after the first phone test (OnePlus 9RT, OxygenOS 14): App info
+  wasn't caught, because our name sits deeper than the text walk reached,
+  so Uninstall led to the device admin page and its lock prompt. Now the
+  service also searches the whole window for our name
+  (`findAccessibilityNodeInfosByText`), keeps the page's class for content
+  changes, looks again 300/800 ms after a window opens, leaves every
+  package installer window, leaves Settings windows whose class has
+  `uninstall`, `deviceadmin`, `confirmlock`, `confirmdevicecredential`,
+  `verifypassword` etc. (any app, mission only), and leaves a home
+  screen's own uninstall dialog for this app (new window + our name + an
+  "uninstall" word; launcher content changes are ignored).
 - `AlarmGuardDeviceAdminReceiver`: no policies, only blocks uninstall;
   optional, removed when the switch goes off.
 - Channel `iam/native_alarm`: `getAlarmGuardStatus`, `setAlarmGuardEnabled`,

@@ -16,7 +16,9 @@ import android.view.accessibility.AccessibilityNodeInfo
  * Then it:
  * - closes the power menu (so the phone can't be turned off from it),
  * - leaves this app's pages in Settings (App info, force stop, uninstall,
- *   device admin, accessibility), and
+ *   device admin, accessibility), any uninstall dialog (package installer
+ *   or the home screen's own), the device admin add/remove page and the
+ *   screen-lock prompt shown before an admin can be turned off, and
  * - swallows the volume keys.
  * and brings the alarm screen back. It reads only window titles and the
  * visible texts of system windows, keeps nothing and sends nothing.
@@ -25,34 +27,86 @@ class AlarmGuardAccessibilityService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private var lastActionAtMillis = 0L
 
+    /** The class of the last window that opened, per package. Content
+     *  changes only carry a view class, so this keeps the page's class. */
+    private var lastWindowPackage: String? = null
+    private var lastWindowClass: String? = null
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val e = event ?: return
-        if (e.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
-            e.eventType != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
-        ) return
+        val isStateChange = e.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+        if (!isStateChange && e.eventType != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) return
         val pkg = e.packageName?.toString() ?: return
         if (pkg == packageName || !AlarmGuardPolicy.isWatchedPackage(pkg)) return
+        // Home screens change content all the time; only their new windows
+        // (an uninstall dialog) matter.
+        if (!isStateChange && AlarmGuardPolicy.isLauncherPackage(pkg)) return
+        if (isStateChange) {
+            lastWindowPackage = pkg
+            lastWindowClass = e.className?.toString()
+        }
         if (!AlarmGuardSettings.isGuardActiveNow(this)) return
 
-        val texts = ArrayList<String>()
-        e.text?.forEach { t -> t?.toString()?.let { texts.add(it) } }
+        val className = if (isStateChange) e.className?.toString()
+        else lastWindowClass.takeIf { lastWindowPackage == pkg } ?: e.className?.toString()
+
+        val eventTexts = ArrayList<String>()
+        e.text?.forEach { t -> t?.toString()?.let { eventTexts.add(it) } }
+        val source = try { e.source } catch (_: Exception) { null }
+
+        val acted = check(pkg, className, eventTexts, source, isStateChange)
+        if (!acted && isStateChange) {
+            // A new window is often not filled in yet when its event comes,
+            // so look again a moment later.
+            for (delay in RECHECK_DELAYS_MILLIS) {
+                handler.postDelayed({ recheck(pkg, className) }, delay)
+            }
+        }
+    }
+
+    private fun recheck(pkg: String, className: String?) {
+        if (!AlarmGuardSettings.isGuardActiveNow(this)) return
+        val root = try { rootInActiveWindow } catch (_: Exception) { null } ?: return
+        if (root.packageName?.toString() != pkg) return
+        check(pkg, className, emptyList(), null, windowStateChange = true)
+    }
+
+    /** Looks at the window and acts on it. True if it acted. */
+    private fun check(
+        pkg: String,
+        className: String?,
+        eventTexts: List<String>,
+        source: AccessibilityNodeInfo?,
+        windowStateChange: Boolean
+    ): Boolean {
+        val label = applicationInfo.loadLabel(packageManager).toString()
+        val texts = ArrayList(eventTexts)
+        val root = try { rootInActiveWindow } catch (_: Exception) { null }
         try {
-            collectTexts(rootInActiveWindow, texts, 0)
+            collectTexts(source, texts, 0)
+            if (root != null && root.packageName?.toString() == pkg) collectTexts(root, texts, 0)
         } catch (_: Exception) {}
+
+        // Deep pages (App info on OxygenOS, One UI) hide our name below
+        // what collectTexts reaches, so search the whole window for it.
+        val found = mentionsUs(source, label) ||
+            (root != null && root.packageName?.toString() == pkg && mentionsUs(root, label))
 
         val action = AlarmGuardPolicy.actionFor(
             packageName = pkg,
-            className = e.className?.toString(),
+            className = className,
             texts = texts,
             ownPackage = packageName,
-            appLabel = applicationInfo.loadLabel(packageManager).toString()
+            appLabel = label,
+            mentionsUsFound = found,
+            windowStateChange = windowStateChange
         )
-        if (action == AlarmGuardPolicy.WindowAction.NONE) return
+        if (action == AlarmGuardPolicy.WindowAction.NONE) return false
 
         val now = System.currentTimeMillis()
-        if (now - lastActionAtMillis < 400L) return
+        if (now - lastActionAtMillis < 400L) return true
         lastActionAtMillis = now
-        Log.i(TAG, "Alarm guard: $action on $pkg")
+        Log.i(TAG, "Alarm guard: $action on $pkg ($className)")
 
         when (action) {
             AlarmGuardPolicy.WindowAction.CLOSE_POWER_MENU -> {
@@ -68,10 +122,21 @@ class AlarmGuardAccessibilityService : AccessibilityService() {
             AlarmGuardPolicy.WindowAction.NONE -> Unit
         }
         handler.postDelayed({ bringAlarmToFront() }, 250L)
+        return true
+    }
+
+    private fun mentionsUs(node: AccessibilityNodeInfo?, label: String): Boolean {
+        if (node == null) return false
+        return try {
+            (label.isNotBlank() && node.findAccessibilityNodeInfosByText(label).isNotEmpty()) ||
+                node.findAccessibilityNodeInfosByText(packageName).isNotEmpty()
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun collectTexts(node: AccessibilityNodeInfo?, out: MutableList<String>, depth: Int) {
-        if (node == null || depth > 12 || out.size > 120) return
+        if (node == null || depth > 40 || out.size > 400) return
         node.text?.toString()?.let { if (it.isNotBlank()) out.add(it) }
         node.contentDescription?.toString()?.let { if (it.isNotBlank()) out.add(it) }
         for (i in 0 until node.childCount) {
@@ -109,5 +174,6 @@ class AlarmGuardAccessibilityService : AccessibilityService() {
 
     companion object {
         private const val TAG = "AlarmGuardA11y"
+        private val RECHECK_DELAYS_MILLIS = longArrayOf(300L, 800L)
     }
 }

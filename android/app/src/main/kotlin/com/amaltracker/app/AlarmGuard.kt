@@ -135,38 +135,96 @@ object AlarmGuardPolicy {
         "com.android.settings",
         "com.samsung.android.settings",
         "com.miui.securitycenter",
+        "com.miui.securitycore",
         "com.coloros.safecenter",
         "com.oplus.safecenter",
+        "com.oplus.securitypermission",
+        "com.coloros.securitypermission",
+        "com.oneplus.security",
         "com.android.permissioncontroller",
         "com.google.android.permissioncontroller",
+        "com.android.vending"
+    )
+
+    /** Package installers show only install and uninstall dialogs. */
+    private val installerPackages = setOf(
         "com.android.packageinstaller",
         "com.google.android.packageinstaller",
         "com.samsung.android.packageinstaller",
         "com.miui.packageinstaller",
-        "com.android.vending"
+        "com.oplus.packageinstaller",
+        "com.coloros.packageinstaller",
+        "com.oneplus.packageinstaller"
+    )
+
+    /** Home screens that show their own uninstall dialog (MIUI, OxygenOS, ...). */
+    private val launcherPackages = setOf(
+        "com.miui.home",
+        "com.mi.android.globallauncher",
+        "com.android.launcher",
+        "com.android.launcher3",
+        "com.google.android.apps.nexuslauncher",
+        "com.sec.android.app.launcher",
+        "net.oneplus.launcher",
+        "com.oppo.launcher",
+        "com.huawei.android.launcher"
     )
 
     private val systemUiPackages = setOf("android", "com.android.systemui")
 
-    /** Only system UI and settings-like apps are looked at, never other apps. */
+    /**
+     * Window classes in settings-like apps that are never needed while a
+     * mission rings, whichever app they are about: uninstall dialogs, the
+     * device admin add/remove page and the screen-lock prompt Android shows
+     * before an admin can be turned off. OEMs rename the classes but keep
+     * these words in them.
+     */
+    private val guardedClassHints = listOf(
+        "uninstall",
+        "deviceadmin",
+        "confirmlock",
+        "confirmdevicecredential",
+        "confirmcredential",
+        "confirmpassword",
+        "verifypassword",
+        "checkpassword",
+        "verifylock",
+        "checklock"
+    )
+
+    private val uninstallWords = listOf("uninstall", "আনইনস্টল", "আন-ইনস্টল")
+
+    fun isInstallerPackage(packageName: String): Boolean =
+        packageName in installerPackages || packageName.contains("packageinstaller")
+
+    fun isLauncherPackage(packageName: String): Boolean =
+        packageName in launcherPackages || packageName.contains("launcher")
+
+    /** Only system UI, settings-like apps and home screens are looked at. */
     fun isWatchedPackage(packageName: String): Boolean =
         packageName in systemUiPackages ||
             packageName in settingsPackages ||
             packageName.contains("settings") ||
-            packageName.contains("packageinstaller")
+            isInstallerPackage(packageName) ||
+            isLauncherPackage(packageName)
 
     /**
      * What to do about a window that just came up while the guard is active.
-     * [texts] are the visible texts of the window (lowercased by the caller
-     * or not; matching ignores case). [appLabel] and [ownPackage] identify
-     * this app on settings pages (App info, uninstall, device admin).
+     * [texts] are the visible texts of the window (matching ignores case).
+     * [appLabel] and [ownPackage] identify this app on settings pages (App
+     * info, uninstall, device admin). [mentionsUsFound] is true when the
+     * caller found this app's name anywhere in the window by a full search
+     * (texts may be cut short on deep pages). [windowStateChange] is false
+     * for content changes inside a window that is already open.
      */
     fun actionFor(
         packageName: String?,
         className: String?,
         texts: List<String>,
         ownPackage: String,
-        appLabel: String
+        appLabel: String,
+        mentionsUsFound: Boolean = false,
+        windowStateChange: Boolean = true
     ): WindowAction {
         val pkg = packageName ?: return WindowAction.NONE
         if (pkg == ownPackage) return WindowAction.NONE
@@ -181,15 +239,26 @@ object AlarmGuardPolicy {
             return WindowAction.NONE
         }
 
+        val label = appLabel.lowercase()
+        val mentionsUs = mentionsUsFound ||
+            lowered.any { (label.isNotEmpty() && it.contains(label)) || it.contains(ownPackage) }
+
+        // Installers only install or uninstall; no need for them mid-mission.
+        if (isInstallerPackage(pkg)) return WindowAction.LEAVE_SETTINGS_PAGE
+
+        if (isLauncherPackage(pkg)) {
+            // The home screen itself is fine; only its uninstall dialog for
+            // this app is left. Icons always show our name, so a new window
+            // (the dialog) must also offer to uninstall.
+            if (!windowStateChange || !mentionsUs) return WindowAction.NONE
+            val offersUninstall = lowered.any { text -> uninstallWords.any { text.contains(it) } } ||
+                cls.contains("uninstall")
+            return if (offersUninstall) WindowAction.LEAVE_SETTINGS_PAGE else WindowAction.NONE
+        }
+
         if (isWatchedPackage(pkg)) {
-            val label = appLabel.lowercase()
-            val mentionsUs = lowered.any { it.contains(label) || it.contains(ownPackage) }
             if (mentionsUs) return WindowAction.LEAVE_SETTINGS_PAGE
-            // The device admin and accessibility pages name us only further
-            // down; their class names give them away.
-            if (cls.contains("deviceadmin") || cls.contains("uninstall")) {
-                return WindowAction.LEAVE_SETTINGS_PAGE
-            }
+            if (guardedClassHints.any { cls.contains(it) }) return WindowAction.LEAVE_SETTINGS_PAGE
         }
         return WindowAction.NONE
     }

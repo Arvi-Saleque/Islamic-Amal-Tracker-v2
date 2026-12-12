@@ -14449,7 +14449,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alarmGuardDisclosureBody =>
-      'Amal Tracker uses Android\'s accessibility service only for strict alarm protection, and only while an alarm with a mission is ringing (at most 30 minutes).\n\nThen it:\n• closes the power menu,\n• closes this app\'s pages in Settings (app info, force stop, uninstall),\n• ignores the volume keys,\nand shows the alarm again.\n\nTo recognise those screens it reads only the titles and button texts of the power menu and Settings. It does not read other apps, and nothing is saved or sent anywhere.\n\nYou can turn it off any time here or in Android\'s Accessibility settings.';
+      'Amal Tracker uses Android\'s accessibility service only for strict alarm protection, and only while an alarm with a mission is ringing (at most 30 minutes).\n\nThen it:\n• closes the power menu,\n• closes this app\'s pages in Settings (app info, force stop, uninstall), any uninstall dialog for this app and the screen lock prompt for turning off its device admin,\n• ignores the volume keys,\nand shows the alarm again.\n\nTo recognise those screens it reads only the titles and button texts of the power menu, Settings, the package installer and the home screen\'s dialogs. It does not read other apps, and nothing is saved or sent anywhere.\n\nYou can turn it off any time here or in Android\'s Accessibility settings.';
 
   @override
   String get alarmGuardDisclosureAgree => 'Agree and continue';

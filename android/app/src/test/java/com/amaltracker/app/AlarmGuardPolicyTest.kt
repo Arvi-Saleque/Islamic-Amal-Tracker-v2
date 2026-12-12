@@ -83,6 +83,63 @@ class AlarmGuardPolicyTest {
         )
     }
 
+    private fun leave(pkg: String, cls: String, texts: List<String> = emptyList(), found: Boolean = false, state: Boolean = true) =
+        AlarmGuardPolicy.actionFor(pkg, cls, texts, own, label, mentionsUsFound = found, windowStateChange = state)
+
+    @Test
+    fun `any uninstall dialog of a package installer is left`() {
+        val l = AlarmGuardPolicy.WindowAction.LEAVE_SETTINGS_PAGE
+        // No text yet when the dialog opens, still left.
+        assertEquals(l, leave("com.google.android.packageinstaller", "android.app.AlertDialog"))
+        assertEquals(l, leave("com.android.packageinstaller", "com.android.packageinstaller.UninstallerActivity"))
+        assertEquals(l, leave("com.oplus.packageinstaller", "android.widget.FrameLayout"))
+        assertEquals(l, leave("com.samsung.android.packageinstaller", "x"))
+        assertEquals(l, leave("com.miui.packageinstaller", "x"))
+    }
+
+    @Test
+    fun `device admin page and the lock prompt before deactivating are left`() {
+        val l = AlarmGuardPolicy.WindowAction.LEAVE_SETTINGS_PAGE
+        assertEquals(l, leave("com.android.settings", "com.android.settings.applications.specialaccess.deviceadmin.DeviceAdminAdd"))
+        assertEquals(l, leave("com.android.settings", "com.android.settings.DeviceAdminAdd"))
+        assertEquals(l, leave("com.android.settings", "com.android.settings.password.ConfirmLockPassword\$InternalActivity"))
+        assertEquals(l, leave("com.android.settings", "com.android.settings.password.ConfirmLockPin"))
+        assertEquals(l, leave("com.android.settings", "com.android.settings.password.ConfirmDeviceCredentialActivity"))
+        assertEquals(l, leave("com.oplus.securitypermission", "com.oplus.x.VerifyPasswordActivity"))
+        assertEquals(l, leave("com.samsung.android.settings", "x.ConfirmLockPattern"))
+    }
+
+    @Test
+    fun `our name found by a full search leaves deep settings pages`() {
+        // OxygenOS 14 App info: our name sits too deep for the text walk.
+        assertEquals(
+            AlarmGuardPolicy.WindowAction.LEAVE_SETTINGS_PAGE,
+            leave("com.android.settings", "com.android.settings.SubSettings", listOf("App info", "Force stop", "Uninstall"), found = true)
+        )
+        // A content change on the same page counts too.
+        assertEquals(
+            AlarmGuardPolicy.WindowAction.LEAVE_SETTINGS_PAGE,
+            leave("com.android.settings", "com.android.settings.SubSettings", emptyList(), found = true, state = false)
+        )
+        assertEquals(
+            AlarmGuardPolicy.WindowAction.NONE,
+            leave("com.android.settings", "com.android.settings.SubSettings", listOf("App info", "WhatsApp"))
+        )
+    }
+
+    @Test
+    fun `home screen is left alone except its uninstall dialog for us`() {
+        val l = AlarmGuardPolicy.WindowAction.LEAVE_SETTINGS_PAGE
+        val n = AlarmGuardPolicy.WindowAction.NONE
+        assertTrue(AlarmGuardPolicy.isWatchedPackage("com.android.launcher"))
+        assertEquals(n, leave("com.android.launcher", "com.android.launcher.Launcher", listOf("Amal Tracker", "WhatsApp")))
+        assertEquals(l, leave("com.android.launcher", "android.app.AlertDialog", listOf("Uninstall Amal Tracker?", "Cancel", "Uninstall")))
+        assertEquals(l, leave("com.miui.home", "x.Dialog", listOf("Amal Tracker", "আনইনস্টল")))
+        // Another app's uninstall dialog, or a mere content change, is not ours.
+        assertEquals(n, leave("com.android.launcher", "android.app.AlertDialog", listOf("Uninstall WhatsApp?", "Uninstall")))
+        assertEquals(n, leave("com.android.launcher", "x", listOf("Amal Tracker", "Uninstall"), found = true, state = false))
+    }
+
     @Test
     fun `other apps are never touched`() {
         assertFalse(AlarmGuardPolicy.isWatchedPackage("com.whatsapp"))
