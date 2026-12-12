@@ -14386,4 +14386,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appUpdateLater => 'Later';
+
+  @override
+  String get alarmGuardSection => 'Alarm';
+
+  @override
+  String get alarmGuardTitle => 'Strict alarm';
+
+  @override
+  String get alarmGuardSwitch => 'Strict alarm protection';
+
+  @override
+  String get alarmGuardSubtitle =>
+      'A ringing alarm can\'t be escaped before its mission is done';
+
+  @override
+  String get alarmGuardWhatTitle => 'While an alarm with a mission rings';
+
+  @override
+  String get alarmGuardWhatReboot =>
+      'Turning the phone off or restarting it doesn\'t help: the alarm rings again as soon as the phone is on and unlocked (up to 3 hours late).';
+
+  @override
+  String get alarmGuardWhatVolume =>
+      'The volume can\'t be turned down. The alarm stays at least at 80 % and your volume comes back afterwards.';
+
+  @override
+  String get alarmGuardWhatPower =>
+      'The power menu closes at once, so the phone can\'t be turned off from it (needs the accessibility permission).';
+
+  @override
+  String get alarmGuardWhatUninstall =>
+      'The app can\'t be uninstalled or force stopped, and its pages in Settings close (needs device admin and accessibility).';
+
+  @override
+  String get alarmGuardLimits =>
+      'Only alarms with a mission are protected, and at most for 30 minutes after one starts. No app can stop a forced restart (holding power and volume) or safe mode; the alarm then rings again when the phone is back on. Emergency calls always work from the lock screen.';
+
+  @override
+  String get alarmGuardAccessibilityTitle => 'Power menu and settings guard';
+
+  @override
+  String get alarmGuardAccessibilityNeed =>
+      'Turn on “Amal Tracker strict alarm” under Accessibility';
+
+  @override
+  String get alarmGuardAdminTitle => 'Block uninstall';
+
+  @override
+  String get alarmGuardAdminNeed => 'Optional: turn on device admin';
+
+  @override
+  String get alarmGuardAdminRemove => 'Turn off';
+
+  @override
+  String alarmGuardMissingCount(String count) {
+    return '$count permission(s) missing';
+  }
+
+  @override
+  String get alarmGuardDisclosureTitle => 'Accessibility for strict alarm';
+
+  @override
+  String get alarmGuardDisclosureBody =>
+      'Amal Tracker uses Android\'s accessibility service only for strict alarm protection, and only while an alarm with a mission is ringing (at most 30 minutes).\n\nThen it:\n• closes the power menu,\n• closes this app\'s pages in Settings (app info, force stop, uninstall),\n• ignores the volume keys,\nand shows the alarm again.\n\nTo recognise those screens it reads only the titles and button texts of the power menu and Settings. It does not read other apps, and nothing is saved or sent anywhere.\n\nYou can turn it off any time here or in Android\'s Accessibility settings.';
+
+  @override
+  String get alarmGuardDisclosureAgree => 'Agree and continue';
+
+  @override
+  String get alarmGuardDisclosureDecline => 'Not now';
 }

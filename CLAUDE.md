@@ -4259,6 +4259,46 @@ list, and an "After Dhuhr" dhikr said "সময় শেষ" at 1:42 PM while 
 - Tests: `jumuah_and_waqt_sync_test.dart`, `dhikr_tap_target_test.dart`,
   Kotlin `NativePrayerSnapshotBuilderTest`, `PrayerWidgetParityTest`.
 
+### 123. Strict alarm protection, Alarmy-style (2026-12-12, branch feat/strict-alarm-guard)
+The owner asked for an alarm that can't be escaped while its mission runs
+(no uninstall, no volume down, rings again after power off). Off by
+default; Settings → Focus & locks → Strict alarm (`AlarmGuardScreen`).
+This reverses the earlier "no AccessibilityService" rule for this one
+feature (owner's decision 2026-12-12); the routine/strict locks still
+don't use it.
+- Acts only while a mission alarm rings, its service is alive, and at most
+  `AlarmGuardPolicy.MAX_GUARD_MILLIS` (30 min) after it started
+  (`AlarmGuardSettings.isGuardActiveNow`, prefs `iam_alarm_guard`).
+- Reboot / app update: `NativeAlarmScheduler.rescheduleAllActiveAlarms`
+  finds the unfinished session (`interruptedGuardedMission`), drops it
+  instead of marking the occurrence STALE, and rings it again up to
+  `MAX_BOOT_RESUME_MILLIS` (3 h) late
+  (`AlarmGuardPolicy.occurrenceToRingAfterBoot`). Before this, a reboot
+  mid-mission ended the alarm for good. Rings after the first unlock
+  (BOOT_COMPLETED); no direct boot yet.
+- Volume: `AlarmVolumeGuard` (from `AlarmForegroundService.playAudio`)
+  keeps the media stream (the alarm's) at least 80 % and puts the user's
+  volume back in `onDestroy`; `MainActivity.dispatchKeyEvent` and the
+  accessibility service swallow the volume keys.
+- `AlarmGuardAccessibilityService` (`res/xml/alarm_guard_accessibility.xml`,
+  `isAccessibilityTool=false`): looks only at system UI / settings /
+  package installer windows (`AlarmGuardPolicy.isWatchedPackage`); power
+  menu → Back (+ close the shade), a settings page naming this app or an
+  uninstall/device-admin page → Back + Home; then the alarm screen again.
+- `AlarmGuardDeviceAdminReceiver`: no policies, only blocks uninstall;
+  optional, removed when the switch goes off.
+- Channel `iam/native_alarm`: `getAlarmGuardStatus`, `setAlarmGuardEnabled`,
+  `openAlarmGuardAccessibilitySettings`, `requestAlarmGuardDeviceAdmin`,
+  `removeAlarmGuardDeviceAdmin`. The in-app disclosure
+  (`showAlarmGuardDisclosure`) comes before Android's accessibility page.
+- **Play:** before release fill the Accessibility API declaration (with a
+  video of the disclosure and turning it on) and add a privacy policy
+  line; ship it in its own release so a rejection doesn't hold other work.
+- Can't be done by any app: auto power-on, blocking a forced restart
+  (power + volume) or safe mode.
+- Tests: Kotlin `AlarmGuardPolicyTest`, Flutter `alarm_guard_test.dart`.
+  Not yet tried on a phone (checklist in the PR).
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done
