@@ -771,6 +771,9 @@ object NativeAlarmScheduler {
         if (prefs.getBoolean(LOGOUT_CLEANUP_PENDING, false)) return
         val activeRules = prefs.getStringSet("active_strong_rule_ids", HashSet<String>()) ?: HashSet<String>()
         val now = System.currentTimeMillis()
+        // Strict alarm protection: a mission that was still unfinished when the
+        // phone went off (or the app was updated) rings again.
+        val interrupted = interruptedGuardedMission(context)
         for (ruleId in activeRules.toList()) {
             val occurrences = prefs.getStringSet("strong_occurrences_$ruleId", HashSet<String>()) ?: HashSet<String>()
             // Alarms missed while the phone was off: at most one per rule rings
@@ -779,7 +782,11 @@ object NativeAlarmScheduler {
                 val time = prefs.getLong("strong_alarm_${ruleId}_${id}_time", 0L)
                 if (time <= now) id to time else null
             }
-            val occurrenceToRing = MissedAlarmRecoveryPolicy.occurrenceToRing(pastDue, now)
+            val occurrenceToRing = AlarmGuardPolicy.occurrenceToRingAfterBoot(
+                pastDue,
+                interrupted?.takeIf { it.first == ruleId }?.second,
+                now
+            )
             for (occurrenceId in occurrences.toList()) {
                 val title = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_title", null) ?: context.getString(R.string.alarm_fallback_title)
                 val body = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_body", "") ?: ""
@@ -829,7 +836,20 @@ object NativeAlarmScheduler {
                     if (!ledger.isTerminal(ruleId, occurrenceId)) {
                         val store = AlarmMissionSessionStore.create(context)
                         val queue = PendingAlarmQueue.create(context)
-                        val currentSession = store.readSession()
+                        var currentSession = store.readSession()
+
+                        // An interrupted guarded mission starts over: drop its
+                        // old session instead of marking the occurrence stale.
+                        if (interrupted != null &&
+                            interrupted.first == ruleId &&
+                            interrupted.second == occurrenceId &&
+                            currentSession != null &&
+                            currentSession.ruleId == ruleId &&
+                            currentSession.occurrenceId == occurrenceId
+                        ) {
+                            store.clearSession()
+                            currentSession = null
+                        }
 
                         // Mark orphaned session stale
                         if (currentSession != null && !currentSession.state.isTerminal()) {
@@ -862,6 +882,23 @@ object NativeAlarmScheduler {
                 }
             }
         }
+    }
+
+    /**
+     * The (ruleId, occurrenceId) of a mission alarm that was ringing when the
+     * phone went off, if strict alarm protection is on; otherwise null.
+     */
+    private fun interruptedGuardedMission(context: Context): Pair<String, String>? {
+        if (!AlarmGuardSettings.isEnabled(context)) return null
+        val session = try {
+            AlarmMissionSessionStore.create(context).readSession()
+        } catch (e: Exception) {
+            null
+        } ?: return null
+        if (!session.hasIncompleteMission()) return null
+        val activeServiceId = AlarmForegroundService.activeInstance?.serviceInstanceId
+        if (activeServiceId != null && session.serviceInstanceId == activeServiceId) return null
+        return session.ruleId to session.occurrenceId
     }
 
     fun scheduleStandardWake(

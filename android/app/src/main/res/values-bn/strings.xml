@@ -53,4 +53,10 @@
     <string name="fullscreen_reminder_open_app">অ্যাপে খুলুন</string>
     <string name="fullscreen_reminder_more_waiting">এরপর আরও %1$dটি রিমাইন্ডার আছে</string>
     <string name="fullscreen_reminder_time_left">ওয়াক্ত শেষ হতে বাকি</string>
+    <string name="alarm_guard_service_label">আমল ট্র্যাকার কড়া অ্যালার্ম</string>
+    <string name="alarm_guard_service_summary">মিশন শেষ না হওয়া পর্যন্ত বাজতে থাকা অ্যালার্ম চালু রাখে।</string>
+    <string name="alarm_guard_service_description">শুধু কড়া অ্যালার্ম সুরক্ষার জন্য, আর শুধু মিশনসহ অ্যালার্ম বাজার সময় (সর্বোচ্চ ৩০ মিনিট) কাজ করে। তখন এটা পাওয়ার মেনু বন্ধ করে দেয়, Settings-এ এই অ্যাপের পেজ (App info, uninstall, force stop) বন্ধ করে দেয়, ভলিউম বাটন উপেক্ষা করে, তারপর আবার অ্যালার্ম দেখায়। চিনতে শুধু ওই সিস্টেম স্ক্রিনের শিরোনাম আর বাটনের লেখা পড়ে। কিছুই সেভ করা বা কোথাও পাঠানো হয় না। অ্যাপের ভেতরে (সেটিংস → মনোযোগ ও লক → কড়া অ্যালার্ম) বা এখান থেকে বন্ধ করা যায়।</string>
+    <string name="alarm_guard_admin_label">আমল ট্র্যাকার কড়া অ্যালার্ম</string>
+    <string name="alarm_guard_admin_explanation">অ্যালার্ম বাজার সময় অ্যাপ uninstall করে পালানো আটকায়। ডিভাইস অ্যাডমিনের আর কোনো ক্ষমতা ব্যবহার করে না। অ্যাপের \"কড়া অ্যালার্ম\" থেকে যেকোনো সময় বন্ধ করা যায়।</string>
+    <string name="alarm_guard_admin_disable_warning">এতে কড়া অ্যালার্ম সুরক্ষা বন্ধ হবে। তখন অ্যালার্ম বাজার সময়ও অ্যাপ uninstall করা যাবে।</string>
 </resources>

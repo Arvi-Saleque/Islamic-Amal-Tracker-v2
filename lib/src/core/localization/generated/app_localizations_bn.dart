@@ -14365,4 +14365,75 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get appUpdateLater => 'পরে';
+
+  @override
+  String get alarmGuardSection => 'অ্যালার্ম';
+
+  @override
+  String get alarmGuardTitle => 'কড়া অ্যালার্ম';
+
+  @override
+  String get alarmGuardSwitch => 'কড়া অ্যালার্ম সুরক্ষা';
+
+  @override
+  String get alarmGuardSubtitle =>
+      'মিশন শেষ না করে বাজতে থাকা অ্যালার্ম থেকে পালানো যাবে না';
+
+  @override
+  String get alarmGuardWhatTitle => 'মিশনসহ অ্যালার্ম বাজার সময়';
+
+  @override
+  String get alarmGuardWhatReboot =>
+      'ফোন বন্ধ বা রিস্টার্ট করলেও লাভ নেই: ফোন চালু করে আনলক করলেই অ্যালার্ম আবার বাজবে (৩ ঘণ্টা পর্যন্ত)।';
+
+  @override
+  String get alarmGuardWhatVolume =>
+      'ভলিউম কমানো যাবে না। অ্যালার্ম অন্তত ৮০% এ বাজবে, শেষ হলে আপনার আগের ভলিউম ফিরে আসবে।';
+
+  @override
+  String get alarmGuardWhatPower =>
+      'পাওয়ার মেনু খুললেই বন্ধ হয়ে যাবে, তাই সেখান থেকে ফোন বন্ধ করা যাবে না (অ্যাক্সেসিবিলিটি অনুমতি লাগবে)।';
+
+  @override
+  String get alarmGuardWhatUninstall =>
+      'অ্যাপ uninstall বা force stop করা যাবে না, Settings-এ এই অ্যাপের পেজ খুললেই বন্ধ হবে (ডিভাইস অ্যাডমিন আর অ্যাক্সেসিবিলিটি লাগবে)।';
+
+  @override
+  String get alarmGuardLimits =>
+      'শুধু মিশনসহ অ্যালার্ম সুরক্ষিত থাকে, আর বাজা শুরুর পর সর্বোচ্চ ৩০ মিনিট। জোর করে রিস্টার্ট (পাওয়ার আর ভলিউম চেপে ধরা) বা safe mode কোনো অ্যাপই আটকাতে পারে না; তখন ফোন চালু হলে অ্যালার্ম আবার বাজবে। লক স্ক্রিন থেকে জরুরি কল সবসময় করা যাবে।';
+
+  @override
+  String get alarmGuardAccessibilityTitle => 'পাওয়ার মেনু ও সেটিংস পাহারা';
+
+  @override
+  String get alarmGuardAccessibilityNeed =>
+      'Accessibility-তে “আমল ট্র্যাকার কড়া অ্যালার্ম” চালু করুন';
+
+  @override
+  String get alarmGuardAdminTitle => 'Uninstall আটকানো';
+
+  @override
+  String get alarmGuardAdminNeed => 'ঐচ্ছিক: ডিভাইস অ্যাডমিন চালু করুন';
+
+  @override
+  String get alarmGuardAdminRemove => 'বন্ধ করুন';
+
+  @override
+  String alarmGuardMissingCount(String count) {
+    return '$countটি অনুমতি বাকি';
+  }
+
+  @override
+  String get alarmGuardDisclosureTitle =>
+      'কড়া অ্যালার্মের জন্য অ্যাক্সেসিবিলিটি';
+
+  @override
+  String get alarmGuardDisclosureBody =>
+      'আমল ট্র্যাকার Android-এর অ্যাক্সেসিবিলিটি সার্ভিস শুধু কড়া অ্যালার্ম সুরক্ষার জন্য ব্যবহার করে, আর শুধু মিশনসহ অ্যালার্ম বাজার সময় (সর্বোচ্চ ৩০ মিনিট)।\n\nতখন এটা:\n• পাওয়ার মেনু বন্ধ করে দেয়,\n• Settings-এ এই অ্যাপের পেজ (App info, force stop, uninstall) বন্ধ করে দেয়,\n• ভলিউম বাটন উপেক্ষা করে,\nতারপর আবার অ্যালার্ম দেখায়।\n\nএই স্ক্রিনগুলো চিনতে শুধু পাওয়ার মেনু আর Settings-এর শিরোনাম ও বাটনের লেখা পড়ে। অন্য কোনো অ্যাপ পড়ে না, আর কিছুই সেভ করা বা কোথাও পাঠানো হয় না।\n\nএখান থেকে বা Android-এর Accessibility সেটিংস থেকে যেকোনো সময় বন্ধ করা যায়।';
+
+  @override
+  String get alarmGuardDisclosureAgree => 'রাজি, এগিয়ে যান';
+
+  @override
+  String get alarmGuardDisclosureDecline => 'এখন না';
 }

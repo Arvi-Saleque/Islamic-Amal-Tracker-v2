@@ -63,4 +63,10 @@
     <string name="fullscreen_reminder_open_app">Open app</string>
     <string name="fullscreen_reminder_more_waiting">%1$d more reminder(s) after this</string>
     <string name="fullscreen_reminder_time_left">Time left in this prayer</string>
+    <string name="alarm_guard_service_label">Amal Tracker strict alarm</string>
+    <string name="alarm_guard_service_summary">Keeps a ringing alarm on until its mission is done.</string>
+    <string name="alarm_guard_service_description">Used only for strict alarm protection, and only while an alarm with a mission is ringing (at most 30 minutes). It closes the power menu, closes this app\'s pages in Settings (app info, uninstall, force stop) and ignores the volume keys, then shows the alarm again. It reads only the title and buttons of those system screens to recognise them. Nothing is saved or sent anywhere. Turn it off in the app (Settings → Focus &amp; locks → Strict alarm) or here.</string>
+    <string name="alarm_guard_admin_label">Amal Tracker strict alarm</string>
+    <string name="alarm_guard_admin_explanation">Stops the app from being uninstalled to escape a ringing alarm. It uses no other device admin power. Turn it off any time in the app under Strict alarm.</string>
+    <string name="alarm_guard_admin_disable_warning">This turns off strict alarm protection. The app can then be uninstalled during an alarm.</string>
 </resources>
