@@ -755,6 +755,29 @@ class MainActivity : FlutterActivity() {
                 "getReminderReliabilityStatus" -> {
                     result.success(getReminderReliabilityStatus())
                 }
+                "getAlarmGuardStatus" -> {
+                    result.success(alarmGuardStatus())
+                }
+                "setAlarmGuardEnabled" -> {
+                    val enabled = call.argument<Boolean>("enabled") ?: false
+                    AlarmGuardSettings.setEnabled(this, enabled)
+                    if (!enabled) AlarmGuardDeviceAdminReceiver.remove(this)
+                    result.success(alarmGuardStatus())
+                }
+                "openAlarmGuardAccessibilitySettings" -> {
+                    result.success(
+                        tryStart(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    )
+                }
+                "requestAlarmGuardDeviceAdmin" -> {
+                    result.success(
+                        tryStart(AlarmGuardDeviceAdminReceiver.requestIntent(this))
+                    )
+                }
+                "removeAlarmGuardDeviceAdmin" -> {
+                    AlarmGuardDeviceAdminReceiver.remove(this)
+                    result.success(alarmGuardStatus())
+                }
                 "openAppNotificationSettings" -> {
                     result.success(openAppNotificationSettings())
                 }
@@ -1042,6 +1065,34 @@ class MainActivity : FlutterActivity() {
             Log.w("MainActivity", "Unable to check DND state", e)
             null
         }
+    }
+
+    private fun alarmGuardStatus(): Map<String, Any> = mapOf(
+        "enabled" to AlarmGuardSettings.isEnabled(this),
+        "accessibility" to AlarmGuardSettings.isAccessibilityServiceOn(this),
+        "deviceAdmin" to AlarmGuardDeviceAdminReceiver.isActive(this),
+        "active" to AlarmGuardSettings.isGuardActiveNow(this)
+    )
+
+    private fun tryStart(intent: Intent): Boolean = try {
+        startActivity(intent)
+        true
+    } catch (e: Exception) {
+        Log.w("MainActivity", "Could not open ${intent.action}", e)
+        false
+    }
+
+    /** Strict alarm protection: the volume keys do nothing while a mission rings. */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        val code = event.keyCode
+        if ((code == android.view.KeyEvent.KEYCODE_VOLUME_DOWN ||
+                code == android.view.KeyEvent.KEYCODE_VOLUME_UP ||
+                code == android.view.KeyEvent.KEYCODE_VOLUME_MUTE) &&
+            AlarmGuardSettings.isGuardActiveNow(this)
+        ) {
+            return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

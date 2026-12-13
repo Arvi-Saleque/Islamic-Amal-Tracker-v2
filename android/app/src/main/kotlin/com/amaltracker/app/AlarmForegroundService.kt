@@ -15,6 +15,7 @@ class AlarmForegroundService : Service() {
     private var mediaPlayer: MediaPlayer? = null
     private var vibrator: Vibrator? = null
     private var currentRuleId: String? = null
+    private var volumeGuard: AlarmVolumeGuard? = null
     internal var watchdogController: MissionWatchdogController? = null
 
     private var uiVisibilityGeneration = 0
@@ -867,9 +868,22 @@ class AlarmForegroundService : Service() {
                 isLooping = true
                 start()
             }
+            startVolumeGuardIfNeeded()
         } catch (e: Exception) {
             Log.e(TAG, "Error starting media player", e)
         }
+    }
+
+    /** Strict alarm protection: keep the volume up while a mission rings. */
+    private fun startVolumeGuardIfNeeded() {
+        if (!AlarmGuardSettings.isGuardActiveNow(this)) return
+        val guard = volumeGuard ?: AlarmVolumeGuard(this).also { volumeGuard = it }
+        guard.start()
+    }
+
+    private fun stopVolumeGuard() {
+        volumeGuard?.stop()
+        volumeGuard = null
     }
 
     private fun startVibration() {
@@ -932,6 +946,7 @@ class AlarmForegroundService : Service() {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
         manager?.cancel(NOTIFICATION_ID)
         stopAudio()
+        stopVolumeGuard()
         stopVibration()
         cancelWatchdog()
         handler.removeCallbacks(heartbeatRunnable)

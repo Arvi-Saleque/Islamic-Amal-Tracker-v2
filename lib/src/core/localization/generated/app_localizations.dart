@@ -24449,6 +24449,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Later'**
   String get appUpdateLater;
+
+  /// No description provided for @alarmGuardSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm'**
+  String get alarmGuardSection;
+
+  /// No description provided for @alarmGuardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict alarm'**
+  String get alarmGuardTitle;
+
+  /// No description provided for @alarmGuardSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict alarm protection'**
+  String get alarmGuardSwitch;
+
+  /// No description provided for @alarmGuardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A ringing alarm can\'t be escaped before its mission is done'**
+  String get alarmGuardSubtitle;
+
+  /// No description provided for @alarmGuardWhatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'While an alarm with a mission rings'**
+  String get alarmGuardWhatTitle;
+
+  /// No description provided for @alarmGuardWhatReboot.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning the phone off or restarting it doesn\'t help: the alarm rings again as soon as the phone is on and unlocked (up to 3 hours late).'**
+  String get alarmGuardWhatReboot;
+
+  /// No description provided for @alarmGuardWhatVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'The volume can\'t be turned down. The alarm stays at least at 80 % and your volume comes back afterwards.'**
+  String get alarmGuardWhatVolume;
+
+  /// No description provided for @alarmGuardWhatPower.
+  ///
+  /// In en, this message translates to:
+  /// **'The power menu closes at once, so the phone can\'t be turned off from it (needs the accessibility permission).'**
+  String get alarmGuardWhatPower;
+
+  /// No description provided for @alarmGuardWhatUninstall.
+  ///
+  /// In en, this message translates to:
+  /// **'The app can\'t be uninstalled or force stopped, and its pages in Settings close (needs device admin and accessibility).'**
+  String get alarmGuardWhatUninstall;
+
+  /// No description provided for @alarmGuardLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Only alarms with a mission are protected, and at most for 30 minutes after one starts. No app can stop a forced restart (holding power and volume) or safe mode; the alarm then rings again when the phone is back on. Emergency calls always work from the lock screen.'**
+  String get alarmGuardLimits;
+
+  /// No description provided for @alarmGuardAccessibilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Power menu and settings guard'**
+  String get alarmGuardAccessibilityTitle;
+
+  /// No description provided for @alarmGuardAccessibilityNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on “Amal Tracker strict alarm” under Accessibility'**
+  String get alarmGuardAccessibilityNeed;
+
+  /// No description provided for @alarmGuardAdminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block uninstall'**
+  String get alarmGuardAdminTitle;
+
+  /// No description provided for @alarmGuardAdminNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: turn on device admin'**
+  String get alarmGuardAdminNeed;
+
+  /// No description provided for @alarmGuardAdminRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get alarmGuardAdminRemove;
+
+  /// No description provided for @alarmGuardMissingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} permission(s) missing'**
+  String alarmGuardMissingCount(String count);
+
+  /// No description provided for @alarmGuardDisclosureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility for strict alarm'**
+  String get alarmGuardDisclosureTitle;
+
+  /// No description provided for @alarmGuardDisclosureBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal Tracker uses Android\'s accessibility service only for strict alarm protection, and only while an alarm with a mission is ringing (at most 30 minutes).\n\nThen it:\n• closes the power menu,\n• closes this app\'s pages in Settings (app info, force stop, uninstall),\n• ignores the volume keys,\nand shows the alarm again.\n\nTo recognise those screens it reads only the titles and button texts of the power menu and Settings. It does not read other apps, and nothing is saved or sent anywhere.\n\nYou can turn it off any time here or in Android\'s Accessibility settings.'**
+  String get alarmGuardDisclosureBody;
+
+  /// No description provided for @alarmGuardDisclosureAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and continue'**
+  String get alarmGuardDisclosureAgree;
+
+  /// No description provided for @alarmGuardDisclosureDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get alarmGuardDisclosureDecline;
 }
 
 class _AppLocalizationsDelegate
