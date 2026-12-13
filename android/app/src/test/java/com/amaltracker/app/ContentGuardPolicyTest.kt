@@ -139,6 +139,9 @@ class FacebookReelsTabTest {
         org.junit.Assert.assertTrue(ShortsPolicy.isFacebookReelsTab("Reels, tab 2 of 6", true))
         org.junit.Assert.assertFalse(ShortsPolicy.isFacebookReelsTab("Reels, tab 2 of 6", false))
         org.junit.Assert.assertFalse(ShortsPolicy.isFacebookReelsTab("Home, tab 1 of 6", true))
+        for (desc in listOf("Reel", "Reels, tab 2 of 6", "রিল")) {
+            org.junit.Assert.assertTrue(desc, ShortsPolicy.facebookReelsWords.any { desc.contains(it, ignoreCase = true) })
+        }
         org.junit.Assert.assertFalse(ShortsPolicy.isFacebookReelsTab("Reels", true))
         org.junit.Assert.assertTrue(ShortsPolicy.isFacebookReelsTab("রিলস, ট্যাব ২ এর ৬", true))
     }

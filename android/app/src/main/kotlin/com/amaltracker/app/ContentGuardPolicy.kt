@@ -55,8 +55,12 @@ object ShortsPolicy {
      */
     val facebookApps = setOf("com.facebook.katana", "com.facebook.lite")
 
-    /** Words searched for (the accessibility search matches descriptions too). */
-    val facebookReelsWords = listOf("Reels", "রিলস", "রিল")
+    /**
+     * Words searched for (the accessibility search matches descriptions too,
+     * as a substring, so "Reel" also finds "Reels"; "Reels" would miss the
+     * player, whose description is just "Reel").
+     */
+    val facebookReelsWords = listOf("Reel", "রিল")
 
     fun isFacebookReelsTab(description: String?, selected: Boolean): Boolean {
         if (!selected || description == null) return false
