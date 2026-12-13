@@ -72,6 +72,8 @@ object ContentFilterStore {
     private const val KEY_BLOCKED = "blocked"
     private const val KEY_SHORTS_MS = "shorts_ms"
     private const val KEY_REVOKED_AT = "revoked_at"
+    private const val KEY_SELF_TEST_FAILED_AT = "self_test_failed_at"
+    private const val KEY_SELF_TEST_REASON = "self_test_reason"
 
     @Volatile private var cached: Pair<String?, ContentFilterConfig>? = null
 
@@ -83,7 +85,11 @@ object ContentFilterStore {
     }
 
     fun saveConfig(context: Context, raw: String) {
-        prefs(context).edit().putString(KEY_CONFIG, raw).apply()
+        val old = prefs(context).getString(KEY_CONFIG, null)
+        val edit = prefs(context).edit().putString(KEY_CONFIG, raw)
+        // A changed plan (the user turned something on or off) tries again.
+        if (old != raw) edit.remove(KEY_SELF_TEST_FAILED_AT).remove(KEY_SELF_TEST_REASON)
+        edit.apply()
         cached = null
     }
 
@@ -128,6 +134,22 @@ object ContentFilterStore {
     }
 
     fun revokedAt(context: Context): Long = prefs(context).getLong(KEY_REVOKED_AT, 0L)
+
+    /** The start check found no working DNS through the filter, so it stopped itself. */
+    fun markSelfTestFailed(context: Context, reason: String) {
+        prefs(context).edit()
+            .putLong(KEY_SELF_TEST_FAILED_AT, System.currentTimeMillis())
+            .putString(KEY_SELF_TEST_REASON, reason)
+            .apply()
+    }
+
+    fun clearSelfTestFailed(context: Context) {
+        prefs(context).edit().remove(KEY_SELF_TEST_FAILED_AT).remove(KEY_SELF_TEST_REASON).apply()
+    }
+
+    fun selfTestFailedAt(context: Context): Long = prefs(context).getLong(KEY_SELF_TEST_FAILED_AT, 0L)
+
+    fun selfTestReason(context: Context): String? = prefs(context).getString(KEY_SELF_TEST_REASON, null)
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

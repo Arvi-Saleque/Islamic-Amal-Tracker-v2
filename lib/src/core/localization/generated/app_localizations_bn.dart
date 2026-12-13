@@ -14536,6 +14536,14 @@ class AppLocalizationsBn extends AppLocalizations {
       'অন্য একটা VPN চালু, তাই ফিল্টার বন্ধ হয়ে গেছে। একসাথে একটাই VPN চলতে পারে।';
 
   @override
+  String get contentFilterSelfTestFailed =>
+      'এই ফোনে ফিল্টার চালু থাকলে ইন্টারনেট চলছিল না, তাই ফিল্টার নিজে থেকে বন্ধ হয়ে গেছে। আবার চেষ্টা করতে ট্যাপ করুন।';
+
+  @override
+  String get contentFilterSelfTestToast =>
+      'ফিল্টার বন্ধ হয়ে গেছে: চালু থাকলে এই ফোনে ইন্টারনেট চলছিল না।';
+
+  @override
   String contentFilterBlockedToday(String count) {
     return 'আজ ব্লক হয়েছে: $countটি';
   }

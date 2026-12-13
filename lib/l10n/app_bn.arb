@@ -5632,6 +5632,8 @@
   "contentFilterRunning": "ফিল্টার চলছে",
   "contentFilterStopped": "ফিল্টার চলছে না। আবার চালু করতে ট্যাপ করুন।",
   "contentFilterOtherVpn": "অন্য একটা VPN চালু, তাই ফিল্টার বন্ধ হয়ে গেছে। একসাথে একটাই VPN চলতে পারে।",
+  "contentFilterSelfTestFailed": "এই ফোনে ফিল্টার চালু থাকলে ইন্টারনেট চলছিল না, তাই ফিল্টার নিজে থেকে বন্ধ হয়ে গেছে। আবার চেষ্টা করতে ট্যাপ করুন।",
+  "contentFilterSelfTestToast": "ফিল্টার বন্ধ হয়ে গেছে: চালু থাকলে এই ফোনে ইন্টারনেট চলছিল না।",
   "contentFilterBlockedToday": "আজ ব্লক হয়েছে: {count}টি",
   "contentFilterAlwaysOnTitle": "রিস্টার্টের পরও চালু রাখুন",
   "contentFilterAlwaysOnBody": "Android-এর VPN সেটিংসে আমল ট্র্যাকারের পাশের গিয়ার আইকনে ট্যাপ করে “Always-on VPN” চালু করুন। তাহলে Android নিজেই ফিল্টার চালু রাখবে।",

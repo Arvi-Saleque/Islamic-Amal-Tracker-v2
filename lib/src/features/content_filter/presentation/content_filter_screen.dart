@@ -141,6 +141,7 @@ class _ContentFilterScreenState extends ConsumerState<ContentFilterScreen> {
     if (!await _askVpn()) return;
     final config = await ref.read(contentFilterConfigProvider.future);
     await _api.setConfig(config);
+    await _api.retry();
     ref.invalidate(contentFilterStatusProvider);
   }
 
@@ -416,6 +417,8 @@ class _StatusCard extends ConsumerWidget {
                       ? l10n.contentFilterRunning
                       : status.otherVpn
                       ? l10n.contentFilterOtherVpn
+                      : status.selfTestFailed
+                      ? l10n.contentFilterSelfTestFailed
                       : l10n.contentFilterStopped,
                   style: textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,

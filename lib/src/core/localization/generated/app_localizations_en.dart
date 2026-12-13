@@ -14556,6 +14556,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Another VPN is on, so the filter stopped. Only one VPN can run at a time.';
 
   @override
+  String get contentFilterSelfTestFailed =>
+      'The filter stopped by itself: the internet did not work with it on this phone. Tap to try again.';
+
+  @override
+  String get contentFilterSelfTestToast =>
+      'Content filter stopped: the internet did not work with it on this phone.';
+
+  @override
   String contentFilterBlockedToday(String count) {
     return 'Blocked today: $count';
   }

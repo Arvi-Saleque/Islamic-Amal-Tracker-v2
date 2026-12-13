@@ -40,6 +40,12 @@ class _FakeApi implements ContentFilterApi {
   }
 
   @override
+  Future<ContentFilterStatus> retry() async {
+    calls.add('retry');
+    return current;
+  }
+
+  @override
   Future<bool> prepareVpn() async {
     calls.add('prepareVpn');
     if (allowVpn) {
