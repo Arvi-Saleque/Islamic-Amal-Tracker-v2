@@ -57,6 +57,13 @@ class FilterVpnService : VpnService() {
     @Volatile private var privateDnsHost: String? = null
     @Volatile private var privateDnsReadAt = 0L
     @Volatile private var startGeneration = 0
+    @Volatile private var udpSkipUntil = 0L
+    private val udpFailStreak = AtomicInteger(0)
+    private val doh by lazy {
+        DohClient(DOH_HOST, DOH_PATH, DOH_IPS) {
+            java.net.Socket().also { if (!protect(it)) Log.w(TAG, "protect() refused the HTTPS socket") }
+        }
+    }
     private val answered = AtomicInteger(0)
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -211,12 +218,15 @@ class FilterVpnService : VpnService() {
             DnsFilterPolicy.Decision.Forward -> forward(query, q)
         } ?: DnsMessage.emptyReply(query, q, DnsMessage.RCODE_SERVFAIL)
         val packet = IpPacket.buildUdpReply(udp, reply)
+        // The tunnel may have closed while the answer was on its way.
+        if (!running) return
         synchronized(output) {
+            if (!running) return
             try {
                 output.write(packet)
                 answered.incrementAndGet()
             } catch (e: Exception) {
-                Log.w(TAG, "Tunnel write failed", e)
+                if (running) Log.w(TAG, "Tunnel write failed: ${e.message}")
             }
         }
     }
@@ -247,10 +257,27 @@ class FilterVpnService : VpnService() {
 
     /** Asks the family resolvers in order; null when none answers. */
     private fun ask(query: ByteArray): ByteArray? {
-        for (server in UPSTREAMS) {
-            val answer = askOne(InetAddress.getByName(server), query, timeoutMs = 2000)
-            if (answer != null) return answer
+        val now = System.currentTimeMillis()
+        // Some networks block plain DNS to outside servers. After it fails,
+        // the family resolver is asked over HTTPS (port 443) for a while.
+        if (now >= udpSkipUntil) {
+            for (server in UDP_UPSTREAMS) {
+                val answer = askOne(InetAddress.getByName(server), query, timeoutMs = 1500)
+                if (answer != null) {
+                    udpFailStreak.set(0)
+                    return answer
+                }
+            }
+            if (udpFailStreak.incrementAndGet() >= 2) {
+                udpSkipUntil = now + 10 * 60_000L
+                Log.w(TAG, "plain DNS to the family resolvers is blocked here; using DNS over HTTPS")
+            }
         }
+        val answer = doh.ask(query, timeoutMs = 4000)
+        if (answer != null) {
+            return DnsMessage.withId(answer, DnsMessage.u16(query, 0))
+        }
+        if (now < udpSkipUntil) udpSkipUntil = 0L // HTTPS failed too: try plain DNS again next time
         val f = failures.incrementAndGet()
         if (f <= 5 || f % 50 == 0) Log.w(TAG, "family resolvers did not answer ($f times)")
         return null
@@ -319,17 +346,20 @@ class FilterVpnService : VpnService() {
      * so turning it on never leaves the phone without internet.
      */
     private fun startCheck(generation: Int) {
-        for (attempt in 1..2) {
-            try { Thread.sleep(if (attempt == 1) 1500L else 3000L) } catch (_: InterruptedException) { return }
+        for (attempt in 1..3) {
+            try { Thread.sleep(attempt * 2000L) } catch (_: InterruptedException) { return }
             if (!running || generation != startGeneration) return
             val seenBefore = queries.get()
             val failedBefore = failures.get()
+            val answeredBefore = answered.get()
             val ok = lookupThroughTunnel(CHECK_NAME)
             val seen = queries.get() - seenBefore
             val upstreamFailed = failures.get() - failedBefore
-            Log.i(TAG, "start check #$attempt: ok=$ok seen=$seen upstreamFailed=$upstreamFailed answered=${answered.get()}")
-            if (ok) return
-            if (attempt == 2) {
+            // Any answer written back meanwhile also shows the path works.
+            val wrote = answered.get() - answeredBefore
+            Log.i(TAG, "start check #$attempt: ok=$ok seen=$seen wrote=$wrote upstreamFailed=$upstreamFailed")
+            if (ok || wrote > 0) return
+            if (attempt == 3) {
                 val reason = when {
                     seen == 0 -> "no_query"
                     upstreamFailed > 0 -> "upstream"
@@ -361,7 +391,7 @@ class FilterVpnService : VpnService() {
                         }
                     }
                 )
-                if (!latch.await(6, TimeUnit.SECONDS)) cancel.cancel()
+                if (!latch.await(10, TimeUnit.SECONDS)) cancel.cancel()
             } catch (e: Exception) {
                 Log.w(TAG, "start check failed", e)
             }
@@ -372,7 +402,7 @@ class FilterVpnService : VpnService() {
             ok = try { InetAddress.getAllByName(name).isNotEmpty() } catch (_: Exception) { false }
         }
         t.start()
-        t.join(6000)
+        t.join(10_000)
         return ok
     }
 
@@ -477,7 +507,12 @@ class FilterVpnService : VpnService() {
         private const val CHECK_NAME = "connectivitycheck.gstatic.com"
 
         /** Cloudflare for Families (malware + adult), then CleanBrowsing Family. */
-        val UPSTREAMS = listOf("1.1.1.3", "1.0.0.3", "185.228.168.168", "185.228.169.168")
+        val UDP_UPSTREAMS = listOf("1.1.1.3", "185.228.168.168")
+
+        /** Cloudflare for Families over HTTPS, for networks that block plain DNS. */
+        private const val DOH_HOST = "family.cloudflare-dns.com"
+        private const val DOH_PATH = "/dns-query"
+        private val DOH_IPS = listOf("1.1.1.3", "1.0.0.3")
 
         @Volatile var isRunning = false
             private set
