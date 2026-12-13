@@ -31,6 +31,11 @@ class ContentFilterChannel(private val activity: Activity, messenger: BinaryMess
                     result.success(status(activity))
                 }
                 "prepareVpn" -> prepareVpn(result)
+                "retry" -> {
+                    ContentFilterStore.clearSelfTestFailed(activity)
+                    FilterVpnService.sync(activity)
+                    result.success(status(activity))
+                }
                 "clear" -> {
                     ContentFilterStore.clear(activity)
                     FilterVpnService.sync(activity)
@@ -86,7 +91,10 @@ class ContentFilterChannel(private val activity: Activity, messenger: BinaryMess
         val ok = resultCode == Activity.RESULT_OK
         pendingPrepare?.success(ok)
         pendingPrepare = null
-        if (ok) FilterVpnService.sync(activity)
+        if (ok) {
+            ContentFilterStore.clearSelfTestFailed(activity)
+            FilterVpnService.sync(activity)
+        }
         return true
     }
 
@@ -103,6 +111,8 @@ class ContentFilterChannel(private val activity: Activity, messenger: BinaryMess
                 "vpnPrepared" to FilterVpnService.isPrepared(context),
                 "vpnRunning" to FilterVpnService.isRunning,
                 "revokedAt" to ContentFilterStore.revokedAt(context),
+                "selfTestFailedAt" to ContentFilterStore.selfTestFailedAt(context),
+                "selfTestReason" to ContentFilterStore.selfTestReason(context),
                 "otherVpn" to (!FilterVpnService.isRunning && otherVpnActive(context)),
                 "accessibility" to AlarmGuardSettings.isAccessibilityServiceOn(context),
                 "privateDnsMode" to privateDns.first,

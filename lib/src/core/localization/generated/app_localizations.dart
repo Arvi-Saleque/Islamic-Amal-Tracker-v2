@@ -24738,6 +24738,18 @@ abstract class AppLocalizations {
   /// **'Another VPN is on, so the filter stopped. Only one VPN can run at a time.'**
   String get contentFilterOtherVpn;
 
+  /// No description provided for @contentFilterSelfTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The filter stopped by itself: the internet did not work with it on this phone. Tap to try again.'**
+  String get contentFilterSelfTestFailed;
+
+  /// No description provided for @contentFilterSelfTestToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Content filter stopped: the internet did not work with it on this phone.'**
+  String get contentFilterSelfTestToast;
+
   /// No description provided for @contentFilterBlockedToday.
   ///
   /// In en, this message translates to:

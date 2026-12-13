@@ -11,6 +11,7 @@ class ContentFilterStatus {
     this.vpnPrepared = false,
     this.vpnRunning = false,
     this.revokedAt,
+    this.selfTestFailed = false,
     this.otherVpn = false,
     this.accessibility = false,
     this.privateDnsMode,
@@ -29,6 +30,7 @@ class ContentFilterStatus {
       revokedAt: revoked > 0
           ? DateTime.fromMillisecondsSinceEpoch(revoked)
           : null,
+      selfTestFailed: asInt(map?['selfTestFailedAt']) > 0,
       otherVpn: map?['otherVpn'] == true,
       accessibility: map?['accessibility'] == true,
       privateDnsMode: map?['privateDnsMode'] as String?,
@@ -49,6 +51,10 @@ class ContentFilterStatus {
 
   /// Android took the VPN away (another VPN, or Settings) at this time.
   final DateTime? revokedAt;
+
+  /// The start check found no working internet through the filter, so
+  /// the filter stopped itself; only a retry starts it again.
+  final bool selfTestFailed;
 
   /// Another VPN is running.
   final bool otherVpn;
@@ -74,6 +80,9 @@ abstract interface class ContentFilterApi {
 
   /// Android's VPN dialog; true once the user allowed it.
   Future<bool> prepareVpn();
+
+  /// Starts the filter again after a failed start check.
+  Future<ContentFilterStatus> retry();
   Future<void> clear();
   Future<void> openPrivateDnsSettings();
   Future<void> openVpnSettings();
@@ -121,6 +130,9 @@ class MethodChannelContentFilterApi implements ContentFilterApi {
 
   @override
   Future<bool> prepareVpn() => _call('prepareVpn');
+
+  @override
+  Future<ContentFilterStatus> retry() => _status('retry');
 
   @override
   Future<void> clear() => _call('clear');

@@ -8,18 +8,26 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
+import android.net.DnsResolver
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.net.VpnService
 import android.os.Build
+import android.os.CancellationSignal
+import android.os.Handler
+import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.provider.Settings
 import android.system.OsConstants
 import android.util.Log
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.LinkedBlockingQueue
@@ -48,6 +56,8 @@ class FilterVpnService : VpnService() {
     private val failures = AtomicInteger(0)
     @Volatile private var privateDnsHost: String? = null
     @Volatile private var privateDnsReadAt = 0L
+    @Volatile private var startGeneration = 0
+    private val answered = AtomicInteger(0)
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -121,8 +131,9 @@ class FilterVpnService : VpnService() {
                         b.allowFamily(OsConstants.AF_INET)
                         b.allowFamily(OsConstants.AF_INET6)
                     } catch (_: Exception) {}
-                    // The app's own traffic never needs the tunnel.
-                    try { b.addDisallowedApplication(packageName) } catch (_: Exception) {}
+                    // This app stays inside the VPN, so the start check
+                    // below can ask a name through the tunnel like any app.
+                    // Upstream sockets are protect()ed, so they go outside.
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) b.setMetered(false)
                 }
                 .establish()
@@ -144,11 +155,13 @@ class FilterVpnService : VpnService() {
         isRunning = true
         ContentFilterStore.clearRevoked(this)
         workers = ThreadPoolExecutor(
-            1, 4, 30, TimeUnit.SECONDS, LinkedBlockingQueue(256),
+            4, 4, 30, TimeUnit.SECONDS, LinkedBlockingQueue(256),
             ThreadPoolExecutor.DiscardOldestPolicy()
-        )
+        ).apply { allowCoreThreadTimeOut(true) }
         reader = Thread({ readLoop(pfd) }, "iam-filter-dns").apply { start() }
         Log.i(TAG, "Content filter started (private dns: ${privateDnsHost ?: "-"})")
+        val generation = ++startGeneration
+        Thread({ startCheck(generation) }, "iam-filter-check").start()
     }
 
     private fun readLoop(pfd: ParcelFileDescriptor) {
@@ -199,7 +212,12 @@ class FilterVpnService : VpnService() {
         } ?: DnsMessage.emptyReply(query, q, DnsMessage.RCODE_SERVFAIL)
         val packet = IpPacket.buildUdpReply(udp, reply)
         synchronized(output) {
-            try { output.write(packet) } catch (_: Exception) {}
+            try {
+                output.write(packet)
+                answered.incrementAndGet()
+            } catch (e: Exception) {
+                Log.w(TAG, "Tunnel write failed", e)
+            }
         }
     }
 
@@ -244,16 +262,16 @@ class FilterVpnService : VpnService() {
      * SafeSearch and the encrypted-DNS block still apply.
      */
     private fun askNetworkDns(query: ByteArray): ByteArray? {
+        val network = underlyingNetwork() ?: return null
         val servers = try {
             val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-            val network = cm.activeNetwork ?: return null
             cm.getLinkProperties(network)?.dnsServers.orEmpty()
                 .filter { it.hostAddress != DNS_ADDRESS }
         } catch (_: Exception) {
             emptyList()
         }
         for (server in servers) {
-            val answer = askOne(server, query, timeoutMs = 2000)
+            val answer = askOne(server, query, timeoutMs = 2000, network = network)
             if (answer != null) {
                 Log.w(TAG, "answered by the network's DNS (family resolvers unreachable)")
                 return answer
@@ -262,11 +280,25 @@ class FilterVpnService : VpnService() {
         return null
     }
 
-    private fun askOne(address: InetAddress, query: ByteArray, timeoutMs: Int): ByteArray? {
+    /** The phone's real network (Wi-Fi or mobile), not this VPN. */
+    private fun underlyingNetwork(): Network? = try {
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        @Suppress("DEPRECATION")
+        cm.allNetworks.firstOrNull { n ->
+            val caps = cm.getNetworkCapabilities(n) ?: return@firstOrNull false
+            !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
+                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun askOne(address: InetAddress, query: ByteArray, timeoutMs: Int, network: Network? = null): ByteArray? {
         var socket: DatagramSocket? = null
         return try {
             socket = DatagramSocket()
             if (!protect(socket)) Log.w(TAG, "protect() refused the socket")
+            network?.let { try { it.bindSocket(socket) } catch (_: Exception) {} }
             socket.soTimeout = timeoutMs
             socket.send(DatagramPacket(query, query.size, address, 53))
             val buffer = ByteArray(4096)
@@ -278,6 +310,83 @@ class FilterVpnService : VpnService() {
             null
         } finally {
             try { socket?.close() } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * Start check: asks one name through the tunnel, like any app would.
+     * When no answer comes (twice), the filter stops itself and says so,
+     * so turning it on never leaves the phone without internet.
+     */
+    private fun startCheck(generation: Int) {
+        for (attempt in 1..2) {
+            try { Thread.sleep(if (attempt == 1) 1500L else 3000L) } catch (_: InterruptedException) { return }
+            if (!running || generation != startGeneration) return
+            val seenBefore = queries.get()
+            val failedBefore = failures.get()
+            val ok = lookupThroughTunnel(CHECK_NAME)
+            val seen = queries.get() - seenBefore
+            val upstreamFailed = failures.get() - failedBefore
+            Log.i(TAG, "start check #$attempt: ok=$ok seen=$seen upstreamFailed=$upstreamFailed answered=${answered.get()}")
+            if (ok) return
+            if (attempt == 2) {
+                val reason = when {
+                    seen == 0 -> "no_query"
+                    upstreamFailed > 0 -> "upstream"
+                    else -> "no_answer"
+                }
+                selfStop(reason)
+            }
+        }
+    }
+
+    private fun lookupThroughTunnel(name: String): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val latch = CountDownLatch(1)
+            var ok = false
+            val cancel = CancellationSignal()
+            try {
+                DnsResolver.getInstance().rawQuery(
+                    null, name, DnsResolver.CLASS_IN, DnsResolver.TYPE_A,
+                    DnsResolver.FLAG_NO_CACHE_LOOKUP, { it.run() }, cancel,
+                    object : DnsResolver.Callback<ByteArray> {
+                        override fun onAnswer(answer: ByteArray, rcode: Int) {
+                            ok = true
+                            latch.countDown()
+                        }
+
+                        override fun onError(error: DnsResolver.DnsException) {
+                            Log.w(TAG, "start check error: ${error.code}")
+                            latch.countDown()
+                        }
+                    }
+                )
+                if (!latch.await(6, TimeUnit.SECONDS)) cancel.cancel()
+            } catch (e: Exception) {
+                Log.w(TAG, "start check failed", e)
+            }
+            return ok
+        }
+        var ok = false
+        val t = Thread {
+            ok = try { InetAddress.getAllByName(name).isNotEmpty() } catch (_: Exception) { false }
+        }
+        t.start()
+        t.join(6000)
+        return ok
+    }
+
+    private fun selfStop(reason: String) {
+        Log.w(TAG, "Start check failed ($reason): the filter stops so the internet keeps working")
+        ContentFilterStore.markSelfTestFailed(this, reason)
+        val text = ContentFilterStore.config(this).label(
+            "selfTestFailed",
+            "The content filter stopped: the internet did not work with it on this phone."
+        )
+        Handler(Looper.getMainLooper()).post {
+            try { Toast.makeText(applicationContext, text, Toast.LENGTH_LONG).show() } catch (_: Exception) {}
+            stopFilter()
+            stopSelf()
         }
     }
 
@@ -365,6 +474,7 @@ class FilterVpnService : VpnService() {
         const val ACTION_STOP = "com.amaltracker.app.FILTER_STOP"
         const val TUNNEL_ADDRESS = "10.111.222.2"
         const val DNS_ADDRESS = "10.111.222.1"
+        private const val CHECK_NAME = "connectivitycheck.gstatic.com"
 
         /** Cloudflare for Families (malware + adult), then CleanBrowsing Family. */
         val UPSTREAMS = listOf("1.1.1.3", "1.0.0.3", "185.228.168.168", "185.228.169.168")
@@ -382,7 +492,11 @@ class FilterVpnService : VpnService() {
         /** Starts or stops the filter to match the saved plan. */
         fun sync(context: Context) {
             val config = ContentFilterStore.config(context)
-            if (config.dnsOn && isPrepared(context)) {
+            // After a failed start check only the user's retry (or a changed
+            // plan) starts it again, so a phone without working DNS through
+            // the filter does not lose internet on every app start.
+            val checkFailed = ContentFilterStore.selfTestFailedAt(context) > 0L
+            if (config.dnsOn && isPrepared(context) && !checkFailed) {
                 val intent = Intent(context, FilterVpnService::class.java)
                 try {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
@@ -390,7 +504,7 @@ class FilterVpnService : VpnService() {
                 } catch (e: Exception) {
                     Log.w(TAG, "Could not start the filter service", e)
                 }
-            } else if (isRunning) {
+            } else if (isRunning && !(config.dnsOn && checkFailed)) {
                 try {
                     context.startService(Intent(context, FilterVpnService::class.java).setAction(ACTION_STOP))
                 } catch (e: Exception) {

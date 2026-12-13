@@ -71,6 +71,7 @@ String contentFilterConfigJson(
     'shortsBlocked': l10n.contentFilterShortsBlockedToast,
     'shortsLimitReached': l10n.contentFilterShortsLimitToast,
     'keywordBlocked': l10n.contentFilterKeywordToast,
+    'selfTestFailed': l10n.contentFilterSelfTestToast,
   },
 });
 
