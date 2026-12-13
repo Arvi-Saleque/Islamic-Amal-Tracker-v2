@@ -14407,7 +14407,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get alarmGuardAccessibilityNeed =>
-      'Accessibility-তে “আমল ট্র্যাকার কড়া অ্যালার্ম” চালু করুন';
+      'Accessibility-তে “আমল ট্র্যাকার কড়া অ্যালার্ম ও কনটেন্ট ফিল্টার” চালু করুন';
 
   @override
   String get alarmGuardAdminTitle => 'Uninstall আটকানো';
@@ -14429,11 +14429,211 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get alarmGuardDisclosureBody =>
-      'আমল ট্র্যাকার Android-এর অ্যাক্সেসিবিলিটি সার্ভিস শুধু কড়া অ্যালার্ম সুরক্ষার জন্য ব্যবহার করে, আর শুধু মিশনসহ অ্যালার্ম বাজার সময় (সর্বোচ্চ ৩০ মিনিট)।\n\nতখন এটা:\n• পাওয়ার মেনু বন্ধ করে দেয়,\n• Settings-এ এই অ্যাপের পেজ (App info, force stop, uninstall), এই অ্যাপ uninstall করার ডায়ালগ আর ডিভাইস অ্যাডমিন বন্ধ করার স্ক্রিন-লক প্রম্পট বন্ধ করে দেয়,\n• ভলিউম বাটন উপেক্ষা করে,\nতারপর আবার অ্যালার্ম দেখায়।\n\nএই স্ক্রিনগুলো চিনতে শুধু পাওয়ার মেনু, Settings, প্যাকেজ ইনস্টলার আর হোম স্ক্রিনের ডায়ালগের শিরোনাম ও বাটনের লেখা পড়ে। অন্য কোনো অ্যাপ পড়ে না, আর কিছুই সেভ করা বা কোথাও পাঠানো হয় না।\n\nএখান থেকে বা Android-এর Accessibility সেটিংস থেকে যেকোনো সময় বন্ধ করা যায়।';
+      'আমল ট্র্যাকার Android-এর অ্যাক্সেসিবিলিটি সার্ভিস শুধু কড়া অ্যালার্ম সুরক্ষার জন্য ব্যবহার করে, আর শুধু মিশনসহ অ্যালার্ম বাজার সময় (সর্বোচ্চ ৩০ মিনিট)।\n\nতখন এটা:\n• পাওয়ার মেনু বন্ধ করে দেয়,\n• Settings-এ এই অ্যাপের পেজ (App info, force stop, uninstall), এই অ্যাপ uninstall করার ডায়ালগ আর ডিভাইস অ্যাডমিন বন্ধ করার স্ক্রিন-লক প্রম্পট বন্ধ করে দেয়,\n• ভলিউম বাটন উপেক্ষা করে,\nতারপর আবার অ্যালার্ম দেখায়।\n\nএই স্ক্রিনগুলো চিনতে শুধু পাওয়ার মেনু, Settings, প্যাকেজ ইনস্টলার আর হোম স্ক্রিনের ডায়ালগের শিরোনাম ও বাটনের লেখা পড়ে। এর জন্য অন্য কোনো অ্যাপ পড়ে না, আর কিছুই সেভ করা বা কোথাও পাঠানো হয় না। (কনটেন্ট ফিল্টার একই সার্ভিস ব্যবহার করে শুধু আপনি চালু করলে, আর সেখানে আলাদা করে জানিয়ে দেয়।)\n\nএখান থেকে বা Android-এর Accessibility সেটিংস থেকে যেকোনো সময় বন্ধ করা যায়।';
 
   @override
   String get alarmGuardDisclosureAgree => 'রাজি, এগিয়ে যান';
 
   @override
   String get alarmGuardDisclosureDecline => 'এখন না';
+
+  @override
+  String get contentFilterSection => 'সুরক্ষা';
+
+  @override
+  String get contentFilterTitle => 'কনটেন্ট ফিল্টার';
+
+  @override
+  String get contentFilterSubtitle =>
+      'অশ্লীল সাইট ব্লক, জোর করে SafeSearch, ছোট ভিডিওতে সীমা';
+
+  @override
+  String get contentFilterIntro =>
+      'ফ্রি, আর আপনার ফোনেই চলে। শুধু ওয়েবসাইটের নাম (DNS) ফিল্টারের ভেতর দিয়ে যায়: একটা ফ্যামিলি DNS সার্ভিস (Cloudflare for Families, ব্যাকআপ হিসেবে CleanBrowsing) অশ্লীল আর ক্ষতিকর সাইট ব্লক করে, আর Google, Bing ও YouTube নিরাপদ মোডে থাকে। বাকি সব ইন্টারনেট আগের মতোই সরাসরি যায়, তাই কিছু ধীর হয় না।';
+
+  @override
+  String get contentFilterDnsSwitch => 'অশ্লীল সাইট ব্লক করুন';
+
+  @override
+  String get contentFilterDnsHint => 'সব browser আর অ্যাপে কাজ করে';
+
+  @override
+  String get contentFilterSafeSearch =>
+      'Google, Bing ও DuckDuckGo-তে SafeSearch';
+
+  @override
+  String get contentFilterYoutubeTitle => 'YouTube Restricted Mode';
+
+  @override
+  String get contentFilterYoutubeOff => 'বন্ধ';
+
+  @override
+  String get contentFilterYoutubeModerate => 'মাঝারি';
+
+  @override
+  String get contentFilterYoutubeStrict => 'কড়া';
+
+  @override
+  String get contentFilterYoutubeHint =>
+      'মাঝারি মোডে বেশিরভাগ প্রাপ্তবয়স্ক ভিডিও লুকানো থাকে, লেকচার আর পড়ার ভিডিও চলে। কড়া মোডে আরও অনেক কিছু লুকায়, অনেক সাধারণ ভিডিওও।';
+
+  @override
+  String get contentFilterShortsTitle => 'ছোট ভিডিও';
+
+  @override
+  String get contentFilterShortsHint =>
+      'YouTube Shorts, Instagram Reels, TikTok, Likee, Snack Video';
+
+  @override
+  String get contentFilterShortsOff => 'চালু থাকবে';
+
+  @override
+  String get contentFilterShortsBlock => 'বন্ধ';
+
+  @override
+  String get contentFilterShortsLimit => 'দৈনিক সীমা';
+
+  @override
+  String contentFilterShortsMinutes(String minutes) {
+    return 'দিনে $minutes মিনিট';
+  }
+
+  @override
+  String contentFilterShortsToday(String minutes) {
+    return 'আজ: $minutes মিনিট';
+  }
+
+  @override
+  String get contentFilterKeywords => 'খারাপ শব্দের সার্চ ব্লক করুন';
+
+  @override
+  String get contentFilterKeywordsHint =>
+      'Chrome, Samsung Internet, Firefox, Opera, Edge, Brave ইত্যাদিতে, বাংলা আর ইংরেজিতে';
+
+  @override
+  String get contentFilterNeedsAccessibility =>
+      'ছোট ভিডিও আর সার্চের জন্য নিচের অ্যাক্সেসিবিলিটি অনুমতি লাগবে।';
+
+  @override
+  String get contentFilterAccessibilityTitle => 'অ্যাক্সেসিবিলিটি';
+
+  @override
+  String get contentFilterAccessibilityNeed =>
+      'Accessibility-তে “আমল ট্র্যাকার কড়া অ্যালার্ম ও কনটেন্ট ফিল্টার” চালু করুন';
+
+  @override
+  String get contentFilterStatusTitle => 'অবস্থা';
+
+  @override
+  String get contentFilterRunning => 'ফিল্টার চলছে';
+
+  @override
+  String get contentFilterStopped =>
+      'ফিল্টার চলছে না। আবার চালু করতে ট্যাপ করুন।';
+
+  @override
+  String get contentFilterOtherVpn =>
+      'অন্য একটা VPN চালু, তাই ফিল্টার বন্ধ হয়ে গেছে। একসাথে একটাই VPN চলতে পারে।';
+
+  @override
+  String get contentFilterSelfTestFailed =>
+      'এই ফোনে ফিল্টার চালু থাকলে ইন্টারনেট চলছিল না, তাই ফিল্টার নিজে থেকে বন্ধ হয়ে গেছে। আবার চেষ্টা করতে ট্যাপ করুন।';
+
+  @override
+  String get contentFilterSelfTestToast =>
+      'ফিল্টার বন্ধ হয়ে গেছে: চালু থাকলে এই ফোনে ইন্টারনেট চলছিল না।';
+
+  @override
+  String contentFilterBlockedToday(String count) {
+    return 'আজ ব্লক হয়েছে: $countটি';
+  }
+
+  @override
+  String get contentFilterAlwaysOnTitle => 'রিস্টার্টের পরও চালু রাখুন';
+
+  @override
+  String get contentFilterAlwaysOnBody =>
+      'Android-এর VPN সেটিংসে আমল ট্র্যাকারের পাশের গিয়ার আইকনে ট্যাপ করে “Always-on VPN” চালু করুন। তাহলে Android নিজেই ফিল্টার চালু রাখবে।';
+
+  @override
+  String get contentFilterOpenVpnSettings => 'VPN সেটিংস খুলুন';
+
+  @override
+  String get contentFilterPrivateDnsTitle => 'বাড়তি স্তর: Private DNS';
+
+  @override
+  String get contentFilterPrivateDnsBody =>
+      'এই অ্যাপ ছাড়াও Android নিজে ফিল্টার করতে পারে। Settings → Network & internet (Samsung-এ: Connections → More connection settings) → Private DNS-এ গিয়ে “Private DNS provider hostname” বেছে লিখুন:';
+
+  @override
+  String get contentFilterPrivateDnsCopy => 'কপি';
+
+  @override
+  String get contentFilterPrivateDnsCopied => 'কপি হয়েছে';
+
+  @override
+  String get contentFilterPrivateDnsOpen => 'সেটিংস খুলুন';
+
+  @override
+  String get contentFilterPrivateDnsFamily =>
+      'Private DNS: ফ্যামিলি ফিল্টার বসানো আছে';
+
+  @override
+  String contentFilterPrivateDnsOther(String host) {
+    return 'Private DNS-এ অন্য একটা সার্ভার ($host) বসানো। ফিল্টারের বদলে ওটা ব্যবহার হয়; উপরের host লিখুন বা Private DNS “Automatic” করুন।';
+  }
+
+  @override
+  String get contentFilterHardHint =>
+      'কঠিন (মেন্টরসহ): Settings-এ এই অ্যাপের পেজ, uninstall আর অন্য VPN-এর প্রম্পট বন্ধ থাকে। কিছু বন্ধ করতে আগে ৫ মিনিট অপেক্ষা করতে হয়, আর মেন্টর সেটা দেখতে পান।';
+
+  @override
+  String get contentFilterLimits =>
+      'কোনো ফিল্টারই সব আটকাতে পারে না, আর কেউ চাইলে এড়ানোর উপায় খুঁজে নিতে পারে (safe mode, অন্য ফোন)। এটা একটা শক্ত সাহায্য, নিশ্চয়তা নয়।';
+
+  @override
+  String get contentFilterVpnDisclosureTitle => 'VPN সম্পর্কে';
+
+  @override
+  String get contentFilterVpnDisclosureBody =>
+      'Android জিজ্ঞেস করবে আমল ট্র্যাকারকে VPN চালু করতে দেবেন কিনা। এটা এই ফোনের ভেতরের একটা ফিল্টার, কোনো সার্ভার নয়: শুধু ওয়েবসাইটের নাম (DNS প্রশ্ন) এর ভেতর দিয়ে একটা ফ্যামিলি DNS সার্ভিসে (Cloudflare for Families, CleanBrowsing) যায়। বাকি ইন্টারনেট ছোঁয়া হয় না, পড়া হয় না, কোথাও পাঠানো হয় না, আর কোনো বিজ্ঞাপন ব্লক বা বদলানো হয় না। শুধু দিনে কয়টা নাম ব্লক হলো সেই সংখ্যা ফোনে থাকে।\n\nএকসাথে একটাই VPN চলতে পারে।';
+
+  @override
+  String get contentFilterA11yDisclosureTitle =>
+      'কনটেন্ট ফিল্টারের জন্য অ্যাক্সেসিবিলিটি';
+
+  @override
+  String get contentFilterA11yDisclosureBody =>
+      'ছোট ভিডিও আর ব্লক করা সার্চ বন্ধ করতে আমল ট্র্যাকার Android-এর অ্যাক্সেসিবিলিটি সার্ভিস ব্যবহার করে (কড়া অ্যালার্মেরটাই)। তখন এটা:\n• YouTube, Instagram আর TikTok-এর মতো অ্যাপে ছোট ভিডিওর স্ক্রিন (তার id দিয়ে) খোঁজে, আর সেটা বন্ধ করে বা মিনিট গোনে,\n• browser-এর ঠিকানার ঘর পড়ে, ঠিকানা বা সার্চে ব্লক করা শব্দ থাকলে পেজটা বন্ধ করে,\n• মেন্টরসহ কঠিন মোডে Settings-এ এই অ্যাপের পেজ আর অন্য VPN-এর প্রম্পট বন্ধ করে।\n\nআর কিছুই পড়ে না। শুধু আজকের ছোট ভিডিওর মিনিট আর ব্লক হওয়া পেজের সংখ্যা ফোনে রাখে, কোথাও কিছু পাঠায় না। এখান থেকে বা Android-এর Accessibility সেটিংস থেকে যেকোনো সময় বন্ধ করা যায়।';
+
+  @override
+  String get contentFilterVpnDenied =>
+      'VPN-এর অনুমতি দেওয়া হয়নি, তাই ফিল্টার বন্ধ থাকল।';
+
+  @override
+  String get contentFilterChannel => 'কনটেন্ট ফিল্টার';
+
+  @override
+  String get contentFilterNotificationTitle => 'কনটেন্ট ফিল্টার চালু';
+
+  @override
+  String get contentFilterNotificationBody =>
+      'অশ্লীল সাইট ব্লক আর SafeSearch চালু আছে।';
+
+  @override
+  String get contentFilterSessionName => 'আমল ট্র্যাকার ফিল্টার';
+
+  @override
+  String get contentFilterShortsBlockedToast =>
+      'আমল ট্র্যাকারে ছোট ভিডিও বন্ধ করা আছে।';
+
+  @override
+  String get contentFilterShortsLimitToast => 'আজকের ছোট ভিডিওর সময় শেষ।';
+
+  @override
+  String get contentFilterKeywordToast =>
+      'কনটেন্ট ফিল্টার এই সার্চ ব্লক করেছে।';
+
+  @override
+  String get mentorAlertFilterOff => 'কনটেন্ট ফিল্টার বন্ধ করেছে';
 }

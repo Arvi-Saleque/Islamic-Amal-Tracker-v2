@@ -192,7 +192,7 @@ object AlarmGuardPolicy {
         "checklock"
     )
 
-    private val uninstallWords = listOf("uninstall", "আনইনস্টল", "আন-ইনস্টল")
+    val uninstallWords = listOf("uninstall", "আনইনস্টল", "আন-ইনস্টল")
 
     fun isInstallerPackage(packageName: String): Boolean =
         packageName in installerPackages || packageName.contains("packageinstaller")

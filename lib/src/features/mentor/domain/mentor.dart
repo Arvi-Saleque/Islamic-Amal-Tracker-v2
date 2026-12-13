@@ -163,6 +163,9 @@ class MentorDaySummary {
     this.ibadahPercent,
     this.permissions,
     this.hardLocks,
+    this.filterOn,
+    this.filterRunning,
+    this.filterBlocked,
   });
 
   final DateTime day;
@@ -189,10 +192,26 @@ class MentorDaySummary {
   /// Locks on in hard mode (phase 6c-2).
   final int? hardLocks;
 
+  /// The content filter is turned on (locks part). Only on/off and a
+  /// count are shared, never which sites or searches.
+  final bool? filterOn;
+
+  /// The filter was running when the summary was made (today only).
+  final bool? filterRunning;
+
+  /// Names and pages the filter blocked that day.
+  final int? filterBlocked;
+
   static int? _int(Object? map, String key) {
     if (map is! Map) return null;
     final v = map[key];
     return v is num ? v.round() : null;
+  }
+
+  static bool? _bool(Object? map, String key) {
+    if (map is! Map) return null;
+    final v = map[key];
+    return v is bool ? v : null;
   }
 
   static MentorDaySummary fromPayload(DateTime day, Map<String, dynamic> p) {
@@ -211,6 +230,9 @@ class MentorDaySummary {
       prayers: _int(ibadah, 'prayers'),
       ibadahPercent: _int(ibadah, 'percent'),
       hardLocks: _int(locks, 'hard'),
+      filterOn: _bool(locks, 'filter'),
+      filterRunning: _bool(locks, 'filterRunning'),
+      filterBlocked: _int(locks, 'blocked'),
       permissions: locks is Map && locks['permissions'] is bool
           ? locks['permissions'] as bool
           : null,
@@ -257,6 +279,10 @@ enum MentorAlertKind {
 
   /// More than [mentorHighWasteMinutes] minutes of time-wasting on a day.
   highWaste,
+
+  /// The content filter was turned off since the day before, or is on but
+  /// not running (another VPN took over, or it was stopped in Settings).
+  filterOff,
 }
 
 const mentorNoSummaryDays = 2;
@@ -334,6 +360,11 @@ List<MentorAlert> mentorAlerts(List<MentorDaySummary> days, DateTime today) {
     }
     if ((latest.wasteMinutes ?? 0) > mentorHighWasteMinutes) {
       alerts.add(MentorAlert(MentorAlertKind.highWaste, latest.wasteMinutes));
+    }
+    final turnedOff = latest.filterOn == false && before?.filterOn == true;
+    final stopped = latest.filterOn == true && latest.filterRunning == false;
+    if (turnedOff || stopped) {
+      alerts.add(const MentorAlert(MentorAlertKind.filterOff));
     }
   }
   return alerts;

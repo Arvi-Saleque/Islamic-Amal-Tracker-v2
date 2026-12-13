@@ -24519,7 +24519,7 @@ abstract class AppLocalizations {
   /// No description provided for @alarmGuardAccessibilityNeed.
   ///
   /// In en, this message translates to:
-  /// **'Turn on “Amal Tracker strict alarm” under Accessibility'**
+  /// **'Turn on “Amal Tracker strict alarm and content filter” under Accessibility'**
   String get alarmGuardAccessibilityNeed;
 
   /// No description provided for @alarmGuardAdminTitle.
@@ -24555,7 +24555,7 @@ abstract class AppLocalizations {
   /// No description provided for @alarmGuardDisclosureBody.
   ///
   /// In en, this message translates to:
-  /// **'Amal Tracker uses Android\'s accessibility service only for strict alarm protection, and only while an alarm with a mission is ringing (at most 30 minutes).\n\nThen it:\n• closes the power menu,\n• closes this app\'s pages in Settings (app info, force stop, uninstall),\n• ignores the volume keys,\nand shows the alarm again.\n\nTo recognise those screens it reads only the titles and button texts of the power menu and Settings. It does not read other apps, and nothing is saved or sent anywhere.\n\nYou can turn it off any time here or in Android\'s Accessibility settings.'**
+  /// **'Amal Tracker uses Android\'s accessibility service only for strict alarm protection, and only while an alarm with a mission is ringing (at most 30 minutes).\n\nThen it:\n• closes the power menu,\n• closes this app\'s pages in Settings (app info, force stop, uninstall), any uninstall dialog for this app and the screen lock prompt for turning off its device admin,\n• ignores the volume keys,\nand shows the alarm again.\n\nTo recognise those screens it reads only the titles and button texts of the power menu, Settings, the package installer and the home screen\'s dialogs. For this it does not read other apps, and nothing is saved or sent anywhere. (The content filter uses the same service only if you turn it on, and explains it there.)\n\nYou can turn it off any time here or in Android\'s Accessibility settings.'**
   String get alarmGuardDisclosureBody;
 
   /// No description provided for @alarmGuardDisclosureAgree.
@@ -24569,6 +24569,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get alarmGuardDisclosureDecline;
+
+  /// No description provided for @contentFilterSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Protection'**
+  String get contentFilterSection;
+
+  /// No description provided for @contentFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Content filter'**
+  String get contentFilterTitle;
+
+  /// No description provided for @contentFilterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocks adult sites, forces SafeSearch, limits short videos'**
+  String get contentFilterSubtitle;
+
+  /// No description provided for @contentFilterIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Free, and it runs on your phone. Only website names (DNS) go through the filter: a family DNS service (Cloudflare for Families, with CleanBrowsing as a backup) blocks adult and harmful sites, and Google, Bing and YouTube are kept in their safe modes. All your other internet traffic goes out as before, so nothing gets slower.'**
+  String get contentFilterIntro;
+
+  /// No description provided for @contentFilterDnsSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Block adult sites'**
+  String get contentFilterDnsSwitch;
+
+  /// No description provided for @contentFilterDnsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Works in every browser and app'**
+  String get contentFilterDnsHint;
+
+  /// No description provided for @contentFilterSafeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'SafeSearch on Google, Bing and DuckDuckGo'**
+  String get contentFilterSafeSearch;
+
+  /// No description provided for @contentFilterYoutubeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube Restricted Mode'**
+  String get contentFilterYoutubeTitle;
+
+  /// No description provided for @contentFilterYoutubeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get contentFilterYoutubeOff;
+
+  /// No description provided for @contentFilterYoutubeModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate'**
+  String get contentFilterYoutubeModerate;
+
+  /// No description provided for @contentFilterYoutubeStrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict'**
+  String get contentFilterYoutubeStrict;
+
+  /// No description provided for @contentFilterYoutubeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate hides most mature videos; lectures and lessons still play. Strict hides much more, also many ordinary videos.'**
+  String get contentFilterYoutubeHint;
+
+  /// No description provided for @contentFilterShortsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Short videos'**
+  String get contentFilterShortsTitle;
+
+  /// No description provided for @contentFilterShortsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube Shorts, Instagram Reels, TikTok, Likee, Snack Video'**
+  String get contentFilterShortsHint;
+
+  /// No description provided for @contentFilterShortsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get contentFilterShortsOff;
+
+  /// No description provided for @contentFilterShortsBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get contentFilterShortsBlock;
+
+  /// No description provided for @contentFilterShortsLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily limit'**
+  String get contentFilterShortsLimit;
+
+  /// No description provided for @contentFilterShortsMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min a day'**
+  String contentFilterShortsMinutes(String minutes);
+
+  /// No description provided for @contentFilterShortsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {minutes} min'**
+  String contentFilterShortsToday(String minutes);
+
+  /// No description provided for @contentFilterKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'Block searches with bad words'**
+  String get contentFilterKeywords;
+
+  /// No description provided for @contentFilterKeywordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In Chrome, Samsung Internet, Firefox, Opera, Edge, Brave and others, in Bangla and English'**
+  String get contentFilterKeywordsHint;
+
+  /// No description provided for @contentFilterNeedsAccessibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Short videos and searches need the accessibility permission below.'**
+  String get contentFilterNeedsAccessibility;
+
+  /// No description provided for @contentFilterAccessibilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility'**
+  String get contentFilterAccessibilityTitle;
+
+  /// No description provided for @contentFilterAccessibilityNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on “Amal Tracker strict alarm and content filter” under Accessibility'**
+  String get contentFilterAccessibilityNeed;
+
+  /// No description provided for @contentFilterStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get contentFilterStatusTitle;
+
+  /// No description provided for @contentFilterRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'The filter is running'**
+  String get contentFilterRunning;
+
+  /// No description provided for @contentFilterStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The filter is not running. Tap to start it again.'**
+  String get contentFilterStopped;
+
+  /// No description provided for @contentFilterOtherVpn.
+  ///
+  /// In en, this message translates to:
+  /// **'Another VPN is on, so the filter stopped. Only one VPN can run at a time.'**
+  String get contentFilterOtherVpn;
+
+  /// No description provided for @contentFilterSelfTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The filter stopped by itself: the internet did not work with it on this phone. Tap to try again.'**
+  String get contentFilterSelfTestFailed;
+
+  /// No description provided for @contentFilterSelfTestToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Content filter stopped: the internet did not work with it on this phone.'**
+  String get contentFilterSelfTestToast;
+
+  /// No description provided for @contentFilterBlockedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked today: {count}'**
+  String contentFilterBlockedToday(String count);
+
+  /// No description provided for @contentFilterAlwaysOnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it on after a restart'**
+  String get contentFilterAlwaysOnTitle;
+
+  /// No description provided for @contentFilterAlwaysOnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'In Android\'s VPN settings, tap the gear next to Amal Tracker and turn on “Always-on VPN”. Then Android starts the filter by itself.'**
+  String get contentFilterAlwaysOnBody;
+
+  /// No description provided for @contentFilterOpenVpnSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open VPN settings'**
+  String get contentFilterOpenVpnSettings;
+
+  /// No description provided for @contentFilterPrivateDnsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra layer: Private DNS'**
+  String get contentFilterPrivateDnsTitle;
+
+  /// No description provided for @contentFilterPrivateDnsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android can filter by itself too, even without this app. In Settings → Network & internet (on Samsung: Connections → More connection settings) → Private DNS, choose “Private DNS provider hostname” and enter:'**
+  String get contentFilterPrivateDnsBody;
+
+  /// No description provided for @contentFilterPrivateDnsCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get contentFilterPrivateDnsCopy;
+
+  /// No description provided for @contentFilterPrivateDnsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get contentFilterPrivateDnsCopied;
+
+  /// No description provided for @contentFilterPrivateDnsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get contentFilterPrivateDnsOpen;
+
+  /// No description provided for @contentFilterPrivateDnsFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Private DNS: a family filter is set'**
+  String get contentFilterPrivateDnsFamily;
+
+  /// No description provided for @contentFilterPrivateDnsOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Private DNS is set to another server ({host}). It is used instead of the filter; enter the host above or set Private DNS to Automatic.'**
+  String contentFilterPrivateDnsOther(String host);
+
+  /// No description provided for @contentFilterHardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard (with a mentor): this app\'s pages in Settings, its uninstall and other VPN prompts stay closed. Turning anything off waits 5 minutes first, and your mentor sees it.'**
+  String get contentFilterHardHint;
+
+  /// No description provided for @contentFilterLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'No filter catches everything, and a determined person can still get around it (safe mode, another phone). It is a strong help, not a guarantee.'**
+  String get contentFilterLimits;
+
+  /// No description provided for @contentFilterVpnDisclosureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About the VPN'**
+  String get contentFilterVpnDisclosureTitle;
+
+  /// No description provided for @contentFilterVpnDisclosureBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android will ask you to let Amal Tracker set up a VPN. It is a filter on this phone, not a server: only website names (DNS questions) go through it, on to a family DNS service (Cloudflare for Families, CleanBrowsing). The rest of your traffic is not touched, read or sent anywhere, and no ads are blocked or changed. Only a count of blocked names per day stays on the phone.\n\nOnly one VPN can run at a time.'**
+  String get contentFilterVpnDisclosureBody;
+
+  /// No description provided for @contentFilterA11yDisclosureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility for the content filter'**
+  String get contentFilterA11yDisclosureTitle;
+
+  /// No description provided for @contentFilterA11yDisclosureBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To close short videos and blocked searches, Amal Tracker uses Android\'s accessibility service (the same one as strict alarm). It then:\n• looks for the short video screen (by its id) in YouTube, Instagram and TikTok-like apps, and closes it or counts its minutes,\n• reads the address bar of browsers and closes a page whose address or search has a blocked word,\n• in hard mode with a mentor, closes this app\'s pages in Settings and other VPN prompts.\n\nIt reads nothing else. It keeps only today\'s short video minutes and a count of blocked pages on the phone, and sends nothing anywhere. You can turn it off any time here or in Android\'s Accessibility settings.'**
+  String get contentFilterA11yDisclosureBody;
+
+  /// No description provided for @contentFilterVpnDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The VPN was not allowed, so the filter stays off.'**
+  String get contentFilterVpnDenied;
+
+  /// No description provided for @contentFilterChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Content filter'**
+  String get contentFilterChannel;
+
+  /// No description provided for @contentFilterNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Content filter is on'**
+  String get contentFilterNotificationTitle;
+
+  /// No description provided for @contentFilterNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Adult sites are blocked and SafeSearch is on.'**
+  String get contentFilterNotificationBody;
+
+  /// No description provided for @contentFilterSessionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal Tracker filter'**
+  String get contentFilterSessionName;
+
+  /// No description provided for @contentFilterShortsBlockedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Short videos are off in Amal Tracker.'**
+  String get contentFilterShortsBlockedToast;
+
+  /// No description provided for @contentFilterShortsLimitToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s short video time is used up.'**
+  String get contentFilterShortsLimitToast;
+
+  /// No description provided for @contentFilterKeywordToast.
+  ///
+  /// In en, this message translates to:
+  /// **'The content filter blocked this search.'**
+  String get contentFilterKeywordToast;
+
+  /// No description provided for @mentorAlertFilterOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned the content filter off'**
+  String get mentorAlertFilterOff;
 }
 
 class _AppLocalizationsDelegate

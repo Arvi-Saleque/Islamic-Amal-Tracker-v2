@@ -304,6 +304,21 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- Content filter (off until the user turns it on): a local VPN that
+             carries only DNS, for forced SafeSearch and family DNS. -->
+        <service
+            android:name=".FilterVpnService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-enabled content filter: a local VPN that carries only DNS questions, to block adult sites through a family DNS resolver and force SafeSearch. No other traffic passes through it." />
+        </service>
+
         <!-- Strict alarm protection (off until the user turns it on). -->
         <service
             android:name=".AlarmGuardAccessibilityService"

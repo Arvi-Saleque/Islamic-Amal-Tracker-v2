@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/application/auth_notifier.dart';
 import '../../../../core/auth/application/auth_state.dart';
+import '../../content_filter/presentation/content_filter_providers.dart';
 import '../../day_planner/domain/life_category.dart';
 import '../../focus/domain/time_stats.dart';
 import '../../focus/presentation/focus_timer_controller.dart';
@@ -122,6 +123,10 @@ final mentorDayPartsProvider =
       final unlocks = day.isAtSameMomentAs(today)
           ? await ref.watch(_unlockCountsProvider.future)
           : null;
+      final filter = ref.watch(contentFilterSettingsNowProvider);
+      final filterStatus = day.isAtSameMomentAs(today)
+          ? await ref.watch(contentFilterStatusProvider.future)
+          : null;
       parts[MentorScope.locks.value] = {
         'on': [salah, focus, sleep, limitsOn].where((on) => on).length,
         'salah': salah,
@@ -133,7 +138,14 @@ final mentorDayPartsProvider =
           hard(focus, focusSettings.difficulty),
           hard(sleep, sleepSettings.difficulty),
           hard(limitsOn, limits.difficulty),
+          hard(filter.anyOn, filter.difficulty),
         ].where((h) => h).length,
+        // Content filter: on/off, running, and a count only.
+        'filter': filter.anyOn,
+        if (filterStatus != null && filter.on)
+          'filterRunning': filterStatus.vpnRunning,
+        if (filterStatus != null && filter.anyOn)
+          'blocked': filterStatus.blockedToday,
         'permissions': ref.watch(strictPermissionsGrantedProvider),
         if (unlocks != null)
           'unlocks': unlocks.values.fold<int>(0, (a, b) => a + b),

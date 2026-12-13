@@ -27,6 +27,7 @@ String mentorAlertText(AppLocalizations l10n, MentorAlert alert) {
     MentorAlertKind.highWaste => l10n.mentorAlertHighWaste(
       focusDuration(l10n, (alert.value ?? 0) * 60),
     ),
+    MentorAlertKind.filterOff => l10n.mentorAlertFilterOff,
   };
 }
 
