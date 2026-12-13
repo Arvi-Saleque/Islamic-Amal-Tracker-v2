@@ -27,12 +27,13 @@ class ContentGuardPolicyTest {
     @Test
     fun shortsScreensMergeServerSelectors() {
         val extra = mapOf(
-            "com.facebook.katana" to listOf("com.facebook.katana:id/reels_viewer"),
+            "com.example.videos" to listOf("com.example.videos:id/reels_viewer"),
             "com.google.android.youtube" to listOf("com.google.android.youtube:id/new_shorts")
         )
         assertTrue(ShortsPolicy.isWatched("com.zhiliaoapp.musically", emptyMap()))
-        assertFalse(ShortsPolicy.isWatched("com.facebook.katana", emptyMap()))
-        assertTrue(ShortsPolicy.isWatched("com.facebook.katana", extra))
+        assertFalse(ShortsPolicy.isWatched("com.example.videos", emptyMap()))
+        assertTrue(ShortsPolicy.isWatched("com.example.videos", extra))
+        assertTrue(ShortsPolicy.isWatched("com.facebook.katana", emptyMap()))
         val yt = ShortsPolicy.screensFor("com.google.android.youtube", extra)
         assertTrue(yt.contains("com.google.android.youtube:id/reel_recycler"))
         assertTrue(yt.contains("com.google.android.youtube:id/new_shorts"))
@@ -129,5 +130,26 @@ class ContentGuardPolicyTest {
         assertEquals(ShortsPolicy.Mode.OFF, empty.shorts)
         assertFalse(empty.needsAccessibility)
         assertFalse(ContentFilterConfig.parse("not json").dnsOn)
+    }
+}
+
+class FacebookReelsTabTest {
+    @org.junit.Test
+    fun findsTheSelectedReelsTab() {
+        org.junit.Assert.assertTrue(ShortsPolicy.isFacebookReelsTab("Reels, tab 2 of 6", true))
+        org.junit.Assert.assertFalse(ShortsPolicy.isFacebookReelsTab("Reels, tab 2 of 6", false))
+        org.junit.Assert.assertFalse(ShortsPolicy.isFacebookReelsTab("Home, tab 1 of 6", true))
+        org.junit.Assert.assertFalse(ShortsPolicy.isFacebookReelsTab("Reels", true))
+        org.junit.Assert.assertTrue(ShortsPolicy.isFacebookReelsTab("রিলস, ট্যাব ২ এর ৬", true))
+    }
+
+    @org.junit.Test
+    fun findsTheFullScreenReel() {
+        // From a real dump (2026-12-13): Button desc "Reel", [0,1][1080,2172] on 1080x2400.
+        org.junit.Assert.assertTrue(ShortsPolicy.isFacebookReelViewer("Reel", 1080, 2171, 1080, 2400))
+        org.junit.Assert.assertTrue(ShortsPolicy.isFacebookReelViewer("রিল", 1080, 2171, 1080, 2400))
+        // A small reel card in the feed is left alone.
+        org.junit.Assert.assertFalse(ShortsPolicy.isFacebookReelViewer("Reel", 1080, 700, 1080, 2400))
+        org.junit.Assert.assertFalse(ShortsPolicy.isFacebookReelViewer("View Tea Party's reels", 108, 108, 1080, 2400))
     }
 }

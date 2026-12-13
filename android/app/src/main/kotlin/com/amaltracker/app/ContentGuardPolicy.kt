@@ -48,8 +48,39 @@ object ShortsPolicy {
     fun screensFor(packageName: String, extra: Map<String, List<String>>): List<String> =
         (builtInScreens[packageName].orEmpty() + extra[packageName].orEmpty()).distinct()
 
+    /**
+     * Facebook has no stable view ids (they show as "(name removed)"), so
+     * its Reels are found by the bottom bar: the selected tab whose
+     * description is "Reels, tab 2 of 6" (English) or the Bangla one.
+     */
+    val facebookApps = setOf("com.facebook.katana", "com.facebook.lite")
+
+    /** Words searched for (the accessibility search matches descriptions too). */
+    val facebookReelsWords = listOf("Reels", "রিলস", "রিল")
+
+    fun isFacebookReelsTab(description: String?, selected: Boolean): Boolean {
+        if (!selected || description == null) return false
+        val d = description.trim().lowercase()
+        val reels = d.startsWith("reels") || d.startsWith("রিলস") || d.startsWith("রিল")
+        val tab = d.contains("tab") || d.contains("ট্যাব")
+        return reels && tab
+    }
+
+    /**
+     * The full-screen Reel player (opened from the feed or the Reels tab):
+     * a node described as just "Reel" covering most of the screen. Feed
+     * cards are smaller, so they are left alone.
+     */
+    fun isFacebookReelViewer(description: String?, width: Int, height: Int, screenWidth: Int, screenHeight: Int): Boolean {
+        val d = description?.trim()?.lowercase() ?: return false
+        if (d != "reel" && d != "রিল") return false
+        if (screenWidth <= 0 || screenHeight <= 0) return false
+        return width >= screenWidth * 0.9 && height >= screenHeight * 0.6
+    }
+
     fun isWatched(packageName: String, extra: Map<String, List<String>>): Boolean =
-        packageName in shortVideoApps || builtInScreens.containsKey(packageName) || extra.containsKey(packageName)
+        packageName in shortVideoApps || packageName in facebookApps ||
+            builtInScreens.containsKey(packageName) || extra.containsKey(packageName)
 
     /** Seen at most this long ago = still watching (events come in bursts). */
     const val MAX_GAP_MS = 10_000L
