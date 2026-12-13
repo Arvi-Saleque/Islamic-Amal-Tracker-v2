@@ -7,9 +7,12 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.provider.Settings
+import android.system.OsConstants
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import java.io.FileInputStream
@@ -41,6 +44,10 @@ class FilterVpnService : VpnService() {
     private val pendingBlocked = AtomicInteger(0)
     @Volatile private var lastFlushAt = 0L
     private val cache = DnsCache(512)
+    private val queries = AtomicInteger(0)
+    private val failures = AtomicInteger(0)
+    @Volatile private var privateDnsHost: String? = null
+    @Volatile private var privateDnsReadAt = 0L
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -107,6 +114,13 @@ class FilterVpnService : VpnService() {
                 .setMtu(1500)
                 .setBlocking(true)
                 .also { b ->
+                    // Without this Android blocks every IPv6 connection of
+                    // every app while the VPN is up (no IPv6 route here), and
+                    // on IPv6 networks pages then never load.
+                    try {
+                        b.allowFamily(OsConstants.AF_INET)
+                        b.allowFamily(OsConstants.AF_INET6)
+                    } catch (_: Exception) {}
                     // The app's own traffic never needs the tunnel.
                     try { b.addDisallowedApplication(packageName) } catch (_: Exception) {}
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) b.setMetered(false)
@@ -122,6 +136,10 @@ class FilterVpnService : VpnService() {
             return
         }
         tunnel = pfd
+        privateDnsHost = readPrivateDnsHost()
+        privateDnsReadAt = System.currentTimeMillis()
+        queries.set(0)
+        failures.set(0)
         running = true
         isRunning = true
         ContentFilterStore.clearRevoked(this)
@@ -130,7 +148,7 @@ class FilterVpnService : VpnService() {
             ThreadPoolExecutor.DiscardOldestPolicy()
         )
         reader = Thread({ readLoop(pfd) }, "iam-filter-dns").apply { start() }
-        Log.i(TAG, "Content filter started")
+        Log.i(TAG, "Content filter started (private dns: ${privateDnsHost ?: "-"})")
     }
 
     private fun readLoop(pfd: ParcelFileDescriptor) {
@@ -157,7 +175,20 @@ class FilterVpnService : VpnService() {
         val query = udp.payload
         val q = DnsMessage.parseQuestion(query) ?: return
         val config = ContentFilterStore.config(this)
-        val reply = when (val d = DnsFilterPolicy.decide(q.name, config.safeSearch, config.youtube)) {
+        val n = queries.incrementAndGet()
+        val now = System.currentTimeMillis()
+        if (now - privateDnsReadAt > 30_000L) {
+            privateDnsReadAt = now
+            privateDnsHost = readPrivateDnsHost()
+        }
+        val name = q.name.lowercase().trimEnd('.')
+        // The host set as Android's Private DNS must always resolve: in
+        // "strict" mode Android looks it up here first, and if that fails
+        // no name on the phone resolves any more.
+        val decision = if (name == privateDnsHost) DnsFilterPolicy.Decision.Forward
+        else DnsFilterPolicy.decide(q.name, config.safeSearch, config.youtube)
+        if (n <= 20) Log.d(TAG, "query #$n type=${q.type} -> ${decision.javaClass.simpleName}")
+        val reply = when (val d = decision) {
             DnsFilterPolicy.Decision.Block -> {
                 countBlocked()
                 DnsMessage.blockedReply(query, q)
@@ -176,7 +207,7 @@ class FilterVpnService : VpnService() {
     private fun forward(query: ByteArray, q: DnsMessage.Question): ByteArray? {
         val key = "${q.name}/${q.type}"
         cache.get(key)?.let { return DnsMessage.withId(it, q.id) }
-        val response = ask(query) ?: return null
+        val response = ask(query) ?: askNetworkDns(query) ?: return null
         if (DnsMessage.isBlockedAnswer(response)) countBlocked()
         val rcode = DnsMessage.responseCode(response)
         if (rcode == DnsMessage.RCODE_NOERROR || rcode == DnsMessage.RCODE_NXDOMAIN) cache.put(key, response)
@@ -190,7 +221,8 @@ class FilterVpnService : VpnService() {
         }
         val key = "$target/${q.type}"
         val cached = cache.get(key)
-        val response = cached ?: ask(DnsMessage.buildQuery(q.id, target, q.type))?.also { cache.put(key, it) }
+        val targetQuery = DnsMessage.buildQuery(q.id, target, q.type)
+        val response = cached ?: (ask(targetQuery) ?: askNetworkDns(targetQuery))?.also { cache.put(key, it) }
             ?: return null
         return DnsMessage.addressReply(query, q, DnsMessage.answerAddresses(response), ttl = 300)
     }
@@ -198,24 +230,64 @@ class FilterVpnService : VpnService() {
     /** Asks the family resolvers in order; null when none answers. */
     private fun ask(query: ByteArray): ByteArray? {
         for (server in UPSTREAMS) {
-            var socket: DatagramSocket? = null
-            try {
-                socket = DatagramSocket()
-                if (!protect(socket)) return null
-                socket.soTimeout = 2500
-                val address = InetAddress.getByName(server)
-                socket.send(DatagramPacket(query, query.size, address, 53))
-                val buffer = ByteArray(4096)
-                val packet = DatagramPacket(buffer, buffer.size)
-                socket.receive(packet)
-                return buffer.copyOf(packet.length)
-            } catch (_: Exception) {
-                // Try the next resolver.
-            } finally {
-                try { socket?.close() } catch (_: Exception) {}
+            val answer = askOne(InetAddress.getByName(server), query, timeoutMs = 2000)
+            if (answer != null) return answer
+        }
+        val f = failures.incrementAndGet()
+        if (f <= 5 || f % 50 == 0) Log.w(TAG, "family resolvers did not answer ($f times)")
+        return null
+    }
+
+    /**
+     * Last resort when no family resolver answers (some networks block DNS
+     * to outside servers): the network's own DNS, so pages still load.
+     * SafeSearch and the encrypted-DNS block still apply.
+     */
+    private fun askNetworkDns(query: ByteArray): ByteArray? {
+        val servers = try {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val network = cm.activeNetwork ?: return null
+            cm.getLinkProperties(network)?.dnsServers.orEmpty()
+                .filter { it.hostAddress != DNS_ADDRESS }
+        } catch (_: Exception) {
+            emptyList()
+        }
+        for (server in servers) {
+            val answer = askOne(server, query, timeoutMs = 2000)
+            if (answer != null) {
+                Log.w(TAG, "answered by the network's DNS (family resolvers unreachable)")
+                return answer
             }
         }
         return null
+    }
+
+    private fun askOne(address: InetAddress, query: ByteArray, timeoutMs: Int): ByteArray? {
+        var socket: DatagramSocket? = null
+        return try {
+            socket = DatagramSocket()
+            if (!protect(socket)) Log.w(TAG, "protect() refused the socket")
+            socket.soTimeout = timeoutMs
+            socket.send(DatagramPacket(query, query.size, address, 53))
+            val buffer = ByteArray(4096)
+            val packet = DatagramPacket(buffer, buffer.size)
+            socket.receive(packet)
+            buffer.copyOf(packet.length)
+        } catch (e: Exception) {
+            Log.d(TAG, "no answer from ${address.hostAddress}: ${e.javaClass.simpleName}")
+            null
+        } finally {
+            try { socket?.close() } catch (_: Exception) {}
+        }
+    }
+
+    /** The Private DNS host the user set ("strict" mode), or null. */
+    private fun readPrivateDnsHost(): String? = try {
+        val mode = Settings.Global.getString(contentResolver, "private_dns_mode")
+        val host = Settings.Global.getString(contentResolver, "private_dns_specifier")
+        if (mode == "hostname" && !host.isNullOrBlank()) host.lowercase().trim().trimEnd('.') else null
+    } catch (_: Exception) {
+        null
     }
 
     private fun countBlocked() {
