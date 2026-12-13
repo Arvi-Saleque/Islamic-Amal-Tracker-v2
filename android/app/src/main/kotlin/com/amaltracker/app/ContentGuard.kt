@@ -59,14 +59,22 @@ class ContentGuard(private val service: AccessibilityService) {
     }
 
     private fun checkShorts(pkg: String, config: ContentFilterConfig, now: Long) {
+        if (pkg in ShortsPolicy.facebookApps) {
+            dumpTreeForDiagnosis(pkg, now)
+            scheduleFacebookRecheck(pkg)
+        }
+        checkShortsOnce(pkg, config, now)
+    }
+
+    /** True while a short-video screen is in front. */
+    private fun checkShortsOnce(pkg: String, config: ContentFilterConfig, now: Long): Boolean {
         rollDay()
         val wholeApp = pkg in ShortsPolicy.shortVideoApps
-        if (pkg in ShortsPolicy.facebookApps) dumpTreeForDiagnosis(pkg, now)
         val seen = wholeApp || visibleById(pkg, ShortsPolicy.screensFor(pkg, config.selectors)) ||
             (pkg in ShortsPolicy.facebookApps && facebookReelsOpen(pkg))
         if (!seen) {
             shortsLastSeenAt = 0L
-            return
+            return false
         }
         shortsUsedMs = ShortsPolicy.accumulate(shortsUsedMs, shortsLastSeenAt, now)
         shortsLastSeenAt = now
@@ -74,8 +82,8 @@ class ContentGuard(private val service: AccessibilityService) {
             shortsSavedAt = now
             ContentFilterStore.setShortsMsToday(service, shortsUsedMs)
         }
-        if (!ShortsPolicy.shouldClose(config.shorts, shortsUsedMs, config.shortsMinutes)) return
-        if (now - lastActionAt < ACTION_GAP_MS) return
+        if (!ShortsPolicy.shouldClose(config.shorts, shortsUsedMs, config.shortsMinutes)) return true
+        if (now - lastActionAt < ACTION_GAP_MS) return true
         lastActionAt = now
         shortsLastSeenAt = 0L
         ContentFilterStore.setShortsMsToday(service, shortsUsedMs)
@@ -89,6 +97,7 @@ class ContentGuard(private val service: AccessibilityService) {
             config.label("shortsBlocked", "Short videos are off in Amal Tracker.")
         }
         toast(text)
+        return true
     }
 
     private fun checkAddress(pkg: String, ids: List<String>, config: ContentFilterConfig, now: Long) {
@@ -124,6 +133,47 @@ class ContentGuard(private val service: AccessibilityService) {
     }
 
     private val metrics get() = service.resources.displayMetrics
+
+    /**
+     * Facebook's Reel player slides in and then plays without sending any
+     * more accessibility events, so the only event comes while it is still
+     * off screen. Look again shortly after the last Facebook event.
+     */
+    private val facebookRecheck: Runnable = Runnable {
+        val pkg = recheckPkg ?: return@Runnable
+        val root = service.rootInActiveWindow ?: return@Runnable
+        if (root.packageName?.toString() != pkg) return@Runnable
+        val config = ContentFilterStore.config(service)
+        if (config.shorts == ShortsPolicy.Mode.OFF) return@Runnable
+        var seen = false
+        try {
+            val now = System.currentTimeMillis()
+            dumpTreeForDiagnosis(pkg, now)
+            seen = checkShortsOnce(pkg, config, now)
+        } catch (e: Exception) {
+            Log.w(TAG, "Facebook recheck failed", e)
+        }
+        // A playing Reel sends no events: keep looking while it is in front
+        // (counts the daily limit), else a few times after the last event.
+        if (seen) {
+            handler.postDelayed(facebookRecheck, WATCHING_RECHECK_MS)
+        } else if (++recheckRounds < RECHECK_ROUNDS) {
+            postRecheck()
+        }
+    }
+    private var recheckPkg: String? = null
+    private var recheckRounds = 0
+
+    private fun scheduleFacebookRecheck(pkg: String) {
+        recheckPkg = pkg
+        recheckRounds = 0
+        handler.removeCallbacks(facebookRecheck)
+        postRecheck()
+    }
+
+    private fun postRecheck() {
+        handler.postDelayed(facebookRecheck, RECHECK_DELAY_MS)
+    }
 
     private fun facebookReelsOpen(pkg: String): Boolean {
         val root = service.rootInActiveWindow ?: return false
@@ -185,6 +235,9 @@ class ContentGuard(private val service: AccessibilityService) {
     companion object {
         private const val TAG = "IamContentGuard"
         private const val TREE_TAG = "IamTree"
+        private const val RECHECK_DELAY_MS = 700L
+        private const val RECHECK_ROUNDS = 3
+        private const val WATCHING_RECHECK_MS = 3000L
         private const val THROTTLE_MS = 500L
         private const val ACTION_GAP_MS = 1500L
     }
