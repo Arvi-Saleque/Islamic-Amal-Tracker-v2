@@ -41,6 +41,7 @@ import '../features/routine_times/presentation/routine_support_panel.dart';
 import '../features/goals/presentation/weekly_review_sync.dart';
 import '../features/mentor/presentation/mentor_providers.dart';
 import '../features/mentor/presentation/mentor_unlock.dart';
+import '../features/content_filter/presentation/content_filter_providers.dart';
 import '../features/strict/presentation/daily_limits_providers.dart';
 import '../features/strict/presentation/focus_lock_providers.dart';
 import '../features/strict/presentation/salah_lock_providers.dart';
@@ -320,6 +321,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
         ref.watch(sleepLockSyncProvider);
         // Daily limits (off until the user turns them on).
         ref.watch(dailyLimitSyncProvider);
+        // Content filter: keeps the phone's VPN/accessibility plan current.
+        ref.watch(contentFilterSyncProvider);
         // Notifications that stay while chosen routine times run (off until
         // the user turns one on).
         ref.watch(routineStickySyncProvider);

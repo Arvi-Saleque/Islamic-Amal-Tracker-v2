@@ -23,6 +23,7 @@ class BootReceiver : BroadcastReceiver() {
             DhikrIntervalScheduler.reschedule(context)
             RoutineStickyScheduler.reschedule(context)
             StrictLockScheduler.reschedule(context)
+            FilterVpnService.sync(context)
             NativeFullScreenReminderScheduler.rescheduleAll(context)
             PrayerWidgetRefreshScheduler.rescheduleStoredRefreshes(context)
             PrayerWidgetRefreshScheduler.scheduleMidnightRefresh(context)

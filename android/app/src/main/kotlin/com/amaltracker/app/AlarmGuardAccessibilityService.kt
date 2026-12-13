@@ -22,6 +22,10 @@ import android.view.accessibility.AccessibilityNodeInfo
  * - swallows the volume keys.
  * and brings the alarm screen back. It reads only window titles and the
  * visible texts of system windows, keeps nothing and sends nothing.
+ *
+ * The content filter shares this service (one switch for the user): see
+ * [ContentGuard] (short videos, browser words) and [FilterGuardPolicy]
+ * (hard mode). Both do nothing unless the user turned them on.
  */
 class AlarmGuardAccessibilityService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
@@ -32,12 +36,18 @@ class AlarmGuardAccessibilityService : AccessibilityService() {
     private var lastWindowPackage: String? = null
     private var lastWindowClass: String? = null
 
+    private val contentGuard = ContentGuard(this)
+    private var lastFilterCheckAt = 0L
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val e = event ?: return
         val isStateChange = e.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
         if (!isStateChange && e.eventType != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) return
         val pkg = e.packageName?.toString() ?: return
-        if (pkg == packageName || !AlarmGuardPolicy.isWatchedPackage(pkg)) return
+        if (pkg == packageName) return
+        // Content filter: short videos and browser words (off unless set).
+        contentGuard.onEvent(pkg, isStateChange)
+        if (!AlarmGuardPolicy.isWatchedPackage(pkg) && pkg != FilterGuardPolicy.VPN_DIALOGS) return
         // Home screens change content all the time; only their new windows
         // (an uninstall dialog) matter.
         if (!isStateChange && AlarmGuardPolicy.isLauncherPackage(pkg)) return
@@ -45,7 +55,14 @@ class AlarmGuardAccessibilityService : AccessibilityService() {
             lastWindowPackage = pkg
             lastWindowClass = e.className?.toString()
         }
-        if (!AlarmGuardSettings.isGuardActiveNow(this)) return
+        val mode = guardMode() ?: return
+        // The filter guard is on all day: look at content changes of
+        // Settings at most every 600 ms (state changes always).
+        if (mode == GuardMode.FILTER && !isStateChange) {
+            val now = System.currentTimeMillis()
+            if (now - lastFilterCheckAt < 600L) return
+            lastFilterCheckAt = now
+        }
 
         val className = if (isStateChange) e.className?.toString()
         else lastWindowClass.takeIf { lastWindowPackage == pkg } ?: e.className?.toString()
@@ -54,7 +71,7 @@ class AlarmGuardAccessibilityService : AccessibilityService() {
         e.text?.forEach { t -> t?.toString()?.let { eventTexts.add(it) } }
         val source = try { e.source } catch (_: Exception) { null }
 
-        val acted = check(pkg, className, eventTexts, source, isStateChange)
+        val acted = check(mode, pkg, className, eventTexts, source, isStateChange)
         if (!acted && isStateChange) {
             // A new window is often not filled in yet when its event comes,
             // so look again a moment later.
@@ -64,15 +81,28 @@ class AlarmGuardAccessibilityService : AccessibilityService() {
         }
     }
 
+    /**
+     * Which guard acts now: the alarm guard while a mission alarm rings,
+     * else the content filter's guard (hard mode with a mentor), else none.
+     */
+    private fun guardMode(): GuardMode? = when {
+        AlarmGuardSettings.isGuardActiveNow(this) -> GuardMode.ALARM
+        ContentFilterStore.config(this).guard -> GuardMode.FILTER
+        else -> null
+    }
+
+    private enum class GuardMode { ALARM, FILTER }
+
     private fun recheck(pkg: String, className: String?) {
-        if (!AlarmGuardSettings.isGuardActiveNow(this)) return
+        val mode = guardMode() ?: return
         val root = try { rootInActiveWindow } catch (_: Exception) { null } ?: return
         if (root.packageName?.toString() != pkg) return
-        check(pkg, className, emptyList(), null, windowStateChange = true)
+        check(mode, pkg, className, emptyList(), null, windowStateChange = true)
     }
 
     /** Looks at the window and acts on it. True if it acted. */
     private fun check(
+        mode: GuardMode,
         pkg: String,
         className: String?,
         eventTexts: List<String>,
@@ -92,21 +122,36 @@ class AlarmGuardAccessibilityService : AccessibilityService() {
         val found = mentionsUs(source, label) ||
             (root != null && root.packageName?.toString() == pkg && mentionsUs(root, label))
 
-        val action = AlarmGuardPolicy.actionFor(
-            packageName = pkg,
-            className = className,
-            texts = texts,
-            ownPackage = packageName,
-            appLabel = label,
-            mentionsUsFound = found,
-            windowStateChange = windowStateChange
-        )
+        val action = if (mode == GuardMode.ALARM) {
+            AlarmGuardPolicy.actionFor(
+                packageName = pkg,
+                className = className,
+                texts = texts,
+                ownPackage = packageName,
+                appLabel = label,
+                mentionsUsFound = found,
+                windowStateChange = windowStateChange
+            )
+        } else if (FilterGuardPolicy.shouldLeave(
+                packageName = pkg,
+                className = className,
+                texts = texts,
+                ownPackage = packageName,
+                appLabel = label,
+                mentionsUsFound = found,
+                windowStateChange = windowStateChange
+            )
+        ) {
+            AlarmGuardPolicy.WindowAction.LEAVE_SETTINGS_PAGE
+        } else {
+            AlarmGuardPolicy.WindowAction.NONE
+        }
         if (action == AlarmGuardPolicy.WindowAction.NONE) return false
 
         val now = System.currentTimeMillis()
         if (now - lastActionAtMillis < 400L) return true
         lastActionAtMillis = now
-        Log.i(TAG, "Alarm guard: $action on $pkg ($className)")
+        Log.i(TAG, "${mode.name.lowercase()} guard: $action on $pkg ($className)")
 
         when (action) {
             AlarmGuardPolicy.WindowAction.CLOSE_POWER_MENU -> {
@@ -121,7 +166,7 @@ class AlarmGuardAccessibilityService : AccessibilityService() {
             }
             AlarmGuardPolicy.WindowAction.NONE -> Unit
         }
-        handler.postDelayed({ bringAlarmToFront() }, 250L)
+        if (mode == GuardMode.ALARM) handler.postDelayed({ bringAlarmToFront() }, 250L)
         return true
     }
 

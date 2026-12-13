@@ -4310,6 +4310,63 @@ don't use it.
 - Tests: Kotlin `AlarmGuardPolicyTest`, Flutter `alarm_guard_test.dart`.
   Not yet tried on a phone (checklist in the PR).
 
+### 124. Content filter: VPN DNS, SafeSearch, short videos, browser words (2026-12-13, branch feat/content-filter)
+Plan (Bangla): project file `content-filter/PLAN-content-filter-mentor.md`.
+The owner asked for a free adult-content / social-media filter that fits
+mentor mode. Built on top of `feat/strict-alarm-guard` (PR #232: it shares
+that accessibility service). Off until the user turns it on; Settings →
+Focus & locks → Content filter (`ContentFilterScreen`, Android only).
+Owner's defaults (2026-12-13): Cloudflare for Families first, CleanBrowsing
+Family as fallback; YouTube Restricted Mode "moderate".
+- **DNS filter** `FilterVpnService` (VpnService, FGS `specialUse`): the
+  tunnel has one route, to its own DNS address 10.111.222.1, so only DNS
+  goes through it (no slowdown). Each question: `DnsFilterPolicy.decide`
+  (SafeSearch rewrite for Google's search domains, Bing, DuckDuckGo;
+  YouTube to restrict/restrictmoderate.youtube.com; encrypted DNS hosts
+  blocked except the family Private DNS hosts; Firefox canary NXDOMAIN),
+  else forwarded to 1.1.1.3 / 1.0.0.3 / 185.228.168.168 / 185.228.169.168
+  through `protect()`ed sockets, 2-minute LRU cache. Blocked = 0.0.0.0/::
+  (ours or the resolver's), counted per day. **No ad blocking** (Play's
+  VPN policy); never add AdGuard. `DnsMessage`, `IpPacket` are pure.
+  `onRevoke` (another VPN, Settings) marks it stopped. Boot and the VPN
+  dialog result restart it (`FilterVpnService.sync`). Always-on VPN is the
+  user's tip on the page. TCP DNS is not handled (rare).
+- **Accessibility** (same `AlarmGuardAccessibilityService`, never rename
+  it: users' toggles would reset): `ContentGuard` closes short videos
+  (`ShortsPolicy`: whole TikTok-like apps → Home; YouTube Shorts /
+  Instagram Reels by view id → Back) or counts their minutes for a daily
+  limit, and closes browser pages whose address bar has a blocked word
+  (`BrowserKeywordPolicy`, short hand-picked English/Banglish/Bangla list,
+  whole words). Throttled per package, view-id lookups only.
+  `FilterGuardPolicy` (hard mode with a mentor): leaves VPN dialogs and
+  Settings pages that name this app and would stop it (danger words,
+  App info class), installer windows naming us, launcher uninstall
+  dialogs; lists and other apps stay usable. Alarm mode wins while a
+  mission rings.
+- Shorts screens can be added from the server: migration
+  **0083_content_filter_selectors.sql** (table + `get_content_filter_selectors()`
+  for anon/authenticated; tested on local PG16; **not applied live**).
+  The app works without it (built-in list), reads it once a day
+  (`shortsSelectorsProvider`).
+- Dart `lib/src/features/content_filter/`: `ContentFilterSettings` (synced
+  app setting `content_filter`; `isWeakenedBy` → hard mode waits 5 min via
+  `confirmLeaveHardMode`), `ContentFilterApi` (channel `iam/content_filter`:
+  getStatus, setConfig, prepareVpn, clear, open* settings),
+  `contentFilterSyncProvider` at the app root. Disclosures before the VPN
+  dialog and before Accessibility. Private DNS guide reads Android's mode
+  (`privateDnsKind`). Sign-out clears the setting, so the filter stops.
+- Mentor: `locks` part gains `filter`, `filterRunning`, `blocked` (count
+  only) and the filter counts in `hard`; alert `filterOff`. Dormant while
+  `FeatureFlags.mentor` is false.
+- **Play** before release: VpnService declaration (parental control /
+  content filtering), update the Accessibility declaration (new uses, new
+  video), the FGS special-use declaration for the VPN, privacy policy.
+  Ship in its own release.
+- Tests: Kotlin `ContentFilterDnsTest`, `ContentGuardPolicyTest`; Flutter
+  `test/features/content_filter/content_filter_test.dart`. Not tried on a
+  phone yet: check view ids in current YouTube/Instagram, VPN with Private
+  DNS automatic, a 2 GB phone's battery.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done
