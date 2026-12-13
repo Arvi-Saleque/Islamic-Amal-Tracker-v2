@@ -14428,7 +14428,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alarmGuardAccessibilityNeed =>
-      'Turn on “Amal Tracker strict alarm” under Accessibility';
+      'Turn on “Amal Tracker strict alarm and content filter” under Accessibility';
 
   @override
   String get alarmGuardAdminTitle => 'Block uninstall';
@@ -14449,11 +14449,204 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alarmGuardDisclosureBody =>
-      'Amal Tracker uses Android\'s accessibility service only for strict alarm protection, and only while an alarm with a mission is ringing (at most 30 minutes).\n\nThen it:\n• closes the power menu,\n• closes this app\'s pages in Settings (app info, force stop, uninstall), any uninstall dialog for this app and the screen lock prompt for turning off its device admin,\n• ignores the volume keys,\nand shows the alarm again.\n\nTo recognise those screens it reads only the titles and button texts of the power menu, Settings, the package installer and the home screen\'s dialogs. It does not read other apps, and nothing is saved or sent anywhere.\n\nYou can turn it off any time here or in Android\'s Accessibility settings.';
+      'Amal Tracker uses Android\'s accessibility service only for strict alarm protection, and only while an alarm with a mission is ringing (at most 30 minutes).\n\nThen it:\n• closes the power menu,\n• closes this app\'s pages in Settings (app info, force stop, uninstall), any uninstall dialog for this app and the screen lock prompt for turning off its device admin,\n• ignores the volume keys,\nand shows the alarm again.\n\nTo recognise those screens it reads only the titles and button texts of the power menu, Settings, the package installer and the home screen\'s dialogs. For this it does not read other apps, and nothing is saved or sent anywhere. (The content filter uses the same service only if you turn it on, and explains it there.)\n\nYou can turn it off any time here or in Android\'s Accessibility settings.';
 
   @override
   String get alarmGuardDisclosureAgree => 'Agree and continue';
 
   @override
   String get alarmGuardDisclosureDecline => 'Not now';
+
+  @override
+  String get contentFilterSection => 'Protection';
+
+  @override
+  String get contentFilterTitle => 'Content filter';
+
+  @override
+  String get contentFilterSubtitle =>
+      'Blocks adult sites, forces SafeSearch, limits short videos';
+
+  @override
+  String get contentFilterIntro =>
+      'Free, and it runs on your phone. Only website names (DNS) go through the filter: a family DNS service (Cloudflare for Families, with CleanBrowsing as a backup) blocks adult and harmful sites, and Google, Bing and YouTube are kept in their safe modes. All your other internet traffic goes out as before, so nothing gets slower.';
+
+  @override
+  String get contentFilterDnsSwitch => 'Block adult sites';
+
+  @override
+  String get contentFilterDnsHint => 'Works in every browser and app';
+
+  @override
+  String get contentFilterSafeSearch =>
+      'SafeSearch on Google, Bing and DuckDuckGo';
+
+  @override
+  String get contentFilterYoutubeTitle => 'YouTube Restricted Mode';
+
+  @override
+  String get contentFilterYoutubeOff => 'Off';
+
+  @override
+  String get contentFilterYoutubeModerate => 'Moderate';
+
+  @override
+  String get contentFilterYoutubeStrict => 'Strict';
+
+  @override
+  String get contentFilterYoutubeHint =>
+      'Moderate hides most mature videos; lectures and lessons still play. Strict hides much more, also many ordinary videos.';
+
+  @override
+  String get contentFilterShortsTitle => 'Short videos';
+
+  @override
+  String get contentFilterShortsHint =>
+      'YouTube Shorts, Instagram Reels, TikTok, Likee, Snack Video';
+
+  @override
+  String get contentFilterShortsOff => 'Allowed';
+
+  @override
+  String get contentFilterShortsBlock => 'Block';
+
+  @override
+  String get contentFilterShortsLimit => 'Daily limit';
+
+  @override
+  String contentFilterShortsMinutes(String minutes) {
+    return '$minutes min a day';
+  }
+
+  @override
+  String contentFilterShortsToday(String minutes) {
+    return 'Today: $minutes min';
+  }
+
+  @override
+  String get contentFilterKeywords => 'Block searches with bad words';
+
+  @override
+  String get contentFilterKeywordsHint =>
+      'In Chrome, Samsung Internet, Firefox, Opera, Edge, Brave and others, in Bangla and English';
+
+  @override
+  String get contentFilterNeedsAccessibility =>
+      'Short videos and searches need the accessibility permission below.';
+
+  @override
+  String get contentFilterAccessibilityTitle => 'Accessibility';
+
+  @override
+  String get contentFilterAccessibilityNeed =>
+      'Turn on “Amal Tracker strict alarm and content filter” under Accessibility';
+
+  @override
+  String get contentFilterStatusTitle => 'Status';
+
+  @override
+  String get contentFilterRunning => 'The filter is running';
+
+  @override
+  String get contentFilterStopped =>
+      'The filter is not running. Tap to start it again.';
+
+  @override
+  String get contentFilterOtherVpn =>
+      'Another VPN is on, so the filter stopped. Only one VPN can run at a time.';
+
+  @override
+  String contentFilterBlockedToday(String count) {
+    return 'Blocked today: $count';
+  }
+
+  @override
+  String get contentFilterAlwaysOnTitle => 'Keep it on after a restart';
+
+  @override
+  String get contentFilterAlwaysOnBody =>
+      'In Android\'s VPN settings, tap the gear next to Amal Tracker and turn on “Always-on VPN”. Then Android starts the filter by itself.';
+
+  @override
+  String get contentFilterOpenVpnSettings => 'Open VPN settings';
+
+  @override
+  String get contentFilterPrivateDnsTitle => 'Extra layer: Private DNS';
+
+  @override
+  String get contentFilterPrivateDnsBody =>
+      'Android can filter by itself too, even without this app. In Settings → Network & internet (on Samsung: Connections → More connection settings) → Private DNS, choose “Private DNS provider hostname” and enter:';
+
+  @override
+  String get contentFilterPrivateDnsCopy => 'Copy';
+
+  @override
+  String get contentFilterPrivateDnsCopied => 'Copied';
+
+  @override
+  String get contentFilterPrivateDnsOpen => 'Open settings';
+
+  @override
+  String get contentFilterPrivateDnsFamily =>
+      'Private DNS: a family filter is set';
+
+  @override
+  String contentFilterPrivateDnsOther(String host) {
+    return 'Private DNS is set to another server ($host). It is used instead of the filter; enter the host above or set Private DNS to Automatic.';
+  }
+
+  @override
+  String get contentFilterHardHint =>
+      'Hard (with a mentor): this app\'s pages in Settings, its uninstall and other VPN prompts stay closed. Turning anything off waits 5 minutes first, and your mentor sees it.';
+
+  @override
+  String get contentFilterLimits =>
+      'No filter catches everything, and a determined person can still get around it (safe mode, another phone). It is a strong help, not a guarantee.';
+
+  @override
+  String get contentFilterVpnDisclosureTitle => 'About the VPN';
+
+  @override
+  String get contentFilterVpnDisclosureBody =>
+      'Android will ask you to let Amal Tracker set up a VPN. It is a filter on this phone, not a server: only website names (DNS questions) go through it, on to a family DNS service (Cloudflare for Families, CleanBrowsing). The rest of your traffic is not touched, read or sent anywhere, and no ads are blocked or changed. Only a count of blocked names per day stays on the phone.\n\nOnly one VPN can run at a time.';
+
+  @override
+  String get contentFilterA11yDisclosureTitle =>
+      'Accessibility for the content filter';
+
+  @override
+  String get contentFilterA11yDisclosureBody =>
+      'To close short videos and blocked searches, Amal Tracker uses Android\'s accessibility service (the same one as strict alarm). It then:\n• looks for the short video screen (by its id) in YouTube, Instagram and TikTok-like apps, and closes it or counts its minutes,\n• reads the address bar of browsers and closes a page whose address or search has a blocked word,\n• in hard mode with a mentor, closes this app\'s pages in Settings and other VPN prompts.\n\nIt reads nothing else. It keeps only today\'s short video minutes and a count of blocked pages on the phone, and sends nothing anywhere. You can turn it off any time here or in Android\'s Accessibility settings.';
+
+  @override
+  String get contentFilterVpnDenied =>
+      'The VPN was not allowed, so the filter stays off.';
+
+  @override
+  String get contentFilterChannel => 'Content filter';
+
+  @override
+  String get contentFilterNotificationTitle => 'Content filter is on';
+
+  @override
+  String get contentFilterNotificationBody =>
+      'Adult sites are blocked and SafeSearch is on.';
+
+  @override
+  String get contentFilterSessionName => 'Amal Tracker filter';
+
+  @override
+  String get contentFilterShortsBlockedToast =>
+      'Short videos are off in Amal Tracker.';
+
+  @override
+  String get contentFilterShortsLimitToast =>
+      'Today\'s short video time is used up.';
+
+  @override
+  String get contentFilterKeywordToast =>
+      'The content filter blocked this search.';
+
+  @override
+  String get mentorAlertFilterOff => 'Turned the content filter off';
 }

@@ -35,6 +35,12 @@ class MainActivity : FlutterActivity() {
     private val CHANNEL_STRONG_ALARM_FALLBACK = "iam_strong_alarm_fallback_v5"
     private val CHANNEL_SILENT = "iam_soft_reminders_v7"
     private var channel: MethodChannel? = null
+    private var contentFilterChannel: ContentFilterChannel? = null
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (contentFilterChannel?.onActivityResult(requestCode, resultCode) == true) return
+        super.onActivityResult(requestCode, resultCode, data)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -42,6 +48,8 @@ class MainActivity : FlutterActivity() {
         val binaryMessenger = flutterEngine.dartExecutor.binaryMessenger
         // Screen time (phase 4): its own channel, read-only.
         ScreenTimeChannel.register(this, binaryMessenger)
+        // Content filter: plan, VPN consent, status.
+        contentFilterChannel = ContentFilterChannel(this, binaryMessenger)
         channel = MethodChannel(binaryMessenger, CHANNEL)
         activeChannel = channel
         channel?.setMethodCallHandler { call, result ->
