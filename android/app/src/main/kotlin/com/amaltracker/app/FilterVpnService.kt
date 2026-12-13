@@ -58,10 +58,20 @@ class FilterVpnService : VpnService() {
     @Volatile private var privateDnsReadAt = 0L
     @Volatile private var startGeneration = 0
     @Volatile private var udpSkipUntil = 0L
+    @Volatile private var protectWarned = false
+    private val dohAnswers = AtomicInteger(0)
     private val udpFailStreak = AtomicInteger(0)
     private val doh by lazy {
         DohClient(DOH_HOST, DOH_PATH, DOH_IPS) {
-            java.net.Socket().also { if (!protect(it)) Log.w(TAG, "protect() refused the HTTPS socket") }
+            // A new Socket has no file descriptor until it is bound, and
+            // protect() needs one: bind first, then protect, then connect.
+            java.net.Socket().also {
+                it.bind(null)
+                if (!protect(it) && !protectWarned) {
+                    protectWarned = true
+                    Log.w(TAG, "protect() refused the HTTPS socket")
+                }
+            }
         }
     }
     private val answered = AtomicInteger(0)
@@ -275,6 +285,8 @@ class FilterVpnService : VpnService() {
         }
         val answer = doh.ask(query, timeoutMs = 4000)
         if (answer != null) {
+            val d = dohAnswers.incrementAndGet()
+            if (d == 1 || d % 100 == 0) Log.i(TAG, "answered over HTTPS by the family resolver ($d)")
             return DnsMessage.withId(answer, DnsMessage.u16(query, 0))
         }
         if (now < udpSkipUntil) udpSkipUntil = 0L // HTTPS failed too: try plain DNS again next time
