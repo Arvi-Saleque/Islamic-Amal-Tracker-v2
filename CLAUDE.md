@@ -4344,7 +4344,7 @@ Family as fallback; YouTube Restricted Mode "moderate".
   dialogs; lists and other apps stay usable. Alarm mode wins while a
   mission rings.
 - Shorts screens can be added from the server: migration
-  **0083_content_filter_selectors.sql** (table + `get_content_filter_selectors()`
+  **0085_content_filter_selectors.sql** (table + `get_content_filter_selectors()`
   for anon/authenticated; tested on local PG16; **not applied live**).
   The app works without it (built-in list), reads it once a day
   (`shortsSelectorsProvider`).
