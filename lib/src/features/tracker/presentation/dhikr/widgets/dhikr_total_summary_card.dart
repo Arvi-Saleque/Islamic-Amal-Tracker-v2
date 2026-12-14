@@ -47,13 +47,13 @@ class DhikrTotalSummaryCard extends StatelessWidget {
         color: cardColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: border, width: 1.5),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: shadowColor.withValues(alpha: 0.1),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
-        ],
+        ]),
       ),
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: LayoutBuilder(

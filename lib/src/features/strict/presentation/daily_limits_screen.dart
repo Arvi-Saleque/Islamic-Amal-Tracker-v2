@@ -344,7 +344,6 @@ class _MinutesStepper extends StatelessWidget {
               : null,
           icon: const Icon(Icons.remove_circle_outline_rounded),
           color: accent,
-          visualDensity: VisualDensity.compact,
         ),
         ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 96),
@@ -360,7 +359,6 @@ class _MinutesStepper extends StatelessWidget {
               : null,
           icon: const Icon(Icons.add_circle_outline_rounded),
           color: accent,
-          visualDensity: VisualDensity.compact,
         ),
       ],
     );

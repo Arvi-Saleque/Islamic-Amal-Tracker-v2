@@ -227,7 +227,7 @@ class MorePresetsSheet extends ConsumerWidget {
             scheduleText,
             style: TextStyle(
               color: tokens.textSecondary,
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.bold,
             ),
           ),

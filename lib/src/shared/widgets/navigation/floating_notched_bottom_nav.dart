@@ -110,7 +110,7 @@ class _FloatingNotchedBottomNavState extends State<FloatingNotchedBottomNav> {
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         color: tokens.unselectedNavColor,
-                                        fontSize: 11,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: -0.1,
                                       ),
@@ -167,13 +167,13 @@ class _ActiveFloatingButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: tokens.selectedNavBackground,
               shape: BoxShape.circle,
-              boxShadow: [
+              boxShadow: context.lightShadows([
                 BoxShadow(
                   color: tokens.selectedNavBackground.withValues(alpha: 0.3),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
-              ],
+              ]),
             ),
             child: Icon(
               item.selectedIcon,

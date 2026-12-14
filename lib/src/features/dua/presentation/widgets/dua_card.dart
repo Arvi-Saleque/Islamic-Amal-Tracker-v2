@@ -189,7 +189,6 @@ class DuaCard extends ConsumerWidget {
                       : Icons.favorite_border_rounded,
                   color: tokens.dua,
                 ),
-                visualDensity: VisualDensity.compact,
               ),
             ],
           ),
@@ -425,7 +424,6 @@ class DuaCard extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.md,
                   ),
-                  visualDensity: VisualDensity.compact,
                 ),
                 icon: const Icon(
                   Icons.menu_book_rounded,
@@ -446,7 +444,6 @@ class DuaCard extends ConsumerWidget {
                       : Icons.notifications_none_rounded,
                   color: colorScheme.onSurfaceVariant,
                 ),
-                visualDensity: VisualDensity.compact,
               ),
               IconButton(
                 tooltip: l10n.assignToRoutine,
@@ -455,7 +452,6 @@ class DuaCard extends ConsumerWidget {
                   Icons.playlist_add_rounded,
                   color: colorScheme.onSurfaceVariant,
                 ),
-                visualDensity: VisualDensity.compact,
               ),
             ],
           ),

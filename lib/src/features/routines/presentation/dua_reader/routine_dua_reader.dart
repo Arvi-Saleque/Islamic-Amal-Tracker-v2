@@ -440,7 +440,6 @@ class _ReaderBar extends StatelessWidget {
                     onPressed: busy ? null : onUndo,
                     style: TextButton.styleFrom(
                       foregroundColor: tokens.textSecondary,
-                      visualDensity: VisualDensity.compact,
                     ),
                     child: Text(l10n.duaReaderUndo),
                   ),

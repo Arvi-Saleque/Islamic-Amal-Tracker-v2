@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
@@ -54,13 +55,13 @@ class HomeHeader extends ConsumerWidget {
       height: 240,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: tokens.shadowColor.withValues(alpha: 0.05),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
-        ],
+        ]),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
@@ -175,7 +176,7 @@ class HomeHeader extends ConsumerWidget {
                     style: textTheme.bodySmall?.copyWith(
                       color: tokens.textMuted,
                       fontWeight: FontWeight.w700,
-                      fontSize: 11.5,
+                      fontSize: 12,
                       height: 1.2,
                     ),
                   ),
@@ -185,7 +186,7 @@ class HomeHeader extends ConsumerWidget {
                     style: textTheme.bodySmall?.copyWith(
                       color: tokens.textSecondary,
                       fontWeight: FontWeight.w700,
-                      fontSize: 11.5,
+                      fontSize: 12,
                       letterSpacing: 0.2,
                     ),
                   ),
@@ -195,12 +196,26 @@ class HomeHeader extends ConsumerWidget {
                     style: textTheme.labelSmall?.copyWith(
                       color: tokens.primaryAccent,
                       fontWeight: FontWeight.w700,
-                      fontSize: 10.5,
+                      fontSize: 12,
                       letterSpacing: 0.5,
                     ),
                   ),
                   const Spacer(),
                 ],
+              ),
+            ),
+            // Settings in one tap from Today (UX audit P2, 2026-12-14);
+            // before, it was only inside the "আরও" sheet.
+            Positioned(
+              top: AppSpacing.xs,
+              right: AppSpacing.xs,
+              child: IconButton(
+                tooltip: l10n.settings,
+                icon: Icon(
+                  Icons.settings_outlined,
+                  color: tokens.textSecondary,
+                ),
+                onPressed: () => context.go('/settings'),
               ),
             ),
           ],

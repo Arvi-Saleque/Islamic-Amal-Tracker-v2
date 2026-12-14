@@ -85,13 +85,13 @@ TextTheme _buildTextTheme(AppThemeTokens tokens) {
     ),
     labelMedium: TextStyle(
       color: tokens.textSecondary,
-      fontSize: 11.5,
+      fontSize: 12,
       fontWeight: FontWeight.w700,
       letterSpacing: 0,
     ),
     labelSmall: TextStyle(
       color: tokens.textMuted,
-      fontSize: 10.5,
+      fontSize: 12,
       fontWeight: FontWeight.w700,
       letterSpacing: 0,
     ),

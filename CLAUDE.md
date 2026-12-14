@@ -4391,6 +4391,36 @@ the page.
 - P2/P3 audit items (help rows, daily-limit switch, small Bangla fonts,
   dark-mode shadows, touch targets) are not done.
 
+### 126. UX audit P2/P3 (2026-12-14, branch ux-audit-p2-p3)
+The rest of the audit (section 125), all at once (the owner: "kore felo sob").
+- Help: one row "কীভাবে ব্যবহার করবেন" (`HowToUsePage` in
+  `help_contact_page.dart`: app guide + web guide; the App guide tour step
+  wraps it). "অ্যাপকে সাহায্য করুন" is a Settings home row; FAQ & contact
+  holds only FAQ and contact.
+- Locks page: daily limit has a switch (no limits yet = opens its page);
+  the permission rows fold into one "দুটো অনুমতিই দেওয়া আছে" line once both
+  are given (the tour target stays); `locksHubHint` text gone (key unused).
+- Today header: a Settings gear (top right, `context.go('/settings')`).
+- Text: every `fontSize` under 12 became 12 (theme labelMedium/labelSmall
+  too), except the stats chart strips and the hero card's tiny label.
+- Dark mode: `context.lightShadows([...])` (app_theme_tokens.dart) returns
+  null in a dark theme; used on every `boxShadow:` list except the alarm and
+  mission screens and the showcase tooltip. New shadows: use it.
+  App guide accents come from tokens (`getFeatureCategories(l10n,
+  tokens)`); the email button and guide text use tokens; filled buttons'
+  `Colors.white` text is `colorScheme.onPrimary`. Brand colours (WhatsApp,
+  Facebook, Instagram, phone makers, Google button) stay.
+- Touch targets: every `MaterialTapTargetSize.shrinkWrap` and
+  `VisualDensity.compact` removed (48dp).
+- Reflection is "মুহাসাবা" in every Bangla string, icon
+  `psychology_alt` (it shared the shield with the content filter).
+- Reminder sheet: type, time, alert style, preview first; snooze,
+  ringtone, mission and own message fold under "আরও অপশন" (open from the
+  start when the reminder has its own message).
+- Test: `test/features/settings/ux_audit_p2_test.dart`. Not checked on a
+  phone yet: look at tight rows (home prayer card, reminder chips, routine
+  rows) for overflow at 12sp and 48dp targets.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

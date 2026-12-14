@@ -19,13 +19,13 @@ class DhikrSanctuaryHeader extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: tokens.shadowColor.withValues(alpha: isDark ? 0.2 : 0.04),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
-        ],
+        ]),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
@@ -125,7 +125,6 @@ class DhikrSanctuaryHeader extends ConsumerWidget {
                             IconButton(
                               key: const ValueKey('dhikr-rules-info'),
                               tooltip: l10n.dhikrRulesTooltip,
-                              visualDensity: VisualDensity.compact,
                               onPressed: () => showDhikrRulesSheet(context),
                               icon: Icon(
                                 Icons.info_outline_rounded,

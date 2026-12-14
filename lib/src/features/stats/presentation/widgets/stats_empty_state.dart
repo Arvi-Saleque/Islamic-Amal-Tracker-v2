@@ -117,13 +117,13 @@ class StatsEmptyState extends StatelessWidget {
             color: tokens.cardBackground.withValues(alpha: 0.8),
             borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: tokens.dividerColor),
-            boxShadow: [
+            boxShadow: context.lightShadows([
               BoxShadow(
                 color: tokens.shadowColor.withValues(alpha: 0.05),
                 blurRadius: 16,
                 offset: const Offset(0, 4),
               ),
-            ],
+            ]),
           ),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.xl),

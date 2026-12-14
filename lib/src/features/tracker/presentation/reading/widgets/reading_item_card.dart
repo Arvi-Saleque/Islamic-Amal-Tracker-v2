@@ -131,7 +131,7 @@ class ReadingItemCard extends ConsumerWidget {
                             style: textTheme.bodySmall?.copyWith(
                               color: tokens.readingAccent,
                               fontWeight: FontWeight.bold,
-                              fontSize: 10,
+                              fontSize: 12,
                             ),
                           ),
                         ),

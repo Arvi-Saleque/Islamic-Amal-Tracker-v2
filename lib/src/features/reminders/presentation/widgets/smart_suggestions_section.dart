@@ -158,14 +158,12 @@ class SmartSuggestionsSection extends ConsumerWidget {
                                       vertical: 4,
                                     ),
                                     minimumSize: Size.zero,
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
                                   ),
                                   child: Text(
                                     l10n.dismiss,
                                     style: TextStyle(
                                       color: tokens.textMuted,
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -202,14 +200,12 @@ class SmartSuggestionsSection extends ConsumerWidget {
                                       vertical: 4,
                                     ),
                                     minimumSize: Size.zero,
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
                                   ),
                                   child: Text(
                                     l10n.remindLater,
                                     style: TextStyle(
                                       color: tokens.textSecondary,
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -239,15 +235,15 @@ class SmartSuggestionsSection extends ConsumerWidget {
                                   },
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: accent,
-                                    foregroundColor: Colors.white,
+                                    foregroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.onPrimary,
                                     elevation: 0,
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 12,
                                       vertical: 6,
                                     ),
                                     minimumSize: Size.zero,
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(
                                         tokens.cardRadius,
@@ -257,7 +253,7 @@ class SmartSuggestionsSection extends ConsumerWidget {
                                   child: Text(
                                     l10n.accept,
                                     style: const TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),

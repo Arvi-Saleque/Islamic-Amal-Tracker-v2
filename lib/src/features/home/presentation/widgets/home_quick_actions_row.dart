@@ -66,7 +66,7 @@ class HomeQuickActionsRow extends StatelessWidget {
               style: TextStyle(
                 color: tokens.textMuted,
                 fontWeight: FontWeight.w700,
-                fontSize: 11,
+                fontSize: 12,
                 letterSpacing: 0.6,
               ),
             ),
@@ -185,13 +185,13 @@ class _GridItem extends StatelessWidget {
               color: tokens.borderColor, // Soft border
               width: 1,
             ),
-            boxShadow: [
+            boxShadow: context.lightShadows([
               BoxShadow(
                 color: tokens.shadowColor.withValues(alpha: 0.05),
                 blurRadius: 4,
                 offset: const Offset(0, 2),
               ),
-            ],
+            ]),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
           child: Column(
@@ -232,7 +232,7 @@ class _GridItem extends StatelessWidget {
                 style: TextStyle(
                   color: tokens.textMuted,
                   fontWeight: FontWeight.w700,
-                  fontSize: 10.5,
+                  fontSize: 12,
                   height: 1.2,
                 ),
                 textAlign: TextAlign.center,

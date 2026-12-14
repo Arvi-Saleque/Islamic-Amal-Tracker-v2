@@ -27,13 +27,13 @@ class ReminderSummaryCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: tokens.cardBackground,
         borderRadius: BorderRadius.circular(tokens.panelRadius),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: tokens.shadowColor.withValues(alpha: isDark ? 0.08 : 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
-        ],
+        ]),
       ),
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
@@ -106,7 +106,7 @@ class ReminderSummaryCard extends StatelessWidget {
             label,
             style: TextStyle(
               color: tokens.textSecondary,
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
           ),

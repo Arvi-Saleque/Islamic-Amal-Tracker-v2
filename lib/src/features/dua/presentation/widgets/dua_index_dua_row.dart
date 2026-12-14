@@ -128,7 +128,7 @@ class DuaIndexDuaRow extends StatelessWidget {
               countText,
               style: TextStyle(
                 color: tokens.textSecondary,
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -155,11 +155,11 @@ class DuaIndexDuaRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: bodySmallStyle.copyWith(
                         color: tokens.textSecondary,
-                        fontSize: 11,
+                        fontSize: 12,
                       ),
                       highlightStyle: bodySmallStyle.copyWith(
                         color: tokens.textSecondary,
-                        fontSize: 11,
+                        fontSize: 12,
                         backgroundColor: accentColor.withValues(alpha: 0.3),
                       ),
                     ),
@@ -193,11 +193,11 @@ class DuaIndexDuaRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: bodySmallStyle.copyWith(
                       color: tokens.textSecondary.withValues(alpha: 0.8),
-                      fontSize: 11,
+                      fontSize: 12,
                     ),
                     highlightStyle: bodySmallStyle.copyWith(
                       color: tokens.textSecondary.withValues(alpha: 0.8),
-                      fontSize: 11,
+                      fontSize: 12,
                       backgroundColor: accentColor.withValues(alpha: 0.3),
                     ),
                   ),
@@ -234,12 +234,12 @@ class DuaIndexDuaRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: bodySmallStyle.copyWith(
                       color: tokens.textSecondary.withValues(alpha: 0.8),
-                      fontSize: 11,
+                      fontSize: 12,
                       fontStyle: FontStyle.italic,
                     ),
                     highlightStyle: bodySmallStyle.copyWith(
                       color: tokens.textSecondary.withValues(alpha: 0.8),
-                      fontSize: 11,
+                      fontSize: 12,
                       fontStyle: FontStyle.italic,
                       backgroundColor: accentColor.withValues(alpha: 0.3),
                     ),
@@ -256,11 +256,11 @@ class DuaIndexDuaRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: bodySmallStyle.copyWith(
                       color: tokens.textSecondary.withValues(alpha: 0.8),
-                      fontSize: 11,
+                      fontSize: 12,
                     ),
                     highlightStyle: bodySmallStyle.copyWith(
                       color: tokens.textSecondary.withValues(alpha: 0.8),
-                      fontSize: 11,
+                      fontSize: 12,
                       backgroundColor: accentColor.withValues(alpha: 0.3),
                     ),
                   ),
@@ -276,11 +276,11 @@ class DuaIndexDuaRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: bodySmallStyle.copyWith(
                       color: tokens.textSecondary.withValues(alpha: 0.8),
-                      fontSize: 11,
+                      fontSize: 12,
                     ),
                     highlightStyle: bodySmallStyle.copyWith(
                       color: tokens.textSecondary.withValues(alpha: 0.8),
-                      fontSize: 11,
+                      fontSize: 12,
                       backgroundColor: accentColor.withValues(alpha: 0.3),
                     ),
                   ),

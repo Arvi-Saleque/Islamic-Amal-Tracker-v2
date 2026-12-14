@@ -101,7 +101,6 @@ class JamaahTimesLink extends StatelessWidget {
         style: TextButton.styleFrom(
           foregroundColor: accent,
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          visualDensity: VisualDensity.compact,
         ),
         icon: const Icon(Icons.groups_rounded, size: 18),
         label: Text(l10n.jamaahTimesSetButton),

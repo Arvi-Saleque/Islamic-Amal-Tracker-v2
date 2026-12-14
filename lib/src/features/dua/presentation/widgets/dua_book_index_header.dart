@@ -33,13 +33,13 @@ class DuaBookIndexHeader extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          boxShadow: [
+          boxShadow: context.lightShadows([
             BoxShadow(
               color: tokens.shadowColor.withValues(alpha: isDark ? 0.2 : 0.04),
               blurRadius: 16,
               offset: const Offset(0, 8),
             ),
-          ],
+          ]),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),
@@ -158,7 +158,7 @@ class DuaBookIndexHeader extends StatelessWidget {
                             style: TextStyle(
                               color: accentColor,
                               fontWeight: FontWeight.bold,
-                              fontSize: 11,
+                              fontSize: 12,
                             ),
                           ),
                         ),
@@ -191,7 +191,7 @@ class DuaBookIndexHeader extends StatelessWidget {
                                   style: TextStyle(
                                     color: tokens.warning,
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 11,
+                                    fontSize: 12,
                                   ),
                                 ),
                               ],

@@ -21,13 +21,13 @@ class PrayerScreenHeader extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: tokens.shadowColor.withValues(alpha: isDark ? 0.2 : 0.04),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
-        ],
+        ]),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
@@ -176,7 +176,7 @@ class PrayerScreenHeader extends ConsumerWidget {
                             ? tokens.cardBackgroundSoft
                             : tokens.cardBackground,
                         shape: BoxShape.circle,
-                        boxShadow: [
+                        boxShadow: context.lightShadows([
                           BoxShadow(
                             color: tokens.shadowColor.withValues(
                               alpha: isDark ? 0.15 : 0.06,
@@ -184,7 +184,7 @@ class PrayerScreenHeader extends ConsumerWidget {
                             blurRadius: 8,
                             offset: const Offset(0, 3),
                           ),
-                        ],
+                        ]),
                         border: Border.all(
                           color: tokens.primaryAccent.withValues(alpha: 0.15),
                           width: 1.0,

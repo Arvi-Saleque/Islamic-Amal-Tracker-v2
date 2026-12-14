@@ -280,10 +280,7 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
                             color: tokens.textSecondary,
                           ),
                         ),
-                        if (isCurrentChallengeCard(
-                          widget.item,
-                          DateTime.now(),
-                        ))
+                        if (isCurrentChallengeCard(widget.item, DateTime.now()))
                           const ChallengeCardBadge(),
                         if (widget.item.reminderEnabled)
                           Icon(
@@ -385,7 +382,6 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
                             side: BorderSide(
                               color: tokens.dhikrAccent.withValues(alpha: 0.5),
                             ),
-                            visualDensity: VisualDensity.compact,
                             minimumSize: const Size(0, 32),
                             padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.md,

@@ -142,7 +142,6 @@ class _OffsetRow extends StatelessWidget {
         Expanded(child: Text(label, style: textTheme.bodyMedium)),
         IconButton(
           tooltip: decreaseTooltip,
-          visualDensity: VisualDensity.compact,
           onPressed: canDecrease ? onDecrease : null,
           icon: const Icon(Icons.remove_circle_outline_rounded),
         ),
@@ -156,7 +155,6 @@ class _OffsetRow extends StatelessWidget {
         ),
         IconButton(
           tooltip: increaseTooltip,
-          visualDensity: VisualDensity.compact,
           onPressed: canIncrease ? onIncrease : null,
           icon: const Icon(Icons.add_circle_outline_rounded),
         ),

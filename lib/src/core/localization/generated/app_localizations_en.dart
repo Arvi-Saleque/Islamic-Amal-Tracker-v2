@@ -14661,4 +14661,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPrayerTrackingSubtitle =>
       'The prayer page, widgets and reminders follow this';
+
+  @override
+  String get settingsHowToUseTitle => 'How to use';
+
+  @override
+  String get settingsHowToUseSubtitle =>
+      'Video guides and the full guide on our website';
+
+  @override
+  String get locksPermissionsAllGiven => 'Both permissions are given';
+
+  @override
+  String get reminderMoreOptions => 'More options';
+
+  @override
+  String get reminderMoreOptionsAlarmHint =>
+      'Snooze, ringtone, mission, your own message';
+
+  @override
+  String get reminderMoreOptionsAlarmOnlyHint => 'Snooze, ringtone, mission';
+
+  @override
+  String get reminderMoreOptionsMessageHint => 'Your own message';
 }

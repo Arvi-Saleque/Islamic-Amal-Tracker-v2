@@ -24911,6 +24911,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The prayer page, widgets and reminders follow this'**
   String get settingsPrayerTrackingSubtitle;
+
+  /// No description provided for @settingsHowToUseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to use'**
+  String get settingsHowToUseTitle;
+
+  /// No description provided for @settingsHowToUseSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Video guides and the full guide on our website'**
+  String get settingsHowToUseSubtitle;
+
+  /// No description provided for @locksPermissionsAllGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Both permissions are given'**
+  String get locksPermissionsAllGiven;
+
+  /// No description provided for @reminderMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get reminderMoreOptions;
+
+  /// No description provided for @reminderMoreOptionsAlarmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze, ringtone, mission, your own message'**
+  String get reminderMoreOptionsAlarmHint;
+
+  /// No description provided for @reminderMoreOptionsAlarmOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze, ringtone, mission'**
+  String get reminderMoreOptionsAlarmOnlyHint;
+
+  /// No description provided for @reminderMoreOptionsMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own message'**
+  String get reminderMoreOptionsMessageHint;
 }
 
 class _AppLocalizationsDelegate

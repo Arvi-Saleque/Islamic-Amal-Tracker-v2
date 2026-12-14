@@ -52,7 +52,7 @@ class _FeatureGuideTabState extends ConsumerState<FeatureGuideTab> {
     final tokens = context.tokens;
     final allCategories = ref
         .watch(appGuideRepositoryProvider)
-        .getFeatureCategories(l10n);
+        .getFeatureCategories(l10n, context.tokens);
     final viewedFeatures = ref.watch(viewedFeaturesProvider).value ?? {};
     final query = widget.searchController.text.trim().toLowerCase();
 
@@ -310,7 +310,7 @@ class _FeatureGuideTabState extends ConsumerState<FeatureGuideTab> {
                     Text(
                       l10n.appGuideDetails,
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
                         color: tokens.primaryAccent,
                       ),

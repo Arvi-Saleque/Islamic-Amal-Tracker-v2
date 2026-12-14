@@ -100,7 +100,9 @@ class AllPrayerTimesSheet extends ConsumerWidget {
       seenNaflTypes.add(w.type);
       // The night: the part that runs now, or tonight's (never last night's
       // part once it is over).
-      naflWindows.add(w.type == PrayerWindowType.tahajjudNight ? nightWindow : w);
+      naflWindows.add(
+        w.type == PrayerWindowType.tahajjudNight ? nightWindow : w,
+      );
     }
 
     return PremiumBottomSheet(
@@ -250,7 +252,7 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                         l10n.activeNow.toUpperCase(),
                         style: textTheme.labelSmall?.copyWith(
                           color: tokens.primaryAccent,
-                          fontSize: 8.5,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.5,
                         ),
@@ -373,7 +375,7 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                                     l10n.presetCategoryNaflPrayer.toUpperCase(),
                                     style: textTheme.labelSmall?.copyWith(
                                       color: activeColor,
-                                      fontSize: 7.5,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: 0.5,
                                     ),
@@ -515,7 +517,7 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                                         .toUpperCase(),
                                     style: textTheme.labelSmall?.copyWith(
                                       color: activeColor,
-                                      fontSize: 7.5,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: 0.5,
                                     ),
@@ -585,7 +587,6 @@ class AllPrayerTimesSheet extends ConsumerWidget {
     }
     return MaterialLocalizations.of(context).formatTimeOfDay(entry.time);
   }
-
 
   IconData _iconForPrayer(String prayerName) {
     return switch (prayerName) {

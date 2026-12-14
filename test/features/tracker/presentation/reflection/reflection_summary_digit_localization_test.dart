@@ -25,7 +25,7 @@ void main() {
           l10n.supportiveReflectionCount(3, 10),
           l10n.localeName,
         ),
-        'আজ ৩/১০টি সহায়ক রিফ্লেকশন',
+        'আজ ৩/১০টি সহায়ক মুহাসাবা',
       );
     });
 

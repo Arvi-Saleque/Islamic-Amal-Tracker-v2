@@ -280,13 +280,13 @@ class _DigitalTimePickerState extends State<DigitalTimePicker> {
                   color: tokens.cardBackgroundSoft,
                   borderRadius: BorderRadius.circular(tokens.cardRadius),
                   border: Border.all(color: tokens.borderColor),
-                  boxShadow: [
+                  boxShadow: context.lightShadows([
                     BoxShadow(
                       color: tokens.cardShadow.withValues(alpha: 0.06),
                       blurRadius: 18,
                       offset: const Offset(0, 8),
                     ),
-                  ],
+                  ]),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -306,13 +306,13 @@ class _DigitalTimePickerState extends State<DigitalTimePicker> {
                   color: tokens.cardBackground,
                   borderRadius: BorderRadius.circular(tokens.cardRadius),
                   border: Border.all(color: tokens.borderColor),
-                  boxShadow: [
+                  boxShadow: context.lightShadows([
                     BoxShadow(
                       color: tokens.cardShadow.withValues(alpha: 0.05),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
                     ),
-                  ],
+                  ]),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(

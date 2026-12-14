@@ -475,7 +475,6 @@ class _Stepper extends StatelessWidget {
           onPressed: canDown ? onDown : null,
           icon: const Icon(Icons.remove_circle_outline_rounded),
           color: tokens.prayerAccent,
-          visualDensity: VisualDensity.compact,
         ),
         ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 96),
@@ -489,7 +488,6 @@ class _Stepper extends StatelessWidget {
           onPressed: canUp ? onUp : null,
           icon: const Icon(Icons.add_circle_outline_rounded),
           color: tokens.prayerAccent,
-          visualDensity: VisualDensity.compact,
         ),
       ],
     );

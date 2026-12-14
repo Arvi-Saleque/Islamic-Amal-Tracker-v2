@@ -420,7 +420,7 @@ class _KazaMonthlySummaryScreenState
                     textAlign: TextAlign.center,
                     style: textTheme.labelSmall?.copyWith(
                       color: tokens.dangerColor,
-                      fontSize: 10,
+                      fontSize: 12,
                     ),
                   ),
                 ),
@@ -430,7 +430,7 @@ class _KazaMonthlySummaryScreenState
                     textAlign: TextAlign.center,
                     style: textTheme.labelSmall?.copyWith(
                       color: tokens.success,
-                      fontSize: 10,
+                      fontSize: 12,
                     ),
                   ),
                 ),
@@ -440,7 +440,7 @@ class _KazaMonthlySummaryScreenState
                     textAlign: TextAlign.center,
                     style: textTheme.labelSmall?.copyWith(
                       color: tokens.warningColor,
-                      fontSize: 10,
+                      fontSize: 12,
                     ),
                   ),
                 ),
@@ -450,7 +450,7 @@ class _KazaMonthlySummaryScreenState
                     textAlign: TextAlign.center,
                     style: textTheme.labelSmall?.copyWith(
                       color: tokens.prayerAccent,
-                      fontSize: 10,
+                      fontSize: 12,
                     ),
                   ),
                 ),
@@ -618,7 +618,7 @@ class _KazaMonthlySummaryScreenState
                             l10n.kazaChartMadeUp,
                             textAlign: TextAlign.center,
                             style: textTheme.labelSmall?.copyWith(
-                              fontSize: 8,
+                              fontSize: 12,
                               color: tokens.textSecondary,
                             ),
                           ),
@@ -721,7 +721,7 @@ class _StatCard extends StatelessWidget {
             subtitle,
             style: textTheme.bodySmall?.copyWith(
               color: tokens.textSecondary,
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
             maxLines: 1,

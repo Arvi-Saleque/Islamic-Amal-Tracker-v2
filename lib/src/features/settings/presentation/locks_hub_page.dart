@@ -60,8 +60,9 @@ String strictLevelLabel(AppLocalizations l10n, StrictDifficulty level) =>
       StrictDifficulty.hard => l10n.hardLevel,
     };
 
-/// "মনোযোগ ও লক": the four locks with on/off switches (a tap on a name
-/// opens its page), then the two permissions they need.
+/// "লক ও দৈনিক সীমা": the four locks with on/off switches (a tap on a
+/// name opens its page), then the two permissions they need (one line
+/// once both are given).
 class LocksHubPage extends ConsumerStatefulWidget {
   const LocksHubPage({super.key});
 
@@ -116,7 +117,6 @@ class _LocksHubPageState extends ConsumerState<LocksHubPage> {
     });
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
     String n(int value) =>
         AppNumberFormatter.localizeDigits('$value', l10n.localeName);
     String clock(int minutes) => AppTimeFormatter.formatTimeOfDay(
@@ -214,7 +214,7 @@ class _LocksHubPageState extends ConsumerState<LocksHubPage> {
             showcaseStepTarget(
               config: tour,
               key: LocksHubShowcase.dailyKey,
-              child: SettingsRow(
+              child: SettingsSwitchRow(
                 icon: Icons.hourglass_bottom_rounded,
                 iconColor: tokens.warningColor,
                 title: l10n.dailyLimitTitle,
@@ -223,41 +223,59 @@ class _LocksHubPageState extends ConsumerState<LocksHubPage> {
                         n(daily.apps.length + (daily.total == null ? 0 : 1)),
                       )
                     : l10n.dailyLimitSubtitle,
+                value: daily.on && daily.hasLimits,
                 onTap: () => _open(const DailyLimitsScreen()),
+                onChanged: (on) async {
+                  // Nothing to limit yet: the page is where limits are set.
+                  if (on && !daily.hasLimits) {
+                    _open(const DailyLimitsScreen());
+                    return;
+                  }
+                  if (!await _mayTurnOff(on, daily.difficulty)) return;
+                  await saveDailyLimitSettings(ref, daily.copyWith(on: on));
+                },
               ),
             ),
           ],
         ),
         SettingsGroupLabel(l10n.settingsLocksPermissionsTitle),
+        // Both given: one quiet line instead of two rows (the tour still
+        // has a target here).
         showcaseStepTarget(
           config: tour,
           key: LocksHubShowcase.permissionsKey,
           child: SettingsGroup(
             children: [
-              permission(
-                icon: Icons.bar_chart_rounded,
-                title: l10n.usageAccessTitle,
-                need: l10n.usageAccessNeeded,
-                given: usage,
-                onGive: () =>
-                    ref.read(screenTimeApiProvider).openUsageAccessSettings(),
-              ),
-              permission(
-                icon: Icons.layers_rounded,
-                title: l10n.overlayTitle,
-                need: l10n.overlayNeeded,
-                given: overlay,
-                onGive: () =>
-                    ref.read(salahLockApiProvider).openOverlaySettings(),
-              ),
+              if (usage && overlay)
+                SettingsRow(
+                  icon: Icons.verified_user_rounded,
+                  iconColor: tokens.successColor,
+                  title: l10n.locksPermissionsAllGiven,
+                  chevron: false,
+                  trailing: Icon(
+                    Icons.check_circle_rounded,
+                    color: tokens.successColor,
+                  ),
+                )
+              else ...[
+                permission(
+                  icon: Icons.bar_chart_rounded,
+                  title: l10n.usageAccessTitle,
+                  need: l10n.usageAccessNeeded,
+                  given: usage,
+                  onGive: () =>
+                      ref.read(screenTimeApiProvider).openUsageAccessSettings(),
+                ),
+                permission(
+                  icon: Icons.layers_rounded,
+                  title: l10n.overlayTitle,
+                  need: l10n.overlayNeeded,
+                  given: overlay,
+                  onGive: () =>
+                      ref.read(salahLockApiProvider).openOverlaySettings(),
+                ),
+              ],
             ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Text(
-            l10n.locksHubHint,
-            style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
           ),
         ),
       ],

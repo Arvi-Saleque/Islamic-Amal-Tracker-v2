@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
+import '../../../core/theme/app_theme_tokens.dart';
 import '../../settings/data/settings_repository.dart';
 import '../domain/feature_guide.dart';
 
@@ -17,91 +18,95 @@ class AppGuideRepository {
 
   static const String _viewedFeaturesKey = 'app_guide.viewed_features';
 
-  List<FeatureCategory> getFeatureCategories(AppLocalizations l10n) {
+  /// Accents come from the theme ([tokens]), so they fit dark mode too.
+  List<FeatureCategory> getFeatureCategories(
+    AppLocalizations l10n,
+    AppThemeTokens tokens,
+  ) {
     return [
       FeatureCategory(
         id: 'home',
         icon: Icons.home_rounded,
         title: l10n.appGuideFeatureCategoryHomeTitle,
         description: l10n.appGuideFeatureCategoryHomeDesc,
-        colorAccent: const Color(0xFFE6A23C),
+        colorAccent: tokens.homeProgressAccent,
       ),
       FeatureCategory(
         id: 'prayer',
         icon: Icons.mosque_rounded,
         title: l10n.appGuideFeatureCategoryPrayerTitle,
         description: l10n.appGuideFeatureCategoryPrayerDesc,
-        colorAccent: const Color(0xFF67C23A),
+        colorAccent: tokens.prayerAccent,
       ),
       FeatureCategory(
         id: 'kaza',
         icon: Icons.history_rounded,
         title: l10n.appGuideFeatureCategoryKazaTitle,
         description: l10n.appGuideFeatureCategoryKazaDesc,
-        colorAccent: const Color(0xFFE6A23C),
+        colorAccent: tokens.warningColor,
       ),
       FeatureCategory(
         id: 'amal',
         icon: Icons.assignment_rounded,
         title: l10n.appGuideFeatureCategoryAmalTitle,
         description: l10n.appGuideFeatureCategoryAmalDesc,
-        colorAccent: const Color(0xFF9C27B0),
+        colorAccent: tokens.amalAccent,
       ),
       FeatureCategory(
         id: 'dhikr',
         icon: Icons.touch_app_rounded,
         title: l10n.appGuideFeatureCategoryDhikrTitle,
         description: l10n.appGuideFeatureCategoryDhikrDesc,
-        colorAccent: const Color(0xFF3F51B5),
+        colorAccent: tokens.dhikrAccent,
       ),
       FeatureCategory(
         id: 'reading',
         icon: Icons.menu_book_rounded,
         title: l10n.appGuideFeatureCategoryReadingTitle,
         description: l10n.appGuideFeatureCategoryReadingDesc,
-        colorAccent: const Color(0xFF795548),
+        colorAccent: tokens.readingAccent,
       ),
       FeatureCategory(
         id: 'reminders',
         icon: Icons.notifications_active_rounded,
         title: l10n.appGuideFeatureCategoryRemindersTitle,
         description: l10n.appGuideFeatureCategoryRemindersDesc,
-        colorAccent: const Color(0xFFF56C6C),
+        colorAccent: tokens.primaryAccent,
       ),
       FeatureCategory(
         id: 'routine',
         icon: Icons.view_timeline_rounded,
         title: l10n.appGuideFeatureCategoryRoutineTitle,
         description: l10n.appGuideFeatureCategoryRoutineDesc,
-        colorAccent: const Color(0xFF009688),
+        colorAccent: tokens.secondaryAccent,
       ),
       FeatureCategory(
         id: 'dua',
         icon: Icons.back_hand_rounded,
         title: l10n.appGuideFeatureCategoryDuaTitle,
         description: l10n.appGuideFeatureCategoryDuaDesc,
-        colorAccent: const Color(0xFFFF5722),
+        colorAccent: tokens.duaAccent,
       ),
       FeatureCategory(
         id: 'stats',
         icon: Icons.bar_chart_rounded,
         title: l10n.appGuideFeatureCategoryStatsTitle,
         description: l10n.appGuideFeatureCategoryStatsDesc,
-        colorAccent: const Color(0xFF409EFF),
+        colorAccent: tokens.reportsAccent,
       ),
       FeatureCategory(
         id: 'reflection',
-        icon: Icons.book_rounded,
+        icon: Icons.psychology_alt_rounded,
         title: l10n.appGuideFeatureCategoryReflectionTitle,
         description: l10n.appGuideFeatureCategoryReflectionDesc,
-        colorAccent: const Color(0xFF607D8B),
+        colorAccent: tokens.reflectionAccent,
       ),
       FeatureCategory(
         id: 'sharing',
         icon: Icons.people_rounded,
         title: l10n.appGuideFeatureCategorySharingTitle,
         description: l10n.appGuideFeatureCategorySharingDesc,
-        colorAccent: const Color(0xFFE91E63),
+        colorAccent: tokens.infoColor,
       ),
     ];
   }
@@ -871,7 +876,9 @@ class AppGuideRepository {
       TutorialVideo(
         id: 't_sharing',
         categoryId: 'sharing',
-        title: isBn ? 'বিশ্বস্ত বৃত্ত (ফ্রেন্ড শেয়ারিং)' : 'Trusted Circle (Friend Sharing)',
+        title: isBn
+            ? 'বিশ্বস্ত বৃত্ত (ফ্রেন্ড শেয়ারিং)'
+            : 'Trusted Circle (Friend Sharing)',
         level: TutorialLevel.intermediate,
         videoUrl: 'https://www.youtube.com/watch?v=17fNcKXDwL4&t=2022s',
         timestampLabel: '33:42',

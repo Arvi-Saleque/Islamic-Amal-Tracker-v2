@@ -181,7 +181,7 @@ class _ReminderSection extends StatelessWidget {
                     rules.length.toString(),
                     style: TextStyle(
                       color: accent,
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

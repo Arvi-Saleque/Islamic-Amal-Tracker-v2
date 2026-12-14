@@ -208,7 +208,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                       indicator: BoxDecoration(
                         color: tokens.cardBackground,
                         borderRadius: BorderRadius.circular(tokens.pillRadius),
-                        boxShadow: [
+                        boxShadow: context.lightShadows([
                           BoxShadow(
                             color: tokens.shadowColor.withValues(
                               alpha: isDark ? 0.08 : 0.04,
@@ -216,7 +216,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                             blurRadius: 4,
                             offset: const Offset(0, 2),
                           ),
-                        ],
+                        ]),
                       ),
                       dividerColor: Colors.transparent,
                       tabs: [
@@ -468,7 +468,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
           decoration: BoxDecoration(
             color: tokens.cardBackground,
             borderRadius: BorderRadius.circular(tokens.cardRadius),
-            boxShadow: [
+            boxShadow: context.lightShadows([
               BoxShadow(
                 color: tokens.shadowColor.withValues(
                   alpha: isDark ? 0.08 : 0.03,
@@ -476,7 +476,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
-            ],
+            ]),
           ),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
@@ -545,7 +545,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                         relative,
                         style: TextStyle(
                           color: isMissed ? tokens.warningColor : accent,
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -578,7 +578,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                       delivery,
                       style: TextStyle(
                         color: badgeColor,
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -1057,7 +1057,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                           countLabel,
                           style: TextStyle(
                             color: accent,
-                            fontSize: 10,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -1235,7 +1235,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                     ),
                     style: TextStyle(
                       color: accent,
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

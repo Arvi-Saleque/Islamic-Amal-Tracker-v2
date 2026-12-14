@@ -95,7 +95,7 @@ class HomePermissionAlertCard extends ConsumerWidget {
                   l10n.homeNotificationPermissionDesc,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: tokens.textSecondary,
-                    fontSize: 11,
+                    fontSize: 12,
                   ),
                 ),
               ],
@@ -104,7 +104,6 @@ class HomePermissionAlertCard extends ConsumerWidget {
           const SizedBox(width: 8),
           TextButton(
             style: TextButton.styleFrom(
-              visualDensity: VisualDensity.compact,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
               backgroundColor: colorScheme.error,
               foregroundColor: tokens.textInverse,
@@ -202,7 +201,7 @@ class HomeSignInAlertCard extends ConsumerWidget {
                   l10n.homeSignInDesc,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: tokens.textSecondary,
-                    fontSize: 11,
+                    fontSize: 12,
                   ),
                 ),
               ],
@@ -211,7 +210,6 @@ class HomeSignInAlertCard extends ConsumerWidget {
           const SizedBox(width: 8),
           TextButton(
             style: TextButton.styleFrom(
-              visualDensity: VisualDensity.compact,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
               backgroundColor: tokens.primaryAccent,
               foregroundColor: tokens.textInverse,
@@ -227,7 +225,6 @@ class HomeSignInAlertCard extends ConsumerWidget {
           ),
           IconButton(
             tooltip: l10n.homeWebGuideLater,
-            visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
             icon: Icon(
@@ -283,7 +280,7 @@ class HomeTutorialAlertCard extends ConsumerWidget {
                   l10n.homeWebGuideDesc,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: tokens.textSecondary,
-                    fontSize: 11,
+                    fontSize: 12,
                   ),
                 ),
               ],
@@ -292,7 +289,6 @@ class HomeTutorialAlertCard extends ConsumerWidget {
           const SizedBox(width: 8),
           TextButton(
             style: TextButton.styleFrom(
-              visualDensity: VisualDensity.compact,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
               backgroundColor: tokens.primaryAccent,
               foregroundColor: tokens.textInverse,
@@ -313,7 +309,6 @@ class HomeTutorialAlertCard extends ConsumerWidget {
           ),
           IconButton(
             tooltip: l10n.homeWebGuideLater,
-            visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
             icon: Icon(

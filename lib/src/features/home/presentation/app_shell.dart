@@ -277,7 +277,7 @@ class _MoreSheetTile extends StatelessWidget {
               style: textTheme.bodySmall?.copyWith(
                 color: tokens.textSecondary,
                 height: AppLineHeights.compact,
-                fontSize: 11,
+                fontSize: 12,
               ),
             ),
           ),

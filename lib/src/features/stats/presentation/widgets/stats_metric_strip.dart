@@ -76,14 +76,14 @@ class StatsQuickMetricCard extends StatelessWidget {
       decoration: isActive
           ? BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.card),
-              boxShadow: [
+              boxShadow: context.lightShadows([
                 BoxShadow(
                   color: accent.withValues(alpha: 0.22),
                   blurRadius: 10,
                   spreadRadius: 0,
                   offset: const Offset(0, 2),
                 ),
-              ],
+              ]),
             )
           : const BoxDecoration(),
       child: PremiumCard(

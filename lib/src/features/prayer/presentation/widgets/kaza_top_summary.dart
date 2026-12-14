@@ -157,7 +157,7 @@ class _StatColumn extends StatelessWidget {
               label,
               style: textTheme.labelSmall?.copyWith(
                 color: tokens.textSecondary,
-                fontSize: 9,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -176,7 +176,7 @@ class _StatColumn extends StatelessWidget {
           l10n.kazaPrayersCount,
           style: textTheme.bodySmall?.copyWith(
             color: tokens.textSecondary,
-            fontSize: 10,
+            fontSize: 12,
           ),
         ),
       ],

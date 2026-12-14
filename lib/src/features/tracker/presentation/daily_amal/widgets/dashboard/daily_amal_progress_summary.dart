@@ -101,13 +101,13 @@ class DailyAmalProgressSummary extends ConsumerWidget {
           color: tokens.amalAccent.withValues(alpha: 0.15),
           width: 1.5,
         ),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: tokens.shadowColor.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
-        ],
+        ]),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -277,7 +277,7 @@ class DailyAmalProgressSummary extends ConsumerWidget {
             label,
             style: textTheme.bodySmall?.copyWith(
               color: tokens.textSecondary,
-              fontSize: 11.5,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
           ),

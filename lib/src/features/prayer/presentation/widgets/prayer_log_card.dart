@@ -56,7 +56,7 @@ class PrayerLogCard extends ConsumerWidget {
               color: borderColor,
               width: isExpanded ? 1.2 : 1.0,
             ),
-            boxShadow: [
+            boxShadow: context.lightShadows([
               BoxShadow(
                 color: tokens.shadowColor.withValues(
                   alpha: isDark ? 0.2 : 0.03,
@@ -64,7 +64,7 @@ class PrayerLogCard extends ConsumerWidget {
                 blurRadius: isExpanded ? 20 : 12,
                 offset: Offset(0, isExpanded ? 10 : 6),
               ),
-            ],
+            ]),
           ),
           child: ClipRRect(
             borderRadius: radius,

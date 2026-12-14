@@ -6617,5 +6617,12 @@
   "contentFilterShortsLimitToast": "Today's short video time is used up.",
   "contentFilterKeywordToast": "The content filter blocked this search.",
   "mentorAlertFilterOff": "Turned the content filter off",
-  "settingsPrayerTrackingSubtitle": "The prayer page, widgets and reminders follow this"
+  "settingsPrayerTrackingSubtitle": "The prayer page, widgets and reminders follow this",
+  "settingsHowToUseTitle": "How to use",
+  "settingsHowToUseSubtitle": "Video guides and the full guide on our website",
+  "locksPermissionsAllGiven": "Both permissions are given",
+  "reminderMoreOptions": "More options",
+  "reminderMoreOptionsAlarmHint": "Snooze, ringtone, mission, your own message",
+  "reminderMoreOptionsAlarmOnlyHint": "Snooze, ringtone, mission",
+  "reminderMoreOptionsMessageHint": "Your own message"
 }

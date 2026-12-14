@@ -13,7 +13,6 @@ import '../../../core/localization/locale_controller.dart';
 import '../../../core/theme/app_theme_options.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
-import '../../../core/utils/app_links.dart';
 import '../../../core/utils/app_number_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'help_contact_page.dart';
@@ -33,7 +32,6 @@ import 'widgets/settings_list.dart';
 import 'widgets/settings_showcase.dart';
 import 'widgets/debug_data_card.dart';
 import 'widgets/sign_out_flow.dart';
-import '../../app_guide/presentation/app_guide_screen.dart';
 import '../../../core/feature_flags.dart';
 import '../../../core/platform/app_platform.dart';
 import '../../mentor/presentation/mentor_screen.dart';
@@ -586,29 +584,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           accent: tokens.primaryAccent,
           onTap: () => _openDetail(context, const MentorScreen()),
         ),
+      // App guide + web guide in one row (UX audit P2, 2026-12-14).
       _SettingsEntry(
         group: l10n.settingsGroupHelp,
         icon: Icons.menu_book_rounded,
-        title: l10n.settingsAppGuideTitle,
-        subtitle: l10n.settingsAppGuideSubtitle,
-        keywords: 'guide video help গাইড ভিডিও',
-        accent: tokens.textSecondary,
-        onTap: () => _openDetail(context, const AppGuideScreen()),
+        title: l10n.settingsHowToUseTitle,
+        subtitle: l10n.settingsHowToUseSubtitle,
+        keywords:
+            'guide video help manual web pdf how to use গাইড ভিডিও নিয়ম ব্যবহার ওয়েবসাইট',
+        accent: tokens.primaryAccent,
+        onTap: () => _openDetail(context, const HowToUsePage()),
         wrap: (child) => SettingsShowcase.buildAppGuideTarget(
           context: context,
           child: child,
         ),
-      ),
-      // The full guide on the website, in the app's language.
-      _SettingsEntry(
-        group: l10n.settingsGroupHelp,
-        icon: Icons.open_in_new_rounded,
-        title: l10n.webGuideTitle,
-        subtitle: l10n.webGuideSubtitle,
-        keywords:
-            'guide manual web pdf how to use গাইড নিয়ম ব্যবহার ওয়েবসাইট',
-        accent: tokens.primaryAccent,
-        onTap: () => openWebGuide(context),
       ),
       _SettingsEntry(
         group: l10n.settingsGroupHelp,
@@ -619,6 +608,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             'faq contact feedback bug share rate প্রশ্ন উত্তর যোগাযোগ ফিডব্যাক সমস্যা শেয়ার রেটিং',
         accent: tokens.infoColor,
         onTap: () => _openDetail(context, const HelpContactPage()),
+      ),
+      _SettingsEntry(
+        group: l10n.settingsGroupHelp,
+        icon: Icons.favorite_rounded,
+        title: l10n.settingsSupportAppTitle,
+        subtitle: l10n.settingsSupportAppSubtitle,
+        keywords: 'support share rate review সাহায্য শেয়ার রেটিং রিভিউ',
+        accent: tokens.primaryAccent,
+        onTap: () => _openDetail(context, const SupportAppPage()),
       ),
       _SettingsEntry(
         group: l10n.settingsGroupHelp,

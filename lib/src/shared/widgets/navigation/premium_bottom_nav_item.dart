@@ -58,7 +58,7 @@ class PremiumBottomNavItem extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: isSelected ? selectedColor : unselectedColor,
-                      fontSize: 10.5,
+                      fontSize: 12,
                       fontWeight: isSelected
                           ? FontWeight.w700
                           : FontWeight.w700,
