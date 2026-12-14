@@ -4367,6 +4367,30 @@ Family as fallback; YouTube Restricted Mode "moderate".
   phone yet: check view ids in current YouTube/Instagram, VPN with Private
   DNS automatic, a 2 GB phone's battery.
 
+### 125. Settings regrouped after the UX audit (2026-12-14, branch settings-regroup-p1)
+Audit (claude.ai doc "Amal Tracker UI/UX audit (Settings first)") found
+new features buried two levels deep and reminder settings in three places.
+The owner approved the P1 fixes with one rule: **no "ছাড়" on the
+Settings home** (sisters' privacy), so the excused days appear only inside
+the page.
+- Group order: নামাজ, রিমাইন্ডার ও অ্যালার্ম, মনোযোগ ও সুরক্ষা, প্রদর্শন,
+  (অ্যাকাউন্ট), সাহায্য. Labels: `settingsGroupReminders` "রিমাইন্ডার ও
+  অ্যালার্ম", `settingsGroupFocus` "মনোযোগ ও সুরক্ষা", `settingsLocksTitle`
+  "লক ও দৈনিক সীমা".
+- Content filter and strict alarm left the locks page: content filter is a
+  Settings home row in the focus group, strict alarm in the reminders
+  group (Android only, as before).
+- ভাই / বোন + a sister's excused days left the profile page for
+  `PrayerTrackingPage` (row "নামাজের হিসাব (ভাই / বোন)", subtitle only ভাই /
+  বোন).
+- Search-only rows (the 2026-11-20 rule: never list a setting twice):
+  Hijri date, time picker style, full-screen reminders (its home stays the
+  Reminders Setup tab, 2026-12-08). Keywords added for filter, strict
+  alarm, excused days.
+- Test: `test/features/settings/prayer_tracking_page_test.dart`.
+- P2/P3 audit items (help rows, daily-limit switch, small Bangla fonts,
+  dark-mode shadows, touch targets) are not done.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

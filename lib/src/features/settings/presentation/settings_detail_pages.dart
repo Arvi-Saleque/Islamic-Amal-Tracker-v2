@@ -318,8 +318,6 @@ class ProfileDetailPage extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          const PrayerGenderCard(),
         ],
       );
     }
@@ -427,8 +425,6 @@ class ProfileDetailPage extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        const PrayerGenderCard(),
       ],
     );
   }
@@ -483,6 +479,27 @@ class ProfileDetailPage extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Settings → নামাজ → "নামাজের হিসাব (ভাই / বোন)": the brother / sister
+/// choice and, for a sister, her excused days. It lived on the profile
+/// page until 2026-12-14 (Settings audit: it changes prayer counting, so it
+/// belongs with prayer). The Settings row never names the excused days
+/// (the owner: no "ছাড়" on the Settings home, for sisters' privacy).
+class PrayerTrackingPage extends StatelessWidget {
+  const PrayerTrackingPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SettingsDetailScaffold(
+      title: l10n.profilePrayerGenderTitle,
+      subtitle: l10n.settingsPrayerTrackingSubtitle,
+      icon: Icons.person_outline_rounded,
+      accent: context.tokens.prayerAccent,
+      children: const [PrayerGenderCard()],
     );
   }
 }

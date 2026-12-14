@@ -12000,10 +12000,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGroupPrayer => 'Prayer';
 
   @override
-  String get settingsGroupReminders => 'Reminders';
+  String get settingsGroupReminders => 'Reminders & alarms';
 
   @override
-  String get settingsGroupFocus => 'Focus';
+  String get settingsGroupFocus => 'Focus & protection';
 
   @override
   String get settingsGroupHelp => 'Help';
@@ -12050,7 +12050,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsLocksTitle => 'Focus & locks';
+  String get settingsLocksTitle => 'Locks & daily limits';
 
   @override
   String get settingsLocksSubtitle =>
@@ -12957,7 +12957,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerGenderSubtitle =>
-      'The prayer page and the widgets fit your answer. You can change it later in Profile.';
+      'The prayer page and the widgets fit your answer. You can change it later in Settings > Prayer.';
 
   @override
   String get prayerGenderMale => 'Brother';
@@ -14657,4 +14657,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mentorAlertFilterOff => 'Turned the content filter off';
+
+  @override
+  String get settingsPrayerTrackingSubtitle =>
+      'The prayer page, widgets and reminders follow this';
 }

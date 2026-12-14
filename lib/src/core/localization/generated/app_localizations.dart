@@ -20637,13 +20637,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsGroupReminders.
   ///
   /// In en, this message translates to:
-  /// **'Reminders'**
+  /// **'Reminders & alarms'**
   String get settingsGroupReminders;
 
   /// No description provided for @settingsGroupFocus.
   ///
   /// In en, this message translates to:
-  /// **'Focus'**
+  /// **'Focus & protection'**
   String get settingsGroupFocus;
 
   /// No description provided for @settingsGroupHelp.
@@ -20721,7 +20721,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLocksTitle.
   ///
   /// In en, this message translates to:
-  /// **'Focus & locks'**
+  /// **'Locks & daily limits'**
   String get settingsLocksTitle;
 
   /// No description provided for @settingsLocksSubtitle.
@@ -22287,7 +22287,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayerGenderSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'The prayer page and the widgets fit your answer. You can change it later in Profile.'**
+  /// **'The prayer page and the widgets fit your answer. You can change it later in Settings > Prayer.'**
   String get prayerGenderSubtitle;
 
   /// No description provided for @prayerGenderMale.
@@ -24905,6 +24905,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turned the content filter off'**
   String get mentorAlertFilterOff;
+
+  /// No description provided for @settingsPrayerTrackingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The prayer page, widgets and reminders follow this'**
+  String get settingsPrayerTrackingSubtitle;
 }
 
 class _AppLocalizationsDelegate

@@ -5735,8 +5735,8 @@
   "settingsSearchClear": "Clear search",
   "settingsGroupDisplay": "Display",
   "settingsGroupPrayer": "Prayer",
-  "settingsGroupReminders": "Reminders",
-  "settingsGroupFocus": "Focus",
+  "settingsGroupReminders": "Reminders & alarms",
+  "settingsGroupFocus": "Focus & protection",
   "settingsGroupHelp": "Help",
   "settingsGroupAccount": "Account",
   "settingsAccountSignedOut": "Sign in to turn on cloud backup and sync",
@@ -5752,7 +5752,7 @@
   "settingsReliabilitySubtitle": "Alarms, notifications, battery and auto-start",
   "settingsReliabilityBadge": "{count} to fix",
   "@settingsReliabilityBadge": {"placeholders": {"count": {"type": "String"}}},
-  "settingsLocksTitle": "Focus & locks",
+  "settingsLocksTitle": "Locks & daily limits",
   "settingsLocksSubtitle": "Salah, focus and sleep locks, daily limits",
   "settingsLocksOnCount": "{count} on",
   "@settingsLocksOnCount": {"placeholders": {"count": {"type": "String"}}},
@@ -6041,7 +6041,7 @@
   "@cloudSyncErrorLabel": {"placeholders": {"message": {"type": "String"}}},
   "onboardingStepGender": "You",
   "prayerGenderTitle": "Brother or sister?",
-  "prayerGenderSubtitle": "The prayer page and the widgets fit your answer. You can change it later in Profile.",
+  "prayerGenderSubtitle": "The prayer page and the widgets fit your answer. You can change it later in Settings > Prayer.",
   "prayerGenderMale": "Brother",
   "prayerGenderMaleDescription": "Full points in congregation, half alone. No \"excused\".",
   "prayerGenderFemale": "Sister",
@@ -6616,5 +6616,6 @@
   "contentFilterShortsBlockedToast": "Short videos are off in Amal Tracker.",
   "contentFilterShortsLimitToast": "Today's short video time is used up.",
   "contentFilterKeywordToast": "The content filter blocked this search.",
-  "mentorAlertFilterOff": "Turned the content filter off"
+  "mentorAlertFilterOff": "Turned the content filter off",
+  "settingsPrayerTrackingSubtitle": "The prayer page, widgets and reminders follow this"
 }
