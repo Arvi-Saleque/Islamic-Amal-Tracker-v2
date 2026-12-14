@@ -18,6 +18,12 @@ import '../../../core/utils/app_number_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'help_contact_page.dart';
 import 'locks_hub_page.dart';
+import '../../content_filter/presentation/content_filter_providers.dart';
+import '../../content_filter/presentation/content_filter_screen.dart';
+import '../../strict/presentation/alarm_guard_providers.dart';
+import '../../strict/presentation/alarm_guard_screen.dart';
+import 'widgets/full_screen_reminder_settings_card.dart';
+import 'widgets/settings_detail_scaffold.dart';
 import 'phone_reliability_page.dart';
 import '../../prayer/data/prayer_gender_service.dart';
 import '../../prayer/presentation/widgets/prayer_gender_choices.dart';
@@ -313,11 +319,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  /// Most used first (Settings audit, 2026-12-14): prayer, reminders and
+  /// alarms, focus and protection, then the set-once display settings.
   List<String> _groupOrder(AppLocalizations l10n) => [
-    l10n.settingsGroupDisplay,
     l10n.settingsGroupPrayer,
     l10n.settingsGroupReminders,
     l10n.settingsGroupFocus,
+    l10n.settingsGroupDisplay,
     l10n.settingsGroupAccount,
     l10n.settingsGroupHelp,
   ];
@@ -369,6 +377,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ref.watch(jamaahSettingsProvider).value?.regularTimes.length ?? 0;
     // The same list as the page it opens (Android only).
     final missing = android ? watchPhoneChecksMissing(ref) : 0;
+    final alarmGuard = android
+        ? ref.watch(alarmGuardStatusProvider).value
+        : null;
     String n(int value) =>
         AppNumberFormatter.localizeDigits('$value', l10n.localeName);
 
@@ -403,6 +414,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             'font arabic text size easy reading ফন্ট আরবি লেখা আকার বড় সহজে পড়ার মোড উচ্চারণ অর্থ',
         accent: tokens.duaAccent,
         onTap: () => _openDetail(context, const TextReadingSettingsPage()),
+      ),
+      // Lives on the appearance page; found here by search only.
+      _SettingsEntry(
+        searchOnly: true,
+        group: l10n.settingsGroupDisplay,
+        icon: Icons.schedule_rounded,
+        title: l10n.timePicker_chooseStyle,
+        subtitle: l10n.settingsTileAppearanceLanguage,
+        keywords: 'time picker clock analog digital সময় ঘড়ি অ্যানালগ ডিজিটাল',
+        accent: tokens.settingsAccent,
+        onTap: () => _openDetail(context, const AppearanceAndLanguagePage()),
       ),
       if (hasAndroidNativeFeatures)
         _SettingsEntry(
@@ -443,9 +465,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         accent: tokens.prayerAccent,
         onTap: () => _openDetail(context, const JamaahTimesScreen()),
       ),
-      // ভাই / বোন lives on the profile page; found here by search only.
+      // ভাই / বোন and a sister's excused days (moved from the profile
+      // page, 2026-12-14). The row shows only ভাই / বোন: the owner wants no
+      // "ছাড়" on the Settings home, for sisters' privacy.
       _SettingsEntry(
-        searchOnly: true,
         group: l10n.settingsGroupPrayer,
         icon: Icons.person_outline_rounded,
         title: l10n.profilePrayerGenderTitle,
@@ -453,9 +476,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           l10n,
           ref.watch(prayerGenderProvider).value,
         ),
-        keywords: 'gender male female brother sister ভাই বোন পুরুষ মহিলা',
+        keywords:
+            'gender male female brother sister excused period haiz nifas ভাই বোন পুরুষ মহিলা ছাড় হায়েজ নিফাস',
         accent: tokens.prayerAccent,
-        onTap: () => _openDetail(context, const ProfileDetailPage()),
+        onTap: () => _openDetail(context, const PrayerTrackingPage()),
+      ),
+      // Lives on the prayer settings page; found here by search only.
+      _SettingsEntry(
+        searchOnly: true,
+        group: l10n.settingsGroupPrayer,
+        icon: Icons.calendar_month_rounded,
+        title: l10n.hijriAdjustTitle,
+        subtitle: l10n.settingsTilePrayerCalendar,
+        keywords: 'hijri date calendar moon হিজরি তারিখ চাঁদ ক্যালেন্ডার',
+        accent: tokens.prayerAccent,
+        onTap: () => _openDetail(context, const PrayerTimeSettingsPage()),
       ),
       _SettingsEntry(
         group: l10n.settingsGroupReminders,
@@ -470,6 +505,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         accent: tokens.warningColor,
         onTap: () => _openDetail(context, const RemindersSettingsPage()),
       ),
+      // Strict alarm (moved here from the locks page, 2026-12-14: it is an
+      // alarm setting, not a lock).
+      if (alarmGuard != null)
+        _SettingsEntry(
+          group: l10n.settingsGroupReminders,
+          icon: Icons.alarm_on_rounded,
+          title: l10n.alarmGuardTitle,
+          subtitle: alarmGuardSummary(alarmGuard, l10n),
+          keywords:
+              'strict alarm mission wake alarmy কড়া অ্যালার্ম মিশন ঘুম ভাঙা',
+          accent: tokens.dangerColor,
+          onTap: () => _openDetail(context, const AlarmGuardScreen()),
+        ),
+      // Lives in the Reminders section's Setup tab (the owner, 2026-12-08);
+      // found here by search only.
+      if (hasAndroidNativeFeatures)
+        _SettingsEntry(
+          searchOnly: true,
+          group: l10n.settingsGroupReminders,
+          icon: Icons.fullscreen_rounded,
+          title: l10n.fullScreenReminderSettingsTitle,
+          subtitle: l10n.fullScreenReminderSettingsSubtitle,
+          keywords:
+              'full screen lock screen wake ফুল স্ক্রিন লক স্ক্রিন পুরো পর্দা',
+          accent: tokens.warningColor,
+          onTap: () => _openDetail(context, const _FullScreenReminderPage()),
+        ),
       if (android)
         _SettingsEntry(
           group: l10n.settingsGroupReminders,
@@ -493,9 +555,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           icon: Icons.lock_rounded,
           title: l10n.settingsLocksTitle,
           subtitle: locks ?? l10n.settingsLocksSubtitle,
-          keywords: 'lock salah focus sleep limit লক নামাজ ফোকাস ঘুম সীমা',
+          keywords:
+              'lock salah focus sleep limit usage overlay লক নামাজ সালাত ফোকাস ঘুম সীমা মনোযোগ',
           accent: tokens.primaryAccent,
           onTap: () => _openDetail(context, const LocksHubPage()),
+        ),
+      // Content filter (moved up from the locks page, 2026-12-14).
+      if (android)
+        _SettingsEntry(
+          group: l10n.settingsGroupFocus,
+          icon: Icons.shield_rounded,
+          title: l10n.contentFilterTitle,
+          subtitle: contentFilterSummary(
+            ref.watch(contentFilterSettingsNowProvider),
+            l10n,
+          ),
+          keywords:
+              'content filter safesearch adult porn block site shorts reels browser vpn dns ফিল্টার কনটেন্ট অশ্লীল সাইট ব্লক ছোট ভিডিও রিলস সুরক্ষা',
+          accent: tokens.successColor,
+          onTap: () => _openDetail(context, const ContentFilterScreen()),
         ),
       // Sharing progress with a mentor (held back, see FeatureFlags.mentor).
       if (FeatureFlags.mentor)
@@ -636,6 +714,24 @@ class _Avatar extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
+    );
+  }
+}
+
+/// The full-screen reminder card on its own page, for a search hit. Its
+/// home is the Reminders section's Setup tab.
+class _FullScreenReminderPage extends StatelessWidget {
+  const _FullScreenReminderPage();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SettingsDetailScaffold(
+      title: l10n.fullScreenReminderSettingsTitle,
+      subtitle: l10n.fullScreenReminderSettingsSubtitle,
+      icon: Icons.fullscreen_rounded,
+      accent: context.tokens.warningColor,
+      children: const [FullScreenReminderSettingsCard()],
     );
   }
 }

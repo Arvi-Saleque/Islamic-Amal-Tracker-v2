@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,13 +5,10 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_number_formatter.dart';
 import '../../../core/utils/app_time_formatter.dart';
-import '../../content_filter/presentation/content_filter_providers.dart';
-import '../../content_filter/presentation/content_filter_screen.dart';
 import '../../mentor/presentation/mentor_unlock.dart';
 import '../../screen_time/presentation/screen_time_providers.dart';
 import '../../strict/domain/focus_lock.dart';
 import '../../strict/presentation/alarm_guard_providers.dart';
-import '../../strict/presentation/alarm_guard_screen.dart';
 import '../../strict/presentation/daily_limits_providers.dart';
 import '../../strict/presentation/daily_limits_screen.dart';
 import '../../strict/presentation/focus_lock_providers.dart';
@@ -134,7 +130,6 @@ class _LocksHubPageState extends ConsumerState<LocksHubPage> {
     final daily = ref.watch(dailyLimitSettingsNowProvider);
     final usage = ref.watch(screenTimeAccessProvider).value ?? false;
     final overlay = ref.watch(overlayPermissionProvider).value ?? false;
-    final alarmGuard = ref.watch(alarmGuardStatusProvider).value;
 
     Widget permission({
       required IconData icon,
@@ -233,43 +228,6 @@ class _LocksHubPageState extends ConsumerState<LocksHubPage> {
             ),
           ],
         ),
-        // Content filter (Android only).
-        if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) ...[
-          SettingsGroupLabel(l10n.contentFilterSection),
-          SettingsGroup(
-            children: [
-              SettingsRow(
-                key: const ValueKey('locks-content-filter'),
-                icon: Icons.shield_rounded,
-                iconColor: tokens.successColor,
-                title: l10n.contentFilterTitle,
-                subtitle: contentFilterSummary(
-                  ref.watch(contentFilterSettingsNowProvider),
-                  l10n,
-                ),
-                onTap: () => _open(const ContentFilterScreen()),
-              ),
-            ],
-          ),
-        ],
-        // Strict alarm protection (Android only).
-        if (alarmGuard != null &&
-            !kIsWeb &&
-            defaultTargetPlatform == TargetPlatform.android) ...[
-          SettingsGroupLabel(l10n.alarmGuardSection),
-          SettingsGroup(
-            children: [
-              SettingsRow(
-                key: const ValueKey('locks-alarm-guard'),
-                icon: Icons.alarm_on_rounded,
-                iconColor: tokens.dangerColor,
-                title: l10n.alarmGuardTitle,
-                subtitle: alarmGuardSummary(alarmGuard, l10n),
-                onTap: () => _open(const AlarmGuardScreen()),
-              ),
-            ],
-          ),
-        ],
         SettingsGroupLabel(l10n.settingsLocksPermissionsTitle),
         showcaseStepTarget(
           config: tour,

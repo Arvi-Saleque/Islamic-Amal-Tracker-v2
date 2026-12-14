@@ -11991,10 +11991,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get settingsGroupPrayer => 'নামাজ';
 
   @override
-  String get settingsGroupReminders => 'রিমাইন্ডার';
+  String get settingsGroupReminders => 'রিমাইন্ডার ও অ্যালার্ম';
 
   @override
-  String get settingsGroupFocus => 'মনোযোগ';
+  String get settingsGroupFocus => 'মনোযোগ ও সুরক্ষা';
 
   @override
   String get settingsGroupHelp => 'সাহায্য';
@@ -12041,7 +12041,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get settingsLocksTitle => 'মনোযোগ ও লক';
+  String get settingsLocksTitle => 'লক ও দৈনিক সীমা';
 
   @override
   String get settingsLocksSubtitle => 'নামাজ, ফোকাস আর ঘুমের লক, দৈনিক সীমা';
@@ -12943,7 +12943,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get prayerGenderSubtitle =>
-      'নামাজের পাতা আর উইজেট এটা দেখে সাজানো হবে। পরে প্রোফাইল থেকে বদলাতে পারবেন।';
+      'নামাজের পাতা আর উইজেট এটা দেখে সাজানো হবে। পরে সেটিংসের নামাজ অংশ থেকে বদলাতে পারবেন।';
 
   @override
   String get prayerGenderMale => 'ভাই';
@@ -14636,4 +14636,8 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get mentorAlertFilterOff => 'কনটেন্ট ফিল্টার বন্ধ করেছে';
+
+  @override
+  String get settingsPrayerTrackingSubtitle =>
+      'নামাজের পাতা, উইজেট আর রিমাইন্ডার এটা দেখে সাজানো হয়';
 }

@@ -4928,8 +4928,8 @@
   "settingsSearchClear": "খোঁজা মুছুন",
   "settingsGroupDisplay": "প্রদর্শন",
   "settingsGroupPrayer": "নামাজ",
-  "settingsGroupReminders": "রিমাইন্ডার",
-  "settingsGroupFocus": "মনোযোগ",
+  "settingsGroupReminders": "রিমাইন্ডার ও অ্যালার্ম",
+  "settingsGroupFocus": "মনোযোগ ও সুরক্ষা",
   "settingsGroupHelp": "সাহায্য",
   "settingsGroupAccount": "অ্যাকাউন্ট",
   "settingsAccountSignedOut": "সাইন ইন করলে ক্লাউডে ব্যাকআপ আর সিঙ্ক চালু হবে",
@@ -4942,7 +4942,7 @@
   "settingsReliabilityTitle": "ফোন যেন রিমাইন্ডার না আটকায়",
   "settingsReliabilitySubtitle": "অ্যালার্ম, নোটিফিকেশন, ব্যাটারি আর অটো-স্টার্ট",
   "settingsReliabilityBadge": "{count}টি বাকি",
-  "settingsLocksTitle": "মনোযোগ ও লক",
+  "settingsLocksTitle": "লক ও দৈনিক সীমা",
   "settingsLocksSubtitle": "নামাজ, ফোকাস আর ঘুমের লক, দৈনিক সীমা",
   "settingsLocksOnCount": "{count}টি চালু",
   "lockStatusOn": "চালু",
@@ -5203,7 +5203,7 @@
   "cloudSyncErrorLabel": "সমস্যা: {message}",
   "onboardingStepGender": "আপনি",
   "prayerGenderTitle": "আপনি ভাই না বোন?",
-  "prayerGenderSubtitle": "নামাজের পাতা আর উইজেট এটা দেখে সাজানো হবে। পরে প্রোফাইল থেকে বদলাতে পারবেন।",
+  "prayerGenderSubtitle": "নামাজের পাতা আর উইজেট এটা দেখে সাজানো হবে। পরে সেটিংসের নামাজ অংশ থেকে বদলাতে পারবেন।",
   "prayerGenderMale": "ভাই",
   "prayerGenderMaleDescription": "জামাতে পড়লে পুরো পয়েন্ট, একা পড়লে অর্ধেক। \"ছাড়\" থাকবে না।",
   "prayerGenderFemale": "বোন",
@@ -5659,5 +5659,6 @@
   "contentFilterShortsBlockedToast": "আমল ট্র্যাকারে ছোট ভিডিও বন্ধ করা আছে।",
   "contentFilterShortsLimitToast": "আজকের ছোট ভিডিওর সময় শেষ।",
   "contentFilterKeywordToast": "কনটেন্ট ফিল্টার এই সার্চ ব্লক করেছে।",
-  "mentorAlertFilterOff": "কনটেন্ট ফিল্টার বন্ধ করেছে"
+  "mentorAlertFilterOff": "কনটেন্ট ফিল্টার বন্ধ করেছে",
+  "settingsPrayerTrackingSubtitle": "নামাজের পাতা, উইজেট আর রিমাইন্ডার এটা দেখে সাজানো হয়"
 }
