@@ -39,7 +39,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get dua => 'দোয়া';
 
   @override
-  String get reflection => 'রিফ্লেকশন';
+  String get reflection => 'মুহাসাবা';
 
   @override
   String get reports => 'রিপোর্ট';
@@ -109,7 +109,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get privateReflectionCategories => 'ব্যক্তিগত রিফ্লেকশন ক্যাটাগরি';
+  String get privateReflectionCategories => 'ব্যক্তিগত মুহাসাবা ক্যাটাগরি';
 
   @override
   String positiveTrackingGroupsReady(int count) {
@@ -346,7 +346,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get onboardingLocationTrackingInfo =>
-      'দৈনিক আমল, জিকির, পাঠ, দোয়া বা রিফ্লেকশন ট্র্যাক করার জন্য আমল ট্র্যাকার আপনার লোকেশন প্রয়োজন করে না। এই ফিচারগুলো লোকেশন ছাড়াই পুরোপুরি কাজ করে।';
+      'দৈনিক আমল, জিকির, পাঠ, দোয়া বা মুহাসাবা ট্র্যাক করার জন্য আমল ট্র্যাকার আপনার লোকেশন প্রয়োজন করে না। এই ফিচারগুলো লোকেশন ছাড়াই পুরোপুরি কাজ করে।';
 
   @override
   String get onboardingLocationDisabledWarning =>
@@ -409,7 +409,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get onboardingManualModeDescription =>
-      'একটি খালি ও নমনীয় সেটআপ দিয়ে শুরু করুন। দৈনিক আমল, জিকির, পাঠ এবং রিফ্লেকশন আইটেম আপনি নিজেই তৈরি করবেন।';
+      'একটি খালি ও নমনীয় সেটআপ দিয়ে শুরু করুন। দৈনিক আমল, জিকির, পাঠ এবং মুহাসাবা আইটেম আপনি নিজেই তৈরি করবেন।';
 
   @override
   String get onboardingPresetMode => 'প্রিসেট মোড';
@@ -644,14 +644,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dynamicEngineDescription =>
-      'নামাজ, আমল, জিকির, পড়া, দোয়া এবং রিফ্লেকশন একই নমনীয় ভিত্তি ব্যবহার করবে।';
+      'নামাজ, আমল, জিকির, পড়া, দোয়া এবং মুহাসাবা একই নমনীয় ভিত্তি ব্যবহার করবে।';
 
   @override
   String get privacyFirst => 'প্রাইভেসি-ফার্স্ট';
 
   @override
   String get privacyFirstDescription =>
-      'সংবেদনশীল রিফ্লেকশন ডেটা ব্যবহারকারী অনুমতি না দিলে লোকাল থাকবে।';
+      'সংবেদনশীল মুহাসাবা ডেটা ব্যবহারকারী অনুমতি না দিলে লোকাল থাকবে।';
 
   @override
   String get themeSectionTitle => 'থিম';
@@ -840,7 +840,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reflectionStatusRequired =>
-      'একটি রিফ্লেকশন স্ট্যাটাস নির্বাচন করুন';
+      'একটি মুহাসাবা স্ট্যাটাস নির্বাচন করুন';
 
   @override
   String get privateNoteSaved => 'ব্যক্তিগত নোট সংরক্ষিত';
@@ -1704,19 +1704,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get islamicBook => 'ইসলামিক বই';
 
   @override
-  String get addReflection => 'রিফ্লেকশন যোগ করুন';
+  String get addReflection => 'মুহাসাবা যোগ করুন';
 
   @override
-  String get editReflection => 'রিফ্লেকশন সম্পাদনা করুন';
+  String get editReflection => 'মুহাসাবা সম্পাদনা করুন';
 
   @override
-  String get reflectionName => 'রিফ্লেকশন আইটেমের নাম';
+  String get reflectionName => 'মুহাসাবা আইটেমের নাম';
 
   @override
-  String get reflectionNameRequired => 'রিফ্লেকশন আইটেমের নাম লিখুন';
+  String get reflectionNameRequired => 'মুহাসাবা আইটেমের নাম লিখুন';
 
   @override
-  String get reflectionMode => 'রিফ্লেকশনের ধরন';
+  String get reflectionMode => 'মুহাসাবার ধরন';
 
   @override
   String get reflectionModeSelfControl => 'আত্মনিয়ন্ত্রণ';
@@ -1743,7 +1743,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reflectionIntentionHint => 'যেমন: কথা বলার আগে রাগ নিয়ন্ত্রণ করা';
 
   @override
-  String get defaultReflectionPrompt => 'ডিফল্ট রিফ্লেকশন প্রশ্ন';
+  String get defaultReflectionPrompt => 'ডিফল্ট মুহাসাবা প্রশ্ন';
 
   @override
   String get defaultReflectionPromptHint =>
@@ -1796,10 +1796,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get statusRequired => 'স্ট্যাটাস দেওয়া আবশ্যক';
 
   @override
-  String get reflectionProgress => 'রিফ্লেকশন অগ্রগতি';
+  String get reflectionProgress => 'মুহাসাবা অগ্রগতি';
 
   @override
-  String get supportiveReflectionToday => 'আজকের সহায়ক রিফ্লেকশন';
+  String get supportiveReflectionToday => 'আজকের সহায়ক মুহাসাবা';
 
   @override
   String supportiveReflectionCount(int value, int total) {
@@ -1810,14 +1810,14 @@ class AppLocalizationsBn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String totalString = totalNumberFormat.format(total);
 
-    return 'আজ $valueString/$totalStringটি সহায়ক রিফ্লেকশন';
+    return 'আজ $valueString/$totalStringটি সহায়ক মুহাসাবা';
   }
 
   @override
-  String get reflectionList => 'রিফ্লেকশন তালিকা';
+  String get reflectionList => 'মুহাসাবা তালিকা';
 
   @override
-  String get noReflectionItems => 'এখনো কোনো রিফ্লেকশন আইটেম নেই';
+  String get noReflectionItems => 'এখনো কোনো মুহাসাবা আইটেম নেই';
 
   @override
   String get addFirstReflection =>
@@ -1827,14 +1827,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get moreOptions => 'আরও অপশন';
 
   @override
-  String get logReflection => 'রিফ্লেকশন লগ করুন';
+  String get logReflection => 'মুহাসাবা লগ করুন';
 
   @override
   String get privateReflectionHint =>
-      'এটি ব্যক্তিগত লোকাল-ফার্স্ট রিফ্লেকশন ডেটা। নোটকে বাস্তবসম্মত এবং রহমত-কেন্দ্রিক রাখুন।';
+      'এটি ব্যক্তিগত লোকাল-ফার্স্ট মুহাসাবা ডেটা। নোটকে বাস্তবসম্মত এবং রহমত-কেন্দ্রিক রাখুন।';
 
   @override
-  String get reflectionStatus => 'রিফ্লেকশন স্ট্যাটাস';
+  String get reflectionStatus => 'মুহাসাবা স্ট্যাটাস';
 
   @override
   String get resistanceCount => 'যতবার সংযম করেছেন';
@@ -1843,11 +1843,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get privateNote => 'ব্যক্তিগত নোট';
 
   @override
-  String get removeReflectionTitle => 'রিফ্লেকশন আইটেম রিমুভ করবেন?';
+  String get removeReflectionTitle => 'মুহাসাবা আইটেম রিমুভ করবেন?';
 
   @override
   String removeReflectionMessage(String reflectionName) {
-    return '$reflectionName রিফ্লেকশন তালিকা থেকে রিমুভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।';
+    return '$reflectionName মুহাসাবা তালিকা থেকে রিমুভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।';
   }
 
   @override
@@ -2677,7 +2677,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get statsEmptyStateMessage =>
-      'আপনার অগ্রগতি এখানে প্রদর্শিত হবে যখন আপনি নামাজ, আমল, জিকির, রিডিং বা রিফ্লেকশন ট্র্যাক করা শুরু করবেন।';
+      'আপনার অগ্রগতি এখানে প্রদর্শিত হবে যখন আপনি নামাজ, আমল, জিকির, রিডিং বা মুহাসাবা ট্র্যাক করা শুরু করবেন।';
 
   @override
   String statsHeaderSubtitle(String date) {
@@ -4163,7 +4163,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String supportiveCountLabel(String completed, String total) {
-    return '$completed / $totalটি সহায়ক রিফ্লেকশন';
+    return '$completed / $totalটি সহায়ক মুহাসাবা';
   }
 
   @override
@@ -7282,7 +7282,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get settingsDetailProfileSyncInfo =>
-      'ক্লাউডে আপনার নামাজের সময়, প্রতিদিনের অভ্যাস, পড়ার লগ এবং রিফ্লেকশন জার্নাল সিঙ্ক করতে সাইন ইন করুন।';
+      'ক্লাউডে আপনার নামাজের সময়, প্রতিদিনের অভ্যাস, পড়ার লগ এবং মুহাসাবা জার্নাল সিঙ্ক করতে সাইন ইন করুন।';
 
   @override
   String get settingsDetailProfileSignInBtn => 'সাইন ইন / সাইন আপ';
@@ -8155,14 +8155,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get appGuideTutorialReadingTitle => 'পড়া এর ব্যবহার';
 
   @override
-  String get appGuideFeatureCategoryReflectionTitle => 'রিফ্লেকশন';
+  String get appGuideFeatureCategoryReflectionTitle => 'মুহাসাবা';
 
   @override
   String get appGuideFeatureCategoryReflectionDesc =>
-      'পার্সোনাল রিফ্লেকশন সম্পর্কে জানুন।';
+      'পার্সোনাল মুহাসাবা সম্পর্কে জানুন।';
 
   @override
-  String get appGuideTutorialReflectionTitle => 'রিফ্লেকশন এর ব্যবহার';
+  String get appGuideTutorialReflectionTitle => 'মুহাসাবার ব্যবহার';
 
   @override
   String get appGuideFeatureCategorySharingTitle => 'ফ্রেন্ড শেয়ারিং';
@@ -8696,7 +8696,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get appGuideDetail_reflection_desc =>
-      'আপনার চিন্তাভাবনা, কৃতজ্ঞতা এবং দৈনন্দিন ইসলামিক রিফ্লেকশন লিখে রাখার জন্য একটি পার্সোনাল জার্নাল।';
+      'আপনার চিন্তাভাবনা, কৃতজ্ঞতা এবং দৈনন্দিন ইসলামিক মুহাসাবা লিখে রাখার জন্য একটি পার্সোনাল জার্নাল।';
 
   @override
   String get appGuideDetail_reflection_cap1 => 'দৈনিক জার্নালিং';
@@ -8708,19 +8708,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get appGuideDetail_reflection_cap3 => 'প্রাইভেট এবং সুরক্ষিত';
 
   @override
-  String get appGuideDetail_reflection_cap4 => 'রিফ্লেকশন হিস্ট্রি';
+  String get appGuideDetail_reflection_cap4 => 'মুহাসাবা হিস্ট্রি';
 
   @override
   String get appGuideDetail_reflection_nav1 => 'টুলস';
 
   @override
-  String get appGuideDetail_reflection_nav2 => 'রিফ্লেকশন';
+  String get appGuideDetail_reflection_nav2 => 'মুহাসাবা';
 
   @override
   String get appGuideDetail_reflection_nav3 => 'জার্নাল';
 
   @override
-  String get appGuideDetail_reflection_step1 => 'রিফ্লেকশন ওপেন করুন';
+  String get appGuideDetail_reflection_step1 => 'মুহাসাবা ওপেন করুন';
 
   @override
   String get appGuideDetail_reflection_step2 =>
@@ -8730,18 +8730,18 @@ class AppLocalizationsBn extends AppLocalizations {
   String get appGuideDetail_reflection_step3 => 'আপনার ভাবনাগুলো লিখুন';
 
   @override
-  String get appGuideDetail_reflection_step4 => 'রিফ্লেকশন সেভ করুন';
+  String get appGuideDetail_reflection_step4 => 'মুহাসাবা সেভ করুন';
 
   @override
   String get appGuideDetail_reflection_faqQ1 => 'আমার জার্নাল কি প্রাইভেট?';
 
   @override
   String get appGuideDetail_reflection_faqA1 =>
-      'হ্যাঁ, আপনার রিফ্লেকশনগুলো শুধুমাত্র আপনার ডিভাইসেই নিরাপদে স্টোর থাকে।';
+      'হ্যাঁ, আপনার মুহাসাবাগুলো শুধুমাত্র আপনার ডিভাইসেই নিরাপদে স্টোর থাকে।';
 
   @override
   String get appGuideDetail_reflection_faqQ2 =>
-      'আমি কি রিফ্লেকশন সেকশনটি লক করে রাখতে পারব?';
+      'আমি কি মুহাসাবা সেকশনটি লক করে রাখতে পারব?';
 
   @override
   String get appGuideDetail_reflection_faqA2 =>
@@ -8889,7 +8889,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get showcaseReflectionDateSwitcherDesc =>
-      'আজসহ সর্বশেষ ৭ দিনের রিফ্লেকশন দেখতে বা সম্পাদনা করতে তারিখ পরিবর্তন করুন।';
+      'আজসহ সর্বশেষ ৭ দিনের মুহাসাবা দেখতে বা সম্পাদনা করতে তারিখ পরিবর্তন করুন।';
 
   @override
   String get showcaseReflectionDailyTabTitle => 'দৈনন্দিন মুহাসাবাহ';
@@ -8920,7 +8920,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'কালকের জন্য একটা নিয়ত চিপ থেকে বাছুন বা নিজে লিখুন।';
 
   @override
-  String get showcaseReflectionDeeperTitle => 'বিস্তারিত রিফ্লেকশন';
+  String get showcaseReflectionDeeperTitle => 'বিস্তারিত মুহাসাবা';
 
   @override
   String get showcaseReflectionDeeperDesc =>
@@ -14640,4 +14640,219 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get settingsPrayerTrackingSubtitle =>
       'নামাজের পাতা, উইজেট আর রিমাইন্ডার এটা দেখে সাজানো হয়';
+
+  @override
+  String get settingsHowToUseTitle => 'কীভাবে ব্যবহার করবেন';
+
+  @override
+  String get settingsHowToUseSubtitle => 'ভিডিও গাইড আর ওয়েবসাইটের পুরো নিয়ম';
+
+  @override
+  String get locksPermissionsAllGiven => 'দুটো অনুমতিই দেওয়া আছে';
+
+  @override
+  String get reminderMoreOptions => 'আরও অপশন';
+
+  @override
+  String get reminderMoreOptionsAlarmHint =>
+      'পরে মনে করানো, রিংটোন, মিশন, নিজের মেসেজ';
+
+  @override
+  String get reminderMoreOptionsAlarmOnlyHint => 'পরে মনে করানো, রিংটোন, মিশন';
+
+  @override
+  String get reminderMoreOptionsMessageHint => 'নিজের মেসেজ';
+
+  @override
+  String get quickActionsArrange => 'সাজান';
+
+  @override
+  String get quickActionsArrangeTitle => 'দ্রুত প্রবেশ সাজান';
+
+  @override
+  String get quickActionsArrangeHint =>
+      'কোনটা দেখাবে তা চালু বা বন্ধ করুন, টেনে ক্রম বদলান।';
+
+  @override
+  String get quickActionsArrangeReset => 'আগের মতো করুন';
+
+  @override
+  String get quickActionsArrangeDone => 'ঠিক আছে';
+
+  @override
+  String get quickFocusLabel => 'ফোকাস টাইমার';
+
+  @override
+  String get quickKazaLabel => 'কাজা হিসাব';
+
+  @override
+  String get quickJamaatLabel => 'জামাতের সময়';
+
+  @override
+  String get quickReadingLabel => 'কুরআন ও পড়া';
+
+  @override
+  String quickStatusLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি বাকি';
+  }
+
+  @override
+  String get quickStatusAllDone => 'সব শেষ';
+
+  @override
+  String get quickStatusNothing => 'এখনো কিছু নেই';
+
+  @override
+  String quickStatusOn(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি চালু';
+  }
+
+  @override
+  String get quickStatusWritten => 'আজ লেখা হয়েছে';
+
+  @override
+  String get quickStatusNotWritten => 'আজ লেখা বাকি';
+
+  @override
+  String quickStatusToday(int percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'আজ $percentString%';
+  }
+
+  @override
+  String get quickStatusRunning => 'চলছে';
+
+  @override
+  String quickStatusMinutes(int minutes) {
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return 'আজ $minutesString মিনিট';
+  }
+
+  @override
+  String get quickStatusStart => 'শুরু করুন';
+
+  @override
+  String get quickStatusKaza => 'বাকি নামাজ';
+
+  @override
+  String quickStatusJamaatSet(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString ওয়াক্ত দেওয়া';
+  }
+
+  @override
+  String get quickStatusJamaatNone => 'সময় দিন';
+
+  @override
+  String get quickStatusDua => 'দৈনিক দোয়া';
+
+  @override
+  String get quickStatusFriends => 'একসাথে আমল';
+
+  @override
+  String get dhikrCardTitle => 'দরুদ ও ইস্তিগফার';
+
+  @override
+  String dhikrCardToday(int count, int target) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat targetNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
+    return 'আজ $countString/$targetString বার';
+  }
+
+  @override
+  String dhikrCardTodayCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'আজ $countString বার';
+  }
+
+  @override
+  String get dhikrCardOff => 'রিমাইন্ডার বন্ধ';
+
+  @override
+  String get dhikrCardPausedToday => 'আজকের জন্য বন্ধ';
+
+  @override
+  String dhikrCardDurood(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'দরুদ +$countString';
+  }
+
+  @override
+  String dhikrCardIstighfar(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ইস্তিগফার +$countString';
+  }
+
+  @override
+  String dhikrCardAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '+$countString যোগ হয়েছে';
+  }
+
+  @override
+  String get dhikrCardNotAdded => 'যোগ করা গেল না';
+
+  @override
+  String get dhikrCardSwitch => 'দরুদ ও ইস্তিগফারের রিমাইন্ডার';
+
+  @override
+  String get morePageSubtitle => 'অ্যাপের সব অংশ এক জায়গায়';
+
+  @override
+  String get moreGroupWorship => 'ইবাদত';
+
+  @override
+  String get moreGroupDay => 'দিন সাজানো';
+
+  @override
+  String get moreGroupProgress => 'হিসাব ও সঙ্গী';
+
+  @override
+  String get moreGuestName => 'অতিথি';
+
+  @override
+  String get moreGuestHint => 'সাইন ইন করলে ব্যাকআপ থাকবে';
+
+  @override
+  String get moreProfileHint => 'প্রোফাইল ও সিঙ্ক';
+
+  @override
+  String get quickStatusReading => 'আজকের পড়া';
+
+  @override
+  String get quickFriendsLabel => 'বন্ধুদের সাথে';
 }

@@ -101,7 +101,7 @@ class _DayDetailSectionState extends State<DayDetailSection> {
                       widget.privacyNote!,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: tokens.textSecondary,
-                        fontSize: 11,
+                        fontSize: 12,
                       ),
                     ),
                   ],

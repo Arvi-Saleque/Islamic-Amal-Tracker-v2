@@ -154,7 +154,6 @@ class _DuaArabicCardState extends State<DuaArabicCard>
                       size: 16,
                       color: highlightColor,
                     ),
-                    visualDensity: VisualDensity.compact,
                     tooltip: DuaL10nHelper.copyArabic(context),
                   ),
                 ),
@@ -202,13 +201,13 @@ class _DuaArabicCardState extends State<DuaArabicCard>
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.transparent,
-                    boxShadow: [
+                    boxShadow: context.lightShadows([
                       BoxShadow(
                         color: goldColor.withValues(alpha: 0.12),
                         blurRadius: 30,
                         spreadRadius: 10,
                       ),
-                    ],
+                    ]),
                   ),
                 ),
               ),
@@ -229,14 +228,14 @@ class _DuaArabicCardState extends State<DuaArabicCard>
                   decoration: BoxDecoration(
                     color: _burstActive ? goldColor : highlightColor,
                     borderRadius: BorderRadius.circular(30),
-                    boxShadow: [
+                    boxShadow: context.lightShadows([
                       BoxShadow(
                         color: (_burstActive ? goldColor : highlightColor)
                             .withValues(alpha: 0.4),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
-                    ],
+                    ]),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

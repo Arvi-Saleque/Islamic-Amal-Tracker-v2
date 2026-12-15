@@ -30,7 +30,7 @@ class ChallengeCardBadge extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: color,
               fontWeight: FontWeight.bold,
-              fontSize: 10,
+              fontSize: 12,
             ),
           ),
         ],

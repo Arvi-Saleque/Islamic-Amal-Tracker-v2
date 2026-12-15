@@ -208,13 +208,13 @@ class _CustomReminderComposerState
                                 border: Border.all(
                                   color: previewColor.withValues(alpha: 0.3),
                                 ),
-                                boxShadow: [
+                                boxShadow: context.lightShadows([
                                   BoxShadow(
                                     color: previewColor.withValues(alpha: 0.05),
                                     blurRadius: 10,
                                     offset: const Offset(0, 4),
                                   ),
-                                ],
+                                ]),
                               ),
                               child: Row(
                                 children: [
@@ -747,7 +747,9 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
                             backgroundColor: tokens.trackerAccentForToken(
                               _selectedColorToken,
                             ),
-                            foregroundColor: Colors.white,
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.onPrimary,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
                                 tokens.cardRadius,

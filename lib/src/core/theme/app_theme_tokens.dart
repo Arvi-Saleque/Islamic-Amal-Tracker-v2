@@ -513,4 +513,10 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
 
 extension AppThemeContext on BuildContext {
   AppThemeTokens get tokens => Theme.of(this).extension<AppThemeTokens>()!;
+
+  /// [shadows] in a light theme, none in a dark one: a shadow on a dark
+  /// page reads as a smudge or a glow, so dark cards rely on their lighter
+  /// surface instead (UX audit, 2026-12-14).
+  List<BoxShadow>? lightShadows(List<BoxShadow> shadows) =>
+      Theme.of(this).brightness == Brightness.dark ? null : shadows;
 }

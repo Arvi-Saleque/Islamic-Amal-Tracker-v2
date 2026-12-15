@@ -158,7 +158,7 @@ class _AppGuideScreenState extends ConsumerState<AppGuideScreen> {
         ref.watch(viewedFeaturesProvider).value ?? const <String>{};
     final totalCount = ref
         .watch(appGuideRepositoryProvider)
-        .getFeatureCategories(l10n)
+        .getFeatureCategories(l10n, context.tokens)
         .length;
     final viewedCount = viewedFeatures.length;
     final progress = totalCount == 0

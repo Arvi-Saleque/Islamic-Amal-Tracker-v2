@@ -4391,6 +4391,62 @@ the page.
 - P2/P3 audit items (help rows, daily-limit switch, small Bangla fonts,
   dark-mode shadows, touch targets) are not done.
 
+### 126. UX audit P2/P3 (2026-12-14, branch ux-audit-p2-p3)
+The rest of the audit (section 125), all at once (the owner: "kore felo sob").
+- Help: one row "কীভাবে ব্যবহার করবেন" (`HowToUsePage` in
+  `help_contact_page.dart`: app guide + web guide; the App guide tour step
+  wraps it). "অ্যাপকে সাহায্য করুন" is a Settings home row; FAQ & contact
+  holds only FAQ and contact.
+- Locks page: daily limit has a switch (no limits yet = opens its page);
+  the permission rows fold into one "দুটো অনুমতিই দেওয়া আছে" line once both
+  are given (the tour target stays); `locksHubHint` text gone (key unused).
+- Today header: a Settings gear (top right, `context.go('/settings')`).
+- Text: every `fontSize` under 12 became 12 (theme labelMedium/labelSmall
+  too), except the stats chart strips and the hero card's tiny label.
+- Dark mode: `context.lightShadows([...])` (app_theme_tokens.dart) returns
+  null in a dark theme; used on every `boxShadow:` list except the alarm and
+  mission screens and the showcase tooltip. New shadows: use it.
+  App guide accents come from tokens (`getFeatureCategories(l10n,
+  tokens)`); the email button and guide text use tokens; filled buttons'
+  `Colors.white` text is `colorScheme.onPrimary`. Brand colours (WhatsApp,
+  Facebook, Instagram, phone makers, Google button) stay.
+- Touch targets: every `MaterialTapTargetSize.shrinkWrap` and
+  `VisualDensity.compact` removed (48dp).
+- Reflection is "মুহাসাবা" in every Bangla string, icon
+  `psychology_alt` (it shared the shield with the content filter).
+- Reminder sheet: type, time, alert style, preview first; snooze,
+  ringtone, mission and own message fold under "আরও অপশন" (open from the
+  start when the reminder has its own message).
+- Test: `test/features/settings/ux_audit_p2_test.dart`. Not checked on a
+  phone yet: look at tight rows (home prayer card, reminder chips, routine
+  rows) for overflow at 12sp and 48dp targets.
+
+### 127. Home quick actions as circles, More as a full page (2026-12-15, branch claude/quick-actions-more-page)
+Round 2 of the UX audit (doc tab "পর্ব ২"). The owner: keep Home as it is,
+redo only "দ্রুত প্রবেশ"; "আরও" becomes a full page with circles, not
+Settings-style rows.
+- `home/presentation/quick_actions/`: `AppShortcut` (dua, routine,
+  reminders, reflection, stats, focus, kaza, jamaat, reading, friends,
+  durood: icon, token colour, label), `watchShortcutStatus` (ring + line:
+  routine left, reminders on, muhasabah written, today %, focus running /
+  minutes, jamaat times set) and `openShortcut`; `RingCircle`;
+  `DhikrReminderHomeCard` (today's Durood+Istighfar count against the
+  reminders' target, one switch for both kinds, "দরুদ +11" /
+  "ইস্তিগফার +11" via `addDhikrCount(fromReminder: true)` into the
+  reminder's own item, settings button = `RemindersSettingsPage`).
+- `HomeQuickActionsRow`: the card, then circles 4 a row; "সাজান" sheet
+  turns circles on/off and reorders them. Layout is phone-only
+  SharedPreferences `home.quick_actions.layout` (`HomeQuickLayout`, new
+  choices come in hidden). Defaults: 8 circles, reading and friends hidden.
+- `AppSection.more` / `AppRoute.more('/more')` appended last (branch index
+  = enum index), `MoreScreen`: profile card, groups ইবাদত / দিন সাজানো /
+  হিসাব ও সঙ্গী (`moreGroups`), pills Settings and "কীভাবে ব্যবহার করবেন".
+  The bottom-bar sheet (`_MoreSheet`) is gone; Back from a section reached
+  from More returns to More.
+- In the light preset most section tokens are the same gold, so the
+  circles differ mainly by icon there.
+- Test: `test/features/home/quick_actions_more_test.dart`.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

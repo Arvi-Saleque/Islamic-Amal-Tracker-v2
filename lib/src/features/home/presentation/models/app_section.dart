@@ -15,7 +15,10 @@ enum AppSection {
   friendSharing,
   settings,
   reminders,
-  routines;
+  routines,
+
+  /// The bottom bar's "আরও" page (last: branch index = enum index).
+  more;
 
   IconData get icon {
     return switch (this) {
@@ -25,12 +28,13 @@ enum AppSection {
       AppSection.dhikr => Icons.repeat_outlined,
       AppSection.reading => Icons.auto_stories_outlined,
       AppSection.dua => Icons.menu_book_outlined,
-      AppSection.reflection => Icons.shield_outlined,
+      AppSection.reflection => Icons.psychology_alt_outlined,
       AppSection.stats => Icons.analytics_outlined,
       AppSection.friendSharing => Icons.group_outlined,
       AppSection.settings => Icons.settings_outlined,
       AppSection.reminders => Icons.notifications_outlined,
       AppSection.routines => Icons.view_timeline_outlined,
+      AppSection.more => Icons.grid_view_outlined,
     };
   }
 
@@ -42,12 +46,13 @@ enum AppSection {
       AppSection.dhikr => Icons.repeat,
       AppSection.reading => Icons.auto_stories,
       AppSection.dua => Icons.menu_book,
-      AppSection.reflection => Icons.shield,
+      AppSection.reflection => Icons.psychology_alt,
       AppSection.stats => Icons.analytics_rounded,
       AppSection.friendSharing => Icons.group_rounded,
       AppSection.settings => Icons.settings,
       AppSection.reminders => Icons.notifications_rounded,
       AppSection.routines => Icons.view_timeline_rounded,
+      AppSection.more => Icons.grid_view_rounded,
     };
   }
 
@@ -65,6 +70,7 @@ enum AppSection {
       AppSection.settings => l10n.settings,
       AppSection.reminders => l10n.reminders,
       AppSection.routines => l10n.routines,
+      AppSection.more => l10n.more,
     };
   }
 
@@ -82,6 +88,7 @@ enum AppSection {
       AppSection.settings => l10n.settingsSubtitle,
       AppSection.reminders => l10n.remindersSubtitle,
       AppSection.routines => l10n.routinesSubtitle,
+      AppSection.more => l10n.morePageSubtitle,
     };
   }
 
@@ -99,6 +106,7 @@ enum AppSection {
       AppSection.settings => tokens.primaryAccent,
       AppSection.reminders => tokens.secondaryAccent,
       AppSection.routines => tokens.amal,
+      AppSection.more => tokens.primaryAccent,
     };
   }
 }

@@ -89,7 +89,7 @@ class DuaIndexExpandableSection extends StatelessWidget {
           ),
           subtitle: Text(
             DuaL10nHelper.compiledCount(context, categoryEntries.length),
-            style: TextStyle(color: tokens.textSecondary, fontSize: 11),
+            style: TextStyle(color: tokens.textSecondary, fontSize: 12),
           ),
           children: [
             const Divider(height: 1, indent: 16, endIndent: 16),

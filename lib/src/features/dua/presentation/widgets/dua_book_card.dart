@@ -40,7 +40,7 @@ class DuaBookProgressBadge extends StatelessWidget {
             DuaL10nHelper.savedCount(context, favoriteCount),
             style: TextStyle(
               color: tokens.warning,
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -85,13 +85,13 @@ class DuaBookCard extends StatelessWidget {
         color: tokens.cardBackground,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: tokens.borderColor),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: tokens.shadowColor.withValues(alpha: isDark ? 0.26 : 0.12),
             blurRadius: 18,
             offset: const Offset(0, 10),
           ),
-        ],
+        ]),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
@@ -257,7 +257,7 @@ class DuaBookCard extends StatelessWidget {
                                   style: TextStyle(
                                     color: tokens.textSecondary,
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 9.5,
+                                    fontSize: 12,
                                   ),
                                 ),
                               ),
@@ -294,7 +294,7 @@ class DuaBookCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: tokens.textSecondary,
-                          fontSize: 10.5,
+                          fontSize: 12,
                           height: 1.28,
                         ),
                       ),

@@ -115,7 +115,7 @@ class _DateOption extends StatelessWidget {
                           ? tokens.textInverse
                           : tokens.textSecondary,
                       fontWeight: FontWeight.w700,
-                      fontSize: 10,
+                      fontSize: 12,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -127,7 +127,7 @@ class _DateOption extends StatelessWidget {
                           ? tokens.textInverse
                           : tokens.textPrimary,
                       fontWeight: FontWeight.w800,
-                      fontSize: 11,
+                      fontSize: 12,
                     ),
                   ),
                 ],

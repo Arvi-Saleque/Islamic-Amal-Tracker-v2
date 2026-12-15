@@ -167,13 +167,13 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
       decoration: BoxDecoration(
         color: tokens.cardBackground,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: tokens.shadowColor.withValues(alpha: isDark ? 0.2 : 0.03),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
-        ],
+        ]),
         border: Border.all(
           color: tokens.borderColor.withValues(alpha: isDark ? 1.0 : 0.4),
           width: 1.0,
@@ -238,7 +238,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: tokens.cardBackgroundSoft,
                       shape: BoxShape.circle,
-                      boxShadow: [
+                      boxShadow: context.lightShadows([
                         BoxShadow(
                           color: tokens.shadowColor.withValues(
                             alpha: isDark ? 0.15 : 0.04,
@@ -246,7 +246,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                           blurRadius: 8,
                           offset: const Offset(0, 3),
                         ),
-                      ],
+                      ]),
                       border: Border.all(
                         color: tokens.primaryAccent.withValues(alpha: 0.15),
                         width: 1.0,
@@ -299,7 +299,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                     ),
                     width: 1.0,
                   ),
-                  boxShadow: [
+                  boxShadow: context.lightShadows([
                     BoxShadow(
                       color: tokens.shadowColor.withValues(
                         alpha: isDark ? 0.1 : 0.03,
@@ -307,7 +307,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
-                  ],
+                  ]),
                 ),
                 child: Row(
                   children: [
@@ -448,13 +448,13 @@ class _HeroPrayerCard extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: borderColor, width: 1.0),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: shadowColor,
             blurRadius: 24,
             offset: const Offset(0, 12),
           ),
-        ],
+        ]),
       ),
       child: Stack(
         children: [
@@ -495,7 +495,7 @@ class _HeroPrayerCard extends StatelessWidget {
                             .toUpperCase(),
                         style: textTheme.labelSmall?.copyWith(
                           color: badgeTextColor,
-                          fontSize: 9,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.5,
                         ),
@@ -517,7 +517,7 @@ class _HeroPrayerCard extends StatelessWidget {
                       badgeText.toUpperCase(),
                       style: textTheme.labelSmall?.copyWith(
                         color: badgeTextColor,
-                        fontSize: 9,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
                       ),
@@ -595,7 +595,7 @@ class _HalfRingProgressIndicator extends StatelessWidget {
                       timeRange,
                       style: TextStyle(
                         color: tokens.homeProgressAccent,
-                        fontSize: 9.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         height: 1.1,
                       ),

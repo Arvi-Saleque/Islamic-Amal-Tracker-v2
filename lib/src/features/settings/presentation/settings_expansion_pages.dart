@@ -339,7 +339,7 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
                       l10n.widgetsPageOrManual,
                       style: TextStyle(
                         color: tokens.textMuted,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -981,9 +981,9 @@ class ReportIssuePage extends StatelessWidget {
             _ContactActionButton(
               icon: Icons.mail_rounded,
               label: l10n.contactEmail,
-              backgroundColor: const Color(0xFFFCE8E6),
-              textColor: const Color(0xFFC5221F),
-              iconColor: const Color(0xFFEA4335),
+              backgroundColor: tokens.dangerColor.withValues(alpha: 0.12),
+              textColor: tokens.dangerColor,
+              iconColor: tokens.dangerColor,
               onTap: () => _sendSupportEmail(
                 context,
                 subject: 'Islamic Amal Tracker Issue Report',
@@ -1042,9 +1042,9 @@ class SendFeedbackPage extends StatelessWidget {
             _ContactActionButton(
               icon: Icons.mail_rounded,
               label: l10n.contactEmail,
-              backgroundColor: const Color(0xFFFCE8E6),
-              textColor: const Color(0xFFC5221F),
-              iconColor: const Color(0xFFEA4335),
+              backgroundColor: tokens.dangerColor.withValues(alpha: 0.12),
+              textColor: tokens.dangerColor,
+              iconColor: tokens.dangerColor,
               onTap: () => _sendSupportEmail(
                 context,
                 subject: 'Islamic Amal Tracker Feedback',
@@ -1084,13 +1084,13 @@ class _SupportFormCard extends StatelessWidget {
         color: tokens.cardBackground,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: tokens.borderColor),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
-        ],
+        ]),
       ),
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -1136,7 +1136,7 @@ class _SupportFormCard extends StatelessWidget {
           Text(
             description,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: isDark ? tokens.textSecondary : const Color(0xFF333333),
+              color: tokens.textSecondary,
               height: 1.6,
               fontSize: 14.5,
             ),
@@ -1179,14 +1179,14 @@ class _ContactActionButton extends StatelessWidget {
             ? (backgroundColor ?? Theme.of(context).primaryColor)
             : null,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: (backgroundColor ?? gradient?.colors.first ?? Colors.black)
                 .withValues(alpha: 0.15),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
-        ],
+        ]),
       ),
       child: Material(
         color: Colors.transparent,

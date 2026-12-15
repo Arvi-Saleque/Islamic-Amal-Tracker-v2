@@ -145,13 +145,13 @@ class DeviceAlarmSettingsCard extends ConsumerWidget {
           color: brandColor.withValues(alpha: 0.3),
           width: 1.5,
         ),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: brandColor.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
-        ],
+        ]),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -196,7 +196,7 @@ class DeviceAlarmSettingsCard extends ConsumerWidget {
                     style: TextStyle(
                       color: tokens.dangerColor,
                       fontWeight: FontWeight.w800,
-                      fontSize: 10,
+                      fontSize: 12,
                     ),
                   ),
                 ),

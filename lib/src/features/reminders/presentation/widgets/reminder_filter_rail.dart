@@ -225,7 +225,7 @@ class _FilterChip extends ConsumerWidget {
                     localizeReminderCount(count, localeName),
                     style: TextStyle(
                       color: isSelected ? tokens.pageBackground : accent,
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

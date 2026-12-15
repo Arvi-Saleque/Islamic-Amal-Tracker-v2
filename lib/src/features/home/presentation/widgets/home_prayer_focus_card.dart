@@ -70,13 +70,13 @@ class _PrayerFocusCardSurface extends StatelessWidget {
             border: Border.all(
               color: tokens.primaryAccent.withValues(alpha: 0.22),
             ),
-            boxShadow: [
+            boxShadow: context.lightShadows([
               BoxShadow(
                 color: tokens.shadowColor.withValues(alpha: 0.14),
                 blurRadius: 24,
                 offset: const Offset(0, 12),
               ),
-            ],
+            ]),
           ),
           padding: const EdgeInsets.all(18),
           child: Column(
@@ -186,7 +186,7 @@ class _PrayerTimesUnavailablePanel extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           l10n.homePrayerTimesCheckConnectionSettings,
-          style: TextStyle(color: tokens.homePrayerCardMuted, fontSize: 10.5),
+          style: TextStyle(color: tokens.homePrayerCardMuted, fontSize: 12),
         ),
         const SizedBox(height: 12),
         ElevatedButton(
@@ -196,11 +196,10 @@ class _PrayerTimesUnavailablePanel extends StatelessWidget {
             foregroundColor: tokens.homePrayerCardBackground,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             minimumSize: Size.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           child: Text(
             l10n.homePrayerTimesUpdateLocation,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
           ),
         ),
       ],
@@ -263,7 +262,7 @@ class _NextPrayerPanel extends ConsumerWidget {
           style: TextStyle(
             color: tokens.homePrayerCardMuted,
             letterSpacing: 0.8,
-            fontSize: 9.5,
+            fontSize: 12,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -332,7 +331,7 @@ class _CountdownPillSection extends ConsumerWidget {
             Flexible(
               child: Text.rich(
                 TextSpan(
-                  style: const TextStyle(fontSize: 9.5),
+                  style: const TextStyle(fontSize: 12),
                   children: [
                     TextSpan(
                       text: l10n.prayerNextIn(
@@ -412,7 +411,7 @@ class _PrayerTimesErrorPanel extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           errorMessage,
-          style: TextStyle(color: tokens.homePrayerCardMuted, fontSize: 10.5),
+          style: TextStyle(color: tokens.homePrayerCardMuted, fontSize: 12),
         ),
         const SizedBox(height: 12),
         Row(
@@ -427,12 +426,11 @@ class _PrayerTimesErrorPanel extends StatelessWidget {
                   vertical: 8,
                 ),
                 minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
                 l10n.homePrayerTimesRetry,
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -448,12 +446,11 @@ class _PrayerTimesErrorPanel extends StatelessWidget {
                   vertical: 8,
                 ),
                 minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
                 l10n.homePrayerTimesUpdateLocation,
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -482,7 +479,7 @@ class _NoMorePrayersPanel extends StatelessWidget {
           style: TextStyle(
             color: tokens.homePrayerCardMuted,
             letterSpacing: 0.8,
-            fontSize: 10,
+            fontSize: 12,
           ),
         ),
         const SizedBox(height: 8),
@@ -537,11 +534,10 @@ class _SetupPrompt extends ConsumerWidget {
             foregroundColor: tokens.homePrayerCardBackground,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             minimumSize: Size.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           child: Text(
             l10n.prayerTimesSetLocationButton,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
           ),
         ),
       ],
@@ -578,7 +574,7 @@ class _LocationDisabledPanel extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           l10n.homePrayerTimesLocationGPSPrompt,
-          style: TextStyle(color: tokens.homePrayerCardMuted, fontSize: 10.5),
+          style: TextStyle(color: tokens.homePrayerCardMuted, fontSize: 12),
         ),
         const SizedBox(height: 12),
         Row(
@@ -593,12 +589,11 @@ class _LocationDisabledPanel extends StatelessWidget {
                   vertical: 8,
                 ),
                 minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
                 l10n.homePrayerTimesGPSRetry,
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -614,12 +609,11 @@ class _LocationDisabledPanel extends StatelessWidget {
                   vertical: 8,
                 ),
                 minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
                 l10n.homePrayerTimesOpenSettings,
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -660,7 +654,7 @@ class _PermissionDeniedPanel extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           l10n.homePrayerTimesPermissionPrompt,
-          style: TextStyle(color: tokens.homePrayerCardMuted, fontSize: 10.5),
+          style: TextStyle(color: tokens.homePrayerCardMuted, fontSize: 12),
         ),
         const SizedBox(height: 12),
         Row(
@@ -681,12 +675,11 @@ class _PermissionDeniedPanel extends StatelessWidget {
                   vertical: 8,
                 ),
                 minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
                 l10n.homePrayerTimesPermissionGrant,
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -702,12 +695,11 @@ class _PermissionDeniedPanel extends StatelessWidget {
                   vertical: 8,
                 ),
                 minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
                 l10n.homePrayerTimesOpenSettings,
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -758,7 +750,7 @@ class _NoInternetPanel extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           subtitle,
-          style: TextStyle(color: tokens.homePrayerCardMuted, fontSize: 10.5),
+          style: TextStyle(color: tokens.homePrayerCardMuted, fontSize: 12),
         ),
         const SizedBox(height: 12),
         Row(
@@ -773,12 +765,11 @@ class _NoInternetPanel extends StatelessWidget {
                   vertical: 8,
                 ),
                 minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
                 l10n.homePrayerTimesNoInternetRetry,
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -794,12 +785,11 @@ class _NoInternetPanel extends StatelessWidget {
                   vertical: 8,
                 ),
                 minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
                 l10n.homePrayerTimesUpdateLocation,
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -860,7 +850,7 @@ class _ForbiddenTimesInsidePrayerCard extends StatelessWidget {
           style: TextStyle(
             color: tokens.primaryAccent,
             letterSpacing: 0.8,
-            fontSize: 9.5,
+            fontSize: 12,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -915,7 +905,7 @@ class _ForbiddenTimeCardItem extends StatelessWidget {
               label,
               style: TextStyle(
                 color: tokens.homePrayerCardMuted,
-                fontSize: 10.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 height: 1.1,
               ),
@@ -1088,7 +1078,7 @@ class _PrayerStatusColumn extends ConsumerWidget {
             color: isPerformed
                 ? tokens.primaryAccent
                 : tokens.homePrayerCardText,
-            fontSize: 10.5,
+            fontSize: 12,
             fontWeight: isPerformed ? FontWeight.bold : FontWeight.w700,
           ),
           maxLines: 1,
@@ -1102,7 +1092,7 @@ class _PrayerStatusColumn extends ConsumerWidget {
             color: isPerformed
                 ? tokens.primaryAccent
                 : tokens.homePrayerCardMuted,
-            fontSize: 9.5,
+            fontSize: 12,
             fontWeight: isPerformed ? FontWeight.w700 : FontWeight.w700,
           ),
           maxLines: 1,
@@ -1190,7 +1180,7 @@ class _HalfRingProgressIndicator extends StatelessWidget {
                       timeRange,
                       style: TextStyle(
                         color: tokens.homeProgressAccent,
-                        fontSize: 9.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         height: 1.1,
                       ),

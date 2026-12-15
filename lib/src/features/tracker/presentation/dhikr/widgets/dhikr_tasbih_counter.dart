@@ -171,9 +171,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
 
   void _handleTap() {
     if (_locked) return;
-    if (!widget.noCap &&
-        widget.target > 0 &&
-        _completed >= widget.target) {
+    if (!widget.noCap && widget.target > 0 && _completed >= widget.target) {
       return;
     }
     setState(() {
@@ -281,13 +279,13 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
               color: tokens.dhikrAccent.withValues(alpha: 0.2),
               width: 1.0,
             ),
-            boxShadow: [
+            boxShadow: context.lightShadows([
               BoxShadow(
                 color: tokens.shadowColor.withValues(alpha: 0.05),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
-            ],
+            ]),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -377,13 +375,13 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: tokens.cardBackground,
-                          boxShadow: [
+                          boxShadow: context.lightShadows([
                             BoxShadow(
                               color: primaryColor.withValues(alpha: 0.04),
                               blurRadius: 20,
                               spreadRadius: 2,
                             ),
-                          ],
+                          ]),
                           border: Border.all(
                             color: primaryColor.withValues(alpha: 0.25),
                             width: 1,

@@ -130,13 +130,13 @@ class _HomeContinueTodayCardState extends ConsumerState<HomeContinueTodayCard> {
             ),
             borderRadius: BorderRadius.circular(tokens.cardRadius),
             border: Border.all(color: accent.withValues(alpha: 0.32)),
-            boxShadow: [
+            boxShadow: context.lightShadows([
               BoxShadow(
                 color: tokens.shadowColor.withValues(alpha: 0.1),
                 blurRadius: 18,
                 offset: const Offset(0, 8),
               ),
-            ],
+            ]),
           ),
           child: Stack(
             children: [
@@ -161,7 +161,7 @@ class _HomeContinueTodayCardState extends ConsumerState<HomeContinueTodayCard> {
                             style: TextStyle(
                               color: accent,
                               fontWeight: FontWeight.w700,
-                              fontSize: 10,
+                              fontSize: 12,
                               letterSpacing: 0.8,
                             ),
                           ),
@@ -182,7 +182,7 @@ class _HomeContinueTodayCardState extends ConsumerState<HomeContinueTodayCard> {
                             style: TextStyle(
                               color: tokens.textSecondary,
                               fontWeight: FontWeight.w700,
-                              fontSize: 11.75,
+                              fontSize: 12,
                               height: AppLineHeights.normal,
                             ),
                           ),
@@ -239,13 +239,13 @@ class _SmartStatusCard extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(tokens.cardRadius),
         border: Border.all(color: accent.withValues(alpha: 0.22)),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: tokens.shadowColor.withValues(alpha: 0.06),
             blurRadius: 12,
             offset: const Offset(0, 5),
           ),
-        ],
+        ]),
       ),
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
@@ -281,7 +281,7 @@ class _SmartStatusCard extends StatelessWidget {
                   style: TextStyle(
                     color: accent,
                     fontWeight: FontWeight.w700,
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 0.75,
                   ),
                 ),
@@ -301,7 +301,7 @@ class _SmartStatusCard extends StatelessWidget {
                   style: TextStyle(
                     color: tokens.textSecondary,
                     fontWeight: FontWeight.w700,
-                    fontSize: 11.5,
+                    fontSize: 12,
                     height: AppLineHeights.normal,
                   ),
                 ),
@@ -409,7 +409,7 @@ class _ReasonLine extends StatelessWidget {
             style: TextStyle(
               color: tokens.textSecondary,
               fontWeight: FontWeight.w700,
-              fontSize: 10.75,
+              fontSize: 12,
               height: AppLineHeights.normal,
             ),
             maxLines: 2,
@@ -439,13 +439,13 @@ class _ActionChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: accent,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: accent.withValues(alpha: 0.2),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
-        ],
+        ]),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -455,7 +455,7 @@ class _ActionChip extends StatelessWidget {
             style: TextStyle(
               color: tokens.textInverse,
               fontWeight: FontWeight.w700,
-              fontSize: 11,
+              fontSize: 12,
             ),
           ),
           const SizedBox(width: 4),

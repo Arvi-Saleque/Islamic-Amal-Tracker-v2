@@ -39,13 +39,13 @@ class ReminderLaunchpadEmptyState extends StatelessWidget {
           ],
         ),
         border: Border.all(color: gold.withValues(alpha: 0.2)),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: gold.withValues(alpha: 0.08),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
-        ],
+        ]),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -212,12 +212,12 @@ class ReminderLaunchpadEmptyState extends StatelessWidget {
                       Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          boxShadow: [
+                          boxShadow: context.lightShadows([
                             BoxShadow(
                               color: presetAccent.withValues(alpha: 0.2),
                               blurRadius: 10,
                             ),
-                          ],
+                          ]),
                         ),
                         child: PremiumRoundIconBadge(
                           icon: icon,
@@ -247,7 +247,7 @@ class ReminderLaunchpadEmptyState extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: tokens.textMuted,
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),

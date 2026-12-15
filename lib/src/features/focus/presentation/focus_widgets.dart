@@ -146,7 +146,6 @@ class FocusPlayButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return IconButton(
       tooltip: l10n.focusStartFocus,
-      visualDensity: VisualDensity.compact,
       icon: Icon(
         Icons.play_circle_outline_rounded,
         color: context.tokens.primaryAccent,

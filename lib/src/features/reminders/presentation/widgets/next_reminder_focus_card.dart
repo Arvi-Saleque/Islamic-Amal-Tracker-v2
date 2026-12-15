@@ -75,7 +75,7 @@ class NextReminderFocusCard extends StatelessWidget {
                   l10n.nextReminder.toUpperCase(),
                   style: TextStyle(
                     color: accent,
-                    fontSize: 9,
+                    fontSize: 12,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1.2,
                   ),
@@ -201,13 +201,13 @@ class _NextReminderShell extends StatelessWidget {
         color: tokens.cardBackground,
         borderRadius: radius,
         border: Border.all(color: accent.withValues(alpha: 0.25), width: 1.5),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: accent.withValues(alpha: isDark ? 0.1 : 0.05),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
-        ],
+        ]),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,7 +253,7 @@ class _FocusDeliveryBadge extends StatelessWidget {
             label,
             style: TextStyle(
               color: accent,
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: FontWeight.w800,
             ),
           ),

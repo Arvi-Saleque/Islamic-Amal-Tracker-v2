@@ -63,7 +63,6 @@ class ChallengeDetailScreen extends ConsumerWidget {
               IconButton(
                 key: const ValueKey('challenge-rules-info'),
                 tooltip: l10n.challengeRulesTooltip,
-                visualDensity: VisualDensity.compact,
                 onPressed: () => showChallengeRulesSheet(context, challenge),
                 icon: Icon(
                   Icons.info_outline_rounded,
@@ -279,7 +278,7 @@ class _ChallengeGrid extends StatelessWidget {
                 isToday
                     ? l10n.challengeTodayShort
                     : DateFormat('E', l10n.localeName).format(date),
-                style: text.labelSmall?.copyWith(color: color, fontSize: 10),
+                style: text.labelSmall?.copyWith(color: color, fontSize: 12),
               ),
             ],
           ),

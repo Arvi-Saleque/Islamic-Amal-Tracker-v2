@@ -469,7 +469,7 @@ class MonthlyProgressTrendCard extends StatelessWidget {
                                       color: tokens.primaryAccent,
                                       width: 2.5,
                                     ),
-                                    boxShadow: [
+                                    boxShadow: context.lightShadows([
                                       BoxShadow(
                                         color: tokens.primaryAccent.withValues(
                                           alpha: 0.2,
@@ -477,7 +477,7 @@ class MonthlyProgressTrendCard extends StatelessWidget {
                                         blurRadius: 4,
                                         spreadRadius: 1,
                                       ),
-                                    ],
+                                    ]),
                                   ),
                                 ),
                               ),

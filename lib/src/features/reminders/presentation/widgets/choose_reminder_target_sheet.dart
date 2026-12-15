@@ -400,7 +400,7 @@ class _ChooseReminderTargetSheetState
                   l10n.morePresets,
                   style: TextStyle(
                     color: tokens.settingsAccent,
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -454,7 +454,7 @@ class _ChooseReminderTargetSheetState
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: tokens.textPrimary,
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -490,12 +490,12 @@ class _ChooseReminderTargetSheetState
                         Container(
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            boxShadow: [
+                            boxShadow: context.lightShadows([
                               BoxShadow(
                                 color: accent.withValues(alpha: 0.2),
                                 blurRadius: 10,
                               ),
-                            ],
+                            ]),
                           ),
                           child: PremiumRoundIconBadge(
                             icon: icon,
@@ -511,7 +511,7 @@ class _ChooseReminderTargetSheetState
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: tokens.textPrimary,
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -523,7 +523,7 @@ class _ChooseReminderTargetSheetState
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: tokens.textMuted,
-                            fontSize: 9,
+                            fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -806,13 +806,13 @@ class _ManualTargetCard extends StatelessWidget {
             color: tokens.cardBackground,
             borderRadius: BorderRadius.circular(tokens.cardRadius),
             border: Border.all(color: accent.withValues(alpha: 0.2)),
-            boxShadow: [
+            boxShadow: context.lightShadows([
               BoxShadow(
                 color: tokens.shadowColor.withValues(alpha: 0.03),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
-            ],
+            ]),
           ),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),

@@ -53,7 +53,7 @@ class ReminderPresetCarousel extends StatelessWidget {
             l10n.suggestions,
             style: TextStyle(
               color: tokens.textMuted,
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -140,13 +140,13 @@ class _PresetCard extends StatelessWidget {
             Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                boxShadow: [
+                boxShadow: context.lightShadows([
                   BoxShadow(
                     color: accent.withValues(alpha: 0.25),
                     blurRadius: 14,
                     spreadRadius: 1,
                   ),
-                ],
+                ]),
               ),
               child: PremiumRoundIconBadge(
                 icon: icon,
@@ -173,7 +173,7 @@ class _PresetCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: tokens.textMuted,
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -191,7 +191,7 @@ class _PresetCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: accent,
-                  fontSize: 9,
+                  fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
               ),

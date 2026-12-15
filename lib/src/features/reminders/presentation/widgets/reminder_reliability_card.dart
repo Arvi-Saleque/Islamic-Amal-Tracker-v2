@@ -174,7 +174,7 @@ class _ReliabilityShell extends StatelessWidget {
               style: TextStyle(
                 color: accent,
                 fontWeight: FontWeight.w700,
-                fontSize: 11,
+                fontSize: 12,
               ),
             ),
           ],
@@ -294,7 +294,6 @@ class _ReliabilitySetupContent extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(tokens.pillRadius),
                   ),
                   minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
               ),
             ],
@@ -727,7 +726,7 @@ class _TestReminderDeliveryGrid extends ConsumerWidget {
             style: TextStyle(
               color: tokens.textPrimary,
               fontWeight: FontWeight.w800,
-              fontSize: 11,
+              fontSize: 12,
             ),
           ),
           const SizedBox(height: 2),
@@ -736,7 +735,7 @@ class _TestReminderDeliveryGrid extends ConsumerWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: tokens.textSecondary,
-              fontSize: 9,
+              fontSize: 12,
               height: 1.2,
             ),
             maxLines: 2,
@@ -749,7 +748,7 @@ class _TestReminderDeliveryGrid extends ConsumerWidget {
                     onPressed: onTap,
                     style: FilledButton.styleFrom(
                       backgroundColor: buttonColor,
-                      foregroundColor: Colors.white,
+                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 4,
                         vertical: 8,
@@ -759,7 +758,7 @@ class _TestReminderDeliveryGrid extends ConsumerWidget {
                     child: Text(
                       buttonLabel,
                       style: const TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
                       textAlign: TextAlign.center,
@@ -781,7 +780,7 @@ class _TestReminderDeliveryGrid extends ConsumerWidget {
                     child: Text(
                       buttonLabel,
                       style: const TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
                       textAlign: TextAlign.center,

@@ -169,7 +169,7 @@ class _CoreReminderCard extends ConsumerWidget {
                       l10n.coreBadge,
                       style: TextStyle(
                         color: tokens.textMuted,
-                        fontSize: 9,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.2,
                       ),
@@ -259,7 +259,7 @@ class _CoreReminderCard extends ConsumerWidget {
                   deliveryLabel,
                   style: TextStyle(
                     color: accent,
-                    fontSize: 8.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

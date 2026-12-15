@@ -197,7 +197,7 @@ class _BdLocationSelectorSheetState extends State<BdLocationSelectorSheet> {
               : () => widget.onSelected(_selectedCity!),
           style: ElevatedButton.styleFrom(
             backgroundColor: tokens.primaryAccent,
-            foregroundColor: Colors.white,
+            foregroundColor: Theme.of(context).colorScheme.onPrimary,
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),

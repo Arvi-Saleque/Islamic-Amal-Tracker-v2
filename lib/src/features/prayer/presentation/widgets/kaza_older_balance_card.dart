@@ -244,7 +244,7 @@ class _StatBlock extends StatelessWidget {
                 label,
                 style: textTheme.labelSmall?.copyWith(
                   color: tokens.textSecondary,
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -268,7 +268,7 @@ class _StatBlock extends StatelessWidget {
                       style: textTheme.bodySmall?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: FontWeight.w700,
-                        fontSize: 11,
+                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -389,7 +389,7 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
                 color: pendingCount > 0
                     ? tokens.warningColor
                     : tokens.textSecondary,
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.bold,
                 height: 1.1,
               ),

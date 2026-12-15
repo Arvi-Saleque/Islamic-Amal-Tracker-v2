@@ -78,7 +78,7 @@ class MockupSelectablePill<T> extends StatelessWidget {
               style: TextStyle(
                 color: selected ? activeText : inactiveText,
                 fontWeight: FontWeight.w700,
-                fontSize: 11.5,
+                fontSize: 12,
               ),
             ),
           ],
@@ -253,7 +253,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                           style: textTheme.bodySmall?.copyWith(
                             color: tokens.textSecondary,
                             fontWeight: FontWeight.w700,
-                            fontSize: 11,
+                            fontSize: 12,
                           ),
                         ),
                       ],

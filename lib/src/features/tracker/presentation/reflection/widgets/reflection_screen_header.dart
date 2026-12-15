@@ -18,13 +18,13 @@ class ReflectionScreenHeader extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: tokens.shadowColor.withValues(alpha: isDark ? 0.2 : 0.04),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
-        ],
+        ]),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
@@ -93,7 +93,11 @@ class ReflectionScreenHeader extends ConsumerWidget {
                       color: accent.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.shield_outlined, color: accent, size: 32),
+                    child: Icon(
+                      Icons.psychology_alt_outlined,
+                      color: accent,
+                      size: 32,
+                    ),
                   ),
                   const SizedBox(width: AppSpacing.md + 2),
 

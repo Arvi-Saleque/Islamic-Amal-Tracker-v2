@@ -30,13 +30,13 @@ class PremiumBottomNavBar extends StatelessWidget {
             color: tokens.elevatedCardBackground,
             borderRadius: BorderRadius.circular(tokens.bottomNavRadius),
             border: Border.all(color: tokens.borderColor),
-            boxShadow: [
+            boxShadow: context.lightShadows([
               BoxShadow(
                 color: tokens.shadowColor.withValues(alpha: 0.10),
                 blurRadius: 18,
                 offset: const Offset(0, 6),
               ),
-            ],
+            ]),
           ),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.xs),

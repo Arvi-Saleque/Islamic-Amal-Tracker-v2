@@ -48,7 +48,7 @@ class RoutineSlotChip extends ConsumerWidget {
             style: textTheme.bodySmall?.copyWith(
               color: accentColor,
               fontWeight: FontWeight.bold,
-              fontSize: 9,
+              fontSize: 12,
             ),
           ),
         ],

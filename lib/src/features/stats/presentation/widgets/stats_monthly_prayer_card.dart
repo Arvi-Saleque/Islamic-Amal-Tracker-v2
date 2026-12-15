@@ -392,7 +392,7 @@ class _StatusBox extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.bodySmall?.copyWith(
                     color: tokens.textSecondary,
-                    fontSize: 10,
+                    fontSize: 12,
                   ),
                 ),
               ),

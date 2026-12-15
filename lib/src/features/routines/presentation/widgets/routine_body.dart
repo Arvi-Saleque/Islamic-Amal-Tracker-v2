@@ -192,7 +192,6 @@ class RoutineTimeline extends ConsumerWidget {
               label: Text(l10n.assignRoutineSlotHint),
               style: TextButton.styleFrom(
                 foregroundColor: tokens.primaryAccent,
-                visualDensity: VisualDensity.compact,
               ),
             ),
           ],
@@ -602,7 +601,7 @@ class _RoutineSlotSection extends ConsumerWidget {
               style: textTheme.labelSmall?.copyWith(
                 color: tokens.primaryAccent,
                 fontWeight: FontWeight.w700,
-                fontSize: 10,
+                fontSize: 12,
               ),
             ),
           ),
@@ -810,10 +809,7 @@ class _RoutineSlotSection extends ConsumerWidget {
       onPressed: () => showAddToRoutineSheet(context, summary.time),
       icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
       label: Text(l10n.assignRoutineSlotHint),
-      style: TextButton.styleFrom(
-        foregroundColor: tokens.primaryAccent,
-        visualDensity: VisualDensity.compact,
-      ),
+      style: TextButton.styleFrom(foregroundColor: tokens.primaryAccent),
     );
 
     final Widget body;
@@ -1231,7 +1227,7 @@ class _RoutineItemCard extends ConsumerWidget {
                                   ? tokens.successColor
                                   : tokens.textSecondary,
                               fontWeight: FontWeight.bold,
-                              fontSize: 10,
+                              fontSize: 12,
                             ),
                           ),
                           if (gateNote != null)
@@ -1240,7 +1236,7 @@ class _RoutineItemCard extends ConsumerWidget {
                               style: textTheme.labelSmall?.copyWith(
                                 color: tokens.textMuted,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 10,
+                                fontSize: 12,
                               ),
                             ),
                         ],
@@ -1288,7 +1284,6 @@ class _RoutineItemCard extends ConsumerWidget {
         section == 'dailyamal' ||
         section == 'habit') {
       return IconButton(
-        visualDensity: VisualDensity.compact,
         padding: EdgeInsets.zero,
         icon: Icon(
           isDone
@@ -1332,7 +1327,6 @@ class _RoutineItemCard extends ConsumerWidget {
           null,
           slot,
         ),
-        visualDensity: VisualDensity.compact,
         padding: EdgeInsets.zero,
         icon: Icon(Icons.edit_note_rounded, color: sectionColor, size: 24),
       );
@@ -1346,7 +1340,6 @@ class _RoutineItemCard extends ConsumerWidget {
           item,
           progressData.gunahLog,
         ),
-        visualDensity: VisualDensity.compact,
         padding: EdgeInsets.zero,
         icon: Icon(Icons.rate_review_rounded, color: sectionColor, size: 22),
       );
@@ -1512,7 +1505,7 @@ class _RoutineItemCard extends ConsumerWidget {
           style: theme.textTheme.labelSmall?.copyWith(
             color: tokens.textSecondary,
             fontWeight: FontWeight.w700,
-            fontSize: 10,
+            fontSize: 12,
           ),
         ),
       );
@@ -1548,7 +1541,7 @@ class _RoutineItemCard extends ConsumerWidget {
             style: theme.textTheme.labelSmall?.copyWith(
               color: tokens.textSecondary,
               fontWeight: FontWeight.w700,
-              fontSize: 10,
+              fontSize: 12,
             ),
           ),
         );
@@ -1738,7 +1731,6 @@ class _DhikrActionButtonState extends ConsumerState<_DhikrActionButton> {
           icon: Icon(Icons.check_rounded, size: 14, color: widget.sectionColor),
           style: TextButton.styleFrom(
             foregroundColor: widget.sectionColor,
-            visualDensity: VisualDensity.compact,
             minimumSize: const Size(0, 28),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             backgroundColor: widget.sectionColor.withValues(alpha: 0.08),
@@ -2029,7 +2021,6 @@ class _FocusedItems extends ConsumerWidget {
                         label: Text(l10n.routineDhikrShort),
                         style: TextButton.styleFrom(
                           foregroundColor: tokens.dhikrAccent,
-                          visualDensity: VisualDensity.compact,
                         ),
                       ),
                     if (kind == RoutineItemCategory.dua && readDuas != null)
@@ -2039,7 +2030,6 @@ class _FocusedItems extends ConsumerWidget {
                         label: Text(l10n.routineReadDuasShort),
                         style: TextButton.styleFrom(
                           foregroundColor: tokens.primaryAccent,
-                          visualDensity: VisualDensity.compact,
                         ),
                       ),
                     Text(
@@ -2073,7 +2063,6 @@ class _FocusedItems extends ConsumerWidget {
               label: Text(l10n.routineHideDone),
               style: TextButton.styleFrom(
                 foregroundColor: tokens.textSecondary,
-                visualDensity: VisualDensity.compact,
               ),
             ),
           ),

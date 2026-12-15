@@ -458,13 +458,13 @@ Widget _buildReadingFocusCard(
               border: Border.all(
                 color: tokens.borderColor.withValues(alpha: 0.5),
               ),
-              boxShadow: [
+              boxShadow: context.lightShadows([
                 BoxShadow(
                   color: tokens.shadowColor.withValues(alpha: 0.02),
                   blurRadius: 4,
                   offset: const Offset(0, 2),
                 ),
-              ],
+              ]),
             ),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -624,7 +624,7 @@ Widget _buildDynamicCategoryItem(
             label,
             style: TextStyle(
               color: tokens.textSecondary,
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               height: 1.1,
             ),
@@ -642,7 +642,7 @@ Widget _buildDynamicCategoryItem(
             progress.unit.label(l10n),
             style: TextStyle(
               color: tokens.textMuted,
-              fontSize: 9,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               height: 1.1,
             ),

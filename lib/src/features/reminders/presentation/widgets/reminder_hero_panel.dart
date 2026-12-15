@@ -132,13 +132,13 @@ class ReminderHeroPanel extends StatelessWidget {
                   color: gold.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                   border: Border.all(color: gold.withValues(alpha: 0.35)),
-                  boxShadow: [
+                  boxShadow: context.lightShadows([
                     BoxShadow(
                       color: gold.withValues(alpha: 0.2),
                       blurRadius: 14,
                       spreadRadius: 0,
                     ),
-                  ],
+                  ]),
                 ),
                 child: Icon(
                   Icons.notifications_active_rounded,
@@ -230,7 +230,7 @@ class _StatusPill extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: tokens.textSecondary,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -269,13 +269,13 @@ class _NextMiniPreview extends StatelessWidget {
         color: tokens.elevatedCardBackground,
         borderRadius: BorderRadius.circular(tokens.cardRadius),
         border: Border.all(color: accent.withValues(alpha: 0.22)),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: tokens.shadowColor.withValues(alpha: 0.04),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
-        ],
+        ]),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -319,7 +319,7 @@ class _NextMiniPreview extends StatelessWidget {
                           l10n.nextReminder,
                           style: TextStyle(
                             color: accent,
-                            fontSize: 10,
+                            fontSize: 12,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 0.4,
                           ),
@@ -347,7 +347,7 @@ class _NextMiniPreview extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: tokens.textSecondary,
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: FontWeight.w500,
                             ),
                           ),

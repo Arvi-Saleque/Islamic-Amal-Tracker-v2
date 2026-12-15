@@ -167,7 +167,7 @@ class _StatBadge extends StatelessWidget {
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: color,
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -284,7 +284,6 @@ class _DailyPrayerRow extends ConsumerWidget {
         style: OutlinedButton.styleFrom(
           side: BorderSide(color: tokens.dangerColor.withValues(alpha: 0.5)),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-          visualDensity: VisualDensity.compact,
         ),
       );
     }
@@ -370,7 +369,7 @@ class _StatusPill extends StatelessWidget {
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: color,
           fontWeight: FontWeight.w700,
-          fontSize: 10,
+          fontSize: 12,
         ),
       ),
     );

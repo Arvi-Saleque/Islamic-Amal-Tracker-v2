@@ -136,7 +136,7 @@ class IamAddActionSheet extends StatelessWidget {
               color: tokens.borderColor.withValues(alpha: isDark ? 1.0 : 0.4),
               width: 1.0,
             ),
-            boxShadow: [
+            boxShadow: context.lightShadows([
               BoxShadow(
                 color: tokens.shadowColor.withValues(
                   alpha: isDark ? 0.15 : 0.03,
@@ -144,7 +144,7 @@ class IamAddActionSheet extends StatelessWidget {
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
-            ],
+            ]),
           ),
           child: Row(
             children: [

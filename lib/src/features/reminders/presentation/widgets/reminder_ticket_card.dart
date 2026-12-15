@@ -243,7 +243,7 @@ class ReminderTicketCard extends ConsumerWidget {
                                         style: textTheme.bodySmall?.copyWith(
                                           color: tokens.textSecondary,
                                           fontWeight: FontWeight.w600,
-                                          fontSize: 11,
+                                          fontSize: 12,
                                         ),
                                       ),
                                     ),
@@ -321,7 +321,7 @@ class ReminderTicketCard extends ConsumerWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: color,
-          fontSize: 10,
+          fontSize: 12,
           fontWeight: FontWeight.bold,
         ),
       ),

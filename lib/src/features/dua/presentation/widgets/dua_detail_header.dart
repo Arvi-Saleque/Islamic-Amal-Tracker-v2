@@ -118,7 +118,7 @@ class DuaDetailHeader extends StatelessWidget {
                       style: TextStyle(
                         color: accentColor,
                         fontWeight: FontWeight.w700,
-                        fontSize: 11,
+                        fontSize: 12,
                         letterSpacing: 0.2,
                       ),
                     ),

@@ -92,13 +92,13 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
           border: Border.all(
             color: tokens.primaryAccent.withValues(alpha: 0.3),
           ),
-          boxShadow: [
+          boxShadow: context.lightShadows([
             BoxShadow(
               color: tokens.primaryAccent.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
-          ],
+          ]),
         ),
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
@@ -269,7 +269,7 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                               tutorial.videoUrl == null
                                   ? l10n.appGuideReadGuide
                                   : l10n.appGuideWatchVideo,
-                              style: const TextStyle(fontSize: 11),
+                              style: const TextStyle(fontSize: 12),
                             ),
                             style: FilledButton.styleFrom(
                               backgroundColor: tokens.primaryAccent,
@@ -379,7 +379,7 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                     tutorial.timestampLabel!,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -402,7 +402,7 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
       onPressed: () =>
           _triggerShowcase(context, ref, tutorial.showcaseTourId!, l10n),
       icon: const Icon(Icons.phone_android_rounded, size: 14),
-      label: Text(l10n.appGuideViewInApp, style: const TextStyle(fontSize: 11)),
+      label: Text(l10n.appGuideViewInApp, style: const TextStyle(fontSize: 12)),
       style: OutlinedButton.styleFrom(
         foregroundColor: tokens.primaryAccent,
         side: BorderSide(color: tokens.primaryAccent.withValues(alpha: 0.5)),

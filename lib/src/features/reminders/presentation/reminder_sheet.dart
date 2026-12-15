@@ -73,6 +73,10 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   late final AudioPlayer _audioPlayer;
   String _selectedSchedule = 'daily';
 
+  /// "আরও অপশন" open: from the start when the reminder already has its
+  /// own message, so it is never hidden from its writer.
+  late bool _showMore = widget.reminder?.note?.trim().isNotEmpty ?? false;
+
   /// The app's own text for this reminder, shown as the hint of
   /// "Your own message" (editing only).
   String? _appMessage;
@@ -228,7 +232,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                             tokens,
                             TextStyle(
                               color: tokens.textSecondary,
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -297,7 +301,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                   l10n.reminderTypeLockedMessage,
                                   style: TextStyle(
                                     color: tokens.textMuted,
-                                    fontSize: 11,
+                                    fontSize: 12,
                                   ),
                                 ),
                               ),
@@ -334,7 +338,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                   l10n.step2SelectTarget,
                                   style: TextStyle(
                                     color: tokens.textSecondary,
-                                    fontSize: 11,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -374,7 +378,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                   l10n.reminderPrayerTimingTitle,
                                   style: TextStyle(
                                     color: tokens.textSecondary,
-                                    fontSize: 11,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -466,7 +470,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                       l10n.reminderOffsetMinutesTitle,
                                       style: TextStyle(
                                         color: tokens.textSecondary,
-                                        fontSize: 11,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -510,7 +514,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                       l10n.step2SelectTarget,
                                       style: TextStyle(
                                         color: tokens.textSecondary,
-                                        fontSize: 11,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -572,7 +576,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                     l10n.remindersWeeklyReminderSubtitle,
                                     style: TextStyle(
                                       color: tokens.textSecondary,
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -774,7 +778,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                                 : l10n.reminderFullScreenPermissionWarning,
                                             style: TextStyle(
                                               color: tokens.textPrimary,
-                                              fontSize: 11,
+                                              fontSize: 12,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
@@ -784,7 +788,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                           l10n.reminderReviewReliability,
                                           style: TextStyle(
                                             color: tokens.dangerColor,
-                                            fontSize: 11,
+                                            fontSize: 12,
                                             fontWeight: FontWeight.bold,
                                             decoration:
                                                 TextDecoration.underline,
@@ -818,372 +822,10 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                         ],
                         const SizedBox(height: AppSpacing.lg),
 
-                        // STEP 4: SNOOZE (Render only for Strong Alarm)
-                        if (form.deliveryMode == DeliveryMode.strongAlarm) ...[
-                          _buildStepHeader(
-                            context,
-                            4,
-                            l10n.remindLater,
-                            tokens,
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
-                              vertical: AppSpacing.sm,
-                            ),
-                            decoration: BoxDecoration(
-                              color: tokens.cardBackground,
-                              borderRadius: BorderRadius.circular(
-                                tokens.cardRadius,
-                              ),
-                              border: Border.all(
-                                color: tokens.borderColor.withValues(
-                                  alpha: 0.15,
-                                ),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  l10n.reminderSnoozeDurationTitle,
-                                  style: TextStyle(
-                                    color: tokens.textPrimary,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Row(
-                                  children: [
-                                    _buildSnoozeButton(
-                                      "${AppTimeFormatter.localizeDigits('5', l10n.localeName)} ${l10n.minuteShort}",
-                                      form.snoozePolicy ==
-                                          SnoozePolicy.fiveMinutes,
-                                      () {
-                                        _formController.setSnoozePolicy(
-                                          SnoozePolicy.fiveMinutes,
-                                        );
-                                      },
-                                      tokens,
-                                    ),
-                                    const SizedBox(width: AppSpacing.xs),
-                                    _buildSnoozeButton(
-                                      "${AppTimeFormatter.localizeDigits('10', l10n.localeName)} ${l10n.minuteShort}",
-                                      form.snoozePolicy ==
-                                          SnoozePolicy.tenMinutes,
-                                      () {
-                                        _formController.setSnoozePolicy(
-                                          SnoozePolicy.tenMinutes,
-                                        );
-                                      },
-                                      tokens,
-                                    ),
-                                    const SizedBox(width: AppSpacing.xs),
-                                    _buildSnoozeButton(
-                                      l10n.none,
-                                      form.snoozePolicy ==
-                                          SnoozePolicy.disabled,
-                                      () {
-                                        _formController.setSnoozePolicy(
-                                          SnoozePolicy.disabled,
-                                        );
-                                      },
-                                      tokens,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-
-                          // RINGTONE (Render only for Strong Alarm)
-                          _buildStepHeader(
-                            context,
-                            5,
-                            l10n.reminderRingtoneTitle,
-                            tokens,
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
-                              vertical: AppSpacing.sm,
-                            ),
-                            decoration: BoxDecoration(
-                              color: tokens.cardBackground,
-                              borderRadius: BorderRadius.circular(
-                                tokens.cardRadius,
-                              ),
-                              border: Border.all(
-                                color: tokens.borderColor.withValues(
-                                  alpha: 0.15,
-                                ),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  l10n.reminderRingtoneTitle,
-                                  style: TextStyle(
-                                    color: tokens.textPrimary,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Row(
-                                  children: [
-                                    _buildSnoozeButton(
-                                      l10n.ringtoneDefault,
-                                      form.tone == ReminderTone.defaultTone,
-                                      () {
-                                        _formController.setTone(
-                                          ReminderTone.defaultTone,
-                                        );
-                                        _playDemoTone(ReminderTone.defaultTone);
-                                      },
-                                      tokens,
-                                    ),
-                                    const SizedBox(width: AppSpacing.xs),
-                                    _buildSnoozeButton(
-                                      l10n.ringtoneBeep,
-                                      form.tone == ReminderTone.beep,
-                                      () {
-                                        _formController.setTone(
-                                          ReminderTone.beep,
-                                        );
-                                        _playDemoTone(ReminderTone.beep);
-                                      },
-                                      tokens,
-                                    ),
-                                    const SizedBox(width: AppSpacing.xs),
-                                    _buildSnoozeButton(
-                                      l10n.ringtoneAzan,
-                                      form.tone == ReminderTone.azan,
-                                      () {
-                                        _formController.setTone(
-                                          ReminderTone.azan,
-                                        );
-                                        _playDemoTone(ReminderTone.azan);
-                                      },
-                                      tokens,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-
-                          _buildStepHeader(
-                            context,
-                            6,
-                            l10n.reminderMissionOptional,
-                            tokens,
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
-                              vertical: AppSpacing.sm,
-                            ),
-                            decoration: BoxDecoration(
-                              color: tokens.cardBackground,
-                              borderRadius: BorderRadius.circular(
-                                tokens.cardRadius,
-                              ),
-                              border: Border.all(
-                                color: tokens.borderColor.withValues(
-                                  alpha: 0.15,
-                                ),
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: _buildSnoozeButton(
-                                            l10n.none,
-                                            form.missionType != 'dhikr' &&
-                                                form.missionType != 'typing' &&
-                                                form.missionType != 'husna',
-                                            () {
-                                              _formController.setMissionType(
-                                                null,
-                                              );
-                                              _formController.setMissionTarget(
-                                                null,
-                                              );
-                                              _formController
-                                                  .setMissionDhikrText(null);
-                                            },
-                                            tokens,
-                                          ),
-                                        ),
-                                        const SizedBox(width: AppSpacing.xs),
-                                        Expanded(
-                                          child: _buildSnoozeButton(
-                                            l10n.reminderMissionDhikr,
-                                            form.missionType == 'dhikr',
-                                            () {
-                                              _formController.setMissionType(
-                                                'dhikr',
-                                              );
-                                              _formController.setMissionTarget(
-                                                form.missionTarget ?? 10,
-                                              );
-                                              _formController.setMissionDhikrText(
-                                                form.missionDhikrText ??
-                                                    l10n.reminderMissionDhikrDefault,
-                                              );
-                                            },
-                                            tokens,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: AppSpacing.xs),
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: _buildSnoozeButton(
-                                            l10n.reminderMissionTyping,
-                                            form.missionType == 'typing',
-                                            () {
-                                              _formController.setMissionType(
-                                                'typing',
-                                              );
-                                              _formController.setMissionDhikrText(
-                                                form.missionDhikrText ??
-                                                    'Subhanallahi wa bihamdihi',
-                                              );
-                                            },
-                                            tokens,
-                                          ),
-                                        ),
-                                        const SizedBox(width: AppSpacing.xs),
-                                        Expanded(
-                                          child: _buildSnoozeButton(
-                                            l10n.reminderMissionHusna,
-                                            form.missionType == 'husna',
-                                            () {
-                                              _formController.setMissionType(
-                                                'husna',
-                                              );
-                                              _formController.setMissionTarget(
-                                                form.missionTarget ?? 10,
-                                              );
-                                            },
-                                            tokens,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                                if (form.missionType == 'dhikr') ...[
-                                  const SizedBox(height: AppSpacing.md),
-                                  TextFormField(
-                                    initialValue: missionDhikrDisplayText(
-                                      l10n,
-                                      form.missionDhikrText,
-                                    ),
-                                    decoration: InputDecoration(
-                                      labelText:
-                                          l10n.reminderMissionDhikrTextLabel,
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 8,
-                                          ),
-                                    ),
-                                    onChanged: (val) {
-                                      _formController.setMissionDhikrText(val);
-                                    },
-                                  ),
-                                ],
-                                if (form.missionType == 'dhikr' ||
-                                    form.missionType == 'husna') ...[
-                                  const SizedBox(height: AppSpacing.md),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        l10n.reminderMissionTapCountLabel,
-                                        style: TextStyle(
-                                          color: tokens.textSecondary,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      DropdownButton<int>(
-                                        value: form.missionTarget ?? 10,
-                                        dropdownColor: tokens.cardBackground,
-                                        items: [
-                                          DropdownMenuItem(
-                                            value: 10,
-                                            child: Text(
-                                              localizeReminderDigits(
-                                                '10 Times',
-                                                l10n.localeName,
-                                              ),
-                                            ),
-                                          ),
-                                          DropdownMenuItem(
-                                            value: 20,
-                                            child: Text(
-                                              localizeReminderDigits(
-                                                '20 Times',
-                                                l10n.localeName,
-                                              ),
-                                            ),
-                                          ),
-                                          DropdownMenuItem(
-                                            value: 33,
-                                            child: Text(
-                                              localizeReminderDigits(
-                                                '33 Times',
-                                                l10n.localeName,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                        onChanged: (val) {
-                                          if (val != null) {
-                                            _formController.setMissionTarget(
-                                              val,
-                                            );
-                                          }
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                        ],
-
-                        if (!isCustom) ...[
-                          _buildOwnMessageSection(tokens),
-                          const SizedBox(height: AppSpacing.lg),
-                        ],
-
                         // PREVIEW
                         _buildStepHeader(
                           context,
-                          form.deliveryMode == DeliveryMode.strongAlarm ? 7 : 4,
+                          4,
                           l10n.reminderPreviewTitle,
                           tokens,
                         ),
@@ -1213,6 +855,467 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                 ),
                               ),
                             ),
+                          ),
+                        ],
+                        const SizedBox(height: AppSpacing.lg),
+                        // Less used settings, folded (UX audit P3,
+                        // 2026-12-14): the sheet's first screen is type,
+                        // time, alert style and preview.
+                        if (form.deliveryMode == DeliveryMode.strongAlarm ||
+                            !isCustom) ...[
+                          _buildMoreOptionsToggle(
+                            l10n,
+                            tokens,
+                            strong:
+                                form.deliveryMode == DeliveryMode.strongAlarm,
+                            message: !isCustom,
+                          ),
+                          AnimatedSize(
+                            duration: const Duration(milliseconds: 200),
+                            alignment: Alignment.topCenter,
+                            child: !_showMore
+                                ? const SizedBox(width: double.infinity)
+                                : Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      const SizedBox(height: AppSpacing.md),
+                                      // STEP 4: SNOOZE (Render only for Strong Alarm)
+                                      if (form.deliveryMode ==
+                                          DeliveryMode.strongAlarm) ...[
+                                        _buildStepHeader(
+                                          context,
+                                          null,
+                                          l10n.remindLater,
+                                          tokens,
+                                        ),
+                                        const SizedBox(height: AppSpacing.sm),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: AppSpacing.md,
+                                            vertical: AppSpacing.sm,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: tokens.cardBackground,
+                                            borderRadius: BorderRadius.circular(
+                                              tokens.cardRadius,
+                                            ),
+                                            border: Border.all(
+                                              color: tokens.borderColor
+                                                  .withValues(alpha: 0.15),
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                l10n.reminderSnoozeDurationTitle,
+                                                style: TextStyle(
+                                                  color: tokens.textPrimary,
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              Row(
+                                                children: [
+                                                  _buildSnoozeButton(
+                                                    "${AppTimeFormatter.localizeDigits('5', l10n.localeName)} ${l10n.minuteShort}",
+                                                    form.snoozePolicy ==
+                                                        SnoozePolicy
+                                                            .fiveMinutes,
+                                                    () {
+                                                      _formController
+                                                          .setSnoozePolicy(
+                                                            SnoozePolicy
+                                                                .fiveMinutes,
+                                                          );
+                                                    },
+                                                    tokens,
+                                                  ),
+                                                  const SizedBox(
+                                                    width: AppSpacing.xs,
+                                                  ),
+                                                  _buildSnoozeButton(
+                                                    "${AppTimeFormatter.localizeDigits('10', l10n.localeName)} ${l10n.minuteShort}",
+                                                    form.snoozePolicy ==
+                                                        SnoozePolicy.tenMinutes,
+                                                    () {
+                                                      _formController
+                                                          .setSnoozePolicy(
+                                                            SnoozePolicy
+                                                                .tenMinutes,
+                                                          );
+                                                    },
+                                                    tokens,
+                                                  ),
+                                                  const SizedBox(
+                                                    width: AppSpacing.xs,
+                                                  ),
+                                                  _buildSnoozeButton(
+                                                    l10n.none,
+                                                    form.snoozePolicy ==
+                                                        SnoozePolicy.disabled,
+                                                    () {
+                                                      _formController
+                                                          .setSnoozePolicy(
+                                                            SnoozePolicy
+                                                                .disabled,
+                                                          );
+                                                    },
+                                                    tokens,
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(height: AppSpacing.lg),
+
+                                        // RINGTONE (Render only for Strong Alarm)
+                                        _buildStepHeader(
+                                          context,
+                                          null,
+                                          l10n.reminderRingtoneTitle,
+                                          tokens,
+                                        ),
+                                        const SizedBox(height: AppSpacing.sm),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: AppSpacing.md,
+                                            vertical: AppSpacing.sm,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: tokens.cardBackground,
+                                            borderRadius: BorderRadius.circular(
+                                              tokens.cardRadius,
+                                            ),
+                                            border: Border.all(
+                                              color: tokens.borderColor
+                                                  .withValues(alpha: 0.15),
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                l10n.reminderRingtoneTitle,
+                                                style: TextStyle(
+                                                  color: tokens.textPrimary,
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              Row(
+                                                children: [
+                                                  _buildSnoozeButton(
+                                                    l10n.ringtoneDefault,
+                                                    form.tone ==
+                                                        ReminderTone
+                                                            .defaultTone,
+                                                    () {
+                                                      _formController.setTone(
+                                                        ReminderTone
+                                                            .defaultTone,
+                                                      );
+                                                      _playDemoTone(
+                                                        ReminderTone
+                                                            .defaultTone,
+                                                      );
+                                                    },
+                                                    tokens,
+                                                  ),
+                                                  const SizedBox(
+                                                    width: AppSpacing.xs,
+                                                  ),
+                                                  _buildSnoozeButton(
+                                                    l10n.ringtoneBeep,
+                                                    form.tone ==
+                                                        ReminderTone.beep,
+                                                    () {
+                                                      _formController.setTone(
+                                                        ReminderTone.beep,
+                                                      );
+                                                      _playDemoTone(
+                                                        ReminderTone.beep,
+                                                      );
+                                                    },
+                                                    tokens,
+                                                  ),
+                                                  const SizedBox(
+                                                    width: AppSpacing.xs,
+                                                  ),
+                                                  _buildSnoozeButton(
+                                                    l10n.ringtoneAzan,
+                                                    form.tone ==
+                                                        ReminderTone.azan,
+                                                    () {
+                                                      _formController.setTone(
+                                                        ReminderTone.azan,
+                                                      );
+                                                      _playDemoTone(
+                                                        ReminderTone.azan,
+                                                      );
+                                                    },
+                                                    tokens,
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(height: AppSpacing.lg),
+
+                                        _buildStepHeader(
+                                          context,
+                                          null,
+                                          l10n.reminderMissionOptional,
+                                          tokens,
+                                        ),
+                                        const SizedBox(height: AppSpacing.sm),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: AppSpacing.md,
+                                            vertical: AppSpacing.sm,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: tokens.cardBackground,
+                                            borderRadius: BorderRadius.circular(
+                                              tokens.cardRadius,
+                                            ),
+                                            border: Border.all(
+                                              color: tokens.borderColor
+                                                  .withValues(alpha: 0.15),
+                                            ),
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Column(
+                                                children: [
+                                                  Row(
+                                                    children: [
+                                                      Expanded(
+                                                        child: _buildSnoozeButton(
+                                                          l10n.none,
+                                                          form.missionType !=
+                                                                  'dhikr' &&
+                                                              form.missionType !=
+                                                                  'typing' &&
+                                                              form.missionType !=
+                                                                  'husna',
+                                                          () {
+                                                            _formController
+                                                                .setMissionType(
+                                                                  null,
+                                                                );
+                                                            _formController
+                                                                .setMissionTarget(
+                                                                  null,
+                                                                );
+                                                            _formController
+                                                                .setMissionDhikrText(
+                                                                  null,
+                                                                );
+                                                          },
+                                                          tokens,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(
+                                                        width: AppSpacing.xs,
+                                                      ),
+                                                      Expanded(
+                                                        child: _buildSnoozeButton(
+                                                          l10n.reminderMissionDhikr,
+                                                          form.missionType ==
+                                                              'dhikr',
+                                                          () {
+                                                            _formController
+                                                                .setMissionType(
+                                                                  'dhikr',
+                                                                );
+                                                            _formController
+                                                                .setMissionTarget(
+                                                                  form.missionTarget ??
+                                                                      10,
+                                                                );
+                                                            _formController
+                                                                .setMissionDhikrText(
+                                                                  form.missionDhikrText ??
+                                                                      l10n.reminderMissionDhikrDefault,
+                                                                );
+                                                          },
+                                                          tokens,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  const SizedBox(
+                                                    height: AppSpacing.xs,
+                                                  ),
+                                                  Row(
+                                                    children: [
+                                                      Expanded(
+                                                        child: _buildSnoozeButton(
+                                                          l10n.reminderMissionTyping,
+                                                          form.missionType ==
+                                                              'typing',
+                                                          () {
+                                                            _formController
+                                                                .setMissionType(
+                                                                  'typing',
+                                                                );
+                                                            _formController
+                                                                .setMissionDhikrText(
+                                                                  form.missionDhikrText ??
+                                                                      'Subhanallahi wa bihamdihi',
+                                                                );
+                                                          },
+                                                          tokens,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(
+                                                        width: AppSpacing.xs,
+                                                      ),
+                                                      Expanded(
+                                                        child: _buildSnoozeButton(
+                                                          l10n.reminderMissionHusna,
+                                                          form.missionType ==
+                                                              'husna',
+                                                          () {
+                                                            _formController
+                                                                .setMissionType(
+                                                                  'husna',
+                                                                );
+                                                            _formController
+                                                                .setMissionTarget(
+                                                                  form.missionTarget ??
+                                                                      10,
+                                                                );
+                                                          },
+                                                          tokens,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
+                                              if (form.missionType ==
+                                                  'dhikr') ...[
+                                                const SizedBox(
+                                                  height: AppSpacing.md,
+                                                ),
+                                                TextFormField(
+                                                  initialValue:
+                                                      missionDhikrDisplayText(
+                                                        l10n,
+                                                        form.missionDhikrText,
+                                                      ),
+                                                  decoration: InputDecoration(
+                                                    labelText: l10n
+                                                        .reminderMissionDhikrTextLabel,
+                                                    border: OutlineInputBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            8,
+                                                          ),
+                                                    ),
+                                                    contentPadding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 12,
+                                                          vertical: 8,
+                                                        ),
+                                                  ),
+                                                  onChanged: (val) {
+                                                    _formController
+                                                        .setMissionDhikrText(
+                                                          val,
+                                                        );
+                                                  },
+                                                ),
+                                              ],
+                                              if (form.missionType == 'dhikr' ||
+                                                  form.missionType ==
+                                                      'husna') ...[
+                                                const SizedBox(
+                                                  height: AppSpacing.md,
+                                                ),
+                                                Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Text(
+                                                      l10n.reminderMissionTapCountLabel,
+                                                      style: TextStyle(
+                                                        color: tokens
+                                                            .textSecondary,
+                                                        fontSize: 12,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                    DropdownButton<int>(
+                                                      value:
+                                                          form.missionTarget ??
+                                                          10,
+                                                      dropdownColor:
+                                                          tokens.cardBackground,
+                                                      items: [
+                                                        DropdownMenuItem(
+                                                          value: 10,
+                                                          child: Text(
+                                                            localizeReminderDigits(
+                                                              '10 Times',
+                                                              l10n.localeName,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        DropdownMenuItem(
+                                                          value: 20,
+                                                          child: Text(
+                                                            localizeReminderDigits(
+                                                              '20 Times',
+                                                              l10n.localeName,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        DropdownMenuItem(
+                                                          value: 33,
+                                                          child: Text(
+                                                            localizeReminderDigits(
+                                                              '33 Times',
+                                                              l10n.localeName,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                      onChanged: (val) {
+                                                        if (val != null) {
+                                                          _formController
+                                                              .setMissionTarget(
+                                                                val,
+                                                              );
+                                                        }
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(height: AppSpacing.lg),
+                                      ],
+
+                                      if (!isCustom) ...[
+                                        _buildOwnMessageSection(tokens),
+                                        const SizedBox(height: AppSpacing.lg),
+                                      ],
+                                    ],
+                                  ),
                           ),
                         ],
                         const SizedBox(height: AppSpacing.xl),
@@ -1278,30 +1381,86 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     );
   }
 
+  /// The "আরও অপশন" row that opens the folded settings.
+  Widget _buildMoreOptionsToggle(
+    AppLocalizations l10n,
+    AppThemeTokens tokens, {
+    required bool strong,
+    required bool message,
+  }) {
+    final hint = strong && message
+        ? l10n.reminderMoreOptionsAlarmHint
+        : strong
+        ? l10n.reminderMoreOptionsAlarmOnlyHint
+        : l10n.reminderMoreOptionsMessageHint;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => setState(() => _showMore = !_showMore),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          children: [
+            Icon(Icons.tune_rounded, color: widget.accentColor, size: 20),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.reminderMoreOptions,
+                    style: TextStyle(
+                      color: tokens.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    hint,
+                    style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              _showMore
+                  ? Icons.keyboard_arrow_up_rounded
+                  : Icons.keyboard_arrow_down_rounded,
+              color: tokens.textSecondary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// [stepNum] null: a sub-step inside "আরও অপশন" (a dot, no number).
   Widget _buildStepHeader(
     BuildContext context,
-    int stepNum,
+    int? stepNum,
     String title,
     AppThemeTokens tokens,
   ) {
     return Row(
       children: [
         Container(
-          width: 18,
-          height: 18,
+          width: 20,
+          height: 20,
           decoration: BoxDecoration(
             color: widget.accentColor.withValues(alpha: 0.15),
             shape: BoxShape.circle,
           ),
           child: Center(
             child: Text(
-              localizeReminderCount(
-                stepNum,
-                AppLocalizations.of(context).localeName,
-              ),
+              stepNum == null
+                  ? '•'
+                  : localizeReminderCount(
+                      stepNum,
+                      AppLocalizations.of(context).localeName,
+                    ),
               style: TextStyle(
                 color: widget.accentColor,
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -1375,7 +1534,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                         : (disabled
                               ? tokens.borderColor
                               : tokens.textSecondary),
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: selected ? FontWeight.bold : FontWeight.w500,
                   ),
                 ),
@@ -1501,7 +1660,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                     const SizedBox(height: 2),
                     Text(
                       desc,
-                      style: TextStyle(color: tokens.textMuted, fontSize: 10),
+                      style: TextStyle(color: tokens.textMuted, fontSize: 12),
                     ),
                   ],
                 ),
@@ -1541,7 +1700,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
             text,
             style: TextStyle(
               color: selected ? widget.accentColor : tokens.textSecondary,
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: selected ? FontWeight.bold : FontWeight.normal,
             ),
           ),
@@ -1609,14 +1768,14 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                 const SizedBox(height: 2),
                 Text(
                   previewTiming,
-                  style: TextStyle(color: tokens.textSecondary, fontSize: 11),
+                  style: TextStyle(color: tokens.textSecondary, fontSize: 12),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   alertStyleStr,
                   style: TextStyle(
                     color: styleColor,
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -1670,7 +1829,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: widget.accentColor,
-                foregroundColor: Colors.white,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(tokens.cardRadius),
                 ),
@@ -2054,7 +2213,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                     l10n.reminderStrongReliabilityWarning,
                                     style: TextStyle(
                                       color: tokens.textPrimary,
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -2064,7 +2223,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                   l10n.reminderReviewReliability,
                                   style: TextStyle(
                                     color: tokens.dangerColor,
-                                    fontSize: 11,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                     decoration: TextDecoration.underline,
                                   ),
@@ -2183,7 +2342,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
         const SizedBox(height: 2),
         Text(
           l10n.reminderOwnMessageHelp,
-          style: TextStyle(color: tokens.textMuted, fontSize: 11),
+          style: TextStyle(color: tokens.textMuted, fontSize: 12),
         ),
         const SizedBox(height: AppSpacing.xs),
         PremiumTextField(
@@ -2258,7 +2417,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
           AppLocalizations.of(context).reminderScheduleLabel,
           style: TextStyle(
             color: tokens.textSecondary,
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -2294,7 +2453,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                         opt.$2,
                         style: TextStyle(
                           color: fg,
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: isSelected
                               ? FontWeight.bold
                               : FontWeight.w500,
@@ -2339,7 +2498,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
           l10n.repeatDays,
           style: TextStyle(
             color: tokens.textSecondary,
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -2378,7 +2537,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
           l10n.repeatDays,
           style: TextStyle(
             color: tokens.textSecondary,
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -2420,7 +2579,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
           AppLocalizations.of(context).reminderTimeLabel,
           style: TextStyle(
             color: tokens.textSecondary,
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -2577,7 +2736,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                   alertStyleStr,
                   style: TextStyle(
                     color: styleColor,
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

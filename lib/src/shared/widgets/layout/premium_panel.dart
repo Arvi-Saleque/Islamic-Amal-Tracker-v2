@@ -29,13 +29,13 @@ class PremiumPanel extends StatelessWidget {
         color: background ?? tokens.cardBackground,
         borderRadius: BorderRadius.circular(tokens.panelRadius),
         border: Border.all(color: borderColor),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: colorScheme.shadow.withValues(alpha: 0.05),
             blurRadius: 12,
             offset: const Offset(0, 5),
           ),
-        ],
+        ]),
       ),
       child: Padding(
         padding: padding ?? EdgeInsets.all(tokens.cardPadding),

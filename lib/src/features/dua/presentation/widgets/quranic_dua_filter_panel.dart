@@ -82,7 +82,6 @@ class QuranicDuaFilterPanel extends StatelessWidget {
                     foregroundColor: accentColor,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     minimumSize: const Size(0, 34),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: Text(
                     isBn ? 'রিসেট' : 'Reset',

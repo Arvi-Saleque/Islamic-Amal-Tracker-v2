@@ -170,7 +170,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
                             style: TextStyle(
                               color: trendColor, // Soft green or amber trend
                               fontWeight: FontWeight.w700,
-                              fontSize: 11,
+                              fontSize: 12,
                             ),
                           ),
                           Text(
@@ -178,7 +178,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
                             style: TextStyle(
                               color: tokens.textMuted,
                               fontWeight: FontWeight.w700,
-                              fontSize: 10,
+                              fontSize: 12,
                             ),
                           ),
                         ],

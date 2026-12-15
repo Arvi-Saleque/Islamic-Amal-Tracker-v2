@@ -34,7 +34,7 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage> {
         .getFeatureDetail(widget.categoryId, l10n);
     final category = ref
         .watch(appGuideRepositoryProvider)
-        .getFeatureCategories(l10n)
+        .getFeatureCategories(l10n, context.tokens)
         .firstWhere(
           (c) => c.id == widget.categoryId,
           orElse: () => FeatureCategory(
@@ -143,7 +143,7 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage> {
                               Text(
                                 l10n.appGuideViewed,
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   color: tokens.successColor,
                                 ),
@@ -345,7 +345,7 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage> {
                         detail.steps[i].title,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           color: tokens.textSecondary,
                         ),
                       ),

@@ -219,7 +219,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                         color: hasOverride
                                             ? tokens.warningColor
                                             : tokens.textSecondary,
-                                        fontSize: 11,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
@@ -251,7 +251,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                   ),
                                   style: TextStyle(
                                     color: tokens.primaryAccent,
-                                    fontSize: 9,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -340,7 +340,6 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                 child: TextButton(
                                   style: TextButton.styleFrom(
                                     foregroundColor: tokens.textMuted,
-                                    visualDensity: VisualDensity.compact,
                                   ),
                                   onPressed: () => _clearRegularTime(prayer),
                                   child: Text(l10n.jamaahClearTime),
@@ -444,7 +443,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                 l10n.beforeJamaahOffset,
                                 style: TextStyle(
                                   color: tokens.textSecondary,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: 0.3,
                                 ),
@@ -467,7 +466,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                   l10n.deliveryMode,
                                   style: TextStyle(
                                     color: tokens.textSecondary,
-                                    fontSize: 11,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 0.3,
                                   ),
@@ -648,7 +647,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
         l10n.jamaahCoreLeadLabel,
         style: TextStyle(
           color: tokens.textSecondary,
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: FontWeight.bold,
           letterSpacing: 0.3,
         ),
@@ -762,7 +761,7 @@ class _OffsetSelector extends StatelessWidget {
                       color: isSelected
                           ? tokens.pageBackground
                           : tokens.textSecondary,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: isSelected
                           ? FontWeight.bold
                           : FontWeight.w700,
@@ -852,7 +851,7 @@ class _AlertStyleSelector extends StatelessWidget {
                       color: isSelected
                           ? tokens.pageBackground
                           : tokens.textSecondary,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: isSelected
                           ? FontWeight.bold
                           : FontWeight.w700,

@@ -174,11 +174,7 @@ class _PrayerTimesContent extends StatelessWidget {
               for (final entry in times.entries())
                 PremiumMetricChip(
                   icon: _iconForPrayer(entry.name),
-                  label: prayerNameLabel(
-                    l10n,
-                    entry.name,
-                    jumuah: jumuah,
-                  ),
+                  label: prayerNameLabel(l10n, entry.name, jumuah: jumuah),
                   value: _formatTime(context, entry.time),
                   accent: tokens.prayer,
                   orientation: compact ? Axis.vertical : Axis.horizontal,

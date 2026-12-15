@@ -37,13 +37,13 @@ class CoreReminderGroupSheet extends ConsumerWidget {
       decoration: BoxDecoration(
         color: tokens.pageBackground,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: tokens.shadowColor.withValues(alpha: isDark ? 0.2 : 0.1),
             blurRadius: 20,
             offset: const Offset(0, -5),
           ),
-        ],
+        ]),
       ),
       child: SafeArea(
         child: Column(

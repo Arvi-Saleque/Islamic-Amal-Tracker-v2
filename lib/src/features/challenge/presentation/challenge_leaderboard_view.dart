@@ -1119,13 +1119,13 @@ class _MeBar extends StatelessWidget {
         color: tokens.elevatedCardBackground,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: tokens.primaryAccent, width: 2),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: tokens.shadowColor.withValues(alpha: 0.18),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
-        ],
+        ]),
       ),
       child: Row(
         children: [

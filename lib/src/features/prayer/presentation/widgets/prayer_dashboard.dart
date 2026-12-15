@@ -138,13 +138,13 @@ Widget _buildPrayerProgressCard(
     decoration: BoxDecoration(
       color: tokens.cardBackground,
       borderRadius: BorderRadius.circular(24),
-      boxShadow: [
+      boxShadow: context.lightShadows([
         BoxShadow(
           color: tokens.shadowColor.withValues(alpha: isDark ? 0.2 : 0.03),
           blurRadius: 16,
           offset: const Offset(0, 8),
         ),
-      ],
+      ]),
       border: Border.all(
         color: tokens.borderColor.withValues(alpha: 0.3),
         width: 1.0,
@@ -183,7 +183,6 @@ Widget _buildPrayerProgressCard(
                   split: split,
                 ),
                 tooltip: l10n.scoringSystemTitle,
-                visualDensity: VisualDensity.compact,
               ),
             ),
           ],
@@ -386,13 +385,13 @@ Widget _buildMiniMetricCard(
         color: tokens.borderColor.withValues(alpha: 0.3),
         width: 1.0,
       ),
-      boxShadow: [
+      boxShadow: context.lightShadows([
         BoxShadow(
           color: tokens.shadowColor.withValues(alpha: isDark ? 0.05 : 0.02),
           blurRadius: 4,
           offset: const Offset(0, 2),
         ),
-      ],
+      ]),
     ),
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,

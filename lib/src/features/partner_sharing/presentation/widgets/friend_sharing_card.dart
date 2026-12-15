@@ -105,7 +105,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: colorScheme.surface,
-            boxShadow: [
+            boxShadow: context.lightShadows([
               BoxShadow(
                 color: tokens.primaryAccent.withValues(alpha: 0.15),
                 blurRadius: 20,
@@ -116,7 +116,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                 blurRadius: 10,
                 offset: const Offset(0, 5),
               ),
-            ],
+            ]),
             border: Border.all(
               color: tokens.primaryAccent.withValues(alpha: 0.2),
               width: 1,
@@ -200,13 +200,13 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: tokens.borderColor.withValues(alpha: 0.5)),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.02),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
-        ],
+        ]),
       ),
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: IntrinsicHeight(
@@ -304,7 +304,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                   style: textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
                     height: 1.1,
-                    fontSize: 10,
+                    fontSize: 12,
                   ),
                 ),
               ],
@@ -601,13 +601,13 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: tokens.borderColor.withValues(alpha: 0.5)),
-        boxShadow: [
+        boxShadow: context.lightShadows([
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.02),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
-        ],
+        ]),
       ),
       child: Row(
         children: [

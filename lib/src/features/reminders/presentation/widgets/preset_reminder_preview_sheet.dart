@@ -113,12 +113,12 @@ class PresetReminderPreviewSheet extends ConsumerWidget {
                       Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          boxShadow: [
+                          boxShadow: context.lightShadows([
                             BoxShadow(
                               color: accent.withValues(alpha: 0.25),
                               blurRadius: 14,
                             ),
-                          ],
+                          ]),
                         ),
                         child: PremiumRoundIconBadge(
                           icon: icon,
@@ -148,7 +148,7 @@ class PresetReminderPreviewSheet extends ConsumerWidget {
                           categoryLabel,
                           style: TextStyle(
                             color: accent,
-                            fontSize: 10,
+                            fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -220,7 +220,9 @@ class PresetReminderPreviewSheet extends ConsumerWidget {
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: tokens.settingsAccent,
-                          foregroundColor: Colors.white,
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onPrimary,
                           padding: const EdgeInsets.symmetric(
                             vertical: AppSpacing.md,
                           ),
