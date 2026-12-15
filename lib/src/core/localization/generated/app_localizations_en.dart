@@ -14684,4 +14684,197 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderMoreOptionsMessageHint => 'Your own message';
+
+  @override
+  String get quickActionsArrange => 'Arrange';
+
+  @override
+  String get quickActionsArrangeTitle => 'Arrange quick actions';
+
+  @override
+  String get quickActionsArrangeHint =>
+      'Turn each one on or off, drag to change the order.';
+
+  @override
+  String get quickActionsArrangeReset => 'Reset';
+
+  @override
+  String get quickActionsArrangeDone => 'Done';
+
+  @override
+  String get quickFocusLabel => 'Focus timer';
+
+  @override
+  String get quickKazaLabel => 'Kaza';
+
+  @override
+  String get quickJamaatLabel => 'Jamaat times';
+
+  @override
+  String get quickReadingLabel => 'Quran & reading';
+
+  @override
+  String quickStatusLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString left';
+  }
+
+  @override
+  String get quickStatusAllDone => 'All done';
+
+  @override
+  String get quickStatusNothing => 'Nothing yet';
+
+  @override
+  String quickStatusOn(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString on';
+  }
+
+  @override
+  String get quickStatusWritten => 'Written today';
+
+  @override
+  String get quickStatusNotWritten => 'Not yet today';
+
+  @override
+  String quickStatusToday(int percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Today $percentString%';
+  }
+
+  @override
+  String get quickStatusRunning => 'Running';
+
+  @override
+  String quickStatusMinutes(int minutes) {
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '$minutesString min today';
+  }
+
+  @override
+  String get quickStatusStart => 'Start';
+
+  @override
+  String get quickStatusKaza => 'Missed prayers';
+
+  @override
+  String quickStatusJamaatSet(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString set';
+  }
+
+  @override
+  String get quickStatusJamaatNone => 'Set times';
+
+  @override
+  String get quickStatusDua => 'Daily duas';
+
+  @override
+  String get quickStatusFriends => 'Together';
+
+  @override
+  String get dhikrCardTitle => 'Durood & Istighfar';
+
+  @override
+  String dhikrCardToday(int count, int target) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat targetNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
+    return 'Today $countString/$targetString';
+  }
+
+  @override
+  String dhikrCardTodayCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Today $countString';
+  }
+
+  @override
+  String get dhikrCardOff => 'Reminders off';
+
+  @override
+  String get dhikrCardPausedToday => 'Off for today';
+
+  @override
+  String dhikrCardDurood(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Durood +$countString';
+  }
+
+  @override
+  String dhikrCardIstighfar(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Istighfar +$countString';
+  }
+
+  @override
+  String dhikrCardAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '+$countString added';
+  }
+
+  @override
+  String get dhikrCardNotAdded => 'Could not add';
+
+  @override
+  String get dhikrCardSwitch => 'Durood & Istighfar reminders';
+
+  @override
+  String get morePageSubtitle => 'Every part of the app in one place';
+
+  @override
+  String get moreGroupWorship => 'Worship';
+
+  @override
+  String get moreGroupDay => 'Plan the day';
+
+  @override
+  String get moreGroupProgress => 'Progress & friends';
+
+  @override
+  String get moreGuestName => 'Guest';
+
+  @override
+  String get moreGuestHint => 'Sign in to keep a backup';
+
+  @override
+  String get moreProfileHint => 'Profile & sync';
+
+  @override
+  String get quickStatusReading => 'Today\'s reading';
+
+  @override
+  String get quickFriendsLabel => 'With friends';
 }

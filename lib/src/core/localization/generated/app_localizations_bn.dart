@@ -14662,4 +14662,197 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderMoreOptionsMessageHint => 'নিজের মেসেজ';
+
+  @override
+  String get quickActionsArrange => 'সাজান';
+
+  @override
+  String get quickActionsArrangeTitle => 'দ্রুত প্রবেশ সাজান';
+
+  @override
+  String get quickActionsArrangeHint =>
+      'কোনটা দেখাবে তা চালু বা বন্ধ করুন, টেনে ক্রম বদলান।';
+
+  @override
+  String get quickActionsArrangeReset => 'আগের মতো করুন';
+
+  @override
+  String get quickActionsArrangeDone => 'ঠিক আছে';
+
+  @override
+  String get quickFocusLabel => 'ফোকাস টাইমার';
+
+  @override
+  String get quickKazaLabel => 'কাজা হিসাব';
+
+  @override
+  String get quickJamaatLabel => 'জামাতের সময়';
+
+  @override
+  String get quickReadingLabel => 'কুরআন ও পড়া';
+
+  @override
+  String quickStatusLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি বাকি';
+  }
+
+  @override
+  String get quickStatusAllDone => 'সব শেষ';
+
+  @override
+  String get quickStatusNothing => 'এখনো কিছু নেই';
+
+  @override
+  String quickStatusOn(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি চালু';
+  }
+
+  @override
+  String get quickStatusWritten => 'আজ লেখা হয়েছে';
+
+  @override
+  String get quickStatusNotWritten => 'আজ লেখা বাকি';
+
+  @override
+  String quickStatusToday(int percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'আজ $percentString%';
+  }
+
+  @override
+  String get quickStatusRunning => 'চলছে';
+
+  @override
+  String quickStatusMinutes(int minutes) {
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return 'আজ $minutesString মিনিট';
+  }
+
+  @override
+  String get quickStatusStart => 'শুরু করুন';
+
+  @override
+  String get quickStatusKaza => 'বাকি নামাজ';
+
+  @override
+  String quickStatusJamaatSet(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString ওয়াক্ত দেওয়া';
+  }
+
+  @override
+  String get quickStatusJamaatNone => 'সময় দিন';
+
+  @override
+  String get quickStatusDua => 'দৈনিক দোয়া';
+
+  @override
+  String get quickStatusFriends => 'একসাথে আমল';
+
+  @override
+  String get dhikrCardTitle => 'দরুদ ও ইস্তিগফার';
+
+  @override
+  String dhikrCardToday(int count, int target) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat targetNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
+    return 'আজ $countString/$targetString বার';
+  }
+
+  @override
+  String dhikrCardTodayCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'আজ $countString বার';
+  }
+
+  @override
+  String get dhikrCardOff => 'রিমাইন্ডার বন্ধ';
+
+  @override
+  String get dhikrCardPausedToday => 'আজকের জন্য বন্ধ';
+
+  @override
+  String dhikrCardDurood(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'দরুদ +$countString';
+  }
+
+  @override
+  String dhikrCardIstighfar(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ইস্তিগফার +$countString';
+  }
+
+  @override
+  String dhikrCardAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '+$countString যোগ হয়েছে';
+  }
+
+  @override
+  String get dhikrCardNotAdded => 'যোগ করা গেল না';
+
+  @override
+  String get dhikrCardSwitch => 'দরুদ ও ইস্তিগফারের রিমাইন্ডার';
+
+  @override
+  String get morePageSubtitle => 'অ্যাপের সব অংশ এক জায়গায়';
+
+  @override
+  String get moreGroupWorship => 'ইবাদত';
+
+  @override
+  String get moreGroupDay => 'দিন সাজানো';
+
+  @override
+  String get moreGroupProgress => 'হিসাব ও সঙ্গী';
+
+  @override
+  String get moreGuestName => 'অতিথি';
+
+  @override
+  String get moreGuestHint => 'সাইন ইন করলে ব্যাকআপ থাকবে';
+
+  @override
+  String get moreProfileHint => 'প্রোফাইল ও সিঙ্ক';
+
+  @override
+  String get quickStatusReading => 'আজকের পড়া';
+
+  @override
+  String get quickFriendsLabel => 'বন্ধুদের সাথে';
 }

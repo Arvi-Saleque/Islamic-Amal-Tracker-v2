@@ -1,247 +1,260 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
+import '../quick_actions/app_shortcuts.dart';
+import '../quick_actions/dhikr_reminder_home_card.dart';
+import '../quick_actions/ring_circle.dart';
 
-class HomeQuickActionsRow extends StatelessWidget {
+/// Home's "দ্রুত প্রবেশ": the Durood & Istighfar card, then the user's
+/// shortcuts as coloured circles with a progress ring (the owner,
+/// 2026-12-15). "সাজান" picks which circles show and their order.
+class HomeQuickActionsRow extends ConsumerWidget {
   const HomeQuickActionsRow({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
-
-    final actions = [
-      _QuickGridAction(
-        icon: Icons.volunteer_activism_rounded, // Dua hands representation
-        label: l10n.homeDuaTitle,
-        subtitle: l10n.homeQuickActionDuaSubtitle,
-        route: '/dua',
-        badgeColor: tokens.primaryAccent.withValues(alpha: 0.12),
-        iconColor: tokens.primaryAccent,
-      ),
-      _QuickGridAction(
-        icon: Icons.edit_note_rounded, // Pen and paper
-        label: l10n.homeReflectionTitle,
-        subtitle: l10n.homeQuickActionReflectionSubtitle,
-        route: '/reflection',
-        badgeColor: tokens.primaryAccent.withValues(alpha: 0.12),
-        iconColor: tokens.primaryAccent,
-      ),
-      _QuickGridAction(
-        icon: Icons.bar_chart_rounded, // Bar chart stats
-        label: l10n.homeStatsShortcut,
-        subtitle: l10n.homeQuickActionStatsSubtitle,
-        route: '/stats',
-        badgeColor: tokens.primaryAccent.withValues(alpha: 0.12),
-        iconColor: tokens.primaryAccent,
-      ),
-      _QuickGridAction(
-        icon: Icons.notifications_active_outlined, // Alarm bell
-        label: l10n.homeRemindersTitle,
-        subtitle: l10n.homeQuickActionRemindersSubtitle,
-        route: '/reminders',
-        badgeColor: tokens.primaryAccent.withValues(alpha: 0.12),
-        iconColor: tokens.primaryAccent,
-      ),
-      _QuickGridAction(
-        icon: Icons.calendar_today_outlined, // Calendar routine
-        label: l10n.routines,
-        subtitle: l10n.homeQuickActionRoutinesSubtitle,
-        route: '/routines',
-        badgeColor: tokens.primaryAccent.withValues(alpha: 0.12),
-        iconColor: tokens.primaryAccent,
-      ),
-    ];
+    final shortcuts = ref.watch(homeQuickLayoutProvider).visible;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Header
         Row(
           children: [
-            Text(
-              l10n.homeQuickActionsTitle.toUpperCase(),
-              style: TextStyle(
-                color: tokens.textMuted,
-                fontWeight: FontWeight.w700,
-                fontSize: 12,
-                letterSpacing: 0.6,
+            Expanded(
+              child: Text(
+                l10n.homeQuickActionsTitle.toUpperCase(),
+                style: TextStyle(
+                  color: tokens.textMuted,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                  letterSpacing: 0.6,
+                ),
               ),
+            ),
+            TextButton.icon(
+              onPressed: () => showHomeQuickArrangeSheet(context),
+              icon: const Icon(Icons.edit_rounded, size: 16),
+              label: Text(l10n.quickActionsArrange),
             ),
           ],
         ),
-        const SizedBox(height: 10),
-
-        // Grid (3 rows, 2 columns)
-        Column(
-          children: [
-            // Row 1
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: _GridItem(
-                      action: actions[0],
-                      onTap: () => context.go(actions[0].route),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _GridItem(
-                      action: actions[1],
-                      onTap: () => context.go(actions[1].route),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            // Row 2
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: _GridItem(
-                      action: actions[2],
-                      onTap: () => context.go(actions[2].route),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _GridItem(
-                      action: actions[3],
-                      onTap: () => context.go(actions[3].route),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            // Row 3
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: _GridItem(
-                      action: actions[4],
-                      onTap: () => context.go(actions[4].route),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Expanded(child: SizedBox()),
-                ],
-              ),
-            ),
-          ],
-        ),
+        const SizedBox(height: AppSpacing.xs),
+        const DhikrReminderHomeCard(),
+        if (shortcuts.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          ShortcutCircleGrid(shortcuts: shortcuts, columns: 4),
+        ],
       ],
     );
   }
 }
 
-class _QuickGridAction {
-  const _QuickGridAction({
-    required this.icon,
-    required this.label,
-    required this.subtitle,
-    required this.route,
-    required this.badgeColor,
-    required this.iconColor,
+/// [shortcuts] as circles, [columns] to a row (one fewer on a narrow
+/// screen or with large text).
+class ShortcutCircleGrid extends StatelessWidget {
+  const ShortcutCircleGrid({
+    required this.shortcuts,
+    required this.columns,
+    super.key,
+    this.colorOf,
   });
 
-  final IconData icon;
-  final String label;
-  final String subtitle;
-  final String route;
-  final Color badgeColor;
-  final Color iconColor;
-}
+  final List<AppShortcut> shortcuts;
+  final int columns;
 
-class _GridItem extends StatelessWidget {
-  const _GridItem({required this.action, required this.onTap});
-
-  final _QuickGridAction action;
-  final VoidCallback onTap;
+  /// Overrides each circle's colour (the More page colours by group).
+  final Color Function(AppShortcut)? colorOf;
 
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+        var perRow = columns;
+        if (constraints.maxWidth / perRow < 76 || scale > 1.2) {
+          perRow = (perRow - 1).clamp(2, columns);
+        }
+        final width = constraints.maxWidth / perRow;
+        return Wrap(
+          children: [
+            for (final shortcut in shortcuts)
+              SizedBox(
+                width: width,
+                child: ShortcutCircle(
+                  shortcut: shortcut,
+                  color: colorOf?.call(shortcut),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class ShortcutCircle extends ConsumerWidget {
+  const ShortcutCircle({required this.shortcut, super.key, this.color});
+
+  final AppShortcut shortcut;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final status = watchShortcutStatus(ref, l10n, shortcut);
+    return RingCircle(
+      icon: shortcut.icon,
+      color: color ?? shortcut.color(context.tokens),
+      label: shortcut.label(l10n),
+      status: status.text,
+      progress: status.progress,
+      highlight: status.highlight,
+      onTap: () => openShortcut(context, ref, shortcut),
+    );
+  }
+}
+
+Future<void> showHomeQuickArrangeSheet(BuildContext context) {
+  return showAppBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useRootNavigator: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => const _ArrangeSheet(),
+  );
+}
+
+class _ArrangeSheet extends ConsumerWidget {
+  const _ArrangeSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final layout = ref.watch(homeQuickLayoutProvider);
+    final notifier = ref.read(homeQuickLayoutProvider.notifier);
 
-    return Material(
-      color: tokens.cardBackground.withValues(alpha: 0),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Ink(
-          decoration: BoxDecoration(
-            color: tokens.cardBackground, // Premium soft card background
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: tokens.borderColor, // Soft border
-              width: 1,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.quickActionsArrangeTitle,
+                  style: textTheme.titleLarge?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l10n.quickActionsArrangeHint,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: tokens.textSecondary,
+                  ),
+                ),
+              ],
             ),
-            boxShadow: context.lightShadows([
-              BoxShadow(
-                color: tokens.shadowColor.withValues(alpha: 0.05),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ]),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Top Circular Colored Icon Badge
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: action.badgeColor,
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: Icon(action.icon, color: action.iconColor, size: 16),
-              ),
-              const SizedBox(height: 8),
-
-              // Title (Row 2)
-              Text(
-                action.label,
-                style: TextStyle(
-                  color: tokens.textPrimary,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13.5,
-                  height: 1.2,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 3),
-
-              // Sub-text (Row 3)
-              Text(
-                action.subtitle,
-                style: TextStyle(
-                  color: tokens.textMuted,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                  height: 1.2,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+          const SizedBox(height: AppSpacing.sm),
+          Flexible(
+            child: ReorderableListView(
+              shrinkWrap: true,
+              buildDefaultDragHandles: false,
+              onReorder: (oldIndex, newIndex) {
+                final order = [...layout.order];
+                if (newIndex > oldIndex) newIndex -= 1;
+                order.insert(newIndex, order.removeAt(oldIndex));
+                notifier.save(
+                  HomeQuickLayout(order: order, hidden: layout.hidden),
+                );
+              },
+              children: [
+                for (final (index, shortcut) in layout.order.indexed)
+                  ListTile(
+                    key: ValueKey(shortcut),
+                    leading: ReorderableDragStartListener(
+                      index: index,
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.sm),
+                        child: Icon(
+                          Icons.drag_indicator_rounded,
+                          color: tokens.textMuted,
+                        ),
+                      ),
+                    ),
+                    title: Row(
+                      children: [
+                        Icon(
+                          shortcut.icon,
+                          color: shortcut.color(tokens),
+                          size: 22,
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Text(
+                            shortcut.label(l10n),
+                            style: textTheme.titleSmall?.copyWith(
+                              color: tokens.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    trailing: Switch(
+                      value: !layout.hidden.contains(shortcut),
+                      onChanged: (on) => notifier.save(
+                        HomeQuickLayout(
+                          order: layout.order,
+                          hidden: {
+                            ...layout.hidden.where((s) => s != shortcut),
+                            if (!on) shortcut,
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              AppSpacing.lg,
+            ),
+            child: Row(
+              children: [
+                TextButton(
+                  onPressed: notifier.reset,
+                  child: Text(l10n.quickActionsArrangeReset),
+                ),
+                const Spacer(),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l10n.quickActionsArrangeDone),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -207,7 +207,8 @@ enum AppRoute {
   friendSharing('/friend-sharing', AppSection.friendSharing),
   settings('/settings', AppSection.settings),
   reminders('/reminders', AppSection.reminders),
-  routines('/routines', AppSection.routines);
+  routines('/routines', AppSection.routines),
+  more('/more', AppSection.more);
 
   const AppRoute(this.path, this.section);
 
