@@ -7,16 +7,14 @@ import '../../../core/onboarding/presentation/iam_showcase_scope.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/navigation/floating_bottom_nav_item.dart';
 import '../../../shared/widgets/navigation/floating_notched_bottom_nav.dart';
-import '../../../shared/widgets/premium_widgets.dart';
 import '../../focus/presentation/focus_widgets.dart';
 import '../../goals/presentation/weekly_review_sync.dart';
 import '../../routine_times/presentation/routine_nudge_open_listener.dart';
 import 'section_page.dart';
-import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
 /// The 4 primary tabs always visible in the bottom bar. A dedicated "More"
-/// entry exposes the remaining sections via a polished bottom sheet so the
-/// bar never feels cramped. Amal is back on the bar; My Day merged into
+/// tab opens the More page (`AppSection.more`, a full page since
+/// 2026-12-15) with the remaining sections, so the bar never feels cramped. Amal is back on the bar; My Day merged into
 /// Routines (user's choice, 2026-10-31; docs/notes/app_flow_plan.md).
 const _primarySections = <AppSection>[
   AppSection.today,
@@ -25,7 +23,10 @@ const _primarySections = <AppSection>[
   AppSection.dhikr,
 ];
 
+/// Sections reached from the More page: the "আরও" tab stays lit there and
+/// Back returns to the More page.
 const _moreSections = <AppSection>[
+  AppSection.more,
   AppSection.reading,
   AppSection.dua,
   AppSection.reflection,
@@ -52,7 +53,11 @@ class AppShell extends StatelessWidget {
               onPopInvokedWithResult: (didPop, result) async {
                 if (didPop) return;
 
-                if (navigationShell.currentIndex != 0) {
+                final current = AppSection.values[navigationShell.currentIndex];
+                if (current != AppSection.more &&
+                    _moreSections.contains(current)) {
+                  navigationShell.goBranch(AppSection.more.index);
+                } else if (navigationShell.currentIndex != 0) {
                   navigationShell.goBranch(0);
                 } else {
                   final l10n = AppLocalizations.of(context);
@@ -151,7 +156,7 @@ class _PremiumBottomBar extends StatelessWidget {
           icon: Icons.grid_view_outlined,
           selectedIcon: Icons.grid_view_rounded,
           label: l10n.more,
-          onTap: () => _openMoreSheet(context),
+          onTap: () => _goToSection(AppSection.more),
         ),
       ],
     );
@@ -162,127 +167,6 @@ class _PremiumBottomBar extends StatelessWidget {
     navigationShell.goBranch(
       index,
       initialLocation: index == navigationShell.currentIndex,
-    );
-  }
-
-  void _openMoreSheet(BuildContext context) {
-    final tokens = context.tokens;
-
-    showAppBottomSheet<void>(
-      context: context,
-      backgroundColor: tokens.elevatedCardBackground.withValues(alpha: 0),
-      isScrollControlled: true,
-      builder: (sheetContext) => _MoreSheet(
-        currentSection: AppSection.values[_currentIndex],
-        onSelected: (section) {
-          Navigator.of(sheetContext).pop();
-          _goToSection(section);
-        },
-      ),
-    );
-  }
-}
-
-class _MoreSheet extends StatelessWidget {
-  const _MoreSheet({required this.currentSection, required this.onSelected});
-
-  final AppSection currentSection;
-  final ValueChanged<AppSection> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return DraggableScrollableSheet(
-      initialChildSize: AppSheetSizes.initial,
-      maxChildSize: AppSheetSizes.max,
-      minChildSize: AppSheetSizes.min,
-      expand: false,
-      builder: (context, scrollController) {
-        return PremiumBottomSheet(
-          controller: scrollController,
-          title: l10n.moreSections,
-          subtitle: l10n.moreSectionsSubtitle,
-          children: [
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 2,
-              mainAxisSpacing: AppSpacing.md,
-              crossAxisSpacing: AppSpacing.md,
-              childAspectRatio: AppGridRatios.moreSheetTile,
-              children: [
-                for (final section in _moreSections)
-                  _MoreSheetTile(
-                    section: section,
-                    isCurrent: section == currentSection,
-                    onTap: () => onSelected(section),
-                  ),
-              ],
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _MoreSheetTile extends StatelessWidget {
-  const _MoreSheetTile({
-    required this.section,
-    required this.isCurrent,
-    required this.onTap,
-  });
-
-  final AppSection section;
-  final bool isCurrent;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final tokens = context.tokens;
-    final accent = section.accentColor(tokens);
-
-    return PremiumCard(
-      onTap: onTap,
-      selected: isCurrent,
-      accent: accent,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          PremiumRoundIconBadge(
-            icon: section.selectedIcon,
-            accent: accent,
-            size: AppIconSizes.action,
-            iconSize: AppIconSizes.md,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            section.label(l10n),
-            style: textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: tokens.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Flexible(
-            child: Text(
-              section.subtitle(l10n),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.bodySmall?.copyWith(
-                color: tokens.textSecondary,
-                height: AppLineHeights.compact,
-                fontSize: 12,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

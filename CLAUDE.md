@@ -4421,6 +4421,32 @@ The rest of the audit (section 125), all at once (the owner: "kore felo sob").
   phone yet: look at tight rows (home prayer card, reminder chips, routine
   rows) for overflow at 12sp and 48dp targets.
 
+### 127. Home quick actions as circles, More as a full page (2026-12-15, branch claude/quick-actions-more-page)
+Round 2 of the UX audit (doc tab "পর্ব ২"). The owner: keep Home as it is,
+redo only "দ্রুত প্রবেশ"; "আরও" becomes a full page with circles, not
+Settings-style rows.
+- `home/presentation/quick_actions/`: `AppShortcut` (dua, routine,
+  reminders, reflection, stats, focus, kaza, jamaat, reading, friends,
+  durood: icon, token colour, label), `watchShortcutStatus` (ring + line:
+  routine left, reminders on, muhasabah written, today %, focus running /
+  minutes, jamaat times set) and `openShortcut`; `RingCircle`;
+  `DhikrReminderHomeCard` (today's Durood+Istighfar count against the
+  reminders' target, one switch for both kinds, "দরুদ +11" /
+  "ইস্তিগফার +11" via `addDhikrCount(fromReminder: true)` into the
+  reminder's own item, settings button = `RemindersSettingsPage`).
+- `HomeQuickActionsRow`: the card, then circles 4 a row; "সাজান" sheet
+  turns circles on/off and reorders them. Layout is phone-only
+  SharedPreferences `home.quick_actions.layout` (`HomeQuickLayout`, new
+  choices come in hidden). Defaults: 8 circles, reading and friends hidden.
+- `AppSection.more` / `AppRoute.more('/more')` appended last (branch index
+  = enum index), `MoreScreen`: profile card, groups ইবাদত / দিন সাজানো /
+  হিসাব ও সঙ্গী (`moreGroups`), pills Settings and "কীভাবে ব্যবহার করবেন".
+  The bottom-bar sheet (`_MoreSheet`) is gone; Back from a section reached
+  from More returns to More.
+- In the light preset most section tokens are the same gold, so the
+  circles differ mainly by icon there.
+- Test: `test/features/home/quick_actions_more_test.dart`.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

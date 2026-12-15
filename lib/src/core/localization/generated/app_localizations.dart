@@ -24953,6 +24953,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your own message'**
   String get reminderMoreOptionsMessageHint;
+
+  /// No description provided for @quickActionsArrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange'**
+  String get quickActionsArrange;
+
+  /// No description provided for @quickActionsArrangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange quick actions'**
+  String get quickActionsArrangeTitle;
+
+  /// No description provided for @quickActionsArrangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn each one on or off, drag to change the order.'**
+  String get quickActionsArrangeHint;
+
+  /// No description provided for @quickActionsArrangeReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get quickActionsArrangeReset;
+
+  /// No description provided for @quickActionsArrangeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get quickActionsArrangeDone;
+
+  /// No description provided for @quickFocusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus timer'**
+  String get quickFocusLabel;
+
+  /// No description provided for @quickKazaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza'**
+  String get quickKazaLabel;
+
+  /// No description provided for @quickJamaatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat times'**
+  String get quickJamaatLabel;
+
+  /// No description provided for @quickReadingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran & reading'**
+  String get quickReadingLabel;
+
+  /// No description provided for @quickStatusLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String quickStatusLeft(int count);
+
+  /// No description provided for @quickStatusAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done'**
+  String get quickStatusAllDone;
+
+  /// No description provided for @quickStatusNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet'**
+  String get quickStatusNothing;
+
+  /// No description provided for @quickStatusOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on'**
+  String quickStatusOn(int count);
+
+  /// No description provided for @quickStatusWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Written today'**
+  String get quickStatusWritten;
+
+  /// No description provided for @quickStatusNotWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet today'**
+  String get quickStatusNotWritten;
+
+  /// No description provided for @quickStatusToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {percent}%'**
+  String quickStatusToday(int percent);
+
+  /// No description provided for @quickStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get quickStatusRunning;
+
+  /// No description provided for @quickStatusMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min today'**
+  String quickStatusMinutes(int minutes);
+
+  /// No description provided for @quickStatusStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get quickStatusStart;
+
+  /// No description provided for @quickStatusKaza.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed prayers'**
+  String get quickStatusKaza;
+
+  /// No description provided for @quickStatusJamaatSet.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} set'**
+  String quickStatusJamaatSet(int count);
+
+  /// No description provided for @quickStatusJamaatNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Set times'**
+  String get quickStatusJamaatNone;
+
+  /// No description provided for @quickStatusDua.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily duas'**
+  String get quickStatusDua;
+
+  /// No description provided for @quickStatusFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Together'**
+  String get quickStatusFriends;
+
+  /// No description provided for @dhikrCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood & Istighfar'**
+  String get dhikrCardTitle;
+
+  /// No description provided for @dhikrCardToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {count}/{target}'**
+  String dhikrCardToday(int count, int target);
+
+  /// No description provided for @dhikrCardTodayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {count}'**
+  String dhikrCardTodayCount(int count);
+
+  /// No description provided for @dhikrCardOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders off'**
+  String get dhikrCardOff;
+
+  /// No description provided for @dhikrCardPausedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Off for today'**
+  String get dhikrCardPausedToday;
+
+  /// No description provided for @dhikrCardDurood.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood +{count}'**
+  String dhikrCardDurood(int count);
+
+  /// No description provided for @dhikrCardIstighfar.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar +{count}'**
+  String dhikrCardIstighfar(int count);
+
+  /// No description provided for @dhikrCardAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} added'**
+  String dhikrCardAdded(int count);
+
+  /// No description provided for @dhikrCardNotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add'**
+  String get dhikrCardNotAdded;
+
+  /// No description provided for @dhikrCardSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood & Istighfar reminders'**
+  String get dhikrCardSwitch;
+
+  /// No description provided for @morePageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every part of the app in one place'**
+  String get morePageSubtitle;
+
+  /// No description provided for @moreGroupWorship.
+  ///
+  /// In en, this message translates to:
+  /// **'Worship'**
+  String get moreGroupWorship;
+
+  /// No description provided for @moreGroupDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan the day'**
+  String get moreGroupDay;
+
+  /// No description provided for @moreGroupProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress & friends'**
+  String get moreGroupProgress;
+
+  /// No description provided for @moreGuestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest'**
+  String get moreGuestName;
+
+  /// No description provided for @moreGuestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to keep a backup'**
+  String get moreGuestHint;
+
+  /// No description provided for @moreProfileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile & sync'**
+  String get moreProfileHint;
+
+  /// No description provided for @quickStatusReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s reading'**
+  String get quickStatusReading;
+
+  /// No description provided for @quickFriendsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'With friends'**
+  String get quickFriendsLabel;
 }
 
 class _AppLocalizationsDelegate

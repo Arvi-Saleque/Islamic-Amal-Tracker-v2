@@ -18,6 +18,7 @@ import '../../tracker/presentation/reading_screen.dart';
 import '../../tracker/presentation/reflection_screen.dart';
 import 'models/app_section.dart';
 import 'home_screen.dart';
+import 'more_screen.dart';
 import 'widgets/foundation_overview.dart';
 
 export 'models/app_section.dart';
@@ -61,6 +62,9 @@ class SectionPage extends ConsumerWidget {
     }
     if (section == AppSection.routines) {
       return const RoutinesScreen();
+    }
+    if (section == AppSection.more) {
+      return const MoreScreen();
     }
     if (section == AppSection.settings) {
       return const SettingsScreen();
