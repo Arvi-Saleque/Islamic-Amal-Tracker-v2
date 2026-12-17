@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/domain/takbir_ula_streak.dart';
@@ -105,5 +106,91 @@ void main() {
     final progress = takbirUlaProgress(logs, today);
     expect(progress.streakDays, 40);
     expect(progress.reachedGoal, isTrue);
+  });
+
+  group('Stats period', () {
+    test('counts prayers and full days in the period', () {
+      final start = daysAgo(6); // a week ending today
+      final logs = [
+        ...fullDay(daysAgo(6)),
+        ...fullDay(daysAgo(5)),
+        log(daysAgo(4), 'fajr'),
+        log(daysAgo(4), 'dhuhr', jamaat: 'congregation_masbuq'),
+        log(daysAgo(4), 'asr', punctuality: 'late_within_time'),
+        log(daysAgo(4), 'maghrib', jamaat: 'alone'),
+        log(today, 'isha'),
+        // Outside the week.
+        ...fullDay(daysAgo(7)),
+      ];
+      final period = takbirUlaPeriod(
+        logs,
+        start: start,
+        end: today,
+        today: today,
+      );
+      expect(period.prayerCount, 12);
+      expect(period.fullDays, 2);
+      expect(period.dayCount, 7);
+      expect(period.prayerTotal, 35);
+    });
+
+    test('days after today are left out of the total', () {
+      final weekEnd = DateTime(today.year, today.month, today.day + 2);
+      final period = takbirUlaPeriod(
+        fullDay(today),
+        start: daysAgo(4),
+        end: weekEnd,
+        today: today,
+      );
+      expect(period.dayCount, 5);
+      expect(period.prayerTotal, 25);
+      expect(period.fullDays, 1);
+    });
+
+    test("Friday's Jumu'ah prayed counts, deleted marks do not", () {
+      final friday = DateTime(2026, 11, 13);
+      final logs = [
+        log(friday, 'fajr'),
+        log(
+          friday,
+          'dhuhr',
+          jumuah: true,
+          jumuahStatus: 'prayed_jumuah',
+          fard: 'not_marked',
+        ),
+        log(friday, 'asr'),
+        log(friday, 'maghrib'),
+        log(friday, 'isha').copyWith(deletedAt: Value(friday)),
+      ];
+      final period = takbirUlaPeriod(
+        logs,
+        start: friday,
+        end: friday,
+        today: today,
+      );
+      expect(period.prayerCount, 4);
+      expect(period.fullDays, 0);
+      expect(period.prayerTotal, 5);
+    });
+
+    test('isTakbirUlaMark matches isTakbirUlaLog', () {
+      for (final l in [
+        log(today, 'fajr'),
+        log(today, 'asr', punctuality: 'late_within_time'),
+        log(today, 'isha', jamaat: 'congregation_masbuq'),
+        log(today, 'maghrib', fard: 'kaza'),
+      ]) {
+        expect(
+          isTakbirUlaMark(
+            isJumuah: l.isJumuah,
+            jumuahStatus: l.jumuahStatus,
+            fardStatus: l.fardStatus,
+            jamaatStatus: l.jamaatStatus,
+            punctualityStatus: l.punctualityStatus,
+          ),
+          isTakbirUlaLog(l),
+        );
+      }
+    });
   });
 }

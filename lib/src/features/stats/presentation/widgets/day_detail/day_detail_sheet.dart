@@ -45,8 +45,26 @@ class DayDetailAccordions extends StatelessWidget {
           accent: tokens.prayerAccent,
           initiallyExpanded: true,
           children: [
-            for (final record in report.prayers)
-              DayPrayerRecordCard(record: record),
+            if (report.prayers.isNotEmpty)
+              Consumer(
+                builder: (context, ref, _) {
+                  // With the jamaat split on, "congregation" is takbir-e-ula.
+                  final split = jamaatSplitApplies(
+                    ref.watch(prayerGenderProvider).value,
+                    ref.watch(prayerJamaatSplitProvider).value ?? false,
+                  );
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final record in report.prayers)
+                        DayPrayerRecordCard(
+                          record: record,
+                          takbirUlaSplit: split,
+                        ),
+                    ],
+                  );
+                },
+              ),
           ],
         ),
         DayDetailSection(

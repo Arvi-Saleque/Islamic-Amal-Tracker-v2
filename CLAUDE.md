@@ -4500,6 +4500,31 @@ phone yet (no Android SDK where this was written); Dart tests pass.
   forced restart, safe mode, a fast tap on the power menu before the guard
   closes it (the alarm then comes back after the reboot).
 
+### 129. Takbir-e-ula in Stats (2026-12-17, branch claude/project-thread-hgvpp6)
+The owner: of the things Stats doesn't show, only takbir-e-ula is wanted
+(habits, focus, goals, screen time, challenge, year view: not needed).
+Before it, #239 (no section): Stats watches app_settings, averages leave
+today out until it reaches the streak threshold, writes are folded into one
+reload (`coalesced_reload.dart`), and a kaza balance card
+(`StatsKazaBalanceCard`) sits under the period view.
+- Shown only where the prayer page's `TakbirUlaCard` is: a man (or not
+  answered) with the jamaat split on (`jamaatSplitApplies`), own stats only.
+  Nothing new is stored: it reads `prayer_logs` with the prayer page's rule.
+- `takbir_ula_streak.dart`: `isTakbirUlaMark` (the rule on the marks alone,
+  `isTakbirUlaLog` calls it) and `takbirUlaPeriod` (prayers with it, days
+  with all five, days up to today; later days left out). Provider
+  `takbirUlaPeriodProvider((start:, end:))`.
+- `StatsTakbirUlaCard` (`stats/presentation/widgets/stats_takbir_ula_card.dart`)
+  under the kaza card on day, week and month: "টানা n/40 দিন" with a bar
+  (the prayer page's streak as of today), "x/y ওয়াক্ত তাকবীরে উলা সহ" for
+  the period, and on week/month "y দিনের মধ্যে x দিন পাঁচ ওয়াক্তই".
+- Day detail: a prayer with takbir-e-ula gets a "তাকবীরে উলা" chip and its
+  jamaat line says so (with the split on, "congregation" means it).
+- Prayer % and the streak are not changed (takbir-e-ula 1, masbuq 0.8 as
+  before).
+- Test: `test/features/prayer/takbir_ula_streak_test.dart` (group "Stats
+  period").
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

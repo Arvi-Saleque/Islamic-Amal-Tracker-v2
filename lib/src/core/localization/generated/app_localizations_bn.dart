@@ -14855,4 +14855,19 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quickFriendsLabel => 'বন্ধুদের সাথে';
+
+  @override
+  String statsTakbirUlaStreak(String days, String goal) {
+    return 'টানা $days/$goal দিন';
+  }
+
+  @override
+  String statsTakbirUlaPrayers(String count, String total) {
+    return '$count/$total ওয়াক্ত তাকবীরে উলা সহ';
+  }
+
+  @override
+  String statsTakbirUlaFullDays(String days, String total) {
+    return '$total দিনের মধ্যে $days দিন পাঁচ ওয়াক্তই';
+  }
 }
