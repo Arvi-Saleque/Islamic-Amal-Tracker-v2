@@ -4,6 +4,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/database/routine_habit_filter.dart';
 import '../../../core/utils/app_date_utils.dart';
+import 'coalesced_reload.dart';
 import 'day_detail_repository.dart';
 import 'prayer_stats_rules.dart';
 import 'stats_models.dart';
@@ -53,6 +54,8 @@ class CalendarStatsRepository {
       _database.trackerItems,
       _database.trackerCategories,
       _database.prayerDefinitions,
+      // Jumu'ah tracking and brother / sister change how prayers count.
+      _database.appSettings,
     ]);
 
     return _watchRangeUpdates(start, end, updates);
@@ -199,11 +202,11 @@ class CalendarStatsRepository {
     DateTime start,
     DateTime end,
     TableUpdateQuery updates,
-  ) async* {
-    yield await loadRange(start, end);
-    await for (final _ in _database.tableUpdates(updates)) {
-      yield await loadRange(start, end);
-    }
+  ) {
+    return coalescedReloads(
+      _database.tableUpdates(updates),
+      () => loadRange(start, end),
+    );
   }
 
   Future<CalendarDaySummary> _loadDaySummary(DateTime date) async {
