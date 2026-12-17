@@ -5,6 +5,7 @@ import '../../../../core/database/database_enums.dart';
 import '../../../../core/database/routine_habit_filter.dart';
 import '../../../../core/utils/app_date_utils.dart';
 import '../prayer_stats_rules.dart';
+import '../coalesced_reload.dart';
 import '../stats_models.dart';
 import '../../../prayer/domain/prayer_gender.dart';
 
@@ -64,6 +65,8 @@ class DayDetailRepository {
       _database.trackerItems,
       _database.trackerCategories,
       _database.prayerDefinitions,
+      // Jumu'ah tracking and brother / sister change how prayers count.
+      _database.appSettings,
     ]);
 
     return _watchDayUpdates(day, updates);
@@ -72,10 +75,10 @@ class DayDetailRepository {
   Stream<DayDetailReport> _watchDayUpdates(
     DateTime day,
     TableUpdateQuery updates,
-  ) async* {
-    yield await loadDay(day);
-    await for (final _ in _database.tableUpdates(updates)) {
-      yield await loadDay(day);
-    }
+  ) {
+    return coalescedReloads(
+      _database.tableUpdates(updates),
+      () => loadDay(day),
+    );
   }
 }

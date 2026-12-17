@@ -16,6 +16,8 @@ import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/providers/rollover_aware_date_controller.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../partner_sharing/data/partner_sharing_models.dart' as partner;
+import '../../prayer/data/kaza_repository.dart';
+import '../../prayer/presentation/kaza_screen.dart';
 import '../../partner_sharing/data/partner_sharing_repository.dart';
 import '../../tracker/presentation/reflection/utils/reflection_note_helper.dart';
 import '../../tracker/presentation/daily_amal/utils/daily_amal_l10n_helper.dart';
@@ -71,6 +73,7 @@ part 'widgets/stats_date_navigator.dart';
 part 'widgets/stats_empty_state.dart';
 part 'widgets/stats_hero_summary_card.dart';
 part 'widgets/stats_insight_card.dart';
+part 'widgets/stats_kaza_balance_card.dart';
 part 'widgets/stats_metric_strip.dart';
 part 'widgets/stats_period_switcher.dart';
 part 'widgets/stats_progress_ring.dart';
@@ -590,6 +593,7 @@ class StatsViewContent extends StatelessWidget {
             anchor: anchor,
             onSelectedDate: onSelectedDate,
           ),
+          if (!viewModel.isPartnerView) const StatsKazaBalanceCard(),
           const SizedBox(height: AppSpacing.lg),
           StatsShowcase.buildInsightTarget(
             context: context,

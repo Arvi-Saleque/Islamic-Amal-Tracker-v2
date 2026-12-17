@@ -304,11 +304,29 @@ double _averageProgress(List<CalendarDaySummary> days, DateTime endDate) {
 
   if (eligibleDays.isEmpty) return 0.0;
 
-  final total = eligibleDays.fold<double>(
+  // Today counts once it is done like a streak day. Before that it is half a
+  // day and pulled a week or month down every morning, so it waits, unless
+  // it is the only day there is.
+  final averaged = averageDaysWithoutUnfinishedToday(eligibleDays, today);
+  final total = averaged.fold<double>(
     0.0,
     (sum, day) => sum + day.overallProgress,
   );
-  return total / eligibleDays.length;
+  return total / averaged.length;
+}
+
+/// [days] without today while today is below [streakDayThreshold], unless
+/// today is the only day.
+List<CalendarDaySummary> averageDaysWithoutUnfinishedToday(
+  List<CalendarDaySummary> days,
+  DateTime today,
+) {
+  final day = AppDateUtils.dateOnly(today);
+  final withoutToday = days.where((summary) {
+    return !(AppDateUtils.dateOnly(summary.date) == day &&
+        summary.overallProgress < streakDayThreshold);
+  }).toList();
+  return withoutToday.isEmpty ? days : withoutToday;
 }
 
 int _currentStreak(List<CalendarDaySummary> days, DateTime endDate) {
@@ -349,7 +367,7 @@ int _bestStreak(List<CalendarDaySummary> days) {
   var current = 0;
   var best = 0;
   for (final day in days) {
-    if (day.overallProgress >= 0.85) {
+    if (day.overallProgress >= streakDayThreshold) {
       current++;
       if (current > best) best = current;
     } else {
