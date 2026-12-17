@@ -345,6 +345,10 @@
             </intent-filter>
         </receiver>
 
+        <!-- Strict alarm: starts a guarded mission alarm again if the app is
+             killed while it rings; starts recovered alarms after boot on
+             Android 15+. -->
+        <receiver android:name=".AlarmRestartReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

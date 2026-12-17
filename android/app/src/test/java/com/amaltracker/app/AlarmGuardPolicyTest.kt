@@ -160,4 +160,71 @@ class AlarmGuardPolicyTest {
         assertEquals(13, AlarmGuardPolicy.lockedVolume(13, 15))
         assertEquals(5, AlarmGuardPolicy.lockedVolume(5, 0))
     }
+
+    @Test
+    fun `bulk cancel keeps the occurrence whose mission rings`() {
+        fun keep(
+            ruleId: String = "fajr",
+            sessionRule: String? = "fajr",
+            missionRequired: Boolean = true,
+            terminal: Boolean = false,
+            createdAt: Long = now - 5 * minute
+        ) = AlarmGuardPolicy.ringingOccurrenceToKeep(
+            ruleId, sessionRule, "fajr_1", missionRequired, terminal, createdAt, now
+        )
+        assertEquals("fajr_1", keep())
+        assertNull(keep(ruleId = "isha"))
+        assertNull(keep(sessionRule = null))
+        assertNull(keep(missionRequired = false))
+        assertNull(keep(terminal = true))
+        // A session stuck for hours does not keep old data forever.
+        assertNull(keep(createdAt = now - 181 * minute))
+    }
+
+    @Test
+    fun `restart watch starts a killed mission again and stops when it ends`() {
+        fun decide(
+            enabled: Boolean = true,
+            matches: Boolean = true,
+            missionRequired: Boolean = true,
+            terminal: Boolean = false,
+            occurrenceTerminal: Boolean = false,
+            hasData: Boolean = true,
+            createdAt: Long = now - 2 * minute,
+            alive: Boolean = false
+        ) = AlarmGuardPolicy.restartDecision(
+            enabled, matches, missionRequired, terminal, occurrenceTerminal, hasData, createdAt, alive, now
+        )
+        val restart = AlarmGuardPolicy.RestartDecision.RESTART
+        val keep = AlarmGuardPolicy.RestartDecision.KEEP_WATCHING
+        val stop = AlarmGuardPolicy.RestartDecision.STOP
+        assertEquals(restart, decide())
+        assertEquals(keep, decide(alive = true))
+        assertEquals(stop, decide(enabled = false))
+        assertEquals(stop, decide(matches = false))
+        assertEquals(stop, decide(missionRequired = false))
+        assertEquals(stop, decide(terminal = true))
+        assertEquals(stop, decide(occurrenceTerminal = true))
+        assertEquals(stop, decide(hasData = false))
+        assertEquals(stop, decide(createdAt = now - 31 * minute))
+    }
+
+    @Test
+    fun `running apps sheet with a Stop button is closed`() {
+        val close = AlarmGuardPolicy.WindowAction.CLOSE_POWER_MENU
+        val n = AlarmGuardPolicy.WindowAction.NONE
+        // Samsung: Recents > "1 active in background" > sheet.
+        val samsung = listOf(
+            "Check background activity",
+            "These apps and services are active while running in the background.",
+            "Amal Tracker", "15 minutes", "Stop", "Done"
+        )
+        assertEquals(close, AlarmGuardPolicy.actionFor("com.android.systemui", "x.Dialog", samsung, own, label))
+        assertEquals(close, AlarmGuardPolicy.actionFor("com.sec.android.app.launcher", "x.Dialog", samsung, own, label))
+        // AOSP "Active apps" dialog.
+        assertEquals(close, AlarmGuardPolicy.actionFor("com.android.systemui", "x", listOf("Active apps", "Amal Tracker", "Stop"), own, label))
+        // Another app in the sheet, or our name without the sheet, is left.
+        assertEquals(n, AlarmGuardPolicy.actionFor("com.android.systemui", "x", listOf("Check background activity", "WhatsApp", "Stop"), own, label))
+        assertEquals(n, AlarmGuardPolicy.actionFor("com.android.systemui", "x", listOf("Amal Tracker", "Fajr alarm"), own, label))
+    }
 }

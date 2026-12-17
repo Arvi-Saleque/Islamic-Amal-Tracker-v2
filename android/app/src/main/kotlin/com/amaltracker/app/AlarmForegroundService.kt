@@ -343,6 +343,12 @@ class AlarmForegroundService : Service() {
             return START_NOT_STICKY
         }
 
+        // Strict alarm: if the app is killed mid-mission (Samsung "Stop" in
+        // Recents, swipe-kill), an exact alarm starts this occurrence again.
+        if (payloadObj.missionRequired && AlarmGuardSettings.isEnabled(this)) {
+            AlarmRestartWatch.watch(this, payloadObj.ruleId, payloadObj.occurrenceId)
+        }
+
         val snapshot = AlarmMissionSessionCoordinator.getRestoreSnapshot(this)
         var shouldPlayMedia = true
 
@@ -926,6 +932,7 @@ class AlarmForegroundService : Service() {
 
     /** Stop an alarm that is already ringing before logout reports success. */
     internal fun stopForSignOut() {
+        AlarmRestartWatch.cancelWatch(this)
         stopAudio()
         stopVibration()
         cancelWatchdog()

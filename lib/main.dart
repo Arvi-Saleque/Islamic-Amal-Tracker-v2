@@ -38,10 +38,14 @@ Future<void> main() async {
       );
       // Catch a password-reset link that opened the app, before any screen
       // exists to react to it.
+      final authEvents = Supabase.instance.client.auth.onAuthStateChange;
       PasswordRecoveryTracker.instance.attach(
-        Supabase.instance.client.auth.onAuthStateChange.map(
+        authEvents.map(
           (data) => data.event == AuthChangeEvent.passwordRecovery,
         ),
+        signedOut: authEvents
+            .where((data) => data.event == AuthChangeEvent.signedOut)
+            .map((_) {}),
       );
     } catch (e) {
       debugPrint(
@@ -59,6 +63,11 @@ Future<void> main() async {
   }
 
   final sharedPreferences = await SharedPreferences.getInstance();
+  // A reset link that was not finished before the app closed still asks for
+  // the new password on the next start.
+  if (SupabaseConfig.isValid) {
+    PasswordRecoveryTracker.instance.useStorage(sharedPreferences);
+  }
 
   runApp(
     ProviderScope(
