@@ -15,12 +15,30 @@ const _fardPrayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 /// Prayed in congregation from the first takbir (no rakat missed), on time.
 bool isTakbirUlaLog(PrayerLog log) {
   if (log.deletedAt != null) return false;
-  if (log.isJumuah) {
-    return log.jumuahStatus == JumuahStatus.prayedJumuah.value;
+  return isTakbirUlaMark(
+    isJumuah: log.isJumuah,
+    jumuahStatus: log.jumuahStatus,
+    fardStatus: log.fardStatus,
+    jamaatStatus: log.jamaatStatus,
+    punctualityStatus: log.punctualityStatus,
+  );
+}
+
+/// The rule of [isTakbirUlaLog] on the marks alone (the Stats day detail
+/// has the marks, not the log row).
+bool isTakbirUlaMark({
+  required bool isJumuah,
+  required String? jumuahStatus,
+  required String fardStatus,
+  required String jamaatStatus,
+  required String punctualityStatus,
+}) {
+  if (isJumuah) {
+    return jumuahStatus == JumuahStatus.prayedJumuah.value;
   }
-  return log.fardStatus == FardStatus.prayed.value &&
-      log.jamaatStatus == JamaatStatus.congregation.value &&
-      log.punctualityStatus != PunctualityStatus.lateWithinTime.value;
+  return fardStatus == FardStatus.prayed.value &&
+      jamaatStatus == JamaatStatus.congregation.value &&
+      punctualityStatus != PunctualityStatus.lateWithinTime.value;
 }
 
 class TakbirUlaProgress {
@@ -72,4 +90,68 @@ TakbirUlaProgress takbirUlaProgress(List<PrayerLog> logs, DateTime today) {
     day = DateTime(day.year, day.month, day.day - 1);
   }
   return TakbirUlaProgress(streakDays: streak, todayCount: todayCount);
+}
+
+/// Takbir-e-ula in one Stats period (a day, a week or a month).
+class TakbirUlaPeriod {
+  const TakbirUlaPeriod({
+    required this.prayerCount,
+    required this.prayerTotal,
+    required this.fullDays,
+    required this.dayCount,
+  });
+
+  /// Fard prayers with takbir-e-ula in the period.
+  final int prayerCount;
+
+  /// Five for each day of the period up to today.
+  final int prayerTotal;
+
+  /// Days with all five.
+  final int fullDays;
+
+  /// Days of the period up to today.
+  final int dayCount;
+}
+
+/// Counts [logs] from [start] to [end] (calendar days, both included). Days
+/// after [today] are left out, so a week still running is not shown as
+/// missed.
+TakbirUlaPeriod takbirUlaPeriod(
+  List<PrayerLog> logs, {
+  required DateTime start,
+  required DateTime end,
+  required DateTime today,
+}) {
+  final first = AppDateUtils.dateOnly(start);
+  final todayDate = AppDateUtils.dateOnly(today);
+  var last = AppDateUtils.dateOnly(end);
+  if (last.isAfter(todayDate)) last = todayDate;
+
+  final perDay = <DateTime, Set<String>>{};
+  for (final log in logs) {
+    if (!isTakbirUlaLog(log)) continue;
+    if (!_fardPrayers.contains(log.prayerName)) continue;
+    final day = AppDateUtils.dateOnly(log.prayerDate);
+    if (day.isBefore(first) || day.isAfter(last)) continue;
+    perDay.putIfAbsent(day, () => <String>{}).add(log.prayerName);
+  }
+
+  var dayCount = 0;
+  for (
+    var day = first;
+    !day.isAfter(last);
+    day = DateTime(day.year, day.month, day.day + 1)
+  ) {
+    dayCount++;
+  }
+
+  return TakbirUlaPeriod(
+    prayerCount: perDay.values.fold(0, (sum, names) => sum + names.length),
+    prayerTotal: dayCount * _fardPrayers.length,
+    fullDays: perDay.values
+        .where((names) => names.length == _fardPrayers.length)
+        .length,
+    dayCount: dayCount,
+  );
 }

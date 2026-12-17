@@ -6677,5 +6677,11 @@
   "moreGuestHint": "Sign in to keep a backup",
   "moreProfileHint": "Profile & sync",
   "quickStatusReading": "Today's reading",
-  "quickFriendsLabel": "With friends"
+  "quickFriendsLabel": "With friends",
+  "statsTakbirUlaStreak": "{days}/{goal} days in a row",
+  "@statsTakbirUlaStreak": {"placeholders": {"days": {"type": "String"}, "goal": {"type": "String"}}},
+  "statsTakbirUlaPrayers": "{count}/{total} prayers with takbir-e-ula",
+  "@statsTakbirUlaPrayers": {"placeholders": {"count": {"type": "String"}, "total": {"type": "String"}}},
+  "statsTakbirUlaFullDays": "All five on {days} of {total} days",
+  "@statsTakbirUlaFullDays": {"placeholders": {"days": {"type": "String"}, "total": {"type": "String"}}}
 }

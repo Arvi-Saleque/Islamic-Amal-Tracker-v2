@@ -25211,6 +25211,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'With friends'**
   String get quickFriendsLabel;
+
+  /// No description provided for @statsTakbirUlaStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}/{goal} days in a row'**
+  String statsTakbirUlaStreak(String days, String goal);
+
+  /// No description provided for @statsTakbirUlaPrayers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{total} prayers with takbir-e-ula'**
+  String statsTakbirUlaPrayers(String count, String total);
+
+  /// No description provided for @statsTakbirUlaFullDays.
+  ///
+  /// In en, this message translates to:
+  /// **'All five on {days} of {total} days'**
+  String statsTakbirUlaFullDays(String days, String total);
 }
 
 class _AppLocalizationsDelegate

@@ -1,9 +1,16 @@
 part of '../../stats_screen.dart';
 
 class DayPrayerRecordCard extends StatelessWidget {
-  const DayPrayerRecordCard({required this.record, super.key});
+  const DayPrayerRecordCard({
+    required this.record,
+    this.takbirUlaSplit = false,
+    super.key,
+  });
 
   final DayPrayerRecord record;
+
+  /// The jamaat split is on (a man): a takbir-e-ula prayer says so.
+  final bool takbirUlaSplit;
 
   @override
   Widget build(BuildContext context) {
@@ -15,6 +22,15 @@ class DayPrayerRecordCard extends StatelessWidget {
     final completed = isPrayerCompletedForStats(record);
     final missed = _isPrayerMissed(record);
     final accent = tokens.prayerAccent;
+    final takbirUla =
+        takbirUlaSplit &&
+        isTakbirUlaMark(
+          isJumuah: isJumuah,
+          jumuahStatus: record.jumuahStatus,
+          fardStatus: record.fardStatus,
+          jamaatStatus: record.jamaatStatus,
+          punctualityStatus: record.punctualityStatus,
+        );
 
     final recordStatus = completed
         ? DayRecordStatus.completed
@@ -45,6 +61,10 @@ class DayPrayerRecordCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
+              if (takbirUla) ...[
+                _TakbirUlaChip(accent: accent),
+                const SizedBox(width: AppSpacing.xs),
+              ],
               DayRecordStatusBadge(status: recordStatus),
             ],
           ),
@@ -75,7 +95,9 @@ class DayPrayerRecordCard extends StatelessWidget {
                 Expanded(
                   child: TinyInfoBlock(
                     label: l10n.statsJamaat,
-                    value: _statusText(record.jamaatStatus, l10n),
+                    value: takbirUla
+                        ? l10n.fardTakbirUla
+                        : _statusText(record.jamaatStatus, l10n),
                     accent: tokens.textMuted,
                   ),
                 ),
@@ -215,6 +237,40 @@ class _SunnahChip extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "তাকবীরে উলা" beside a prayer's status in the day detail.
+class _TakbirUlaChip extends StatelessWidget {
+  const _TakbirUlaChip({required this.accent});
+
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    return DecoratedBox(
+      key: const ValueKey('day-prayer-takbir-ula'),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(tokens.pillRadius),
+        border: Border.all(color: accent.withValues(alpha: 0.22)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        child: Text(
+          l10n.fardTakbirUla,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: accent,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );

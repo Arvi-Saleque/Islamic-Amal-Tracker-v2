@@ -14877,4 +14877,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickFriendsLabel => 'With friends';
+
+  @override
+  String statsTakbirUlaStreak(String days, String goal) {
+    return '$days/$goal days in a row';
+  }
+
+  @override
+  String statsTakbirUlaPrayers(String count, String total) {
+    return '$count/$total prayers with takbir-e-ula';
+  }
+
+  @override
+  String statsTakbirUlaFullDays(String days, String total) {
+    return 'All five on $days of $total days';
+  }
 }

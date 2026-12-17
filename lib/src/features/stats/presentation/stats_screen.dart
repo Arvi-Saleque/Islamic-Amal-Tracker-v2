@@ -17,6 +17,10 @@ import '../../../shared/providers/rollover_aware_date_controller.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../partner_sharing/data/partner_sharing_models.dart' as partner;
 import '../../prayer/data/kaza_repository.dart';
+import '../../prayer/data/prayer_gender_service.dart';
+import '../../prayer/data/takbir_ula_providers.dart';
+import '../../prayer/domain/prayer_gender.dart';
+import '../../prayer/domain/takbir_ula_streak.dart';
 import '../../prayer/presentation/kaza_screen.dart';
 import '../../partner_sharing/data/partner_sharing_repository.dart';
 import '../../tracker/presentation/reflection/utils/reflection_note_helper.dart';
@@ -80,6 +84,7 @@ part 'widgets/stats_progress_ring.dart';
 part 'widgets/stats_screen_header.dart';
 part 'widgets/stats_section_card.dart';
 part 'widgets/stats_section_grid.dart';
+part 'widgets/stats_takbir_ula_card.dart';
 part 'widgets/stats_weekly_breakdown.dart';
 
 @visibleForTesting
@@ -593,7 +598,14 @@ class StatsViewContent extends StatelessWidget {
             anchor: anchor,
             onSelectedDate: onSelectedDate,
           ),
-          if (!viewModel.isPartnerView) const StatsKazaBalanceCard(),
+          if (!viewModel.isPartnerView) ...[
+            const StatsKazaBalanceCard(),
+            StatsTakbirUlaCard(
+              startDate: report.startDate,
+              endDate: report.endDate,
+              mode: mode,
+            ),
+          ],
           const SizedBox(height: AppSpacing.lg),
           StatsShowcase.buildInsightTarget(
             context: context,

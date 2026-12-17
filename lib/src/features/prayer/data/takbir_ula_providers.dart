@@ -20,3 +20,21 @@ final takbirUlaProgressProvider =
           .watchPrayerLogsBetween(from, today)
           .map((logs) => takbirUlaProgress(logs, today));
     });
+
+/// One Stats period's takbir-e-ula count.
+typedef TakbirUlaPeriodRequest = ({DateTime start, DateTime end});
+
+final takbirUlaPeriodProvider = StreamProvider.autoDispose
+    .family<TakbirUlaPeriod, TakbirUlaPeriodRequest>((ref, request) {
+      return ref
+          .watch(prayerRepositoryProvider)
+          .watchPrayerLogsBetween(request.start, request.end)
+          .map(
+            (logs) => takbirUlaPeriod(
+              logs,
+              start: request.start,
+              end: request.end,
+              today: DateTime.now(),
+            ),
+          );
+    });
