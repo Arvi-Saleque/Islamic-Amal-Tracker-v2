@@ -28,7 +28,28 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
-### Where things stand (2026-12-11)
+### Where things stand (2026-12-17)
+- `main` = **2.3.19+4111**: #235 (UX audit P2/P3, section 127) and #237
+  (strict alarm bypasses from testers, section 128). The owner built the
+  4111 release AAB on 2026-12-17 with the pinned Flutter 3.41.1 (build OK,
+  72.2 MB) for testers through Play internal app sharing. If 4111 goes to
+  Play, the next upload needs **4112**.
+- **Open: strict alarm phone test (section 128).** The Kotlin part was
+  never compiled before the build and is untested on a phone. Check on
+  real phones: restart while a mission alarm rings (A51 Android 13: the
+  alarm comes back), Samsung running-apps "Stop" while it rings (S23
+  Android 14: rings again within 30 s), forgot password before setup
+  (stays on the new-password screen until saved or signed out), and the
+  Android 15+ boot start. Still asked of the owner: was the A30 tester's
+  mission alarm ringing when they uninstalled from App info?
+- Migrations in the repo go up to 0085; the next one is **0086**.
+- The owner's PC checkout keeps unpushed work of branch `ux-audit-test` in
+  a git stash ("ux-audit-test before strict alarm build"); return with
+  `git checkout ux-audit-test` then `git stash pop`.
+- Quran feature: plan only, no code (`docs/notes/quran.md`); the owner's
+  answers to its questions Q1-Q16 (part 3.2) are pending.
+
+### Where things stood (2026-12-11)
 - **Niyamah Amal Challenge week 1 runs 10-16 Dec 2026** (id
   `niyamah_2026_12`). Everything about it (rules, code map, join flow,
   counting rules, Supabase tables/RPCs 0076-0080, leaderboard, preview
@@ -4506,6 +4527,10 @@ phone yet (no Android SDK where this was written); Dart tests pass.
    Fixed in batch 6 (see 23); confirm once with a run after midnight.
    The kaza bootstrap test failing early in a month was a different cause
    (test date inside the edit window), fixed on 2026-11-01.
+
+0c. **Strict alarm phone test (section 128, 2026-12-17):** restart while a
+   mission rings, Samsung "Stop", forgot password before setup, Android 15+
+   boot start. Kotlin untested on a phone until this is done.
 
 1. **Device test (24–48 h, app closed):**
    - Check the boundaries Fajr→sunrise, Dhuhr→Asr, Maghrib→Isha and midnight.
