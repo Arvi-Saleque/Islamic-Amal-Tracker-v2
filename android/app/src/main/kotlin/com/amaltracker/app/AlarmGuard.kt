@@ -120,7 +120,86 @@ object AlarmGuardPolicy {
         return MissedAlarmRecoveryPolicy.occurrenceToRing(pastDue, nowMillis)
     }
 
+    /**
+     * The occurrence of [ruleId] that must survive a bulk cancel (the app's
+     * start-up reschedule cancels every occurrence of a rule and schedules
+     * the coming ones again): the one whose mission is ringing right now.
+     * Cancelling it marked it CANCELLED and removed its data, so a reboot
+     * or a killed app could not bring it back (strict alarm bypass, 2026-12-17).
+     * Null when no unfinished mission of this rule started in the last
+     * [MAX_BOOT_RESUME_MILLIS].
+     */
+    fun ringingOccurrenceToKeep(
+        ruleId: String,
+        sessionRuleId: String?,
+        sessionOccurrenceId: String?,
+        missionRequired: Boolean,
+        terminal: Boolean,
+        sessionCreatedAtMillis: Long,
+        nowMillis: Long
+    ): String? {
+        if (sessionRuleId != ruleId || sessionOccurrenceId.isNullOrEmpty()) return null
+        if (!missionRequired || terminal) return null
+        val age = nowMillis - sessionCreatedAtMillis
+        return if (age in 0..MAX_BOOT_RESUME_MILLIS) sessionOccurrenceId else null
+    }
+
+    /** How often the restart watch looks while a guarded mission rings. */
+    const val RESTART_WATCH_MILLIS: Long = 30L * 1000L
+
+    enum class RestartDecision { STOP, KEEP_WATCHING, RESTART }
+
+    /**
+     * The restart watch (an exact alarm every [RESTART_WATCH_MILLIS] while a
+     * guarded mission rings): starts the alarm again when the app was killed
+     * (Samsung's "Stop" in Recents, swipe-kill, low memory). Android keeps an
+     * app's alarms after the Stop button of its foreground-service manager.
+     * Stops for good once the mission ends, the guard is off or the guard's
+     * [MAX_GUARD_MILLIS] are over.
+     */
+    fun restartDecision(
+        enabled: Boolean,
+        sessionMatches: Boolean,
+        missionRequired: Boolean,
+        terminal: Boolean,
+        occurrenceTerminal: Boolean,
+        hasAlarmData: Boolean,
+        sessionCreatedAtMillis: Long,
+        serviceAlive: Boolean,
+        nowMillis: Long
+    ): RestartDecision {
+        if (!enabled || !sessionMatches || !missionRequired || terminal) return RestartDecision.STOP
+        if (occurrenceTerminal || !hasAlarmData) return RestartDecision.STOP
+        val age = nowMillis - sessionCreatedAtMillis
+        if (age !in 0..MAX_GUARD_MILLIS) return RestartDecision.STOP
+        return if (serviceAlive) RestartDecision.KEEP_WATCHING else RestartDecision.RESTART
+    }
+
     enum class WindowAction { NONE, CLOSE_POWER_MENU, LEAVE_SETTINGS_PAGE }
+
+    /**
+     * Words of the "running apps" sheet with a Stop button (Android 13+
+     * foreground service manager; Samsung: Recents > "1 active in
+     * background" > "Check background activity"). Pressing Stop there kills
+     * the app, so the sheet is closed while a mission rings.
+     */
+    private val activeAppsSheetWords = listOf(
+        "background activity",
+        "active in background",
+        "active app",
+        "running in the background",
+        "active while running in the background",
+        // Bangla (OEM wording varies)
+        "ব্যাকগ্রাউন্ডে সক্রিয়",
+        "ব্যাকগ্রাউন্ড কার্যকলাপ",
+        "সক্রিয় অ্যাপ"
+    )
+
+    fun looksLikeActiveAppsSheet(texts: List<String>, mentionsUs: Boolean): Boolean {
+        if (!mentionsUs) return false
+        val lowered = texts.map { it.lowercase() }
+        return lowered.any { text -> activeAppsSheetWords.any { text.contains(it) } }
+    }
 
     private val powerMenuWords = listOf(
         // English
@@ -231,17 +310,19 @@ object AlarmGuardPolicy {
         val lowered = texts.map { it.lowercase() }
         val cls = className?.lowercase() ?: ""
 
+        val label = appLabel.lowercase()
+        val mentionsUs = mentionsUsFound ||
+            lowered.any { (label.isNotEmpty() && it.contains(label)) || it.contains(ownPackage) }
+
         if (pkg in systemUiPackages) {
             val looksLikePowerMenu = cls.contains("globalactions") ||
                 cls.contains("shutdown") ||
                 lowered.count { text -> powerMenuWords.any { text.contains(it) } } >= 2
             if (looksLikePowerMenu) return WindowAction.CLOSE_POWER_MENU
+            // The running-apps sheet whose Stop button kills this app.
+            if (looksLikeActiveAppsSheet(texts, mentionsUs)) return WindowAction.CLOSE_POWER_MENU
             return WindowAction.NONE
         }
-
-        val label = appLabel.lowercase()
-        val mentionsUs = mentionsUsFound ||
-            lowered.any { (label.isNotEmpty() && it.contains(label)) || it.contains(ownPackage) }
 
         // Installers only install or uninstall; no need for them mid-mission.
         if (isInstallerPackage(pkg)) return WindowAction.LEAVE_SETTINGS_PAGE
@@ -251,6 +332,8 @@ object AlarmGuardPolicy {
             // this app is left. Icons always show our name, so a new window
             // (the dialog) must also offer to uninstall.
             if (!windowStateChange || !mentionsUs) return WindowAction.NONE
+            // Samsung shows the running-apps sheet over Recents.
+            if (looksLikeActiveAppsSheet(texts, mentionsUs)) return WindowAction.CLOSE_POWER_MENU
             val offersUninstall = lowered.any { text -> uninstallWords.any { text.contains(it) } } ||
                 cls.contains("uninstall")
             return if (offersUninstall) WindowAction.LEAVE_SETTINGS_PAGE else WindowAction.NONE

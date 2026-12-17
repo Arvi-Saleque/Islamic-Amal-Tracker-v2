@@ -4447,6 +4447,38 @@ Settings-style rows.
   circles differ mainly by icon there.
 - Test: `test/features/home/quick_actions_more_test.dart`.
 
+### 128. Strict alarm bypasses from testers (2026-12-17, branch fix/strict-alarm-bypasses)
+Testers got past the strict alarm (123) five ways. Not built or tried on a
+phone yet (no Android SDK where this was written); Dart tests pass.
+- Restart (A51 Android 13, "alarm didn't come back"): the alarm screen opens
+  MainActivity, and `reminderStartupProvider` reschedules every rule, which
+  cancelled every occurrence of each rule, the ringing one too (marked
+  CANCELLED, data dropped), so neither the reboot resume nor a restart found
+  it. `cancelStrongAlarm` now keeps the occurrence whose mission session
+  rings (`AlarmGuardPolicy.ringingOccurrenceToKeep`, mission + not terminal +
+  at most `MAX_BOOT_RESUME_MILLIS` old).
+- Android 15+ (target 36): a BOOT_COMPLETED receiver may not start a
+  mediaPlayback foreground service, so boot recovery starts it 3 s later from
+  an exact alarm (`AlarmRestartWatch.scheduleStart`, `AlarmRestartReceiver`).
+- Samsung Recents > "active in background" > Stop (S23 Android 14): kills the
+  app but keeps its alarms. While a guarded mission rings, an exact alarm
+  every 30 s (`AlarmRestartWatch.watch`, `AlarmGuardPolicy.restartDecision`)
+  starts the same occurrence again if the service is gone; the session
+  restores it (RESTORED_SAME_OCCURRENCE). The accessibility guard also closes
+  that running-apps sheet when it names the app (`looksLikeActiveAppsSheet`,
+  systemui and Samsung launcher).
+- Uninstall (A30 Android 11): the guard works only while a mission alarm
+  rings (by design), so uninstall at other times is allowed. Not changed.
+- Forgot password: a reset link signs the user in, and leaving the
+  new-password screen gave full access. `PasswordRecoveryTracker.required`
+  (kept in SharedPreferences `password_recovery_required`) keeps the router
+  on `updatePasswordPath` until the password is saved (`complete()`) or the
+  user signs out (Sign out button on that screen); back is blocked there.
+  Test: `test/core/auth/password_recovery_tracker_test.dart`.
+- Still impossible for any app: Force stop from App info (clears alarms),
+  forced restart, safe mode, a fast tap on the power menu before the guard
+  closes it (the alarm then comes back after the reboot).
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

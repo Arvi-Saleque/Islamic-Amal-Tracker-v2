@@ -51,8 +51,11 @@ String appRouterInitialLocation(AppRouterParams params) {
 
 final appRouterProvider = Provider.autoDispose
     .family<GoRouter, AppRouterParams>((ref, params) {
+      final recoveryRequired = PasswordRecoveryTracker.instance.required;
       final router = GoRouter(
         initialLocation: appRouterInitialLocation(params),
+        // Re-run the redirect when a reset link arrives or is finished.
+        refreshListenable: SupabaseConfig.isValid ? recoveryRequired : null,
         errorBuilder: (context, state) {
           return const _GoRouterErrorFallback();
         },
@@ -60,6 +63,17 @@ final appRouterProvider = Provider.autoDispose
           final onOnboarding = state.matchedLocation == onboardingPath;
           final onSplash = state.matchedLocation == splashAuthPath;
           final isAuthRoute = state.matchedLocation.startsWith('/auth/');
+
+          // A reset link signs the user in, so nothing but the new-password
+          // screen opens until a new password is saved or they sign out.
+          if (SupabaseConfig.isValid) {
+            final toUpdatePassword = passwordRecoveryRedirect(
+              recoveryRequired: recoveryRequired.value,
+              location: state.matchedLocation,
+              updatePasswordPath: updatePasswordPath,
+            );
+            if (toUpdatePassword != null) return toUpdatePassword;
+          }
 
           if (params.replayActive) {
             if (!onOnboarding) {

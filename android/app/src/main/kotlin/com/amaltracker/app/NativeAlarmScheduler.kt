@@ -256,13 +256,78 @@ object NativeAlarmScheduler {
         Log.d("NativeAlarmScheduler", "Canceling all occurrences for strong alarm rule $ruleId")
         val prefs = getPrefs(context)
         val occurrences = prefs.getStringSet("strong_occurrences_$ruleId", HashSet<String>()) ?: HashSet<String>()
+        // The app's start-up reschedule cancels every occurrence of each rule.
+        // The one whose mission is ringing now stays: cancelling it marked it
+        // CANCELLED and dropped its data, so after a reboot or a killed app
+        // it never rang again.
+        val keep = ringingOccurrenceToKeep(context, ruleId)
         var success = true
         for (occurrenceId in occurrences.toList()) {
+            if (occurrenceId == keep) continue
             success = cancelStrongAlarmOccurrence(context, ruleId, occurrenceId) && success
         }
-        removeAlarmMetadata(context, ruleId)
+        if (keep != null && occurrences.contains(keep)) {
+            Log.i("NativeAlarmScheduler", "Kept ringing mission occurrence $keep of rule $ruleId")
+            prefs.edit().putStringSet("strong_occurrences_$ruleId", HashSet(setOf(keep))).apply()
+        } else {
+            removeAlarmMetadata(context, ruleId)
+        }
         PendingAlarmQueue.create(context).cancelByRuleId(ruleId, System.currentTimeMillis())
         return success
+    }
+
+    /** See [AlarmGuardPolicy.ringingOccurrenceToKeep]. */
+    private fun ringingOccurrenceToKeep(context: Context, ruleId: String): String? {
+        val session = try {
+            AlarmMissionSessionStore.create(context).readSession()
+        } catch (e: Exception) {
+            null
+        } ?: return null
+        return AlarmGuardPolicy.ringingOccurrenceToKeep(
+            ruleId = ruleId,
+            sessionRuleId = session.ruleId,
+            sessionOccurrenceId = session.occurrenceId,
+            missionRequired = session.missionRequired,
+            terminal = session.state.isTerminal(),
+            sessionCreatedAtMillis = session.createdAtMillis,
+            nowMillis = System.currentTimeMillis()
+        )
+    }
+
+    /**
+     * The stored alarm of one occurrence, as it was scheduled; null when its
+     * data is gone (dismissed, cancelled).
+     */
+    fun loadStrongAlarmPayload(context: Context, ruleId: String, occurrenceId: String): StrongAlarmPayload? {
+        val prefs = getPrefs(context)
+        if (!prefs.contains("strong_alarm_${ruleId}_${occurrenceId}_time")) return null
+        val title = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_title", null) ?: context.getString(R.string.alarm_fallback_title)
+        val body = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_body", "") ?: ""
+        val time = prefs.getLong("strong_alarm_${ruleId}_${occurrenceId}_time", 0L)
+        val payload = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_payload", "") ?: ""
+        val dismissLabel = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_dismiss_label", null) ?: context.getString(R.string.alarm_action_dismiss)
+        val snoozeLabel = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_snooze_label", null) ?: context.getString(R.string.alarm_action_snooze)
+        val snoozeMinutes = getSnoozeMinutes(context, ruleId, occurrenceId) ?: 5
+        val tone = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_tone", "default") ?: "default"
+        return StrongAlarmPayload(
+            ruleId = ruleId,
+            occurrenceId = occurrenceId,
+            title = title,
+            body = body,
+            triggerAtMillis = time,
+            payload = payload,
+            dismissLabel = dismissLabel,
+            snoozeLabel = snoozeLabel,
+            snoozeMinutes = snoozeMinutes,
+            tone = tone,
+            missionRequired = prefs.getBoolean("strong_alarm_${ruleId}_${occurrenceId}_missionRequired", false),
+            missionType = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_missionType", null),
+            missionTarget = if (prefs.contains("strong_alarm_${ruleId}_${occurrenceId}_missionTarget")) prefs.getInt("strong_alarm_${ruleId}_${occurrenceId}_missionTarget", 0) else null,
+            missionDhikrText = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_missionDhikrText", null),
+            missionInactivityTimeoutSeconds = prefs.getInt("strong_alarm_${ruleId}_${occurrenceId}_missionInactivityTimeoutSeconds", 30),
+            snoozeAllowed = prefs.getBoolean("strong_alarm_${ruleId}_${occurrenceId}_snoozeAllowed", true),
+            maxSnoozeCount = prefs.getInt("strong_alarm_${ruleId}_${occurrenceId}_maxSnoozeCount", 2)
+        )
     }
 
     /** Cancels this app's reminder alarms before account rows are removed. */
@@ -788,34 +853,13 @@ object NativeAlarmScheduler {
                 now
             )
             for (occurrenceId in occurrences.toList()) {
-                val title = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_title", null) ?: context.getString(R.string.alarm_fallback_title)
-                val body = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_body", "") ?: ""
-                val time = prefs.getLong("strong_alarm_${ruleId}_${occurrenceId}_time", 0L)
-                val payload = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_payload", "") ?: ""
-                val dismissLabel = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_dismiss_label", null) ?: context.getString(R.string.alarm_action_dismiss)
-                val snoozeLabel = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_snooze_label", null) ?: context.getString(R.string.alarm_action_snooze)
-                val snoozeMinutes = getSnoozeMinutes(context, ruleId, occurrenceId) ?: 5
-                val tone = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_tone", "default") ?: "default"
-
-                val payloadObj = StrongAlarmPayload(
-                    ruleId = ruleId,
-                    occurrenceId = occurrenceId,
-                    title = title,
-                    body = body,
-                    triggerAtMillis = time,
-                    payload = payload,
-                    dismissLabel = dismissLabel,
-                    snoozeLabel = snoozeLabel,
-                    snoozeMinutes = snoozeMinutes,
-                    tone = tone,
-                    missionRequired = prefs.getBoolean("strong_alarm_${ruleId}_${occurrenceId}_missionRequired", false),
-                    missionType = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_missionType", null),
-                    missionTarget = if (prefs.contains("strong_alarm_${ruleId}_${occurrenceId}_missionTarget")) prefs.getInt("strong_alarm_${ruleId}_${occurrenceId}_missionTarget", 0) else null,
-                    missionDhikrText = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_missionDhikrText", null),
-                    missionInactivityTimeoutSeconds = prefs.getInt("strong_alarm_${ruleId}_${occurrenceId}_missionInactivityTimeoutSeconds", 30),
-                    snoozeAllowed = prefs.getBoolean("strong_alarm_${ruleId}_${occurrenceId}_snoozeAllowed", true),
-                    maxSnoozeCount = prefs.getInt("strong_alarm_${ruleId}_${occurrenceId}_maxSnoozeCount", 2)
-                )
+                val payloadObj = loadStrongAlarmPayload(context, ruleId, occurrenceId)
+                if (payloadObj == null) {
+                    // Listed but its data is gone: nothing to ring.
+                    removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
+                    continue
+                }
+                val time = payloadObj.triggerAtMillis
 
                 if (time > now) {
                     scheduleStrongAlarm(context, payloadObj)
@@ -864,14 +908,21 @@ object NativeAlarmScheduler {
                         queue.recoverExpiredClaims(now)
                         queue.enqueue(payloadObj, time, now) { r, o -> ledger.isTerminal(r, o) }
 
-                        // Start dispatcher/service without pre-claiming
+                        // Start dispatcher/service without pre-claiming.
+                        // Android 15+ (target 35+) does not let a
+                        // BOOT_COMPLETED receiver start a mediaPlayback
+                        // service, so there the start goes through a short
+                        // exact alarm (allowed to start one).
                         val intent = android.content.Intent(context, AlarmForegroundService::class.java)
                         payloadObj.toIntentExtras(intent)
-                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                        if (android.os.Build.VERSION.SDK_INT >= 35) {
+                            AlarmRestartWatch.scheduleStart(context, payloadObj, AlarmRestartWatch.BOOT_START_DELAY_MILLIS)
+                        } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
                             try {
                                 context.startForegroundService(intent)
                             } catch (e: Exception) {
                                 android.util.Log.e("NativeAlarmScheduler", "startForegroundService failed during boot recovery.", e)
+                                AlarmRestartWatch.scheduleStart(context, payloadObj, AlarmRestartWatch.BOOT_START_DELAY_MILLIS)
                             }
                         } else {
                             context.startService(intent)
