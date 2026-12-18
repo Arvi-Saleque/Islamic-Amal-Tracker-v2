@@ -4525,6 +4525,34 @@ reload (`coalesced_reload.dart`), and a kaza balance card
 - Test: `test/features/prayer/takbir_ula_streak_test.dart` (group "Stats
   period").
 
+### 130. Strict alarm and content filter held back from 4112 (2026-12-18, branch claude/hide-strict-alarm-filter)
+The owner's phase plan (claude.ai doc "আমল ট্র্যাকার: পরের কাজগুলোর ধাপে ধাপে
+পরিকল্পনা"): 4112 = Trusted Circle full access (other branch), 4113 = points
+leaderboard, strict alarm later in its own release, content filter later
+still. 4111 went to testers only (Play internal app sharing), never to
+production. Nothing is deleted; turning a feature back on is the list below
+in reverse.
+- Dart `FeatureFlags.strictAlarm` / `FeatureFlags.contentFilter` (false):
+  Settings rows gone (search finds nothing either), `alarmGuardStatusProvider`
+  not watched, `contentFilterSyncProvider` not watched at the app root, the
+  dormant mentor `locks` part reports the filter off.
+- Kotlin `NativeFeatureFlags.STRICT_ALARM` / `CONTENT_FILTER` (false):
+  `AlarmGuardSettings.isEnabled` is always false (so no restart watch, boot
+  resume, volume or key guard, even for a tester who turned it on in 4111),
+  `ContentFilterStore.config` reads all off, `ContentGuard.onEvent` returns,
+  `BootReceiver` skips `FilterVpnService.sync`.
+- AndroidManifest: `FilterVpnService` (BIND_VPN_SERVICE),
+  `AlarmGuardAccessibilityService` and `AlarmGuardDeviceAdminReceiver` are
+  commented out, so Play asks for no VPN or Accessibility declaration.
+  Android drops a tester's device admin when its receiver is gone.
+  `AlarmRestartReceiver` stays (it also starts recovered alarms after boot).
+- Accessibility service strings (`values/`, `values-bn/`) describe strict
+  alarm only; the content filter wording waits in a comment beside them.
+- Check on a phone after the build: Settings has no strict alarm or content
+  filter row; a mission alarm still rings and stops as before; on a tester
+  phone that had strict alarm on, the app updates, Settings → Accessibility
+  no longer lists the service and Device admin apps no longer lists it.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

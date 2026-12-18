@@ -322,7 +322,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
         // Daily limits (off until the user turns them on).
         ref.watch(dailyLimitSyncProvider);
         // Content filter: keeps the phone's VPN/accessibility plan current.
-        ref.watch(contentFilterSyncProvider);
+        // Held back from 4112 (FeatureFlags.contentFilter).
+        if (FeatureFlags.contentFilter) ref.watch(contentFilterSyncProvider);
         // Notifications that stay while chosen routine times run (off until
         // the user turns one on).
         ref.watch(routineStickySyncProvider);

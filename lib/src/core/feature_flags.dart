@@ -6,4 +6,19 @@ abstract final class FeatureFlags {
   /// release (user's decision, 2026-11-10). The server side (0065-0068) is
   /// live and unused while this is off.
   static const mentor = false;
+
+  /// Strict alarm protection (Settings → কড়া অ্যালার্ম, `AlarmGuardScreen`).
+  /// Held back from 4112: the owner ships it later in its own release, with
+  /// Play's Accessibility declaration (2026-12-18). Turning it on also needs
+  /// `NativeFeatureFlags.STRICT_ALARM` and the manifest entries
+  /// (`AlarmGuardAccessibilityService`, `AlarmGuardDeviceAdminReceiver`)
+  /// put back.
+  static const strictAlarm = false;
+
+  /// Content filter (Settings → কনটেন্ট ফিল্টার, `ContentFilterScreen`,
+  /// `contentFilterSyncProvider`). Held back from 4112 (owner, 2026-12-18).
+  /// Turning it on also needs `NativeFeatureFlags.CONTENT_FILTER`, the
+  /// manifest's `FilterVpnService` (Play VPN declaration) and the shared
+  /// accessibility service.
+  static const contentFilter = false;
 }
