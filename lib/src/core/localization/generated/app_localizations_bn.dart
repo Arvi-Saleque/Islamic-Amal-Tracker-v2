@@ -15152,4 +15152,15 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get duaStoryBack => 'খোঁজায় ফিরে যান';
+
+  @override
+  String get quranPageMode => 'পৃষ্ঠা মোড';
+
+  @override
+  String get quranAyahByAyah => 'আয়াত ধরে পড়ুন';
+
+  @override
+  String quranPageOf(String page, String total) {
+    return 'পৃষ্ঠা $page / $total';
+  }
 }

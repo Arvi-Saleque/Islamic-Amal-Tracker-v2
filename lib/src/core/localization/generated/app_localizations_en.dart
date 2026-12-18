@@ -15173,4 +15173,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get duaStoryBack => 'Back to search';
+
+  @override
+  String get quranPageMode => 'Page view';
+
+  @override
+  String get quranAyahByAyah => 'Ayah by ayah';
+
+  @override
+  String quranPageOf(String page, String total) {
+    return 'Page $page of $total';
+  }
 }

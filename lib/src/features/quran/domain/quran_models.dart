@@ -247,6 +247,18 @@ class QuranData {
   /// First ayah of page [page] (1-604).
   QuranRef pageStart(int page) => metadata.pageStarts[page - 1];
 
+  /// Pages in the loaded metadata (604 for the real Quran).
+  int get pages => _pageIndex.length;
+
+  /// The ayah indexes on page [page] (1-[pages]), first and last included.
+  ({int first, int last}) pageIndexes(int page) {
+    final first = _pageIndex[page - 1];
+    final last = page < _pageIndex.length
+        ? _pageIndex[page] - 1
+        : ayahCount - 1;
+    return (first: first, last: last);
+  }
+
   /// The divisions that start at [index].
   QuranBoundary boundaryAt(int index) {
     int? starting(List<int> starts) {

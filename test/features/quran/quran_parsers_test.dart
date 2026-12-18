@@ -85,6 +85,13 @@ void main() {
       expect(data.boundaryAt(5).juz, 2);
       expect(data.boundaryAt(6).isEmpty, isTrue);
     });
+
+    test('pages and the ayahs on each', () {
+      expect(data.pages, 3);
+      expect(data.pageIndexes(1), (first: 0, last: 2));
+      expect(data.pageIndexes(2), (first: 3, last: 6));
+      expect(data.pageIndexes(3), (first: 7, last: 8));
+    });
   });
 
   group('display', () {
