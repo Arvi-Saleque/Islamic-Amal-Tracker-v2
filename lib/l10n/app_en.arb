@@ -6764,5 +6764,20 @@
   "quranRangeWholeSurah": "Read the whole surah",
   "quranHomeSubtitle": "Read the whole Quran in Arabic",
   "quranFontKitab": "Kitab",
-  "quranAckFontKitab": "Kitab: Quran Academy (github.com/quranacademy/kitab-font), based on SIL's Scheherazade. SIL Open Font License 1.1."
+  "quranAckFontKitab": "Kitab: Quran Academy (github.com/quranacademy/kitab-font), based on SIL's Scheherazade. SIL Open Font License 1.1.",
+  "quranStoryMode": "Story mode",
+  "quranSearchStoryRange": "Read {range} one ayah at a time",
+  "@quranSearchStoryRange": {"placeholders": {"range": {"type": "String"}}},
+  "quranStoryHint": "Swipe up or tap for the next ayah",
+  "quranStoryPrevious": "Previous ayah",
+  "quranStoryNext": "Next ayah",
+  "quranStoryNextSurah": "Next: {surah}",
+  "@quranStoryNextSurah": {"placeholders": {"surah": {"type": "String"}}},
+  "quranStoryAgain": "Start again",
+  "quranStoryClose": "Close",
+  "duaStoryTitle": "Search: {query}",
+  "@duaStoryTitle": {"placeholders": {"query": {"type": "String"}}},
+  "duaStoryHint": "Swipe up for the next dua",
+  "duaStoryDone": "You have seen every dua found",
+  "duaStoryBack": "Back to search"
 }

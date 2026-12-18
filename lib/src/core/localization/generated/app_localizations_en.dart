@@ -15131,4 +15131,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quranAckFontKitab =>
       'Kitab: Quran Academy (github.com/quranacademy/kitab-font), based on SIL\'s Scheherazade. SIL Open Font License 1.1.';
+
+  @override
+  String get quranStoryMode => 'Story mode';
+
+  @override
+  String quranSearchStoryRange(String range) {
+    return 'Read $range one ayah at a time';
+  }
+
+  @override
+  String get quranStoryHint => 'Swipe up or tap for the next ayah';
+
+  @override
+  String get quranStoryPrevious => 'Previous ayah';
+
+  @override
+  String get quranStoryNext => 'Next ayah';
+
+  @override
+  String quranStoryNextSurah(String surah) {
+    return 'Next: $surah';
+  }
+
+  @override
+  String get quranStoryAgain => 'Start again';
+
+  @override
+  String get quranStoryClose => 'Close';
+
+  @override
+  String duaStoryTitle(String query) {
+    return 'Search: $query';
+  }
+
+  @override
+  String get duaStoryHint => 'Swipe up for the next dua';
+
+  @override
+  String get duaStoryDone => 'You have seen every dua found';
+
+  @override
+  String get duaStoryBack => 'Back to search';
 }

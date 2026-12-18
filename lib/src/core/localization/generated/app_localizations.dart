@@ -25625,6 +25625,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Kitab: Quran Academy (github.com/quranacademy/kitab-font), based on SIL\'s Scheherazade. SIL Open Font License 1.1.'**
   String get quranAckFontKitab;
+
+  /// No description provided for @quranStoryMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Story mode'**
+  String get quranStoryMode;
+
+  /// No description provided for @quranSearchStoryRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Read {range} one ayah at a time'**
+  String quranSearchStoryRange(String range);
+
+  /// No description provided for @quranStoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe up or tap for the next ayah'**
+  String get quranStoryHint;
+
+  /// No description provided for @quranStoryPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous ayah'**
+  String get quranStoryPrevious;
+
+  /// No description provided for @quranStoryNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next ayah'**
+  String get quranStoryNext;
+
+  /// No description provided for @quranStoryNextSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {surah}'**
+  String quranStoryNextSurah(String surah);
+
+  /// No description provided for @quranStoryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get quranStoryAgain;
+
+  /// No description provided for @quranStoryClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get quranStoryClose;
+
+  /// No description provided for @duaStoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search: {query}'**
+  String duaStoryTitle(String query);
+
+  /// No description provided for @duaStoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe up for the next dua'**
+  String get duaStoryHint;
+
+  /// No description provided for @duaStoryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have seen every dua found'**
+  String get duaStoryDone;
+
+  /// No description provided for @duaStoryBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to search'**
+  String get duaStoryBack;
 }
 
 class _AppLocalizationsDelegate

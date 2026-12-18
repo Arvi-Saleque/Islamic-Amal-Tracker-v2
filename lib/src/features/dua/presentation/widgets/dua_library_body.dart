@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../dua_story_reader.dart';
 import '../providers/selected_dua_filter_controller.dart';
 import 'dua_card.dart';
 import 'dua_empty_state.dart';
@@ -234,6 +235,20 @@ class DuaLibraryBody extends ConsumerWidget {
                     reminder: remindersByDuaId[entry.id],
                     searchQuery: query,
                     searchMatch: searchMatches[entry.id],
+                    // While searching, a tap opens the results one after
+                    // another, starting here (the owner, 2026-12-18).
+                    onTap: query.trim().isEmpty
+                        ? null
+                        : () => openDuaSearchStory(
+                            context,
+                            entries: filteredEntries,
+                            index: index,
+                            query: query,
+                            categoryOf: (e) =>
+                                _findCategory(categories, e.categoryId),
+                            states: statesByDuaId,
+                            reminders: remindersByDuaId,
+                          ),
                   ),
                 );
               },
