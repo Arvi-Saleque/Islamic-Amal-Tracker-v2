@@ -211,6 +211,8 @@ class QuranSearch {
 
   static Iterable<String> _surahKeys(SurahInfo s) => [
     _nameKey(surahNameBn(s.number)),
+    for (final alt in surahAltNamesBn[s.number] ?? const <String>[])
+      _nameKey(alt),
     _nameKey(surahNameEn(s.number)),
     _nameKey(s.nameTranslit),
     _nameKey(s.nameEnMeaning),

@@ -8,6 +8,7 @@ import '../../../../core/utils/app_number_formatter.dart';
 import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../../settings/data/text_reading_settings_repository.dart';
 import '../../../settings/presentation/widgets/arabic_font_settings_card.dart';
+import '../../data/quran_fonts.dart';
 import '../../data/quran_reader_store.dart';
 import '../../domain/quran_models.dart';
 import '../quran_l10n.dart';
@@ -355,7 +356,7 @@ class _ReaderSettingsSheet extends ConsumerWidget {
         ArabicFontSettings.defaults;
     final prefs =
         ref.watch(quranReaderPrefsProvider).value ?? const QuranReaderPrefs();
-    final mode = prefs.effectiveFontMode;
+    final current = prefs.effectiveFont;
     final size = prefs.fontSizeOr(app);
     final store = ref.read(quranReaderStoreProvider);
 
@@ -381,12 +382,12 @@ class _ReaderSettingsSheet extends ConsumerWidget {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
-              for (final choice in arabicFontChoices)
+              for (final choice in QuranFont.choices)
                 ChoiceChip(
-                  label: Text(arabicFontLabel(l10n, choice)),
-                  selected: choice == mode,
+                  label: Text(quranFontLabel(l10n, choice)),
+                  selected: choice == current,
                   onSelected: (_) =>
-                      store.savePrefs(prefs.copyWith(fontMode: choice)),
+                      store.savePrefs(prefs.copyWith(font: choice)),
                 ),
             ],
           ),
@@ -413,4 +414,14 @@ class _ReaderSettingsSheet extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The font's name in the picker: the app's own label for its fonts.
+String quranFontLabel(AppLocalizations l10n, QuranFont font) {
+  final mode = font.appMode;
+  if (mode != null) return arabicFontLabel(l10n, mode);
+  return switch (font.id) {
+    'kitab' => l10n.quranFontKitab,
+    _ => font.family,
+  };
 }

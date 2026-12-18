@@ -94,6 +94,8 @@ class QuranAcknowledgementsScreen extends ConsumerWidget {
             body(l10n.quranAckFontOfl),
             const SizedBox(height: AppSpacing.sm),
             body(l10n.quranAckFontNoorehuda),
+            const SizedBox(height: AppSpacing.sm),
+            body(l10n.quranAckFontKitab),
           ]),
         ],
       ),

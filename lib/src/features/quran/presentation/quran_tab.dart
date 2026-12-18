@@ -10,7 +10,7 @@ import '../../../shared/widgets/feedback/premium_error_card.dart';
 import '../../../shared/widgets/feedback/premium_loading_card.dart';
 import '../../../shared/widgets/inputs/premium_search_field.dart';
 import '../../../shared/widgets/navigation/premium_bottom_nav_bar.dart';
-import '../data/quran_reader_store.dart';
+import '../data/quran_fonts.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
 import '../domain/quran_search.dart';
@@ -451,8 +451,8 @@ class _AyahResultTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    const look = QuranTextLook(
-      fontMode: QuranReaderPrefs.defaultFontMode,
+    final look = QuranTextLook(
+      font: QuranFont.defaultFont,
       fontSize: 22,
       lineHeight: 1.9,
     );

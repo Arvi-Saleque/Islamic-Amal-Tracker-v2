@@ -6,6 +6,7 @@ import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dar
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_fonts.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_reader_store.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/settings_repository.dart';
@@ -100,25 +101,44 @@ void main() {
     expect(quranBookmarksFromJson('not json'), isEmpty);
     expect(quranBookmarksFromJson('[{"surah": "x"}]'), isEmpty);
     expect(QuranLastRead.fromJson('{}'), isNull);
-    expect(QuranReaderPrefs.fromJson('oops').fontMode, isNull);
+    expect(QuranReaderPrefs.fromJson('oops').font, isNull);
   });
 
   test('reader prefs: own font and size, else Hafs and the app size', () async {
     const app = ArabicFontSettings.defaults;
     var prefs = await store.watchPrefs().first;
-    expect(prefs.effectiveFontMode, ArabicFontMode.notoNaskh);
+    expect(prefs.effectiveFont, QuranFont.app(ArabicFontMode.notoNaskh));
+    expect(prefs.effectiveFont.family, 'Hafs');
     expect(prefs.fontSizeOr(app), ArabicFontSettings.defaultFontSize);
 
     await store.savePrefs(
-      const QuranReaderPrefs(fontMode: ArabicFontMode.amiriQuran, fontSize: 80),
+      QuranReaderPrefs(
+        font: QuranFont.app(ArabicFontMode.amiriQuran),
+        fontSize: 80,
+      ),
     );
     prefs = await store.watchPrefs().first;
-    expect(prefs.effectiveFontMode, ArabicFontMode.amiriQuran);
+    expect(prefs.effectiveFont, QuranFont.app(ArabicFontMode.amiriQuran));
     expect(prefs.fontSizeOr(app), QuranReaderPrefs.maxFontSize);
-    // A saved removed IndoPak font reads as Noorehuda, as elsewhere.
+
+    await store.savePrefs(prefs.copyWith(font: QuranFont.kitab));
+    prefs = await store.watchPrefs().first;
+    expect(prefs.effectiveFont, QuranFont.kitab);
+    expect(prefs.effectiveFont.family, 'Kitab');
+
+    // The first drafts' key, and the removed IndoPak font as Noorehuda.
     expect(
-      QuranReaderPrefs.fromJson('{"font_mode":"noorehuda"}').fontMode,
-      ArabicFontMode.noorehudaText,
+      QuranReaderPrefs.fromJson('{"font_mode":"noorehuda"}').font,
+      QuranFont.app(ArabicFontMode.noorehudaText),
     );
+    expect(QuranReaderPrefs.fromJson('{"font":"nope"}').font, isNull);
+  });
+
+  test('the font list: every app font, then Kitab', () {
+    final ids = [for (final f in QuranFont.choices) f.id];
+    expect(ids.sublist(0, arabicFontChoices.length), [
+      for (final m in arabicFontChoices) m.name,
+    ]);
+    expect(ids.last, 'kitab');
   });
 }

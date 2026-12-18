@@ -6762,5 +6762,7 @@
   "quranRangeDone": "You have read this part",
   "quranRangeContinue": "Keep reading from the next ayah",
   "quranRangeWholeSurah": "Read the whole surah",
-  "quranHomeSubtitle": "Read the whole Quran in Arabic"
+  "quranHomeSubtitle": "Read the whole Quran in Arabic",
+  "quranFontKitab": "Kitab",
+  "quranAckFontKitab": "Kitab: Quran Academy (github.com/quranacademy/kitab-font), based on SIL's Scheherazade. SIL Open Font License 1.1."
 }

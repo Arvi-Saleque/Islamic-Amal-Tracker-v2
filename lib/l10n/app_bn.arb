@@ -5787,5 +5787,7 @@
   "quranRangeDone": "এই অংশটা পড়া শেষ",
   "quranRangeContinue": "পরের আয়াত থেকে পড়ুন",
   "quranRangeWholeSurah": "পুরো সূরা পড়ুন",
-  "quranHomeSubtitle": "পুরো কুরআন আরবিতে পড়ুন"
+  "quranHomeSubtitle": "পুরো কুরআন আরবিতে পড়ুন",
+  "quranFontKitab": "কিতাব",
+  "quranAckFontKitab": "কিতাব: Quran Academy (github.com/quranacademy/kitab-font), SIL-এর Scheherazade থেকে বানানো। SIL Open Font License 1.1।"
 }
