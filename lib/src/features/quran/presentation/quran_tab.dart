@@ -17,6 +17,7 @@ import '../domain/quran_search.dart';
 import 'quran_acknowledgements_screen.dart';
 import 'quran_l10n.dart';
 import 'quran_navigation.dart';
+import 'quran_page_screen.dart';
 import 'quran_story_screen.dart';
 import 'widgets/quran_ayah_view.dart';
 import 'widgets/quran_bookmark_list.dart';
@@ -116,7 +117,9 @@ class _QuranTabState extends ConsumerState<QuranTab> {
                         ? null
                         : () async {
                             final page = await showQuranGoToPageDialog(context);
-                            if (page != null) _open(data.pageStart(page));
+                            if (page != null && context.mounted) {
+                              openQuranPages(context, page);
+                            }
                           },
                     icon: const Icon(Icons.find_in_page_outlined),
                     label: Text(l10n.quranGoToPage),
@@ -278,10 +281,14 @@ class _QuranTabState extends ConsumerState<QuranTab> {
               onTap: () => openQuranStory(context, result.range!),
             ),
           if (result.page != null)
-            jump(
-              Icons.find_in_page_outlined,
-              l10n.quranPageNumber(context.qn(result.page!)),
-              data.pageStart(result.page!),
+            ListTile(
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: tokens.pagePadding,
+              ),
+              leading: Icon(Icons.find_in_page_outlined, color: tokens.dua),
+              title: Text(l10n.quranPageNumber(context.qn(result.page!))),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => openQuranPages(context, result.page!),
             ),
           if (result.juz != null)
             jump(

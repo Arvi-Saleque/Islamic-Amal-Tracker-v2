@@ -5801,5 +5801,8 @@
   "duaStoryTitle": "খোঁজা: {query}",
   "duaStoryHint": "পরের দোয়ায় যেতে ওপরে সোয়াইপ করুন",
   "duaStoryDone": "খোঁজায় আসা সব দোয়া দেখা শেষ",
-  "duaStoryBack": "খোঁজায় ফিরে যান"
+  "duaStoryBack": "খোঁজায় ফিরে যান",
+  "quranPageMode": "পৃষ্ঠা মোড",
+  "quranAyahByAyah": "আয়াত ধরে পড়ুন",
+  "quranPageOf": "পৃষ্ঠা {page} / {total}"
 }

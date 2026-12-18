@@ -6779,5 +6779,9 @@
   "@duaStoryTitle": {"placeholders": {"query": {"type": "String"}}},
   "duaStoryHint": "Swipe up for the next dua",
   "duaStoryDone": "You have seen every dua found",
-  "duaStoryBack": "Back to search"
+  "duaStoryBack": "Back to search",
+  "quranPageMode": "Page view",
+  "quranAyahByAyah": "Ayah by ayah",
+  "quranPageOf": "Page {page} of {total}",
+  "@quranPageOf": {"placeholders": {"page": {"type": "String"}, "total": {"type": "String"}}}
 }

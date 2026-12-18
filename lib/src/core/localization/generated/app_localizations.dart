@@ -25697,6 +25697,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to search'**
   String get duaStoryBack;
+
+  /// No description provided for @quranPageMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Page view'**
+  String get quranPageMode;
+
+  /// No description provided for @quranAyahByAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah by ayah'**
+  String get quranAyahByAyah;
+
+  /// No description provided for @quranPageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String quranPageOf(String page, String total);
 }
 
 class _AppLocalizationsDelegate

@@ -15,6 +15,7 @@ import '../data/quran_repository.dart';
 import '../domain/quran_display.dart';
 import '../domain/quran_models.dart';
 import 'quran_l10n.dart';
+import 'quran_page_screen.dart';
 import 'quran_story_screen.dart';
 import 'widgets/quran_ayah_view.dart';
 import 'widgets/quran_bookmark_list.dart';
@@ -349,6 +350,18 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
                     : QuranRange(data.refAt(open.first), data.refAt(open.last)),
                 start: at,
               );
+            },
+          ),
+          IconButton(
+            tooltip: l10n.quranPageMode,
+            icon: const Icon(Icons.menu_book_outlined),
+            onPressed: () async {
+              final back = await openQuranPages(
+                context,
+                data.pageAt(_current.value ?? anchor),
+                fromReader: true,
+              );
+              if (back != null && mounted) _jumpTo(back);
             },
           ),
           IconButton(
