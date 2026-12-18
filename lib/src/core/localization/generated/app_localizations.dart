@@ -25230,24 +25230,6 @@ abstract class AppLocalizations {
   /// **'All five on {days} of {total} days'**
   String statsTakbirUlaFullDays(String days, String total);
 
-  /// No description provided for @quranAndDua.
-  ///
-  /// In en, this message translates to:
-  /// **'Quran & Dua'**
-  String get quranAndDua;
-
-  /// No description provided for @quranAndDuaSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Read the Quran and browse duas.'**
-  String get quranAndDuaSubtitle;
-
-  /// No description provided for @quranTab.
-  ///
-  /// In en, this message translates to:
-  /// **'Quran'**
-  String get quranTab;
-
   /// No description provided for @quranSurahsTab.
   ///
   /// In en, this message translates to:
@@ -25269,7 +25251,7 @@ abstract class AppLocalizations {
   /// No description provided for @quranSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Surah, 2:255, page 302 or an Arabic word'**
+  /// **'Surah, 2:255, Baqarah 255-257, page 302 or an Arabic word'**
   String get quranSearchHint;
 
   /// No description provided for @quranContinueReading.
@@ -25373,12 +25355,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a page from 1 to 604.'**
   String get quranInvalidPage;
-
-  /// No description provided for @quranSajda.
-  ///
-  /// In en, this message translates to:
-  /// **'Sajda'**
-  String get quranSajda;
 
   /// No description provided for @quranSajdaHint.
   ///
@@ -25584,18 +25560,6 @@ abstract class AppLocalizations {
   /// **'Ayah {number}'**
   String quranAyahNumberLabel(String number);
 
-  /// No description provided for @quranAyahActions.
-  ///
-  /// In en, this message translates to:
-  /// **'Ayah {ref}'**
-  String quranAyahActions(String ref);
-
-  /// No description provided for @quranAddToDua.
-  ///
-  /// In en, this message translates to:
-  /// **'Open in the dua book'**
-  String get quranAddToDua;
-
   /// No description provided for @quranFractionQuarter.
   ///
   /// In en, this message translates to:
@@ -25613,6 +25577,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'¾'**
   String get quranFractionThreeQuarters;
+
+  /// No description provided for @quranRangeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah}, ayahs {from}–{to}'**
+  String quranRangeLabel(String surah, String from, String to);
+
+  /// No description provided for @quranSearchOpenRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Read {range}'**
+  String quranSearchOpenRange(String range);
+
+  /// No description provided for @quranRangeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have read this part'**
+  String get quranRangeDone;
+
+  /// No description provided for @quranRangeContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep reading from the next ayah'**
+  String get quranRangeContinue;
+
+  /// No description provided for @quranRangeWholeSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the whole surah'**
+  String get quranRangeWholeSurah;
+
+  /// No description provided for @quranHomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the whole Quran in Arabic'**
+  String get quranHomeSubtitle;
 }
 
 class _AppLocalizationsDelegate

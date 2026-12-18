@@ -7,6 +7,7 @@ import 'surah_names.dart';
 class QuranSearchResult {
   const QuranSearchResult({
     this.ref,
+    this.range,
     this.page,
     this.juz,
     this.surahs = const [],
@@ -16,6 +17,10 @@ class QuranSearchResult {
 
   /// "2:255", "২:২৫৫" or "2 255": that ayah.
   final QuranRef? ref;
+
+  /// "2:255-257", "বাকারা ২৫৫-২৫৭", "সূরা কাহফ ১ থেকে ১০", "2:285-3:5":
+  /// those ayahs. A single ayah by name ("বাকারা ২৫৫") comes as [ref].
+  final QuranRange? range;
 
   /// "পৃষ্ঠা 302" / "page 302" / "p302".
   final int? page;
@@ -33,6 +38,7 @@ class QuranSearchResult {
 
   bool get isEmpty =>
       ref == null &&
+      range == null &&
       page == null &&
       juz == null &&
       surahs.isEmpty &&
@@ -56,6 +62,19 @@ class QuranSearch {
   );
   static final _juzPattern = RegExp(
     r'^(?:juz|para|পারা|জুজ|পারা নং)\s*(\d{1,2})$',
+  );
+  static const _to = r'\s*(?:-|–|—|~|থেকে|হতে|to)\s*';
+  static final _rangePattern = RegExp(
+    '^(\\d{1,3})\\s*[:.]\\s*(\\d{1,3})$_to(?:(\\d{1,3})\\s*[:.]\\s*)?(\\d{1,3})'
+    r'(?:\s*পর্যন্ত)?$',
+  );
+  static final _namedPattern = RegExp(
+    '^(.*?\\D)\\s*(\\d{1,3})(?:$_to(\\d{1,3}))?(?:\\s*পর্যন্ত)?\$',
+  );
+  static final _surahWord = RegExp(r'^(?:সূরা|সুরা|surah|surat|sura)\s*');
+  static final _ayahWord = RegExp(
+    '\\s*(?:নং\\s*)?(?:আ(?:\u09DF|\u09AF\u09BC)াত|ayahs?|ayat|aya|verses?)'
+    '\\s*(?:নং)?\$',
   );
   static final _arabicLetter = RegExp('[\u0621-\u064A\u0671-\u06D3]');
 
@@ -83,6 +102,18 @@ class QuranSearch {
       if (data.isValid(candidate)) ref = candidate;
     }
 
+    QuranRange? range;
+    final rangeMatch = _rangePattern.firstMatch(raw);
+    if (rangeMatch != null) {
+      final s1 = int.parse(rangeMatch.group(1)!);
+      final start = QuranRef(s1, int.parse(rangeMatch.group(2)!));
+      final s2 = rangeMatch.group(3) == null
+          ? s1
+          : int.parse(rangeMatch.group(3)!);
+      final end = QuranRef(s2, int.parse(rangeMatch.group(4)!));
+      range = data.validRange(start, end);
+    }
+
     int? page;
     final pageMatch = _pagePattern.firstMatch(raw);
     if (pageMatch != null) {
@@ -97,12 +128,18 @@ class QuranSearch {
       if (n >= 1 && n <= QuranData.juzCount) juz = n;
     }
 
+    if (ref == null && range == null && page == null && juz == null) {
+      final named = _byName(raw);
+      if (named is QuranRef) ref = named;
+      if (named is QuranRange) range = named;
+    }
+
     final surahs = <SurahInfo>[];
     final number = int.tryParse(raw);
     if (number != null && number >= 1 && number <= QuranData.surahCount) {
       surahs.add(data.surah(number));
     }
-    if (ref == null && page == null && juz == null) {
+    if (ref == null && range == null && page == null && juz == null) {
       final key = _nameKey(raw);
       if (key.isNotEmpty) {
         for (final s in data.surahs) {
@@ -112,8 +149,58 @@ class QuranSearch {
       }
     }
 
-    return QuranSearchResult(ref: ref, page: page, juz: juz, surahs: surahs);
+    return QuranSearchResult(
+      ref: ref,
+      range: range,
+      page: page,
+      juz: juz,
+      surahs: surahs,
+    );
   }
+
+  /// "বাকারা ২৫৫" → that ayah, "সূরা কাহফ আয়াত ১-১০" → that range; null
+  /// when the words before the numbers name no single surah.
+  Object? _byName(String raw) {
+    final match = _namedPattern.firstMatch(raw);
+    if (match == null) return null;
+    final name = match
+        .group(1)!
+        .replaceFirst(_ayahWord, '')
+        .replaceFirst(_surahWord, '')
+        .trim();
+    final surah = _singleSurahNamed(name);
+    if (surah == null) return null;
+    final first = QuranRef(surah.number, int.parse(match.group(2)!));
+    final lastAyah = match.group(3);
+    if (lastAyah == null) return data.isValid(first) ? first : null;
+    final last = QuranRef(surah.number, int.parse(lastAyah));
+    final range = data.validRange(first, last);
+    if (range != null && range.isSingleAyah) return range.start;
+    return range;
+  }
+
+  /// The one surah [name] means: a name equal to it, else the only one
+  /// containing it.
+  SurahInfo? _singleSurahNamed(String name) {
+    final key = _nameKey(name);
+    if (key.length < 2) return null;
+    final equal = [
+      for (final s in data.surahs)
+        if (_surahKeys(s).any((k) => k == key || _withoutAl(k) == key)) s,
+    ];
+    if (equal.length == 1) return equal.single;
+    if (equal.length > 1) return null;
+    final containing = [
+      for (final s in data.surahs)
+        if (_surahKeys(s).any((k) => k.contains(key))) s,
+    ];
+    return containing.length == 1 ? containing.single : null;
+  }
+
+  static String _withoutAl(String key) => key.replaceFirst(
+    RegExp(r'^(?:আল|আন|আর|আত|আশ|আস|আয|আদ|al|an|ar|at|ash|as|az|ad)'),
+    '',
+  );
 
   /// A name reduced for matching: lower case, no "al-"/"আল-" style
   /// prefix marks, hyphens, apostrophes or spaces.

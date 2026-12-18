@@ -23,6 +23,7 @@ class MoreGroup {
 
 final moreGroups = <MoreGroup>[
   MoreGroup((l10n) => l10n.moreGroupWorship, (t) => t.primaryAccent, const [
+    AppShortcut.quran,
     AppShortcut.reading,
     AppShortcut.dua,
     AppShortcut.reflection,

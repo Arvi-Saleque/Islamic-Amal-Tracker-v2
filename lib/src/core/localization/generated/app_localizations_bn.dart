@@ -14872,15 +14872,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get quranAndDua => 'কুরআন ও দোয়া';
-
-  @override
-  String get quranAndDuaSubtitle => 'কুরআন পড়ুন, দোয়া খুঁজুন।';
-
-  @override
-  String get quranTab => 'কুরআন';
-
-  @override
   String get quranSurahsTab => 'সূরা';
 
   @override
@@ -14890,7 +14881,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get quranBookmarksTab => 'বুকমার্ক';
 
   @override
-  String get quranSearchHint => 'সূরা, ২:২৫৫, পৃষ্ঠা ৩০২ বা আরবি শব্দ';
+  String get quranSearchHint =>
+      'সূরা, ২:২৫৫, বাকারা ২৫৫-২৫৭, পৃষ্ঠা ৩০২ বা আরবি শব্দ';
 
   @override
   String get quranContinueReading => 'পড়া চালিয়ে যান';
@@ -14959,9 +14951,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranInvalidPage => '১ থেকে ৬০৪-এর মধ্যে একটা পৃষ্ঠা লিখুন।';
-
-  @override
-  String get quranSajda => 'সিজদা';
 
   @override
   String get quranSajdaHint => 'সিজদার আয়াত';
@@ -15084,14 +15073,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String quranAyahActions(String ref) {
-    return 'আয়াত $ref';
-  }
-
-  @override
-  String get quranAddToDua => 'দোয়ার বইয়ে খুলুন';
-
-  @override
   String get quranFractionQuarter => '¼';
 
   @override
@@ -15099,4 +15080,26 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranFractionThreeQuarters => '¾';
+
+  @override
+  String quranRangeLabel(String surah, String from, String to) {
+    return '$surah, আয়াত $from–$to';
+  }
+
+  @override
+  String quranSearchOpenRange(String range) {
+    return '$range পড়ুন';
+  }
+
+  @override
+  String get quranRangeDone => 'এই অংশটা পড়া শেষ';
+
+  @override
+  String get quranRangeContinue => 'পরের আয়াত থেকে পড়ুন';
+
+  @override
+  String get quranRangeWholeSurah => 'পুরো সূরা পড়ুন';
+
+  @override
+  String get quranHomeSubtitle => 'পুরো কুরআন আরবিতে পড়ুন';
 }

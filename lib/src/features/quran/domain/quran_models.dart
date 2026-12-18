@@ -29,6 +29,28 @@ class QuranRef implements Comparable<QuranRef> {
   String toString() => '$surah:$ayah';
 }
 
+/// Ayahs from [start] to [end], both included; may cross surahs
+/// ("2:255-257", "18:1-10", "2:285-3:5").
+class QuranRange {
+  const QuranRange(this.start, this.end);
+
+  final QuranRef start;
+  final QuranRef end;
+
+  bool get isSingleAyah => start == end;
+  bool get isOneSurah => start.surah == end.surah;
+
+  @override
+  bool operator ==(Object other) =>
+      other is QuranRange && other.start == start && other.end == end;
+
+  @override
+  int get hashCode => Object.hash(start, end);
+
+  @override
+  String toString() => '$start-$end';
+}
+
 /// One surah, from the metadata. Names: [nameAr] Arabic, [nameTranslit]
 /// Tanzil's transliteration ("Al-Faatiha"), [nameEnMeaning] its meaning in
 /// English ("The Opening"). The Bangla and app English names are in
@@ -172,6 +194,15 @@ class QuranData {
     final s = ref.surah.clamp(1, surahCount);
     final a = ref.ayah.clamp(1, surah(s).ayahCount);
     return QuranRef(s, a);
+  }
+
+  /// [range] with both ends inside the Quran and in order (ends swapped
+  /// when given backwards), or null when an end is not a real ayah.
+  QuranRange? validRange(QuranRef start, QuranRef end) {
+    if (!isValid(start) || !isValid(end)) return null;
+    return start.compareTo(end) <= 0
+        ? QuranRange(start, end)
+        : QuranRange(end, start);
   }
 
   int indexOf(QuranRef ref) => _globalIndex(ref, metadata.surahs);

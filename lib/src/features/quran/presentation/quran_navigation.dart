@@ -19,3 +19,12 @@ Future<void> openQuranReader(
     ),
   );
 }
+
+/// Opens the reader on [range] only ("বাকারা ২৫৫-২৫৭").
+Future<void> openQuranRange(BuildContext context, QuranRange range) {
+  return Navigator.of(context, rootNavigator: true).push(
+    MaterialPageRoute<void>(
+      builder: (_) => QuranReaderScreen(start: range.start, range: range),
+    ),
+  );
+}
