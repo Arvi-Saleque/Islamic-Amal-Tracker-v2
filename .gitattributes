@@ -1,0 +1,4 @@
+# Tanzil files must stay byte for byte as downloaded (hash-checked), so
+# git never changes their line endings, also with core.autocrlf on Windows.
+assets/quran/quran-uthmani.txt -text
+assets/quran/quran-data.xml -text
