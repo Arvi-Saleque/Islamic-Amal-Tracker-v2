@@ -63,9 +63,16 @@
     <string name="fullscreen_reminder_open_app">Open app</string>
     <string name="fullscreen_reminder_more_waiting">%1$d more reminder(s) after this</string>
     <string name="fullscreen_reminder_time_left">Time left in this prayer</string>
-    <string name="alarm_guard_service_label">Amal Tracker strict alarm and content filter</string>
-    <string name="alarm_guard_service_summary">Keeps a ringing alarm on until its mission is done, and closes short videos and blocked searches when you turn that on in the content filter.</string>
-    <string name="alarm_guard_service_description">Two features you turn on yourself in the app use this service. 1) Strict alarm protection, only while an alarm with a mission is ringing (at most 30 minutes): it closes the power menu, this app\'s pages in Settings (app info, uninstall, force stop), any uninstall dialog for this app and the screen lock prompt for turning off its device admin, ignores the volume keys, then shows the alarm again. 2) Content filter (Settings → Focus &amp; locks → Content filter): it closes short video screens (YouTube Shorts, Instagram Reels, TikTok-like apps) or limits them per day, closes a browser page whose address or search has a blocked word, and in hard mode with a mentor keeps this app\'s Settings pages and other VPN prompts closed. To do that it reads only those screens\' ids, the browser address bar and the titles and buttons of system screens. Nothing is saved except today\'s short video minutes and a count of blocked pages, and nothing is sent anywhere. Turn either off in the app or here.</string>
+    <!-- Only strict alarm here while the content filter is held back
+         (4112). When it ships, add back its part: it closes short video
+         screens (YouTube Shorts, Instagram Reels, TikTok-like apps) or limits
+         them per day, closes a browser page whose address or search has a
+         blocked word, and in hard mode with a mentor keeps this app's
+         Settings pages and other VPN prompts closed; label "Amal Tracker
+         strict alarm and content filter". -->
+    <string name="alarm_guard_service_label">Amal Tracker strict alarm</string>
+    <string name="alarm_guard_service_summary">Keeps a ringing alarm on until its mission is done.</string>
+    <string name="alarm_guard_service_description">Strict alarm protection, which you turn on yourself in the app, uses this service only while an alarm with a mission is ringing (at most 30 minutes): it closes the power menu, this app\'s pages in Settings (app info, uninstall, force stop), any uninstall dialog for this app and the screen lock prompt for turning off its device admin, ignores the volume keys, then shows the alarm again. To do that it reads only the titles and buttons of system screens. Nothing is saved and nothing is sent anywhere. Turn it off in the app or here.</string>
     <string name="alarm_guard_admin_label">Amal Tracker strict alarm</string>
     <string name="alarm_guard_admin_explanation">Stops the app from being uninstalled to escape a ringing alarm. It uses no other device admin power. Turn it off any time in the app under Strict alarm.</string>
     <string name="alarm_guard_admin_disable_warning">This turns off strict alarm protection. The app can then be uninstalled during an alarm.</string>
