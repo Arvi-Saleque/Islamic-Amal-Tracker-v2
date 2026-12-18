@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../dua/presentation/widgets/quran_arabic_text.dart';
-import '../../../settings/data/text_reading_settings_repository.dart';
+import '../../data/quran_fonts.dart';
 import '../../domain/quran_display.dart';
 import '../../domain/quran_models.dart';
 import '../quran_l10n.dart';
@@ -11,16 +11,16 @@ import '../quran_l10n.dart';
 /// How the reader draws Arabic.
 class QuranTextLook {
   const QuranTextLook({
-    required this.fontMode,
+    required this.font,
     required this.fontSize,
     required this.lineHeight,
   });
 
-  final ArabicFontMode fontMode;
+  final QuranFont font;
   final double fontSize;
   final double lineHeight;
 
-  String get fontFamily => QuranArabicText.fontFamilyFor(fontMode);
+  String get fontFamily => font.family;
 
   TextStyle style(Color color) => TextStyle(
     fontFamily: fontFamily,
@@ -32,8 +32,11 @@ class QuranTextLook {
 
   /// [text] as this font draws it; the stored text is not changed
   /// (`QuranArabicText.displayTextFor`).
-  String display(String text) =>
-      QuranArabicText.displayTextFor(text, fontFamily);
+  /// Kitab is made for this Quranic text and draws its marks itself, so
+  /// only the standing fatha of "Allah" changes there.
+  String display(String text) => font == QuranFont.kitab
+      ? QuranArabicText.allahStandingFatha(text)
+      : QuranArabicText.displayTextFor(text, fontFamily);
 }
 
 /// The ayah's number in Arabic-Indic digits inside a ring, where the

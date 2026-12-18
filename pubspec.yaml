@@ -187,6 +187,15 @@ flutter:
       fonts:
         - asset: assets/fonts/Arabic/AmiriQuranColored.ttf
 
+    # Kitab (Quran Academy, based on Scheherazade, made for Quranic text);
+    # OFL, see OFL-Kitab.txt. From github.com/quranacademy/kitab-font
+    # (commit 5a719b9). Used by the Quran reader only.
+    - family: Kitab
+      fonts:
+        - asset: assets/fonts/Arabic/Kitab-Regular.ttf
+        - asset: assets/fonts/Arabic/Kitab-Bold.ttf
+          weight: 700
+
     # KFGQPC Hafs (v18), as TTF: Flutter does not reliably load woff2.
     # Bold: the official KFGQPC "HAFS Uthmanic Script Bold" (v0.13, from
     # github.com/nuqayah/qpc-fonts). KFGQPC licence: free to use, copy and

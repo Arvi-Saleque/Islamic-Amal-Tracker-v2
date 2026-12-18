@@ -15102,4 +15102,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranHomeSubtitle => 'পুরো কুরআন আরবিতে পড়ুন';
+
+  @override
+  String get quranFontKitab => 'কিতাব';
+
+  @override
+  String get quranAckFontKitab =>
+      'কিতাব: Quran Academy (github.com/quranacademy/kitab-font), SIL-এর Scheherazade থেকে বানানো। SIL Open Font License 1.1।';
 }

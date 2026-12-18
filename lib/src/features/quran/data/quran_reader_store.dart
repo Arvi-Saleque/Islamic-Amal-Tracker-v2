@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../settings/data/text_reading_settings_repository.dart';
 import '../domain/quran_models.dart';
+import 'quran_fonts.dart';
 
 // The reader's user data lives in app_settings, which already syncs between
 // a user's phones: no new table, no server change (quran.md part 1, 6).
@@ -125,52 +126,43 @@ List<QuranBookmark> quranBookmarksFromJson(String? raw) {
   return list;
 }
 
-/// The reader's own look. Null font or size: the app's Arabic setting
-/// ("লেখা ও পড়া") is used.
+/// The reader's own look. Null font or size: the defaults (Hafs, and the
+/// app's Arabic size from "লেখা ও পড়া").
 class QuranReaderPrefs {
-  const QuranReaderPrefs({this.fontMode, this.fontSize});
+  const QuranReaderPrefs({this.font, this.fontSize});
 
-  final ArabicFontMode? fontMode;
+  final QuranFont? font;
   final double? fontSize;
 
   static const minFontSize = 22.0;
   static const maxFontSize = 60.0;
 
-  /// The reader's default font: KFGQPC Hafs, the Madani mushaf's font,
-  /// made for this Uthmani text.
-  static const defaultFontMode = ArabicFontMode.notoNaskh;
-
-  ArabicFontMode get effectiveFontMode => fontMode ?? defaultFontMode;
+  QuranFont get effectiveFont => font ?? QuranFont.defaultFont;
 
   double fontSizeOr(ArabicFontSettings app) =>
       (fontSize ?? app.effective.fontSize)
           .clamp(minFontSize, maxFontSize)
           .toDouble();
 
-  QuranReaderPrefs copyWith({ArabicFontMode? fontMode, double? fontSize}) =>
+  QuranReaderPrefs copyWith({QuranFont? font, double? fontSize}) =>
       QuranReaderPrefs(
-        fontMode: fontMode ?? this.fontMode,
+        font: font ?? this.font,
         fontSize: fontSize ?? this.fontSize,
       );
 
   Map<String, Object?> toJson() => {
-    if (fontMode != null) 'font_mode': fontMode!.name,
+    if (font != null) 'font': font!.id,
     if (fontSize != null) 'font_size': fontSize,
   };
 
+  /// Reads 'font', or 'font_mode' as the first drafts wrote it.
   static QuranReaderPrefs fromJson(String? raw) {
     final map = _decodeMap(raw);
     if (map == null) return const QuranReaderPrefs();
-    final modeName = map['font_mode'];
-    ArabicFontMode? mode;
-    for (final m in ArabicFontMode.values) {
-      if (m.name == modeName) mode = m;
-    }
-    // The removed IndoPak font's name reads as Noorehuda, as elsewhere.
-    if (mode == ArabicFontMode.noorehuda) mode = ArabicFontMode.noorehudaText;
+    final id = map['font'] ?? map['font_mode'];
     final size = map['font_size'];
     return QuranReaderPrefs(
-      fontMode: mode,
+      font: QuranFont.byId(id is String ? id : null),
       fontSize: size is num ? size.toDouble() : null,
     );
   }

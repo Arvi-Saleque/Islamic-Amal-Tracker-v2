@@ -25613,6 +25613,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read the whole Quran in Arabic'**
   String get quranHomeSubtitle;
+
+  /// No description provided for @quranFontKitab.
+  ///
+  /// In en, this message translates to:
+  /// **'Kitab'**
+  String get quranFontKitab;
+
+  /// No description provided for @quranAckFontKitab.
+  ///
+  /// In en, this message translates to:
+  /// **'Kitab: Quran Academy (github.com/quranacademy/kitab-font), based on SIL\'s Scheherazade. SIL Open Font License 1.1.'**
+  String get quranAckFontKitab;
 }
 
 class _AppLocalizationsDelegate

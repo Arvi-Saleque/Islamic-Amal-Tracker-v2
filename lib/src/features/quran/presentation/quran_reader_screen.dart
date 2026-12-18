@@ -253,7 +253,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
     final bookmarks = ref.watch(quranBookmarksProvider).value ?? const [];
     final bookmarked = {for (final b in bookmarks) data.indexOf(b.ref): b};
     final look = QuranTextLook(
-      fontMode: prefs.effectiveFontMode,
+      font: prefs.effectiveFont,
       fontSize: prefs.fontSizeOr(app),
       lineHeight: app.effective.lineHeight < 2.0
           ? 2.0

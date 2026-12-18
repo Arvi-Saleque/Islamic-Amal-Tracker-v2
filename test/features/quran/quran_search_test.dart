@@ -76,6 +76,15 @@ void main() {
     });
   });
 
+  test('old and English-style Bangla names also find a surah', () {
+    // The fixture has surahs 1-3 only; the name lists cover all 114.
+    expect(surahNameBn(50), 'কাফ');
+    expect(surahNameBn(56), 'আল-ওয়াকিয়াহ');
+    expect(surahNameBn(68), 'আল-কলম');
+    expect(surahAltNamesBn[17], contains('আল-ইসরা'));
+    expect(surahAltNamesBn[50], contains('ক্বাফ'));
+  });
+
   test('nothing', () {
     expect(search.search('xyz qq').isEmpty, isTrue);
     expect(search.search('   ').isEmpty, isTrue);
