@@ -26,14 +26,22 @@ import 'widgets/quran_sheets.dart';
 /// Only the ayahs near the screen are built. The list grows both ways
 /// from [start] (a CustomScrollView with a centre sliver), so any ayah
 /// opens at once without measuring the ones before it.
+///
+/// With a [range] only those ayahs show, ending in a card that offers the
+/// next ayah or the whole surah (either leaves the range). Reading a range
+/// does not move "continue reading".
 class QuranReaderScreen extends ConsumerStatefulWidget {
   const QuranReaderScreen({
     required this.start,
     this.highlight = false,
+    this.range,
     super.key,
   });
 
   final QuranRef start;
+
+  /// Read only these ayahs ("বাকারা ২৫৫-২৫৭").
+  final QuranRange? range;
 
   /// Tint [start] for a moment (opened from search or a bookmark).
   final bool highlight;
@@ -59,6 +67,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
   Timer? _highlightTimer;
   int? _lastSaved;
   QuranData? _data;
+
+  /// The range being read, as indexes; null = the whole Quran.
+  ({int first, int last})? _range;
 
   @override
   void initState() {
@@ -88,11 +99,19 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
   void _init(QuranData data) {
     if (_anchor != null) return;
     _data = data;
-    final start = data.clamp(widget.start);
+    final range = widget.range;
+    var start = data.clamp(widget.start);
+    if (range != null) {
+      final first = data.indexOf(range.start);
+      final last = data.indexOf(range.end);
+      _range = (first: first, last: last);
+      final i = data.indexOf(start);
+      if (i < first || i > last) start = range.start;
+    }
     _anchor = data.indexOf(start);
     _current.value = _anchor;
     if (widget.highlight) _flash(_anchor!);
-    // Opening counts as reading here.
+    // Opening counts as reading here (not inside a range).
     WidgetsBinding.instance.addPostFrameCallback((_) => _scheduleSave());
   }
 
@@ -110,6 +129,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
     final index = data.indexOf(data.clamp(ref));
     HapticFeedback.selectionClick();
     setState(() {
+      _range = null;
       _anchor = index;
       _centerKey = UniqueKey();
       _visible.clear();
@@ -171,6 +191,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
     final data = _data;
     final index = _current.value;
     if (data == null || index == null || index == _lastSaved) return;
+    if (_range != null) return;
     _lastSaved = index;
     // Fire and forget: this also runs from dispose.
     unawaited(
@@ -239,6 +260,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
           : app.effective.lineHeight,
     );
     final anchor = _anchor!;
+    final range = _range;
+    final first = range?.first ?? 0;
+    final last = range?.last ?? data.ayahCount - 1;
 
     Widget item(int index) => _AyahItem(
       key: ValueKey(index),
@@ -287,10 +311,19 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
                       ),
                     ),
                     Text(
-                      l10n.quranJuzPage(
-                        context.qn(data.juzAt(i)),
-                        context.qn(data.pageAt(i)),
-                      ),
+                      range != null
+                          ? context.rangeLabel(
+                              QuranRange(
+                                data.refAt(range.first),
+                                data.refAt(range.last),
+                              ),
+                            )
+                          : l10n.quranJuzPage(
+                              context.qn(data.juzAt(i)),
+                              context.qn(data.pageAt(i)),
+                            ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: tokens.textSecondary,
                       ),
@@ -330,7 +363,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
               sliver: SliverList(
                 delegate: SliverChildBuilderDelegate(
                   (context, i) => item(anchor - 1 - i),
-                  childCount: anchor,
+                  childCount: anchor - first,
                 ),
               ),
             ),
@@ -340,10 +373,22 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
               sliver: SliverList(
                 delegate: SliverChildBuilderDelegate(
                   (context, i) => item(anchor + i),
-                  childCount: data.ayahCount - anchor,
+                  childCount: last + 1 - anchor,
                 ),
               ),
             ),
+            if (range != null)
+              SliverPadding(
+                padding: EdgeInsets.all(tokens.pagePadding),
+                sliver: SliverToBoxAdapter(
+                  child: _RangeEndCard(
+                    hasNext: range.last + 1 < data.ayahCount,
+                    onNext: () => _jumpTo(data.refAt(range.last + 1)),
+                    onWholeSurah: () =>
+                        _jumpTo(QuranRef(data.refAt(range.first).surah, 1)),
+                  ),
+                ),
+              ),
             const SliverToBoxAdapter(
               child: SizedBox(height: AppSpacing.xxl * 3),
             ),
@@ -594,6 +639,61 @@ class _AyahItemState extends State<_AyahItem> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// After the last ayah of a range: done, and where to go on.
+class _RangeEndCard extends StatelessWidget {
+  const _RangeEndCard({
+    required this.hasNext,
+    required this.onNext,
+    required this.onWholeSurah,
+  });
+
+  final bool hasNext;
+  final VoidCallback onNext;
+  final VoidCallback onWholeSurah;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tokens.cardBackground,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: tokens.borderColor),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(tokens.cardPadding),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Icon(Icons.check_circle_rounded, color: tokens.success, size: 32),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.quranRangeDone,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            if (hasNext)
+              FilledButton(
+                onPressed: onNext,
+                child: Text(l10n.quranRangeContinue),
+              ),
+            const SizedBox(height: AppSpacing.sm),
+            OutlinedButton(
+              onPressed: onWholeSurah,
+              child: Text(l10n.quranRangeWholeSurah),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

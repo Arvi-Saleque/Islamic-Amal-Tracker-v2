@@ -24,8 +24,8 @@ import 'widgets/quran_sheets.dart';
 
 enum _QuranIndex { surahs, juz, bookmarks }
 
-/// The Quran tab of "কুরআন ও দোয়া": continue reading, search, and the
-/// surah / juz / bookmark lists.
+/// The Quran's index: continue reading, search, and the surah / juz /
+/// bookmark lists. Shown by [QuranHomeScreen].
 class QuranTab extends ConsumerStatefulWidget {
   const QuranTab({super.key});
 
@@ -251,6 +251,18 @@ class _QuranTabState extends ConsumerState<QuranTab> {
               Icons.menu_book_rounded,
               l10n.quranSearchOpenAyah(context.surahAyahLabel(result.ref!)),
               result.ref!,
+            ),
+          if (result.range != null)
+            ListTile(
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: tokens.pagePadding,
+              ),
+              leading: Icon(Icons.format_list_numbered_rtl, color: tokens.dua),
+              title: Text(
+                l10n.quranSearchOpenRange(context.rangeLabel(result.range!)),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => openQuranRange(context, result.range!),
             ),
           if (result.page != null)
             jump(

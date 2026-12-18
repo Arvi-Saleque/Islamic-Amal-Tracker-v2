@@ -32,6 +32,21 @@ extension QuranL10n on BuildContext {
   /// "২:২৫৫".
   String refLabel(QuranRef ref) => qn('${ref.surah}:${ref.ayah}');
 
+  /// "সূরা আল-বাকারা, আয়াত ২৫৫–২৫৭"; across surahs "২:২৮৫ – ৩:৫"; one ayah
+  /// as [surahAyahLabel].
+  String rangeLabel(QuranRange range) {
+    if (range.isSingleAyah) return surahAyahLabel(range.start);
+    if (!range.isOneSurah) {
+      return '${refLabel(range.start)} – ${refLabel(range.end)}';
+    }
+    final l10n = AppLocalizations.of(this);
+    return l10n.quranRangeLabel(
+      l10n.quranSurahName(surahName(range.start.surah)),
+      qn(range.start.ayah),
+      qn(range.end.ayah),
+    );
+  }
+
   /// "হিযব ৩" at a hizb's start, "হিযব ৩, ½" inside it.
   String hizbQuarterLabel(int quarter) {
     final l10n = AppLocalizations.of(this);

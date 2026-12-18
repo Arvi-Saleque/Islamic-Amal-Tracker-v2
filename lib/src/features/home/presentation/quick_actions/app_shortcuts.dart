@@ -7,12 +7,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_number_formatter.dart';
 import '../../../focus/presentation/focus_start_sheet.dart';
 import '../../../focus/presentation/focus_timer_controller.dart';
 import '../../../focus/presentation/focus_timer_screen.dart';
 import '../../../prayer/data/jamaah_settings_repository.dart';
 import '../../../prayer/presentation/jamaah_times_screen.dart';
 import '../../../prayer/presentation/kaza_screen.dart';
+import '../../../quran/data/quran_reader_store.dart';
+import '../../../quran/presentation/quran_home_screen.dart';
 import '../../../reminders/presentation/providers/reminders_providers.dart';
 import '../../../routine_times/routine_times_providers.dart';
 import '../../../routines/presentation/providers/routine_progress_provider.dart';
@@ -35,7 +38,8 @@ enum AppShortcut {
   jamaat,
   reading,
   friends,
-  durood;
+  durood,
+  quran;
 
   IconData get icon => switch (this) {
     AppShortcut.dua => Icons.volunteer_activism_rounded,
@@ -49,6 +53,7 @@ enum AppShortcut {
     AppShortcut.reading => Icons.auto_stories_rounded,
     AppShortcut.friends => Icons.group_rounded,
     AppShortcut.durood => Icons.spa_rounded,
+    AppShortcut.quran => Icons.menu_book_rounded,
   };
 
   Color color(AppThemeTokens tokens) => switch (this) {
@@ -63,10 +68,11 @@ enum AppShortcut {
     AppShortcut.reading => tokens.readingAccent,
     AppShortcut.friends => tokens.secondaryAccent,
     AppShortcut.durood => tokens.dhikr,
+    AppShortcut.quran => tokens.primaryAccent,
   };
 
   String label(AppLocalizations l10n) => switch (this) {
-    AppShortcut.dua => l10n.quranAndDua,
+    AppShortcut.dua => l10n.dua,
     AppShortcut.routine => l10n.routines,
     AppShortcut.reminders => l10n.reminders,
     AppShortcut.reflection => l10n.reflection,
@@ -77,6 +83,7 @@ enum AppShortcut {
     AppShortcut.reading => l10n.quickReadingLabel,
     AppShortcut.friends => l10n.quickFriendsLabel,
     AppShortcut.durood => l10n.dhikrCardTitle,
+    AppShortcut.quran => l10n.quran,
   };
 }
 
@@ -285,6 +292,15 @@ ShortcutStatus watchShortcutStatus(
         text: l10n.quickStatusJamaatSet(count),
         highlight: false,
       );
+    case AppShortcut.quran:
+      final last = ref.watch(quranLastReadProvider).value;
+      if (last == null) return plain(l10n.quickStatusStart);
+      return plain(
+        AppNumberFormatter.localizeDigits(
+          '${last.ref.surah}:${last.ref.ayah}',
+          l10n.localeName,
+        ),
+      );
     case AppShortcut.durood:
       final today = ref.watch(dhikrReminderTodayProvider);
       return (
@@ -326,5 +342,7 @@ void openShortcut(BuildContext context, WidgetRef ref, AppShortcut shortcut) {
       openJamaahTimes(context);
     case AppShortcut.durood:
       openDhikrReminderSettings(context);
+    case AppShortcut.quran:
+      openQuranHome(context);
   }
 }

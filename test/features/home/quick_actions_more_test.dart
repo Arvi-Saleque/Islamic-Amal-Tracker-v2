@@ -17,6 +17,7 @@ import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/quick_actions/app_shortcuts.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/quick_actions/dhikr_reminder_home_card.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/section_page.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_reader_store.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/presentation/providers/reminders_providers.dart';
 import 'package:islamic_amal_tracker_v2/src/features/routine_times/routine_times_providers.dart';
 import 'package:islamic_amal_tracker_v2/src/features/routines/presentation/providers/routine_progress_provider.dart';
@@ -78,7 +79,7 @@ void main() {
   testWidgets('More page: profile, three groups of circles, two pills', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.physicalSize = const Size(1080, 3600);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final today = DateTime(2026, 12, 15);
@@ -90,9 +91,7 @@ void main() {
           todayReflectionLogsProvider.overrideWith(
             (ref) => Stream.value(const []),
           ),
-          routineProgressProvider.overrideWithValue(
-            const AsyncValue.loading(),
-          ),
+          routineProgressProvider.overrideWithValue(const AsyncValue.loading()),
           routineDayViewProvider.overrideWith(
             (ref, day) => Completer<Never>().future,
           ),
@@ -105,6 +104,7 @@ void main() {
             target: 176,
             on: true,
           )),
+          quranLastReadProvider.overrideWith((ref) => Stream.value(null)),
         ],
         child: MaterialApp(
           locale: const Locale('bn'),
@@ -124,6 +124,7 @@ void main() {
     expect(find.text(bn.moreGroupDay), findsOneWidget);
     expect(find.text(bn.moreGroupProgress), findsOneWidget);
     expect(find.text(bn.quickReadingLabel), findsOneWidget);
+    expect(find.text(bn.quran), findsOneWidget);
     expect(find.text(bn.dhikrCardTitle), findsOneWidget);
     expect(find.text(bn.dhikrCardToday(22, 176)), findsOneWidget);
     expect(find.text(bn.quickStatusOn(3)), findsOneWidget);

@@ -36,6 +36,46 @@ void main() {
     expect(search.search('البقرة').surahs.single.number, 2);
   });
 
+  group('ayah range', () {
+    const r23 = QuranRange(QuranRef(2, 2), QuranRef(2, 4));
+
+    test('by reference, Bangla digits and words between', () {
+      expect(search.search('2:2-4').range, r23);
+      expect(search.search('২:২-৪').range, r23);
+      expect(search.search('2:2 থেকে 4').range, r23);
+      expect(search.search('2:2 to 4 ').range, r23);
+      expect(search.search('2:4-2').range, r23, reason: 'backwards');
+      expect(search.search('2:2-9').range, isNull, reason: 'no ayah 9');
+    });
+
+    test('across surahs', () {
+      expect(
+        search.search('2:3-3:1').range,
+        const QuranRange(QuranRef(2, 3), QuranRef(3, 1)),
+      );
+    });
+
+    test('by surah name', () {
+      expect(search.search('বাকারা ২-৪').range, r23);
+      expect(search.search('সূরা বাকারা আয়াত ২ থেকে ৪ পর্যন্ত').range, r23);
+      expect(search.search('baqarah 2-4').range, r23);
+      expect(search.search('al-baqara ayah 2 - 4').range, r23);
+    });
+
+    test('one ayah by name is a reference', () {
+      final result = search.search('বাকারা ৩');
+      expect(result.ref, const QuranRef(2, 3));
+      expect(result.range, isNull);
+      expect(search.search('বাকারা ৩-৩').ref, const QuranRef(2, 3));
+    });
+
+    test('page and juz words are not surah names', () {
+      expect(search.search('পারা ২').range, isNull);
+      expect(search.search('পারা ২').ref, isNull);
+      expect(search.search('page 3').ref, isNull);
+    });
+  });
+
   test('nothing', () {
     expect(search.search('xyz qq').isEmpty, isTrue);
     expect(search.search('   ').isEmpty, isTrue);
