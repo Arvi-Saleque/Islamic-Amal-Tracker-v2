@@ -28,6 +28,12 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
+### Where things stand (2026-12-18)
+- Trusted Circle full access (section 131, `docs/notes/trusted-circle-full-access.md`)
+  is a PR from branch `feat/trusted-circle-full-access`, behind
+  `FeatureFlags.partnerFullAccess = false`. Migration **0086** is in the
+  repo but **not applied live**; the next new migration is **0087**.
+
 ### Where things stand (2026-12-17)
 - `main` = **2.3.19+4111**: #235 (UX audit P2/P3, section 127) and #237
   (strict alarm bypasses from testers, section 128). The owner built the
@@ -4552,6 +4558,23 @@ in reverse.
   filter row; a mission alarm still rings and stops as before; on a tester
   phone that had strict alarm on, the app updates, Settings → Accessibility
   no longer lists the service and Device admin apps no longer lists it.
+
+### 131. Trusted Circle full access (2026-12-18, branch feat/trusted-circle-full-access)
+The owner wants chosen friends to see the day in detail. Decisions, server
+and app map: `docs/notes/trusted-circle-full-access.md` (read it first).
+- Levels summary / full (picked parts) / none; picked when adding a friend
+  and when accepting (accepting = consent); several friends may have full;
+  each side grants only its own data. Mood + niyyah opt-in with a confirm;
+  notes, gunah logs, location, settings, lock codes never.
+- Migration 0086 (tables `partner_access_grants`, `partner_access_log`,
+  RPCs `send_partner_request_v2`, `respond_partner_request_v2`,
+  `set_partner_access`, `get_my_partner_access`,
+  `get_partner_access_history`, `get_shared_days`; the summary snapshot RPC
+  honours "none"). Tested on local PG16; **not applied live**. Check file:
+  `supabase/partner_full_access_0086_check.sql`.
+- App behind `FeatureFlags.partnerFullAccess` (off). A friend's day reuses
+  the Stats day cards (`sharedDayReport`), theme tokens only.
+- Tests: `test/features/partner_sharing/partner_access_test.dart`.
 
 ## Open items (in priority order)
 

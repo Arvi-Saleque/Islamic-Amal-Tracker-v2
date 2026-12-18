@@ -21,4 +21,10 @@ abstract final class FeatureFlags {
   /// manifest's `FilterVpnService` (Play VPN declaration) and the shared
   /// accessibility service.
   static const contentFilter = false;
+
+  /// Trusted Circle full access (a friend sees the day in detail; parts,
+  /// start day and expiry chosen per friend). Needs migration 0086 on the
+  /// live project first; until then the Trusted Circle stays summary-only.
+  /// Turn on only after the owner has run 0086 (2026-12-18).
+  static const partnerFullAccess = false;
 }
