@@ -6,9 +6,12 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/utils/app_number_formatter.dart';
 import '../../../../core/onboarding/domain/showcase_tour_config.dart';
 import '../../data/partner_sharing_models.dart';
+import '../partner_access_flows.dart';
+import '../providers/partner_access_providers.dart';
 import '../providers/partner_sharing_controller.dart';
 import '../sharing_showcase.dart';
 import '../../../../shared/widgets/feedback/premium_confirm_dialog.dart';
+import 'friend_access_panels.dart';
 
 enum _TrustTab { connected, requests, addFriend }
 
@@ -560,6 +563,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     required ShowcaseTourConfig showcaseConfig,
     bool isFirst = false,
   }) {
+    final fullAccessOn = ref.watch(partnerFullAccessEnabledProvider);
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
@@ -576,6 +580,10 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     final menuButton = PopupMenuButton<String>(
       icon: Icon(Icons.more_vert_rounded, color: colorScheme.onSurfaceVariant),
       onSelected: (value) async {
+        if (value == 'access') {
+          await showFriendAccessSheet(context, connection);
+          return;
+        }
         if (value == 'disconnect') {
           final confirm = await showPremiumConfirmDialog(
             context: context,
@@ -591,6 +599,8 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
         }
       },
       itemBuilder: (context) => [
+        if (fullAccessOn)
+          PopupMenuItem(value: 'access', child: Text(l10n.partnerAccessMenu)),
         PopupMenuItem(value: 'disconnect', child: Text(l10n.partnerDisconnect)),
       ],
     );
@@ -609,64 +619,75 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
           ),
         ]),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundColor: tokens.primaryAccent.withValues(alpha: 0.15),
-            child: Text(
-              initials,
-              style: textTheme.titleMedium?.copyWith(
-                color: tokens.primaryAccent,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: textTheme.bodyLarge?.copyWith(
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: tokens.primaryAccent.withValues(alpha: 0.15),
+                child: Text(
+                  initials,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: tokens.primaryAccent,
                     fontWeight: FontWeight.w700,
-                    color: colorScheme.onSurface,
                   ),
                 ),
-                Text(
-                  connection.partnerEmail,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: tokens.success.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              l10n.partnerTabConnected,
-              style: textTheme.labelSmall?.copyWith(
-                color: tokens.success,
-                fontWeight: FontWeight.w700,
               ),
-            ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    Text(
+                      connection.partnerEmail,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.7,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: tokens.success.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  l10n.partnerTabConnected,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: tokens.success,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              if (isFirst)
+                SharingShowcase.buildTarget(
+                  config: showcaseConfig,
+                  targetId: SharingShowcaseTargetId.disconnect,
+                  borderRadius: BorderRadius.circular(20),
+                  child: menuButton,
+                )
+              else
+                menuButton,
+            ],
           ),
-          const SizedBox(width: AppSpacing.sm),
-          if (isFirst)
-            SharingShowcase.buildTarget(
-              config: showcaseConfig,
-              targetId: SharingShowcaseTargetId.disconnect,
-              borderRadius: BorderRadius.circular(20),
-              child: menuButton,
-            )
-          else
-            menuButton,
+          if (fullAccessOn) PartnerFriendAccessLine(connection: connection),
         ],
       ),
     );
@@ -757,6 +778,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     PartnerSharingState state, {
     required bool isIncoming,
   }) {
+    final fullAccessOn = ref.watch(partnerFullAccessEnabledProvider);
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
@@ -817,7 +839,10 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               ),
             ],
           ),
-          if (isIncoming) ...[
+          if (isIncoming && fullAccessOn) ...[
+            const SizedBox(height: AppSpacing.md),
+            PartnerRequestOfferPanel(connection: connection),
+          ] else if (isIncoming) ...[
             const SizedBox(height: AppSpacing.md),
             Row(
               children: [
@@ -841,6 +866,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               ],
             ),
           ] else ...[
+            if (fullAccessOn) PartnerOfferedBadge(connectionId: connection.id),
             const SizedBox(height: AppSpacing.md),
             Container(
               padding: const EdgeInsets.symmetric(vertical: 8),
@@ -1016,6 +1042,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     PartnerSharingController controller,
     bool isLoading,
   ) {
+    final fullAccessOn = ref.watch(partnerFullAccessEnabledProvider);
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
@@ -1033,46 +1060,58 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: tokens.primaryAccent.withValues(alpha: 0.3)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CircleAvatar(
-            radius: 20,
-            backgroundColor: tokens.primaryAccent.withValues(alpha: 0.15),
-            child: Text(
-              initials,
-              style: textTheme.titleSmall?.copyWith(
-                color: tokens.primaryAccent,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: textTheme.bodyLarge?.copyWith(
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: tokens.primaryAccent.withValues(alpha: 0.15),
+                child: Text(
+                  initials,
+                  style: textTheme.titleSmall?.copyWith(
+                    color: tokens.primaryAccent,
                     fontWeight: FontWeight.w700,
-                    color: colorScheme.onSurface,
                   ),
                 ),
-                Text(
-                  result.email,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-                  ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    Text(
+                      result.email,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.7,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              if (!fullAccessOn)
+                FilledButton(
+                  onPressed: isLoading
+                      ? null
+                      : () => controller.sendRequest(result.email),
+                  child: Text(l10n.partnerSendRequestBtn),
+                ),
+            ],
           ),
-          FilledButton(
-            onPressed: isLoading
-                ? null
-                : () => controller.sendRequest(result.email),
-            child: Text(l10n.partnerSendRequestBtn),
-          ),
+          if (fullAccessOn) ...[
+            const SizedBox(height: AppSpacing.md),
+            PartnerSendAccessPanel(email: result.email, friendName: name),
+          ],
         ],
       ),
     );
@@ -1126,6 +1165,10 @@ String partnerSharingMessageText(AppLocalizations l10n, String message) {
       l10n.partnerErrorInvalidResponse,
     'Friend sharing request failed.' => l10n.partnerStatsGenericError,
     'Please enter a valid email address.' => l10n.partnerErrorInvalidEmail,
+    'This friend is not sharing their day in detail.' =>
+      l10n.partnerAccessNotSharing,
+    'This friend is not sharing anything with you now.' =>
+      l10n.partnerAccessBlockedError,
     _ => message,
   };
 }
