@@ -1,0 +1,249 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../dua/presentation/widgets/quran_arabic_text.dart';
+import '../../../settings/data/text_reading_settings_repository.dart';
+import '../../domain/quran_display.dart';
+import '../../domain/quran_models.dart';
+import '../quran_l10n.dart';
+
+/// How the reader draws Arabic.
+class QuranTextLook {
+  const QuranTextLook({
+    required this.fontMode,
+    required this.fontSize,
+    required this.lineHeight,
+  });
+
+  final ArabicFontMode fontMode;
+  final double fontSize;
+  final double lineHeight;
+
+  String get fontFamily => QuranArabicText.fontFamilyFor(fontMode);
+
+  TextStyle style(Color color) => TextStyle(
+    fontFamily: fontFamily,
+    fontFamilyFallback: const ['Hafs', 'NotoNaskhArabic'],
+    fontSize: fontSize,
+    height: lineHeight,
+    color: color,
+  );
+
+  /// [text] as this font draws it; the stored text is not changed
+  /// (`QuranArabicText.displayTextFor`).
+  String display(String text) =>
+      QuranArabicText.displayTextFor(text, fontFamily);
+}
+
+/// The ayah's number in Arabic-Indic digits inside a ring, where the
+/// mushaf has its ۝ sign. Read out as "আয়াত ২৫৫".
+class AyahNumberBadge extends StatelessWidget {
+  const AyahNumberBadge({required this.number, required this.size, super.key});
+
+  final int number;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final diameter = (size * 0.95).clamp(26.0, 56.0);
+    return Semantics(
+      label: AppLocalizations.of(
+        context,
+      ).quranAyahNumberLabel(context.qn(number)),
+      excludeSemantics: true,
+      child: Container(
+        width: diameter,
+        height: diameter,
+        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: tokens.dua.withValues(alpha: 0.7),
+            width: 1.5,
+          ),
+          color: tokens.dua.withValues(alpha: 0.08),
+        ),
+        child: FittedBox(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xs),
+            child: Text(
+              arabicIndicNumber(number),
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontFamily: 'NotoNaskhArabic',
+                fontSize: diameter * 0.42,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+                color: tokens.dua,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One ayah's text with its number at the end.
+class QuranAyahText extends StatelessWidget {
+  const QuranAyahText({
+    required this.text,
+    required this.number,
+    required this.look,
+    super.key,
+  });
+
+  final String text;
+  final int number;
+  final QuranTextLook look;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: look.display(text)),
+          const TextSpan(text: ' '),
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: AyahNumberBadge(number: number, size: look.fontSize),
+          ),
+        ],
+      ),
+      textDirection: TextDirection.rtl,
+      textAlign: TextAlign.start,
+      locale: const Locale('ar'),
+      style: look.style(tokens.textPrimary),
+    );
+  }
+}
+
+/// A surah's opening: its name, where it was revealed, its ayahs, then
+/// the bismillah (not for 1, where it is ayah 1, nor 9).
+class QuranSurahHeader extends StatelessWidget {
+  const QuranSurahHeader({
+    required this.surah,
+    required this.look,
+    this.bismillah,
+    super.key,
+  });
+
+  final SurahInfo surah;
+  final QuranTextLook look;
+
+  /// The bismillah split off ayah 1 (`ayahDisplayParts`).
+  final String? bismillah;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final meta = [
+      surah.isMakki ? l10n.quranMakki : l10n.quranMadani,
+      l10n.quranAyahCount(context.qn(surah.ayahCount)),
+    ].join(' · ');
+
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.sm),
+      child: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(tokens.cardRadius),
+              color: tokens.dua.withValues(alpha: 0.08),
+              border: Border.all(color: tokens.dua.withValues(alpha: 0.35)),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  surah.nameAr,
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    fontFamily: 'Hafs',
+                    fontFamilyFallback: const ['NotoNaskhArabic'],
+                    fontSize: 28,
+                    height: 1.6,
+                    color: tokens.textPrimary,
+                  ),
+                ),
+                Text(
+                  l10n.quranSurahName(context.surahName(surah.number)),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  meta,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: tokens.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (bismillah != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              look.display(bismillah!),
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              locale: const Locale('ar'),
+              style: look.style(tokens.textPrimary),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A thin line with labels where a juz, hizb quarter or page starts.
+class QuranBoundaryLine extends StatelessWidget {
+  const QuranBoundaryLine({required this.boundary, super.key});
+
+  final QuranBoundary boundary;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final labels = [
+      if (boundary.juz != null) l10n.quranJuzNumber(context.qn(boundary.juz!)),
+      if (boundary.hizbQuarter != null)
+        context.hizbQuarterLabel(boundary.hizbQuarter!),
+      if (boundary.page != null)
+        l10n.quranPageNumber(context.qn(boundary.page!)),
+    ];
+    final style = Theme.of(context).textTheme.labelSmall?.copyWith(
+      color: tokens.textSecondary,
+      fontWeight: FontWeight.w600,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Row(
+        children: [
+          Expanded(child: Divider(color: tokens.dividerColor, height: 1)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            child: Text(labels.join(' · '), style: style),
+          ),
+          Expanded(child: Divider(color: tokens.dividerColor, height: 1)),
+        ],
+      ),
+    );
+  }
+}

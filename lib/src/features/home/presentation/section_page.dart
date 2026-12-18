@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
-import '../../dua/presentation/dua_screen.dart';
 import '../../prayer/presentation/prayer_screen.dart';
+import '../../quran/presentation/quran_dua_screen.dart';
 import '../../partner_sharing/presentation/friend_sharing_screen.dart';
 import '../../reminders/presentation/reminders_screen.dart';
 import '../../routines/presentation/routines_screen.dart';
@@ -46,7 +46,7 @@ class SectionPage extends ConsumerWidget {
       return const ReadingScreen();
     }
     if (section == AppSection.dua) {
-      return const DuaScreen();
+      return const QuranDuaScreen();
     }
     if (section == AppSection.reflection) {
       return const ReflectionScreen();

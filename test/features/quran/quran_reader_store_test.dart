@@ -1,0 +1,124 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_reader_store.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_models.dart';
+import 'package:islamic_amal_tracker_v2/src/features/settings/data/settings_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/settings/data/text_reading_settings_repository.dart';
+
+void main() {
+  late AppDatabase database;
+  late SettingsRepository settings;
+  late QuranReaderStore store;
+
+  setUp(() async {
+    database = AppDatabase.forTesting(NativeDatabase.memory());
+    final deviceId = SyncDeviceIdService(
+      SyncMetadataDao(database),
+      localStore: MemorySyncDeviceIdLocalStore(),
+    );
+    settings = SettingsRepository(
+      database: database,
+      outboxWriter: SyncOutboxWriter(SyncOutboxDao(database)),
+      deviceIdService: deviceId,
+    );
+    await deviceId.getOrCreateDeviceId();
+    store = QuranReaderStore(settings);
+  });
+
+  tearDown(() => database.close());
+
+  test('last read is saved in app_settings (synced) and read back', () async {
+    expect(await store.getLastRead(), isNull);
+    await store.saveLastRead(const QuranRef(18, 45), page: 298);
+    final last = await store.getLastRead();
+    expect(last!.ref, const QuranRef(18, 45));
+    expect(last.page, 298);
+    expect(
+      await settings.getSettingValue(quranLastReadKey),
+      contains('"surah":18'),
+    );
+    expect((await store.watchLastRead().first)!.ref, const QuranRef(18, 45));
+  });
+
+  test('saving the same ayah again writes nothing', () async {
+    await store.saveLastRead(
+      const QuranRef(2, 255),
+      page: 42,
+      now: DateTime(2026, 12, 1),
+    );
+    await store.saveLastRead(
+      const QuranRef(2, 255),
+      page: 42,
+      now: DateTime(2026, 12, 2),
+    );
+    expect((await store.getLastRead())!.at, DateTime(2026, 12, 1));
+  });
+
+  test(
+    'bookmarks: one per ayah, newest first, rename, colour, remove',
+    () async {
+      await store.addBookmark(
+        const QuranRef(2, 255),
+        now: DateTime(2026, 12, 1),
+      );
+      await store.addBookmark(
+        const QuranRef(18, 1),
+        now: DateTime(2026, 12, 2),
+      );
+      await store.addBookmark(
+        const QuranRef(2, 255),
+        now: DateTime(2026, 12, 3),
+      );
+      var list = await store.getBookmarks();
+      expect(list.map((b) => b.ref), const [QuranRef(18, 1), QuranRef(2, 255)]);
+
+      await store.updateBookmark(
+        const QuranRef(2, 255),
+        label: '  আয়াতুল কুরসি ',
+        color: QuranBookmarkColor.amber,
+      );
+      list = await store.getBookmarks();
+      final kursi = list.firstWhere((b) => b.ref == const QuranRef(2, 255));
+      expect(kursi.label, 'আয়াতুল কুরসি');
+      expect(kursi.color, QuranBookmarkColor.amber);
+
+      await store.removeBookmark(const QuranRef(18, 1));
+      expect(
+        (await store.watchBookmarks().first).single.ref,
+        const QuranRef(2, 255),
+      );
+    },
+  );
+
+  test('broken saved values read as nothing', () {
+    expect(quranBookmarksFromJson('not json'), isEmpty);
+    expect(quranBookmarksFromJson('[{"surah": "x"}]'), isEmpty);
+    expect(QuranLastRead.fromJson('{}'), isNull);
+    expect(QuranReaderPrefs.fromJson('oops').fontMode, isNull);
+  });
+
+  test('reader prefs: own font and size, else Hafs and the app size', () async {
+    const app = ArabicFontSettings.defaults;
+    var prefs = await store.watchPrefs().first;
+    expect(prefs.effectiveFontMode, ArabicFontMode.notoNaskh);
+    expect(prefs.fontSizeOr(app), ArabicFontSettings.defaultFontSize);
+
+    await store.savePrefs(
+      const QuranReaderPrefs(fontMode: ArabicFontMode.amiriQuran, fontSize: 80),
+    );
+    prefs = await store.watchPrefs().first;
+    expect(prefs.effectiveFontMode, ArabicFontMode.amiriQuran);
+    expect(prefs.fontSizeOr(app), QuranReaderPrefs.maxFontSize);
+    // A saved removed IndoPak font reads as Noorehuda, as elsewhere.
+    expect(
+      QuranReaderPrefs.fromJson('{"font_mode":"noorehuda"}').fontMode,
+      ArabicFontMode.noorehudaText,
+    );
+  });
+}

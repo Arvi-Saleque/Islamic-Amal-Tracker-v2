@@ -25229,6 +25229,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All five on {days} of {total} days'**
   String statsTakbirUlaFullDays(String days, String total);
+
+  /// No description provided for @quranAndDua.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran & Dua'**
+  String get quranAndDua;
+
+  /// No description provided for @quranAndDuaSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the Quran and browse duas.'**
+  String get quranAndDuaSubtitle;
+
+  /// No description provided for @quranTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get quranTab;
+
+  /// No description provided for @quranSurahsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Surahs'**
+  String get quranSurahsTab;
+
+  /// No description provided for @quranJuzTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Juz'**
+  String get quranJuzTab;
+
+  /// No description provided for @quranBookmarksTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get quranBookmarksTab;
+
+  /// No description provided for @quranSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah, 2:255, page 302 or an Arabic word'**
+  String get quranSearchHint;
+
+  /// No description provided for @quranContinueReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get quranContinueReading;
+
+  /// No description provided for @quranStartReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Start reading the Quran'**
+  String get quranStartReading;
+
+  /// No description provided for @quranStartReadingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from Al-Fatihah. Next time it opens where you stopped.'**
+  String get quranStartReadingHint;
+
+  /// No description provided for @quranSurahAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah}, ayah {ayah}'**
+  String quranSurahAyah(String surah, String ayah);
+
+  /// No description provided for @quranSurahName.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah {name}'**
+  String quranSurahName(String name);
+
+  /// No description provided for @quranAyahCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ayahs'**
+  String quranAyahCount(String count);
+
+  /// No description provided for @quranMakki.
+  ///
+  /// In en, this message translates to:
+  /// **'Makki'**
+  String get quranMakki;
+
+  /// No description provided for @quranMadani.
+  ///
+  /// In en, this message translates to:
+  /// **'Madani'**
+  String get quranMadani;
+
+  /// No description provided for @quranJuzNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Juz {number}'**
+  String quranJuzNumber(String number);
+
+  /// No description provided for @quranPageNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}'**
+  String quranPageNumber(String number);
+
+  /// No description provided for @quranHizbNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Hizb {number}'**
+  String quranHizbNumber(String number);
+
+  /// No description provided for @quranHizbQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Hizb {number}, {fraction}'**
+  String quranHizbQuarter(String number, String fraction);
+
+  /// No description provided for @quranJuzStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at {surah} {ayah}'**
+  String quranJuzStart(String surah, String ayah);
+
+  /// No description provided for @quranGoToPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to page'**
+  String get quranGoToPage;
+
+  /// No description provided for @quranGoToPageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'1 to 604'**
+  String get quranGoToPageHint;
+
+  /// No description provided for @quranOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get quranOpen;
+
+  /// No description provided for @quranInvalidPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a page from 1 to 604.'**
+  String get quranInvalidPage;
+
+  /// No description provided for @quranSajda.
+  ///
+  /// In en, this message translates to:
+  /// **'Sajda'**
+  String get quranSajda;
+
+  /// No description provided for @quranSajdaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sajda ayah'**
+  String get quranSajdaHint;
+
+  /// No description provided for @quranBookmarkAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark'**
+  String get quranBookmarkAdd;
+
+  /// No description provided for @quranBookmarkRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bookmark'**
+  String get quranBookmarkRemove;
+
+  /// No description provided for @quranBookmarkAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarked'**
+  String get quranBookmarkAdded;
+
+  /// No description provided for @quranBookmarkRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark removed'**
+  String get quranBookmarkRemoved;
+
+  /// No description provided for @quranBookmarkEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Name and colour'**
+  String get quranBookmarkEdit;
+
+  /// No description provided for @quranBookmarkLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get quranBookmarkLabelHint;
+
+  /// No description provided for @quranBookmarksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarks yet. Long-press an ayah to bookmark it.'**
+  String get quranBookmarksEmpty;
+
+  /// No description provided for @quranCopyAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get quranCopyAyah;
+
+  /// No description provided for @quranCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah copied'**
+  String get quranCopied;
+
+  /// No description provided for @quranCopySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: Tanzil.net'**
+  String get quranCopySource;
+
+  /// No description provided for @quranReaderSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading settings'**
+  String get quranReaderSettings;
+
+  /// No description provided for @quranReaderFontNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These apply to the Quran only. Dua pages follow Settings, Text & reading.'**
+  String get quranReaderFontNote;
+
+  /// No description provided for @quranPreviousSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous surah'**
+  String get quranPreviousSurah;
+
+  /// No description provided for @quranNextSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Next surah'**
+  String get quranNextSurah;
+
+  /// No description provided for @quranAcknowledgements.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledgements'**
+  String get quranAcknowledgements;
+
+  /// No description provided for @quranAcknowledgementsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the Quran text and fonts come from'**
+  String get quranAcknowledgementsSubtitle;
+
+  /// No description provided for @quranAckTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran text: Tanzil Project'**
+  String get quranAckTextTitle;
+
+  /// No description provided for @quranAckTextBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The Arabic text (Uthmani) and its data (surahs, juz, hizb, ruku, the 604 pages of the Madani mushaf and the sajdas) are from the Tanzil Project. The text is kept exactly as published; nothing in it has been changed.'**
+  String get quranAckTextBody;
+
+  /// No description provided for @quranAckOpenTanzil.
+  ///
+  /// In en, this message translates to:
+  /// **'Open tanzil.net'**
+  String get quranAckOpenTanzil;
+
+  /// No description provided for @quranAckNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tanzil\'s notice, as in the file'**
+  String get quranAckNoticeTitle;
+
+  /// No description provided for @quranAckDisplayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each font is given the text in the form it draws correctly (for example the standing fatha on the letter). Only what is drawn changes; the stored text stays exactly as Tanzil\'s.'**
+  String get quranAckDisplayNote;
+
+  /// No description provided for @quranAckFontsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts'**
+  String get quranAckFontsTitle;
+
+  /// No description provided for @quranAckFontHafs.
+  ///
+  /// In en, this message translates to:
+  /// **'KFGQPC Hafs: King Fahd Glorious Quran Printing Complex. Free to use, copy and share; not to be sold or changed.'**
+  String get quranAckFontHafs;
+
+  /// No description provided for @quranAckFontOfl.
+  ///
+  /// In en, this message translates to:
+  /// **'Amiri Quran, Scheherazade New and Noto Naskh Arabic: SIL Open Font License.'**
+  String get quranAckFontOfl;
+
+  /// No description provided for @quranAckFontNoorehuda.
+  ///
+  /// In en, this message translates to:
+  /// **'Noorehuda: noorehidayat.org, free to share with the app.'**
+  String get quranAckFontNoorehuda;
+
+  /// No description provided for @quranNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get quranNoResults;
+
+  /// No description provided for @quranSearchAyahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayahs with this word ({count})'**
+  String quranSearchAyahs(String count);
+
+  /// No description provided for @quranSearchShowingFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first {count}.'**
+  String quranSearchShowingFirst(String count);
+
+  /// No description provided for @quranSearchOpenAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {ref}'**
+  String quranSearchOpenAyah(String ref);
+
+  /// No description provided for @quranLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The Quran text could not be opened.'**
+  String get quranLoadError;
+
+  /// No description provided for @quranTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get quranTryAgain;
+
+  /// No description provided for @quranJuzPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Juz {juz} · Page {page}'**
+  String quranJuzPage(String juz, String page);
+
+  /// No description provided for @quranAyahNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {number}'**
+  String quranAyahNumberLabel(String number);
+
+  /// No description provided for @quranAyahActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {ref}'**
+  String quranAyahActions(String ref);
+
+  /// No description provided for @quranAddToDua.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in the dua book'**
+  String get quranAddToDua;
+
+  /// No description provided for @quranFractionQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'¼'**
+  String get quranFractionQuarter;
+
+  /// No description provided for @quranFractionHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'½'**
+  String get quranFractionHalf;
+
+  /// No description provided for @quranFractionThreeQuarters.
+  ///
+  /// In en, this message translates to:
+  /// **'¾'**
+  String get quranFractionThreeQuarters;
 }
 
 class _AppLocalizationsDelegate

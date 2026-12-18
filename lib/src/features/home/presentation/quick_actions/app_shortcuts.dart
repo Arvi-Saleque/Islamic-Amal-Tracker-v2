@@ -66,7 +66,7 @@ enum AppShortcut {
   };
 
   String label(AppLocalizations l10n) => switch (this) {
-    AppShortcut.dua => l10n.dua,
+    AppShortcut.dua => l10n.quranAndDua,
     AppShortcut.routine => l10n.routines,
     AppShortcut.reminders => l10n.reminders,
     AppShortcut.reflection => l10n.reflection,

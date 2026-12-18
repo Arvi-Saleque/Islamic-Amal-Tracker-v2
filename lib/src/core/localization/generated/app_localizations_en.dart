@@ -14892,4 +14892,233 @@ class AppLocalizationsEn extends AppLocalizations {
   String statsTakbirUlaFullDays(String days, String total) {
     return 'All five on $days of $total days';
   }
+
+  @override
+  String get quranAndDua => 'Quran & Dua';
+
+  @override
+  String get quranAndDuaSubtitle => 'Read the Quran and browse duas.';
+
+  @override
+  String get quranTab => 'Quran';
+
+  @override
+  String get quranSurahsTab => 'Surahs';
+
+  @override
+  String get quranJuzTab => 'Juz';
+
+  @override
+  String get quranBookmarksTab => 'Bookmarks';
+
+  @override
+  String get quranSearchHint => 'Surah, 2:255, page 302 or an Arabic word';
+
+  @override
+  String get quranContinueReading => 'Continue reading';
+
+  @override
+  String get quranStartReading => 'Start reading the Quran';
+
+  @override
+  String get quranStartReadingHint =>
+      'Start from Al-Fatihah. Next time it opens where you stopped.';
+
+  @override
+  String quranSurahAyah(String surah, String ayah) {
+    return '$surah, ayah $ayah';
+  }
+
+  @override
+  String quranSurahName(String name) {
+    return 'Surah $name';
+  }
+
+  @override
+  String quranAyahCount(String count) {
+    return '$count ayahs';
+  }
+
+  @override
+  String get quranMakki => 'Makki';
+
+  @override
+  String get quranMadani => 'Madani';
+
+  @override
+  String quranJuzNumber(String number) {
+    return 'Juz $number';
+  }
+
+  @override
+  String quranPageNumber(String number) {
+    return 'Page $number';
+  }
+
+  @override
+  String quranHizbNumber(String number) {
+    return 'Hizb $number';
+  }
+
+  @override
+  String quranHizbQuarter(String number, String fraction) {
+    return 'Hizb $number, $fraction';
+  }
+
+  @override
+  String quranJuzStart(String surah, String ayah) {
+    return 'Starts at $surah $ayah';
+  }
+
+  @override
+  String get quranGoToPage => 'Go to page';
+
+  @override
+  String get quranGoToPageHint => '1 to 604';
+
+  @override
+  String get quranOpen => 'Open';
+
+  @override
+  String get quranInvalidPage => 'Enter a page from 1 to 604.';
+
+  @override
+  String get quranSajda => 'Sajda';
+
+  @override
+  String get quranSajdaHint => 'Sajda ayah';
+
+  @override
+  String get quranBookmarkAdd => 'Bookmark';
+
+  @override
+  String get quranBookmarkRemove => 'Remove bookmark';
+
+  @override
+  String get quranBookmarkAdded => 'Bookmarked';
+
+  @override
+  String get quranBookmarkRemoved => 'Bookmark removed';
+
+  @override
+  String get quranBookmarkEdit => 'Name and colour';
+
+  @override
+  String get quranBookmarkLabelHint => 'Name (optional)';
+
+  @override
+  String get quranBookmarksEmpty =>
+      'No bookmarks yet. Long-press an ayah to bookmark it.';
+
+  @override
+  String get quranCopyAyah => 'Copy';
+
+  @override
+  String get quranCopied => 'Ayah copied';
+
+  @override
+  String get quranCopySource => 'Source: Tanzil.net';
+
+  @override
+  String get quranReaderSettings => 'Reading settings';
+
+  @override
+  String get quranReaderFontNote =>
+      'These apply to the Quran only. Dua pages follow Settings, Text & reading.';
+
+  @override
+  String get quranPreviousSurah => 'Previous surah';
+
+  @override
+  String get quranNextSurah => 'Next surah';
+
+  @override
+  String get quranAcknowledgements => 'Acknowledgements';
+
+  @override
+  String get quranAcknowledgementsSubtitle =>
+      'Where the Quran text and fonts come from';
+
+  @override
+  String get quranAckTextTitle => 'Quran text: Tanzil Project';
+
+  @override
+  String get quranAckTextBody =>
+      'The Arabic text (Uthmani) and its data (surahs, juz, hizb, ruku, the 604 pages of the Madani mushaf and the sajdas) are from the Tanzil Project. The text is kept exactly as published; nothing in it has been changed.';
+
+  @override
+  String get quranAckOpenTanzil => 'Open tanzil.net';
+
+  @override
+  String get quranAckNoticeTitle => 'Tanzil\'s notice, as in the file';
+
+  @override
+  String get quranAckDisplayNote =>
+      'Each font is given the text in the form it draws correctly (for example the standing fatha on the letter). Only what is drawn changes; the stored text stays exactly as Tanzil\'s.';
+
+  @override
+  String get quranAckFontsTitle => 'Fonts';
+
+  @override
+  String get quranAckFontHafs =>
+      'KFGQPC Hafs: King Fahd Glorious Quran Printing Complex. Free to use, copy and share; not to be sold or changed.';
+
+  @override
+  String get quranAckFontOfl =>
+      'Amiri Quran, Scheherazade New and Noto Naskh Arabic: SIL Open Font License.';
+
+  @override
+  String get quranAckFontNoorehuda =>
+      'Noorehuda: noorehidayat.org, free to share with the app.';
+
+  @override
+  String get quranNoResults => 'Nothing found';
+
+  @override
+  String quranSearchAyahs(String count) {
+    return 'Ayahs with this word ($count)';
+  }
+
+  @override
+  String quranSearchShowingFirst(String count) {
+    return 'Showing the first $count.';
+  }
+
+  @override
+  String quranSearchOpenAyah(String ref) {
+    return 'Open $ref';
+  }
+
+  @override
+  String get quranLoadError => 'The Quran text could not be opened.';
+
+  @override
+  String get quranTryAgain => 'Try again';
+
+  @override
+  String quranJuzPage(String juz, String page) {
+    return 'Juz $juz · Page $page';
+  }
+
+  @override
+  String quranAyahNumberLabel(String number) {
+    return 'Ayah $number';
+  }
+
+  @override
+  String quranAyahActions(String ref) {
+    return 'Ayah $ref';
+  }
+
+  @override
+  String get quranAddToDua => 'Open in the dua book';
+
+  @override
+  String get quranFractionQuarter => '¼';
+
+  @override
+  String get quranFractionHalf => '½';
+
+  @override
+  String get quranFractionThreeQuarters => '¾';
 }

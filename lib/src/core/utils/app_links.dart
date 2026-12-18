@@ -28,6 +28,10 @@ abstract final class AppLinks {
   static const whatsApp = 'https://wa.me/8801730814853';
   static const supportEmail = 'alifsalek.as@gmail.com';
 
+  /// The Tanzil Project, source of the Quran text (its terms ask for a
+  /// link so users can follow changes to the text).
+  static const tanzil = 'https://tanzil.net';
+
   /// The web guide in the app's language: Bangla, else English.
   static String webGuideFor(String localeName) =>
       localeName.startsWith('bn') ? webGuideBn : webGuideEn;

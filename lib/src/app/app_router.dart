@@ -11,6 +11,8 @@ import '../features/auth/presentation/update_password_screen.dart';
 import '../features/home/presentation/app_shell.dart';
 import '../features/home/presentation/section_page.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/quran/domain/quran_models.dart';
+import '../features/quran/presentation/quran_reader_screen.dart';
 
 const onboardingPath = '/onboarding';
 
@@ -127,6 +129,17 @@ final appRouterProvider = Provider.autoDispose
           GoRoute(
             path: myDayLegacyPath,
             redirect: (context, state) => AppRoute.routines.path,
+          ),
+          // The Quran reader at an ayah: /quran/2/255 (quranAyahPath).
+          GoRoute(
+            path: '/quran/:surah/:ayah',
+            builder: (context, state) => QuranReaderScreen(
+              start: QuranRef(
+                int.tryParse(state.pathParameters['surah'] ?? '') ?? 1,
+                int.tryParse(state.pathParameters['ayah'] ?? '') ?? 1,
+              ),
+              highlight: true,
+            ),
           ),
           StatefulShellRoute.indexedStack(
             builder: (context, state, navigationShell) {

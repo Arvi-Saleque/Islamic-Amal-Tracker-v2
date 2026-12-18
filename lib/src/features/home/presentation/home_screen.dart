@@ -22,6 +22,7 @@ import 'widgets/home_alert_cards.dart';
 import '../../challenge/presentation/amal_challenge_card.dart';
 import 'widgets/home_prayer_focus_card.dart';
 import 'widgets/home_quick_actions_row.dart';
+import '../../quran/presentation/widgets/quran_continue_card.dart';
 
 /// Premium Islamic daily dashboard — the main Today screen.
 class HomeScreen extends ConsumerStatefulWidget {
@@ -143,6 +144,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           borderRadius: BorderRadius.circular(tokens.cardRadius),
         ),
         const SizedBox(height: AppSpacing.md),
+
+        // ── Quran: where the user stopped (hidden until they first read) ──
+        const HomeQuranContinueCard(),
 
         // ── Today's Progress (3 mini arc rings) ─────────────────────────────
         HomeShowcase.buildTarget(

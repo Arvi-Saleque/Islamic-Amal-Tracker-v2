@@ -14870,4 +14870,233 @@ class AppLocalizationsBn extends AppLocalizations {
   String statsTakbirUlaFullDays(String days, String total) {
     return '$total দিনের মধ্যে $days দিন পাঁচ ওয়াক্তই';
   }
+
+  @override
+  String get quranAndDua => 'কুরআন ও দোয়া';
+
+  @override
+  String get quranAndDuaSubtitle => 'কুরআন পড়ুন, দোয়া খুঁজুন।';
+
+  @override
+  String get quranTab => 'কুরআন';
+
+  @override
+  String get quranSurahsTab => 'সূরা';
+
+  @override
+  String get quranJuzTab => 'পারা';
+
+  @override
+  String get quranBookmarksTab => 'বুকমার্ক';
+
+  @override
+  String get quranSearchHint => 'সূরা, ২:২৫৫, পৃষ্ঠা ৩০২ বা আরবি শব্দ';
+
+  @override
+  String get quranContinueReading => 'পড়া চালিয়ে যান';
+
+  @override
+  String get quranStartReading => 'কুরআন পড়া শুরু করুন';
+
+  @override
+  String get quranStartReadingHint =>
+      'আল-ফাতিহা থেকে শুরু করুন। পরের বার যেখানে থেমেছিলেন, সেখান থেকেই খুলবে।';
+
+  @override
+  String quranSurahAyah(String surah, String ayah) {
+    return '$surah, আয়াত $ayah';
+  }
+
+  @override
+  String quranSurahName(String name) {
+    return 'সূরা $name';
+  }
+
+  @override
+  String quranAyahCount(String count) {
+    return '$count আয়াত';
+  }
+
+  @override
+  String get quranMakki => 'মাক্কী';
+
+  @override
+  String get quranMadani => 'মাদানী';
+
+  @override
+  String quranJuzNumber(String number) {
+    return 'পারা $number';
+  }
+
+  @override
+  String quranPageNumber(String number) {
+    return 'পৃষ্ঠা $number';
+  }
+
+  @override
+  String quranHizbNumber(String number) {
+    return 'হিযব $number';
+  }
+
+  @override
+  String quranHizbQuarter(String number, String fraction) {
+    return 'হিযব $number, $fraction';
+  }
+
+  @override
+  String quranJuzStart(String surah, String ayah) {
+    return 'শুরু: $surah, আয়াত $ayah';
+  }
+
+  @override
+  String get quranGoToPage => 'পৃষ্ঠায় যান';
+
+  @override
+  String get quranGoToPageHint => '১ থেকে ৬০৪';
+
+  @override
+  String get quranOpen => 'খুলুন';
+
+  @override
+  String get quranInvalidPage => '১ থেকে ৬০৪-এর মধ্যে একটা পৃষ্ঠা লিখুন।';
+
+  @override
+  String get quranSajda => 'সিজদা';
+
+  @override
+  String get quranSajdaHint => 'সিজদার আয়াত';
+
+  @override
+  String get quranBookmarkAdd => 'বুকমার্ক করুন';
+
+  @override
+  String get quranBookmarkRemove => 'বুকমার্ক সরান';
+
+  @override
+  String get quranBookmarkAdded => 'বুকমার্ক করা হয়েছে';
+
+  @override
+  String get quranBookmarkRemoved => 'বুকমার্ক সরানো হয়েছে';
+
+  @override
+  String get quranBookmarkEdit => 'নাম আর রঙ';
+
+  @override
+  String get quranBookmarkLabelHint => 'নাম (ইচ্ছা হলে)';
+
+  @override
+  String get quranBookmarksEmpty =>
+      'এখনো কোনো বুকমার্ক নেই। কোনো আয়াতে লম্বা চাপ দিয়ে বুকমার্ক করুন।';
+
+  @override
+  String get quranCopyAyah => 'কপি করুন';
+
+  @override
+  String get quranCopied => 'আয়াত কপি হয়েছে';
+
+  @override
+  String get quranCopySource => 'উৎস: Tanzil.net';
+
+  @override
+  String get quranReaderSettings => 'পড়ার সেটিংস';
+
+  @override
+  String get quranReaderFontNote =>
+      'এগুলো শুধু কুরআনে। দোয়ার পাতা Settings-এর \"লেখা ও পড়া\" মেনে চলে।';
+
+  @override
+  String get quranPreviousSurah => 'আগের সূরা';
+
+  @override
+  String get quranNextSurah => 'পরের সূরা';
+
+  @override
+  String get quranAcknowledgements => 'কৃতজ্ঞতা';
+
+  @override
+  String get quranAcknowledgementsSubtitle =>
+      'কুরআনের লেখা আর ফন্ট কোথা থেকে নেওয়া';
+
+  @override
+  String get quranAckTextTitle => 'কুরআনের লেখা: Tanzil Project';
+
+  @override
+  String get quranAckTextBody =>
+      'আরবি লেখা (উসমানী) আর তার তথ্য (সূরা, পারা, হিযব, রুকু, মাদানী মুসহাফের ৬০৪ পৃষ্ঠা আর সিজদার জায়গা) Tanzil Project থেকে নেওয়া। লেখা হুবহু রাখা হয়েছে, কিছুই বদলানো হয়নি।';
+
+  @override
+  String get quranAckOpenTanzil => 'tanzil.net খুলুন';
+
+  @override
+  String get quranAckNoticeTitle => 'Tanzil-এর notice, ফাইলে যেমন আছে';
+
+  @override
+  String get quranAckDisplayNote =>
+      'প্রতিটা ফন্টকে লেখা সেই রূপে দেওয়া হয় যেভাবে সে ঠিকমতো আঁকে (যেমন খাড়া জবর অক্ষরের ওপরে)। শুধু দেখানোটা বদলায়, রাখা লেখা Tanzil-এর মতোই হুবহু থাকে।';
+
+  @override
+  String get quranAckFontsTitle => 'ফন্ট';
+
+  @override
+  String get quranAckFontHafs =>
+      'KFGQPC Hafs: বাদশাহ ফাহাদ কুরআন মুদ্রণ কমপ্লেক্স। বিনা মূল্যে ব্যবহার, কপি আর বিতরণ করা যায়; বিক্রি বা বদলানো যায় না।';
+
+  @override
+  String get quranAckFontOfl =>
+      'Amiri Quran, Scheherazade New আর Noto Naskh Arabic: SIL Open Font License।';
+
+  @override
+  String get quranAckFontNoorehuda =>
+      'Noorehuda: noorehidayat.org, app-এর সাথে বিনা মূল্যে বিতরণ করা যায়।';
+
+  @override
+  String get quranNoResults => 'কিছু পাওয়া যায়নি';
+
+  @override
+  String quranSearchAyahs(String count) {
+    return 'এই শব্দ আছে এমন আয়াত ($count)';
+  }
+
+  @override
+  String quranSearchShowingFirst(String count) {
+    return 'প্রথম $countটা দেখানো হচ্ছে।';
+  }
+
+  @override
+  String quranSearchOpenAyah(String ref) {
+    return '$ref খুলুন';
+  }
+
+  @override
+  String get quranLoadError => 'কুরআনের লেখা খোলা যায়নি।';
+
+  @override
+  String get quranTryAgain => 'আবার চেষ্টা করুন';
+
+  @override
+  String quranJuzPage(String juz, String page) {
+    return 'পারা $juz · পৃষ্ঠা $page';
+  }
+
+  @override
+  String quranAyahNumberLabel(String number) {
+    return 'আয়াত $number';
+  }
+
+  @override
+  String quranAyahActions(String ref) {
+    return 'আয়াত $ref';
+  }
+
+  @override
+  String get quranAddToDua => 'দোয়ার বইয়ে খুলুন';
+
+  @override
+  String get quranFractionQuarter => '¼';
+
+  @override
+  String get quranFractionHalf => '½';
+
+  @override
+  String get quranFractionThreeQuarters => '¾';
 }
