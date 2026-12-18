@@ -13,6 +13,7 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/partner_sharing/data/partner_sharing_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/partner_sharing/presentation/friend_sharing_screen.dart';
+import 'package:islamic_amal_tracker_v2/src/features/partner_sharing/presentation/providers/partner_access_providers.dart';
 import 'package:islamic_amal_tracker_v2/src/features/partner_sharing/presentation/providers/partner_sharing_controller.dart';
 import 'package:islamic_amal_tracker_v2/src/features/partner_sharing/presentation/sharing_showcase.dart';
 import 'package:islamic_amal_tracker_v2/src/features/partner_sharing/presentation/widgets/friend_sharing_card.dart';
@@ -454,6 +455,9 @@ void main() {
             partnerSharingControllerProvider.overrideWith(
               () => sharingController,
             ),
+            // The summary-only buttons; full access has its own panels
+            // (partner_access_test.dart).
+            partnerFullAccessEnabledProvider.overrideWithValue(false),
           ],
           child: MaterialApp(
             theme: testTheme,

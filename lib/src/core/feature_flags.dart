@@ -24,7 +24,7 @@ abstract final class FeatureFlags {
 
   /// Trusted Circle full access (a friend sees the day in detail; parts,
   /// start day and expiry chosen per friend). Needs migration 0086 on the
-  /// live project first; until then the Trusted Circle stays summary-only.
-  /// Turn on only after the owner has run 0086 (2026-12-18).
-  static const partnerFullAccess = false;
+  /// live project first (applied and checked by the owner on 2026-12-18);
+  /// on from 2.3.20+4112.
+  static const partnerFullAccess = true;
 }

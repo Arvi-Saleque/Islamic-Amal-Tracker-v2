@@ -31,8 +31,11 @@ gotchas.
 ### Where things stand (2026-12-18)
 - Trusted Circle full access (section 131, `docs/notes/trusted-circle-full-access.md`)
   is a PR from branch `feat/trusted-circle-full-access`, behind
-  `FeatureFlags.partnerFullAccess = false`. Migration **0086** is in the
-  repo but **not applied live**; the next new migration is **0087**.
+  `FeatureFlags.partnerFullAccess`. Migration **0086** was applied live and
+  checked by the owner on 2026-12-18 (`supabase/partner_full_access_0086_check.sql`);
+  the next new migration is **0087**. **2.3.20+4112** turns the flag on
+  (branch `release/2.3.20-trusted-circle`), first for testers through Play
+  internal app sharing; two-phone test pending.
 
 ### Where things stand (2026-12-17)
 - `main` = **2.3.19+4111**: #235 (UX audit P2/P3, section 127) and #237
