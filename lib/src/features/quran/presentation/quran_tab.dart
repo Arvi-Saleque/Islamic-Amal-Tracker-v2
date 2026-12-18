@@ -17,6 +17,7 @@ import '../domain/quran_search.dart';
 import 'quran_acknowledgements_screen.dart';
 import 'quran_l10n.dart';
 import 'quran_navigation.dart';
+import 'quran_story_screen.dart';
 import 'widgets/quran_ayah_view.dart';
 import 'widgets/quran_bookmark_list.dart';
 import 'widgets/quran_continue_card.dart';
@@ -263,6 +264,18 @@ class _QuranTabState extends ConsumerState<QuranTab> {
               ),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => openQuranRange(context, result.range!),
+            ),
+          if (result.range != null)
+            ListTile(
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: tokens.pagePadding,
+              ),
+              leading: Icon(Icons.view_day_outlined, color: tokens.dua),
+              title: Text(
+                l10n.quranSearchStoryRange(context.rangeLabel(result.range!)),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => openQuranStory(context, result.range!),
             ),
           if (result.page != null)
             jump(

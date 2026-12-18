@@ -15109,4 +15109,47 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get quranAckFontKitab =>
       'কিতাব: Quran Academy (github.com/quranacademy/kitab-font), SIL-এর Scheherazade থেকে বানানো। SIL Open Font License 1.1।';
+
+  @override
+  String get quranStoryMode => 'স্টোরি মোড';
+
+  @override
+  String quranSearchStoryRange(String range) {
+    return '$range এক-এক আয়াতে পড়ুন';
+  }
+
+  @override
+  String get quranStoryHint =>
+      'পরের আয়াতে যেতে ওপরে সোয়াইপ করুন বা পর্দায় চাপ দিন';
+
+  @override
+  String get quranStoryPrevious => 'আগের আয়াত';
+
+  @override
+  String get quranStoryNext => 'পরের আয়াত';
+
+  @override
+  String quranStoryNextSurah(String surah) {
+    return 'পরের: $surah';
+  }
+
+  @override
+  String get quranStoryAgain => 'আবার শুরু থেকে';
+
+  @override
+  String get quranStoryClose => 'বন্ধ করুন';
+
+  @override
+  String duaStoryTitle(String query) {
+    return 'খোঁজা: $query';
+  }
+
+  @override
+  String get duaStoryHint => 'পরের দোয়ায় যেতে ওপরে সোয়াইপ করুন';
+
+  @override
+  String get duaStoryDone => 'খোঁজায় আসা সব দোয়া দেখা শেষ';
+
+  @override
+  String get duaStoryBack => 'খোঁজায় ফিরে যান';
 }
