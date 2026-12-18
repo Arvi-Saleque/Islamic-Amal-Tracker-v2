@@ -97,6 +97,22 @@ void main() {
       expect('${parts.bismillah} ${parts.body}', data.textAt(3));
     });
 
+    test('a shadda on the ba (95:1, 97:1) still splits, kept as written', () {
+      final withShadda =
+          'بِّسْمِ${fixtureBismillah.substring('بِسْمِ'.length)}';
+      final quran = buildQuranData((
+        text: fixtureText.replaceFirst(
+          '3|1|$fixtureBismillah',
+          '3|1|$withShadda',
+        ),
+        metadata: fixtureMetadataXml,
+      ));
+      final parts = ayahDisplayParts(quran, 7);
+      expect(parts.bismillah, withShadda);
+      expect(parts.body, 'الٓمٓ');
+      expect('${parts.bismillah} ${parts.body}', quran.textAt(7));
+    });
+
     test('Al-Fatihah keeps its bismillah as ayah 1', () {
       final parts = ayahDisplayParts(data, 0);
       expect(parts.bismillah, isNull);

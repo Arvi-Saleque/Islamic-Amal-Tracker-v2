@@ -15,21 +15,40 @@ class AyahDisplayParts {
 /// - Surah 1: the bismillah is itself ayah 1, nothing is split.
 /// - Surah 9: has no bismillah.
 /// - Others: Tanzil writes it at the start of ayah 1
-///   (`2|1|بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ الٓمٓ`).
+///   (`2|1|بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ الٓمٓ`); in 95 and 97 its
+///   ba carries a shadda.
 AyahDisplayParts ayahDisplayParts(QuranData data, int index) {
   final text = data.textAt(index);
   final ref = data.refAt(index);
   if (ref.ayah != 1 || ref.surah == 1 || ref.surah == 9) {
     return AyahDisplayParts(body: text);
   }
-  final bismillah = data.text(const QuranRef(1, 1));
-  if (text.startsWith('$bismillah ')) {
+  final end = _bismillahEnd(text, data.text(const QuranRef(1, 1)));
+  if (end != null) {
     return AyahDisplayParts(
-      bismillah: bismillah,
-      body: text.substring(bismillah.length + 1),
+      bismillah: text.substring(0, end),
+      body: text.substring(end + 1),
     );
   }
   return AyahDisplayParts(body: text);
+}
+
+const _shadda = '\u0651';
+
+/// Where [bismillah] ends at the start of [text] (followed by a space),
+/// or null. Tanzil writes the ba of 95:1 and 97:1 with a shadda
+/// (`بِّسْمِ`), joined in recitation to the end of the surah before, so an
+/// extra shadda in [text] is allowed; it stays in the split-off part.
+int? _bismillahEnd(String text, String bismillah) {
+  var t = 0;
+  for (var b = 0; b < bismillah.length; b++, t++) {
+    while (t < text.length && text[t] == _shadda && bismillah[b] != _shadda) {
+      t++;
+    }
+    if (t >= text.length || text[t] != bismillah[b]) return null;
+  }
+  if (t >= text.length || text[t] != ' ') return null;
+  return t;
 }
 
 /// Whether a surah's title is followed by a bismillah line (all but 1,
