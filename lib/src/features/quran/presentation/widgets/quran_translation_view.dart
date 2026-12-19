@@ -95,31 +95,35 @@ class QuranAyahTranslations extends ConsumerWidget {
 }
 
 /// [text] with its `<b>…</b>` parts bold (QuranEnc writes headings in
-/// its notes that way); any other tag is left out, the words kept.
+/// its notes that way) and `<em>`/`<i>` parts italic (QUL marks
+/// references so); any other tag is left out, the words kept.
 TextSpan quranRichText(String text) {
   final spans = <TextSpan>[];
   var bold = false;
+  var italic = false;
   var at = 0;
   final tag = RegExp(r'<(/?)([a-zA-Z]+)[^>]*>');
+  TextStyle? style() => bold || italic
+      ? TextStyle(
+          fontWeight: bold ? FontWeight.w700 : null,
+          fontStyle: italic ? FontStyle.italic : null,
+        )
+      : null;
   for (final m in tag.allMatches(text)) {
     if (m.start > at) {
-      spans.add(
-        TextSpan(
-          text: text.substring(at, m.start),
-          style: bold ? const TextStyle(fontWeight: FontWeight.w700) : null,
-        ),
-      );
+      spans.add(TextSpan(text: text.substring(at, m.start), style: style()));
     }
-    if (m.group(2)!.toLowerCase() == 'b') bold = m.group(1)!.isEmpty;
+    final open = m.group(1)!.isEmpty;
+    switch (m.group(2)!.toLowerCase()) {
+      case 'b' || 'strong':
+        bold = open;
+      case 'em' || 'i':
+        italic = open;
+    }
     at = m.end;
   }
   if (at < text.length) {
-    spans.add(
-      TextSpan(
-        text: text.substring(at),
-        style: bold ? const TextStyle(fontWeight: FontWeight.w700) : null,
-      ),
-    );
+    spans.add(TextSpan(text: text.substring(at), style: style()));
   }
   return TextSpan(children: spans);
 }

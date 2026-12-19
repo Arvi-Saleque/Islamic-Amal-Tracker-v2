@@ -27113,6 +27113,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tafsir Ibn Kathir in Bangla (Tafsir Publication Committee), from QUL by Tarteel (qul.tarteel.ai). It is downloaded as QUL publishes it, unchanged; where QUL\'s file has \"(আরবি)\" in place of the Arabic, that is shown too.'**
   String get quranAckTafsirIbnKathir;
+
+  /// No description provided for @quranAckTafsirAhsanulBayaan.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir Ahsanul Bayaan in Bangla (Hafiz Salahuddin Yusuf), from QUL by Tarteel (qul.tarteel.ai). It is downloaded as QUL publishes it, unchanged.'**
+  String get quranAckTafsirAhsanulBayaan;
 }
 
 class _AppLocalizationsDelegate

@@ -1,10 +1,13 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_translation_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_download.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_tafsir_view.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_translation_view.dart';
 
 const _order = [
   QuranRef(1, 1),
@@ -85,5 +88,24 @@ void main() {
   test('Ibn Kathir is listed first, read as a QUL file', () {
     expect(quranDownloads.first, quranDownloadIbnKathirBn);
     expect(quranDownloadIbnKathirBn.sha256, hasLength(64));
+  });
+
+  test('Ahsanul Bayaan is a QUL tafsir after Ibn Kathir', () {
+    expect(quranDownloads.indexOf(quranDownloadAhsanulBayaanBn), 1);
+    expect(quranDownloadAhsanulBayaanBn.sha256, hasLength(64));
+  });
+
+  test('em is italic, b is bold, other tags are dropped', () {
+    final span = quranRichText('ক <em>(সূরা ২:২)</em> <b>খ</b><u>গ</u>');
+    final parts = span.children!.cast<TextSpan>();
+    expect(parts.map((p) => p.text).join(), 'ক (সূরা ২:২) খগ');
+    expect(
+      parts.firstWhere((p) => p.text == '(সূরা ২:২)').style!.fontStyle,
+      FontStyle.italic,
+    );
+    expect(
+      parts.firstWhere((p) => p.text == 'খ').style!.fontWeight,
+      FontWeight.w700,
+    );
   });
 }
