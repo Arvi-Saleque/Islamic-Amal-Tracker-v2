@@ -4607,6 +4607,22 @@ https://claude.ai/artifact/4WfbmwS9SgnVS3kLgD5VMB (all 12 themes).
 - Tests: `test/features/home/premium_quick_actions_test.dart` (every tone
   colour is a theme colour in every theme, both screens in all 12 themes, 1.3x text).
 
+### 133. Points leaderboard for brothers and sisters (2026-12-19, branch claude/project-thread-qrr5ro)
+Behind `FeatureFlags.pointsLeaderboard` (off); for 4113 with a beta. Full
+notes, the 10 default rules and limits: `docs/notes/points-leaderboard.md`.
+- Server computes points from the synced rows (no sync table or
+  sync_push_v1 change): migration **0087_points_leaderboard.sql**, not run
+  live; check `supabase/points_leaderboard_0087_check.sql`. Next new
+  migration: **0088**. Rules are one jsonb row (`points_config`).
+- A brother reads only the brothers' and Rijalul Fajr boards, a sister only
+  the sisters' (`points_board_rows` refuses the other gender). Others see
+  place, name, score only; new members are "only me".
+- Stats card (`StatsLeaderboardCard`), ভাই/বোন asked with the existing sheet
+  (`askPrayerGender`), `LeaderboardScreen` with (i) rules per board.
+- Dart scoring (`points_rules.dart`) mirrors the SQL; parity cases in
+  `test/features/leaderboard/points_parity_cases.json`. Item keys come from
+  the l10n helpers (`scripts/gen_points_title_keys.py`, test checks both).
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

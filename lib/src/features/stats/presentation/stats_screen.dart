@@ -15,6 +15,7 @@ import '../../../core/utils/app_number_formatter.dart';
 import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/providers/rollover_aware_date_controller.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import '../../leaderboard/presentation/stats_leaderboard_card.dart';
 import '../../partner_sharing/data/partner_sharing_models.dart' as partner;
 import '../../prayer/data/kaza_repository.dart';
 import '../../prayer/data/prayer_gender_service.dart';
@@ -418,6 +419,9 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           ],
           const SizedBox(height: AppSpacing.lg),
         ],
+        // The leaderboard in short, only on one's own stats (the owner,
+        // 2026-12-19; off until the beta, FeatureFlags.pointsLeaderboard).
+        if (effectiveOwner == StatsOwner.me) const StatsLeaderboardCard(),
         StatsShowcase.buildPeriodTarget(
           context: context,
           tab: showcaseTab,

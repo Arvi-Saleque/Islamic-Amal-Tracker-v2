@@ -15424,4 +15424,358 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get partnerAccessModeFull => 'পূর্ণ / সারাংশ';
+
+  @override
+  String get leaderboardTitle => 'লিডারবোর্ড';
+
+  @override
+  String get leaderboardBoardBrothers => 'ভাইদের বোর্ড';
+
+  @override
+  String get leaderboardBoardSisters => 'বোনদের বোর্ড';
+
+  @override
+  String get leaderboardBoardFajr => 'রিজালুল ফজর';
+
+  @override
+  String get leaderboardTabProgress => 'আমার অগ্রগতি';
+
+  @override
+  String get leaderboardPeriodWeek => 'এই সপ্তাহ';
+
+  @override
+  String get leaderboardPeriodMonth => 'এই মাস';
+
+  @override
+  String get leaderboardPeriodHijri => 'হিজরি মাস';
+
+  @override
+  String get leaderboardPeriodAll => 'সব সময়';
+
+  @override
+  String get leaderboardCardWeek => 'এই সপ্তাহ, শনিবার থেকে শুক্রবার';
+
+  @override
+  String get leaderboardSignInBody =>
+      'লিডারবোর্ডে যোগ দিতে সাইন ইন করুন। অ্যাপে যা মার্ক করেন, তা থেকেই পয়েন্ট গোনা হয়।';
+
+  @override
+  String get leaderboardSignIn => 'সাইন ইন';
+
+  @override
+  String get leaderboardGenderBody =>
+      'ভাই আর বোনদের বোর্ড আলাদা, কেউ অন্যটা দেখে না। আগে বলুন আপনি ভাই নাকি বোন।';
+
+  @override
+  String get leaderboardGenderButton => 'ভাই নাকি বোন?';
+
+  @override
+  String get leaderboardJoinBody =>
+      'এই সপ্তাহে আপনার পয়েন্ট দেখুন। শুরুতে শুধু আপনিই দেখবেন।';
+
+  @override
+  String get leaderboardJoin => 'যোগ দিন';
+
+  @override
+  String get leaderboardJoinTitle => 'লিডারবোর্ডে যোগ দিন';
+
+  @override
+  String leaderboardPlaceOf(String place, String people) {
+    return '$people জনের মধ্যে #$place';
+  }
+
+  @override
+  String leaderboardPlace(String place) {
+    return '#$place';
+  }
+
+  @override
+  String leaderboardPointsValue(String points) {
+    return '$points পয়েন্ট';
+  }
+
+  @override
+  String leaderboardPercentValue(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String leaderboardDaysValue(String days) {
+    return '$days দিন';
+  }
+
+  @override
+  String get leaderboardProvisional => 'অস্থায়ী';
+
+  @override
+  String get leaderboardOnlyYou => 'আপনার অবস্থান শুধু আপনিই দেখছেন।';
+
+  @override
+  String leaderboardMember(String code) {
+    return 'সদস্য $code';
+  }
+
+  @override
+  String get leaderboardYou => 'আপনি';
+
+  @override
+  String get leaderboardEmpty => 'এই সময়ে এখনো কেউ নেই।';
+
+  @override
+  String get leaderboardError =>
+      'বোর্ড আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get leaderboardRetry => 'আবার চেষ্টা করুন';
+
+  @override
+  String get leaderboardNiyyah =>
+      'আমল আল্লাহর সন্তুষ্টির জন্য। এই পয়েন্ট শুধু নিজের ধারাবাহিকতা বুঝতে ও উন্নতি করতে সাহায্য করে। এটি কোনো আমলের সওয়াব, কবুলিয়ত বা ব্যক্তির মর্যাদার পরিমাপ নয়।';
+
+  @override
+  String get leaderboardModeTitle => 'কে আপনাকে দেখবে';
+
+  @override
+  String get leaderboardModeSelf => 'শুধু আমি';
+
+  @override
+  String get leaderboardModeSelfBody =>
+      'পয়েন্ট আর অবস্থান শুধু আপনি দেখবেন। বোর্ডে অন্য কেউ আপনাকে দেখবে না।';
+
+  @override
+  String get leaderboardModeAnon => 'নাম ছাড়া';
+
+  @override
+  String get leaderboardModeAnonBody =>
+      'অন্যরা নামের বদলে একটা এলোমেলো কোড দেখবে।';
+
+  @override
+  String get leaderboardModeHandle => 'ডাকনাম দিয়ে';
+
+  @override
+  String leaderboardModeHandleBody(String name) {
+    return 'অন্যরা আপনার ডাকনাম দেখবে: $name।';
+  }
+
+  @override
+  String get leaderboardModeHandleNone =>
+      'অন্যরা আপনার বাছাই করা ডাকনাম দেখবে। নিচে একটা বাছুন।';
+
+  @override
+  String get leaderboardHandleHint => 'ডাকনাম';
+
+  @override
+  String get leaderboardHandleSave => 'ডাকনাম রাখুন';
+
+  @override
+  String get leaderboardSave => 'রাখুন';
+
+  @override
+  String get leaderboardSettings => 'কে আমাকে দেখবে';
+
+  @override
+  String get leaderboardLeave => 'লিডারবোর্ড ছাড়ুন';
+
+  @override
+  String get leaderboardLeaveBody =>
+      'আপনার সব পয়েন্ট মুছে যাবে। পরে আবার যোগ দিতে পারবেন।';
+
+  @override
+  String get leaderboardCancel => 'বাতিল';
+
+  @override
+  String get leaderboardGenderLocked =>
+      'ভাই/বোন অনেকবার বদলানো হয়েছে, তাই আপনার বোর্ড আগের মতোই থাকছে।';
+
+  @override
+  String get leaderboardPrevious => 'আগের';
+
+  @override
+  String get leaderboardNext => 'পরের';
+
+  @override
+  String leaderboardPageNumber(String page) {
+    return 'পাতা $page';
+  }
+
+  @override
+  String get leaderboardRulesTooltip => 'পয়েন্টের নিয়ম';
+
+  @override
+  String get leaderboardRulesTitle => 'পয়েন্ট যেভাবে গোনা হয়';
+
+  @override
+  String get leaderboardRulesIntro =>
+      'একদিনে সর্বোচ্চ ১০০ পয়েন্ট, কখনো মাইনাস নয়। অ্যাপে যা মার্ক করেন, সার্ভার নিজেই তা থেকে গোনে; ফোন কোনো সংখ্যা পাঠায় না।';
+
+  @override
+  String get leaderboardRuleFardTitle => 'পাঁচ ওয়াক্ত ফরজ: সর্বোচ্চ ৬৫';
+
+  @override
+  String get leaderboardRuleFardBrother =>
+      'প্রতি ওয়াক্ত: তাকবীরে উলাসহ জামাত ১৩, জামাত ১১, মাসবুক ১০, একা ৮, কাযা ৩, মিস ০। তাকবীরে উলা গোনা হয় \"জামাত ভাগ\" চালু থাকলে (সেটিংস, নামাজের হিসাব)।';
+
+  @override
+  String get leaderboardRuleFardSister =>
+      'প্রতি ওয়াক্ত: আউয়াল ওয়াক্তে ১৩, সময়ের মধ্যে ১১, ওয়াক্তের শেষ দিকে ৮, কাযা ৩, মিস ০। ছাড়ের ওয়াক্ত আর দিন গোনাই হয় না: পয়েন্টও না, মাইনাসও না।';
+
+  @override
+  String get leaderboardRuleSunnahTitle => 'সুন্নাত ও বিতর: সর্বোচ্চ ১০';
+
+  @override
+  String get leaderboardRuleSunnahBody =>
+      'যতটুকু পড়লেন ততটুকু: ৬টার ৬টা হলে ১০, ৩টা হলে ৫।';
+
+  @override
+  String get leaderboardRuleAmalTitle => 'দৈনিক আমল: সর্বোচ্চ ৮';
+
+  @override
+  String get leaderboardRuleAmalBody =>
+      'অ্যাপের নিজের প্রতিটা আমলে ১ পয়েন্ট (মিসওয়াক, আজকার, সূরা মুলক ইত্যাদি)। নিজের বানানো আমল \"আমার অগ্রগতি\"-তে থাকে, বোর্ডে নয়।';
+
+  @override
+  String get leaderboardRuleDhikrTitle => 'জিকির: সর্বোচ্চ ৭';
+
+  @override
+  String get leaderboardRuleDhikrBody =>
+      'দিনের মোট জিকির: ৫০ হলে ১, ১০০ হলে ২, ২০০ হলে ৩, ৩০০ হলে ৪, ৫০০ হলে ৫, ৭৫০ হলে ৬, ১০০০ হলে ৭।';
+
+  @override
+  String get leaderboardRuleQuranTitle => 'কুরআন: সর্বোচ্চ ৮';
+
+  @override
+  String get leaderboardRuleQuranBody =>
+      '১০ মিনিট, ২ পৃষ্ঠা, ১০ আয়াত বা ১টা সূরা পড়লে ১ পয়েন্ট; ১ পারা পড়লে ৫। অন্য বই গোনা হয় না।';
+
+  @override
+  String get leaderboardRuleTargetTitle => 'ইস্তিগফার ও দরুদ: +২';
+
+  @override
+  String get leaderboardRuleTargetBody => 'দুটো মিলিয়ে একদিনে ১০০০ হলে।';
+
+  @override
+  String get leaderboardRuleTimeTitle => 'পরের ফজরের আগে মার্ক করুন';
+
+  @override
+  String get leaderboardRuleTimeBody =>
+      'পরদিন ভোর ৫টার আগে মার্ক করলে গোনা হয়। পরে মার্ক করলে সেটার পয়েন্ট আসে না, তবে মাইনাসও হয় না।';
+
+  @override
+  String get leaderboardRuleWeekTitle => 'সাপ্তাহিক টানা: +১০';
+
+  @override
+  String get leaderboardRuleWeekBody =>
+      'এক সপ্তাহে টানা ৫ দিন সব ফরজ আর সুন্নাত হলে +১০। টানা ৫ দিন সব ফরজ তাকবীরে উলাসহ হলে (বোনদের আউয়াল ওয়াক্তে) আরও +১০। প্রতি শনিবার সবাই আবার শূন্য থেকে শুরু করে।';
+
+  @override
+  String get leaderboardRuleBadgeTitle => 'ব্যাজ';
+
+  @override
+  String get leaderboardRuleBadgeBody =>
+      'টানা যত দিন সব ফরজ পড়বেন, ৩, ৭, ১০, ২০, ৪০, ১০০ আর ৩৬৫ দিনে ব্যাজ পাবেন। ব্যাজ সারাজীবন থাকে; এতে পয়েন্ট বাড়ে না।';
+
+  @override
+  String get leaderboardRuleRankTitle => 'সমান পয়েন্টে সমান অবস্থান';
+
+  @override
+  String get leaderboardRuleRankBody =>
+      'দুজনের সমান হলে একই অবস্থান: দুজন #২ হলে পরের জন #৪।';
+
+  @override
+  String get leaderboardRuleSisterTitle => 'বোনদের র‍্যাংক শতাংশে';
+
+  @override
+  String get leaderboardRuleSisterBody =>
+      'গোনা দিনগুলোতে যত পয়েন্ট সম্ভব ছিল, তার কত পেলেন। ছাড়ের দিন বাদ যায়, আর কেউ তা দেখে না। ৩ দিনের কম গোনা হলে অবস্থান অস্থায়ী থাকে।';
+
+  @override
+  String get leaderboardRuleFajrTitle => 'রিজালুল ফজর';
+
+  @override
+  String get leaderboardRuleFajrBody =>
+      'যত দিন ফজর জামাতে তাকবীরে উলাসহ পড়েছেন। অ্যাপ যেন বুঝতে পারে, তাই \"জামাত ভাগ\" চালু রাখুন।';
+
+  @override
+  String get leaderboardRulePrivacyTitle => 'অন্যরা কী দেখে';
+
+  @override
+  String get leaderboardRulePrivacyBody =>
+      'শুধু আপনার ডাকনাম বা কোড, স্কোর আর অবস্থান। আপনার নামাজ, জিকির বা আর কিছু কখনো নয়। শুরুতে আপনি \"শুধু আমি\"-তে থাকেন।';
+
+  @override
+  String get leaderboardThisWeek => 'এই সপ্তাহ';
+
+  @override
+  String get leaderboardLastWeek => 'গত সপ্তাহ';
+
+  @override
+  String leaderboardMore(String diff) {
+    return 'গত সপ্তাহের চেয়ে $diff বেশি';
+  }
+
+  @override
+  String leaderboardLess(String diff) {
+    return 'গত সপ্তাহের চেয়ে $diff কম';
+  }
+
+  @override
+  String get leaderboardSame => 'গত সপ্তাহের সমান';
+
+  @override
+  String leaderboardStreakNow(String days) {
+    return 'টানা $days দিন সব ফরজ';
+  }
+
+  @override
+  String leaderboardBestStreak(String days) {
+    return 'সেরা: $days দিন';
+  }
+
+  @override
+  String leaderboardNextBadge(String days) {
+    return 'পরের ব্যাজ $days দিনে';
+  }
+
+  @override
+  String leaderboardBadgeValue(String days) {
+    return '$days দিনের ব্যাজ';
+  }
+
+  @override
+  String leaderboardPerfectDays(String count) {
+    return 'এই সপ্তাহে সব ফরজ সেরাভাবে পড়ার দিন: $count';
+  }
+
+  @override
+  String get leaderboardPartFard => 'ফরজ';
+
+  @override
+  String get leaderboardPartSunnah => 'সুন্নাত';
+
+  @override
+  String get leaderboardPartAmal => 'আমল';
+
+  @override
+  String get leaderboardPartDhikr => 'জিকির';
+
+  @override
+  String get leaderboardPartQuran => 'কুরআন';
+
+  @override
+  String get leaderboardPartTarget => 'ইস্তিগফার ও দরুদ';
+
+  @override
+  String get leaderboardDayNotCounted => 'গোনা হয়নি';
+
+  @override
+  String get leaderboardDaysTitle => 'দিন অনুযায়ী';
+
+  @override
+  String get leaderboardUpdating => 'পয়েন্ট কয়েক মিনিট পর পর হালনাগাদ হয়।';
+
+  @override
+  String get leaderboardTabBrothers => 'ভাইরা';
+
+  @override
+  String get leaderboardTabSisters => 'বোনরা';
 }
