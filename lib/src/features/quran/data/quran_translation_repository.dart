@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,31 +10,58 @@ import 'quran_reader_store.dart';
 import 'quran_repository.dart';
 import 'quran_text_parser.dart';
 
-/// Parses a Tanzil translation file ("surah|ayah|text" lines, then its
-/// notice) and checks that it has every ayah in [order]. Throws
-/// [FormatException] otherwise.
+/// Parses a translation file (see [QuranTranslationFormat]) and checks
+/// that it has every ayah in [order]. Throws [FormatException] otherwise.
 QuranTranslation parseQuranTranslation(
   QuranTranslationInfo info,
   String raw,
   List<QuranRef> order,
 ) {
-  final parsed = parseTanzilText(raw);
-  if (parsed.refs.length != order.length) {
+  final List<QuranRef> refs;
+  final List<String> texts;
+  List<String>? footnotes;
+  var notice = '';
+  switch (info.format) {
+    case QuranTranslationFormat.tanzilText:
+      final parsed = parseTanzilText(raw);
+      refs = parsed.refs;
+      texts = parsed.ayahs;
+      notice = parsed.notice;
+    case QuranTranslationFormat.quranEncJson:
+      final decoded = jsonDecode(raw);
+      final rows = decoded is Map ? decoded['ayahs'] : null;
+      if (rows is! List) throw FormatException('${info.id}: no ayahs');
+      refs = [];
+      texts = [];
+      footnotes = [];
+      for (final row in rows) {
+        if (row is! List ||
+            row.length < 4 ||
+            row[0] is! int ||
+            row[1] is! int ||
+            row[2] is! String) {
+          throw FormatException('${info.id}: bad row ${refs.length + 1}');
+        }
+        refs.add(QuranRef(row[0] as int, row[1] as int));
+        texts.add(row[2] as String);
+        footnotes.add(row[3] is String ? row[3] as String : '');
+      }
+  }
+  if (refs.length != order.length) {
     throw FormatException(
-      '${info.id}: ${parsed.refs.length} ayahs, expected ${order.length}',
+      '${info.id}: ${refs.length} ayahs, expected ${order.length}',
     );
   }
   for (var i = 0; i < order.length; i++) {
-    if (parsed.refs[i] != order[i]) {
-      throw FormatException(
-        '${info.id}: expected ${order[i]}, got ${parsed.refs[i]}',
-      );
+    if (refs[i] != order[i]) {
+      throw FormatException('${info.id}: expected ${order[i]}, got ${refs[i]}');
     }
   }
   return QuranTranslation(
     info: info,
-    texts: parsed.ayahs,
-    notice: parsed.notice,
+    texts: texts,
+    notice: notice,
+    footnotes: footnotes,
   );
 }
 
@@ -54,7 +83,7 @@ Future<QuranTranslation> loadQuranTranslation(
   return compute(_parseInIsolate, (id: info.id, raw: raw, order: order));
 }
 
-/// One translation, loaded once and kept while the app runs (~2 MB each).
+/// One translation, loaded once and kept while the app runs (2-14 MB).
 final quranTranslationProvider =
     FutureProvider.family<QuranTranslation, String>((ref, id) async {
       ref.keepAlive();

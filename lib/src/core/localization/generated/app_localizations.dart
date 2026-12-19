@@ -26939,6 +26939,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bangla translation of the meanings by Muhiuddin Khan, from Tanzil (tanzil.net, bn.bengali, last updated 30 April 2011). It is shown exactly as Tanzil publishes it.'**
   String get quranAckTranslationKhan;
+
+  /// No description provided for @quranFootnotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Footnotes'**
+  String get quranFootnotes;
+
+  /// No description provided for @quranAckTranslationZakaria.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla translation of the meanings by Dr. Abu Bakr Muhammad Zakaria, with his footnotes, from QuranEnc.com (version 1.1.1). It is shown exactly as QuranEnc publishes it.'**
+  String get quranAckTranslationZakaria;
 }
 
 class _AppLocalizationsDelegate

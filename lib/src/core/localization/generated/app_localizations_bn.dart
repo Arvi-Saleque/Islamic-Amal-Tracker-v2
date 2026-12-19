@@ -15906,4 +15906,11 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get quranAckTranslationKhan =>
       'মুহিউদ্দীন খানের বাংলা অনুবাদ, Tanzil থেকে (tanzil.net, bn.bengali, শেষ হালনাগাদ ৩০ এপ্রিল ২০১১)। Tanzil যেভাবে দিয়েছে, হুবহু সেভাবেই দেখানো হয়।';
+
+  @override
+  String get quranFootnotes => 'পাদটীকা';
+
+  @override
+  String get quranAckTranslationZakaria =>
+      'ড. আবু বকর মুহাম্মাদ যাকারিয়ার বাংলা অনুবাদ ও পাদটীকা, QuranEnc.com থেকে (সংস্করণ ১.১.১)। QuranEnc যেভাবে দিয়েছে, হুবহু সেভাবেই দেখানো হয়।';
 }
