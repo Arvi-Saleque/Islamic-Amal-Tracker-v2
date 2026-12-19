@@ -15817,4 +15817,29 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranBack => 'ফিরে যান';
+
+  @override
+  String quranRukuCount(String count) {
+    return '$count রুকু';
+  }
+
+  @override
+  String quranAyahOfTotal(String ayah, String total) {
+    return 'আয়াত $ayah / $total';
+  }
+
+  @override
+  String get quranKeep => 'রাখুন';
+
+  @override
+  String get quranKept => 'রাখা আছে';
+
+  @override
+  String get quranPicture => 'ছবি';
+
+  @override
+  String get quranCopyShort => 'কপি';
+
+  @override
+  String get quranMore => 'আরও';
 }

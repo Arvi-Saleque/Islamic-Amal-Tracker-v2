@@ -7018,5 +7018,14 @@
   "quranSearch": "Search",
   "quranStartsFrom": "From {place}",
   "@quranStartsFrom": {"placeholders": {"place": {"type": "String"}}},
-  "quranBack": "Back"
+  "quranBack": "Back",
+  "quranRukuCount": "{count} rukus",
+  "@quranRukuCount": {"placeholders": {"count": {"type": "String"}}},
+  "quranAyahOfTotal": "Ayah {ayah} of {total}",
+  "@quranAyahOfTotal": {"placeholders": {"ayah": {"type": "String"}, "total": {"type": "String"}}},
+  "quranKeep": "Save",
+  "quranKept": "Saved",
+  "quranPicture": "Picture",
+  "quranCopyShort": "Copy",
+  "quranMore": "More"
 }

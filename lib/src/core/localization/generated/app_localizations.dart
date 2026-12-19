@@ -26783,6 +26783,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get quranBack;
+
+  /// No description provided for @quranRukuCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} rukus'**
+  String quranRukuCount(String count);
+
+  /// No description provided for @quranAyahOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {ayah} of {total}'**
+  String quranAyahOfTotal(String ayah, String total);
+
+  /// No description provided for @quranKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get quranKeep;
+
+  /// No description provided for @quranKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get quranKept;
+
+  /// No description provided for @quranPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get quranPicture;
+
+  /// No description provided for @quranCopyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get quranCopyShort;
+
+  /// No description provided for @quranMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get quranMore;
 }
 
 class _AppLocalizationsDelegate

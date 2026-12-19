@@ -5982,5 +5982,12 @@
   "quranReadingNow": "পড়ছেন",
   "quranSearch": "খুঁজুন",
   "quranStartsFrom": "{place} থেকে",
-  "quranBack": "ফিরে যান"
+  "quranBack": "ফিরে যান",
+  "quranRukuCount": "{count} রুকু",
+  "quranAyahOfTotal": "আয়াত {ayah} / {total}",
+  "quranKeep": "রাখুন",
+  "quranKept": "রাখা আছে",
+  "quranPicture": "ছবি",
+  "quranCopyShort": "কপি",
+  "quranMore": "আরও"
 }
