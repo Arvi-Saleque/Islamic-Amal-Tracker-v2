@@ -16016,4 +16016,8 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get quranAckTafsirIbnKathir =>
       'তাফসীর ইবনে কাসীর বাংলা (তাফসীর পাবলিকেশন কমিটি), Tarteel-এর QUL (qul.tarteel.ai) থেকে। QUL যেভাবে দিয়েছে, হুবহু সেভাবেই নামানো হয়; QUL-এর ফাইলে যেখানে আরবির জায়গায় \"(আরবি)\" লেখা, সেখানে সেটাই দেখায়।';
+
+  @override
+  String get quranAckTafsirAhsanulBayaan =>
+      'তাফসীর আহসানুল বায়ান বাংলা (হাফেয সালাহুদ্দীন ইউসুফ), Tarteel-এর QUL (qul.tarteel.ai) থেকে। QUL যেভাবে দিয়েছে, হুবহু সেভাবেই নামানো হয়।';
 }

@@ -76,8 +76,27 @@ const quranDataRepoBase =
 /// Everything that can be downloaded, in the order the page lists them.
 const quranDownloads = <QuranDownloadItem>[
   quranDownloadIbnKathirBn,
+  quranDownloadAhsanulBayaanBn,
   quranDownloadMukhtasarBn,
 ];
+
+/// Tafsir Ahsanul Bayaan (Hafiz Salahuddin Yusuf) in Bangla, from QUL
+/// (`bn-tafsir-ahsanul-bayaan`, last updated 26 May 2025), the file as
+/// downloaded: the ayah's translation, then short notes.
+const quranDownloadAhsanulBayaanBn = QuranDownloadItem(
+  id: 'bn_tafsir_ahsanul_bayaan',
+  kind: QuranDownloadKind.tafsir,
+  path: 'tafsir/bn-tafsir-ahsanul-bayaan.json.gz',
+  sha256: 'fc8a910ca6bfd4981011b0228c2e1fb8e7f92a7d1eb6bc8c34507570136fdb7a',
+  bytes: 1772138,
+  version: '',
+  languageCode: 'bn',
+  nameBn: 'তাফসীর আহসানুল বায়ান',
+  nameEn: 'Tafsir Ahsanul Bayaan',
+  sourceName: 'QUL (Tarteel)',
+  sourceUrl: 'https://qul.tarteel.ai/resources/tafsir',
+  format: QuranTranslationFormat.qulTafsirJson,
+);
 
 /// Tafsir Ibn Kathir in Bangla (translated by the Tafsir Publication
 /// Committee under Dr. Muhammad Mujibur Rahman), from QUL
