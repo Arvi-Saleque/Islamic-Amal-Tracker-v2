@@ -185,6 +185,7 @@ class _SharedErrorState extends StatelessWidget {
       ),
       _ => (l10n.partnerAccessLoadError, true),
     };
+    final detail = sharedDaysErrorDetail(error);
     return PremiumCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
@@ -202,6 +203,16 @@ class _SharedErrorState extends StatelessWidget {
               context,
             ).textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
           ),
+          if (detail != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            SelectableText(
+              detail,
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: tokens.textMuted),
+            ),
+          ],
           if (retry) ...[
             const SizedBox(height: AppSpacing.md),
             OutlinedButton(
@@ -213,6 +224,21 @@ class _SharedErrorState extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The server's own words for an unexpected failure (a database error, a
+/// bad answer), small under the message, so a report can say what went
+/// wrong. Known reasons (offline, not shared, blocked) need none.
+@visibleForTesting
+String? sharedDaysErrorDetail(Object error) {
+  if (error is! PartnerSharingException) return null;
+  if (error.reason != PartnerSharingFailureReason.rpcError &&
+      error.reason != PartnerSharingFailureReason.invalidResponse) {
+    return null;
+  }
+  final text = (error.cause ?? error.message).toString().trim();
+  if (text.isEmpty) return null;
+  return text.length > 200 ? '${text.substring(0, 200)}…' : text;
 }
 
 class _ReadOnlyBanner extends StatelessWidget {
