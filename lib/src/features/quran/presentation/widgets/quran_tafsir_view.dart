@@ -8,6 +8,10 @@ import '../../../settings/data/text_reading_settings_repository.dart';
 import '../../../settings/presentation/widgets/reading_settings_cards.dart'
     show readingBanglaStyle;
 import '../../data/quran_download_store.dart';
+import '../../data/quran_repository.dart';
+import '../../domain/quran_download.dart';
+import '../../domain/quran_translation.dart';
+import '../quran_l10n.dart';
 import '../quran_downloads_screen.dart';
 import 'quran_look.dart';
 import 'quran_state_views.dart';
@@ -115,58 +119,104 @@ class _TafsirSheetState extends ConsumerState<_TafsirSheet> {
                   ],
                 ),
               ),
-            ref
-                .watch(quranDownloadedTextProvider(current.id))
-                .when(
-                  loading: () => const Padding(
-                    padding: EdgeInsets.all(AppSpacing.xl),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                  error: (_, _) => QuranStateCard(
-                    icon: Icons.error_outline_rounded,
-                    title: l10n.quranTafsirLoadError,
-                    actionLabel: l10n.quranDownloads,
-                    onAction: () {
-                      Navigator.of(context).pop();
-                      openQuranDownloads(context);
-                    },
-                  ),
-                  data: (tafsir) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text.rich(
-                        quranRichText(tafsir.textAt(widget.index)),
-                        locale: Locale(current.languageCode),
-                        style: readingBanglaStyle(
-                          theme.textTheme.bodyLarge,
-                          reading,
-                          color: tokens.textPrimary,
-                        ),
-                      ),
-                      if (tafsir.footnoteAt(widget.index) case final note?)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.md),
-                          child: Text.rich(
-                            quranRichText(note),
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: tokens.textSecondary,
-                              height: 1.6,
-                            ),
-                          ),
-                        ),
-                      const SizedBox(height: AppSpacing.lg),
-                      Text(
-                        '${current.name(locale)} · ${current.sourceName}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: tokens.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
+            ...switch (ref.watch(quranDownloadedTextProvider(current.id))) {
+              AsyncData(value: final tafsir) => _tafsirBody(
+                context,
+                tafsir,
+                current,
+                reading,
+                locale,
+              ),
+              AsyncError() => [
+                QuranStateCard(
+                  icon: Icons.error_outline_rounded,
+                  title: l10n.quranTafsirLoadError,
+                  actionLabel: l10n.quranDownloads,
+                  onAction: () {
+                    Navigator.of(context).pop();
+                    openQuranDownloads(context);
+                  },
                 ),
+              ],
+              _ => const [
+                Padding(
+                  padding: EdgeInsets.all(AppSpacing.xl),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              ],
+            },
           ],
         ],
       ),
     );
   }
+
+  List<Widget> _tafsirBody(
+    BuildContext context,
+    QuranTranslation tafsir,
+    QuranDownloadItem item,
+    ArabicFontSettings reading,
+    String locale,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+    final group = tafsir.groupAt(widget.index);
+    final data = ref.watch(quranDataProvider).value;
+    final style = readingBanglaStyle(
+      theme.textTheme.bodyLarge,
+      reading,
+      color: tokens.textPrimary,
+    );
+    return [
+      if (group.first != group.last && data != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: Text(
+            l10n.quranTafsirGroup(
+              context.qn(data.refAt(group.first).ayah),
+              context.qn(data.refAt(group.last).ayah),
+            ),
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: tokens.quranInk,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      for (final paragraph in quranParagraphs(tafsir.textAt(widget.index)))
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: Text.rich(
+            quranRichText(paragraph),
+            locale: Locale(item.languageCode),
+            style: style,
+          ),
+        ),
+      if (tafsir.footnoteAt(widget.index) case final note?)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: Text.rich(
+            quranRichText(note),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: tokens.textSecondary,
+              height: 1.6,
+            ),
+          ),
+        ),
+      const SizedBox(height: AppSpacing.sm),
+      Text(
+        '${item.name(locale)} · ${item.sourceName}',
+        style: theme.textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
+      ),
+    ];
+  }
 }
+
+/// A tafsir's text split into its paragraphs (`<p>`, `<br>`, blank
+/// lines), so a long one is laid out a paragraph at a time.
+List<String> quranParagraphs(String text) => [
+  for (final part in text.split(
+    RegExp(r'</p>|<p[^>]*>|<br\s*/?>|\n\s*\n', caseSensitive: false),
+  ))
+    if (part.trim().isNotEmpty) part.trim(),
+];

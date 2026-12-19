@@ -20,6 +20,7 @@ QuranTranslation parseQuranTranslation(
   final List<QuranRef> refs;
   final List<String> texts;
   List<String>? footnotes;
+  List<int>? groupStarts;
   var notice = '';
   switch (info.format) {
     case QuranTranslationFormat.tanzilText:
@@ -46,6 +47,34 @@ QuranTranslation parseQuranTranslation(
         texts.add(row[2] as String);
         footnotes.add(row[3] is String ? row[3] as String : '');
       }
+    case QuranTranslationFormat.qulTafsirJson:
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) throw FormatException('${info.id}: not a map');
+      String key(QuranRef ref) => '${ref.surah}:${ref.ayah}';
+      final indexByKey = {
+        for (var i = 0; i < order.length; i++) key(order[i]): i,
+      };
+      refs = order;
+      texts = [];
+      groupStarts = [];
+      for (var i = 0; i < order.length; i++) {
+        final entry = decoded[key(order[i])];
+        if (entry is Map && entry['text'] is String) {
+          texts.add(entry['text'] as String);
+          groupStarts.add(i);
+          continue;
+        }
+        // Explained with the ayah before it: the same group, same text.
+        final start = entry is String ? indexByKey[entry] : null;
+        if (start == null ||
+            start >= i ||
+            groupStarts[start] != start ||
+            groupStarts[i - 1] != start) {
+          throw FormatException('${info.id}: bad entry ${order[i]}');
+        }
+        texts.add(texts[start]);
+        groupStarts.add(start);
+      }
   }
   if (refs.length != order.length) {
     throw FormatException(
@@ -62,6 +91,7 @@ QuranTranslation parseQuranTranslation(
     texts: texts,
     notice: notice,
     footnotes: footnotes,
+    groupStarts: groupStarts,
   );
 }
 

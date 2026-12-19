@@ -16031,4 +16031,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranDownloadsSettingHint => 'Tafsir to read without internet';
+
+  @override
+  String quranTafsirGroup(String from, String to) {
+    return 'Ayahs $from–$to, explained together';
+  }
+
+  @override
+  String get quranAckTafsirIbnKathir =>
+      'Tafsir Ibn Kathir in Bangla (Tafsir Publication Committee), from QUL by Tarteel (qul.tarteel.ai). It is downloaded as QUL publishes it, unchanged; where QUL\'s file has \"(আরবি)\" in place of the Arabic, that is shown too.';
 }

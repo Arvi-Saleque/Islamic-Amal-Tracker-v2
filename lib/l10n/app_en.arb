@@ -7078,5 +7078,8 @@
   "quranTafsirNoneBody": "Download one once; after that it opens without internet.",
   "quranTafsirLoadError": "This tafsir couldn't be opened. Remove it and download it again.",
   "quranAckTafsirMukhtasar": "Tafsir: the Bangla translation of Al-Mukhtasar fi Tafsir al-Quran, from QuranEnc.com. It is downloaded as QuranEnc publishes it, unchanged.",
-  "quranDownloadsSettingHint": "Tafsir to read without internet"
+  "quranDownloadsSettingHint": "Tafsir to read without internet",
+  "quranTafsirGroup": "Ayahs {from}–{to}, explained together",
+  "@quranTafsirGroup": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "quranAckTafsirIbnKathir": "Tafsir Ibn Kathir in Bangla (Tafsir Publication Committee), from QUL by Tarteel (qul.tarteel.ai). It is downloaded as QUL publishes it, unchanged; where QUL's file has \"(আরবি)\" in place of the Arabic, that is shown too."
 }

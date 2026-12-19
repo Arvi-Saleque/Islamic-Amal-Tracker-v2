@@ -4,9 +4,8 @@ import 'quran_translation.dart';
 enum QuranDownloadKind { tafsir, translation }
 
 /// A file the reader can download: a tafsir or another translation, kept
-/// in the app's own data repository on GitHub (one file per item,
-/// gzip-compressed JSON in QuranEnc's row format, see
-/// [QuranTranslationFormat.quranEncJson]).
+/// in the app's own data repository on GitHub (one file per item, the
+/// source's JSON gzip-compressed, read as [format]).
 class QuranDownloadItem {
   const QuranDownloadItem({
     required this.id,
@@ -20,6 +19,7 @@ class QuranDownloadItem {
     required this.nameEn,
     required this.sourceName,
     required this.sourceUrl,
+    this.format = QuranTranslationFormat.quranEncJson,
   });
 
   /// Stored on the phone; never change one.
@@ -42,16 +42,17 @@ class QuranDownloadItem {
   final String nameEn;
   final String sourceName;
   final String sourceUrl;
+  final QuranTranslationFormat format;
 
   String get url => '$quranDataRepoBase$path';
 
   String name(String localeCode) => localeCode == 'bn' ? nameBn : nameEn;
 
-  /// Read like a bundled QuranEnc translation.
+  /// Read like a bundled translation.
   QuranTranslationInfo get info => QuranTranslationInfo(
     id: id,
     asset: path,
-    format: QuranTranslationFormat.quranEncJson,
+    format: format,
     version: version,
     languageCode: languageCode,
     nameBn: nameBn,
@@ -73,7 +74,30 @@ const quranDataRepoBase =
     'https://raw.githubusercontent.com/Arvi-Saleque/quran-data/main/';
 
 /// Everything that can be downloaded, in the order the page lists them.
-const quranDownloads = <QuranDownloadItem>[quranDownloadMukhtasarBn];
+const quranDownloads = <QuranDownloadItem>[
+  quranDownloadIbnKathirBn,
+  quranDownloadMukhtasarBn,
+];
+
+/// Tafsir Ibn Kathir in Bangla (translated by the Tafsir Publication
+/// Committee under Dr. Muhammad Mujibur Rahman), from QUL
+/// (`bn-tafseer-ibn-e-kaseer`, last updated 26 May 2025), the file as
+/// downloaded. Several ayahs are often explained together. QUL's file
+/// has "(আরবি)" where the Arabic was; it is shown as it is.
+const quranDownloadIbnKathirBn = QuranDownloadItem(
+  id: 'bn_tafseer_ibn_kathir',
+  kind: QuranDownloadKind.tafsir,
+  path: 'tafsir/bn-tafseer-ibn-e-kaseer.json.gz',
+  sha256: '1a0cad664f14e1f41ebf3c3d2c8578c27942a1571853105d76f635898c807388',
+  bytes: 4201601,
+  version: '',
+  languageCode: 'bn',
+  nameBn: 'তাফসীর ইবনে কাসীর',
+  nameEn: 'Tafsir Ibn Kathir',
+  sourceName: 'QUL (Tarteel)',
+  sourceUrl: 'https://qul.tarteel.ai/resources/tafsir',
+  format: QuranTranslationFormat.qulTafsirJson,
+);
 
 /// The Abridged Explanation of the Quran (Al-Mukhtasar fi Tafsir
 /// al-Quran) in Bangla, from QuranEnc (`bengali_mokhtasar`): a short

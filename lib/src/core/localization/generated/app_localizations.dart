@@ -27101,6 +27101,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tafsir to read without internet'**
   String get quranDownloadsSettingHint;
+
+  /// No description provided for @quranTafsirGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayahs {from}–{to}, explained together'**
+  String quranTafsirGroup(String from, String to);
+
+  /// No description provided for @quranAckTafsirIbnKathir.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir Ibn Kathir in Bangla (Tafsir Publication Committee), from QUL by Tarteel (qul.tarteel.ai). It is downloaded as QUL publishes it, unchanged; where QUL\'s file has \"(আরবি)\" in place of the Arabic, that is shown too.'**
+  String get quranAckTafsirIbnKathir;
 }
 
 class _AppLocalizationsDelegate
