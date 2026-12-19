@@ -26675,6 +26675,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Full / summary'**
   String get partnerAccessModeFull;
+
+  /// No description provided for @quranHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Quran'**
+  String get quranHomeTitle;
+
+  /// No description provided for @quranHomeStats.
+  ///
+  /// In en, this message translates to:
+  /// **'{surahs} surahs · {juz} juz · {pages} pages'**
+  String quranHomeStats(String surahs, String juz, String pages);
+
+  /// No description provided for @quranWhereYouStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you stopped'**
+  String get quranWhereYouStopped;
+
+  /// No description provided for @quranStartHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Start here'**
+  String get quranStartHere;
+
+  /// No description provided for @quranSurahPercentRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the surah read'**
+  String quranSurahPercentRead(String percent);
+
+  /// No description provided for @quranMinutesToFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'About {minutes} min to finish'**
+  String quranMinutesToFinish(String minutes);
+
+  /// No description provided for @quranStartNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Start reading'**
+  String get quranStartNow;
+
+  /// No description provided for @quranDailySurahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily surahs'**
+  String get quranDailySurahs;
+
+  /// No description provided for @quranWhenFriday.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get quranWhenFriday;
+
+  /// No description provided for @quranWhenBeforeSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Before sleep'**
+  String get quranWhenBeforeSleep;
+
+  /// No description provided for @quranWhenAfterPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'After prayer'**
+  String get quranWhenAfterPrayer;
+
+  /// No description provided for @quranWhenAnyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get quranWhenAnyTime;
+
+  /// No description provided for @quranAyatulKursi.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayat al-Kursi'**
+  String get quranAyatulKursi;
+
+  /// No description provided for @quranPagesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get quranPagesTab;
+
+  /// No description provided for @quranReadingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get quranReadingNow;
+
+  /// No description provided for @quranSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get quranSearch;
+
+  /// No description provided for @quranStartsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {place}'**
+  String quranStartsFrom(String place);
+
+  /// No description provided for @quranBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get quranBack;
 }
 
 class _AppLocalizationsDelegate

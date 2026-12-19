@@ -15755,4 +15755,66 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get partnerAccessModeFull => 'পূর্ণ / সারাংশ';
+
+  @override
+  String get quranHomeTitle => 'আল-কুরআন';
+
+  @override
+  String quranHomeStats(String surahs, String juz, String pages) {
+    return '$surahs সূরা · $juz পারা · $pages পৃষ্ঠা';
+  }
+
+  @override
+  String get quranWhereYouStopped => 'যেখানে থেমেছিলেন';
+
+  @override
+  String get quranStartHere => 'এখান থেকে শুরু করুন';
+
+  @override
+  String quranSurahPercentRead(String percent) {
+    return 'সূরার $percent% পড়া হয়েছে';
+  }
+
+  @override
+  String quranMinutesToFinish(String minutes) {
+    return 'শেষ হতে ~$minutes মিনিট';
+  }
+
+  @override
+  String get quranStartNow => 'পড়া শুরু করুন';
+
+  @override
+  String get quranDailySurahs => 'প্রতিদিনের সূরা';
+
+  @override
+  String get quranWhenFriday => 'শুক্রবার';
+
+  @override
+  String get quranWhenBeforeSleep => 'ঘুমের আগে';
+
+  @override
+  String get quranWhenAfterPrayer => 'নামাজের পর';
+
+  @override
+  String get quranWhenAnyTime => 'যেকোনো সময়';
+
+  @override
+  String get quranAyatulKursi => 'আয়াতুল কুরসি';
+
+  @override
+  String get quranPagesTab => 'পৃষ্ঠা';
+
+  @override
+  String get quranReadingNow => 'পড়ছেন';
+
+  @override
+  String get quranSearch => 'খুঁজুন';
+
+  @override
+  String quranStartsFrom(String place) {
+    return '$place থেকে';
+  }
+
+  @override
+  String get quranBack => 'ফিরে যান';
 }
