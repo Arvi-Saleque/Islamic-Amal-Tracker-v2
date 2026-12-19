@@ -4623,6 +4623,35 @@ notes, the 10 default rules and limits: `docs/notes/points-leaderboard.md`.
   `test/features/leaderboard/points_parity_cases.json`. Item keys come from
   the l10n helpers (`scripts/gen_points_title_keys.py`, test checks both).
 
+### 134. Database size: sync log retention, dhikr taps grouped, challenge 1 archive (2026-12-19, branch claude/project-thread-3du29i)
+The live Amal Supabase (free plan) passed 0.5 GB: `sync_operation_log` was
+407 MB of 549 MB (845k rows, ~60k a day in Dec, 625k of Dec's rows were
+dhikr_logs upserts). Working notes: project file
+`.task-notes/cmsg_011k5rEA7Tfe2hJfA17P51zE8xqhPFUBviQ9tP1zZbVSut/working-notes.md`.
+- The log is the push RPC's idempotency ledger (a resent operation_id is
+  answered "accepted"); nothing else in sync reads it. 0035's 90-day
+  cleanup was never scheduled. The challenge admin functions read device
+  ids and pushes from it.
+- App: every dhikr tap queued its own upsert (3 s debounce sends a burst in
+  one batch, still N ops). `SyncOutboxDao.coalescePendingUpserts` (run at
+  the start of `SyncBatcher.buildNextPushRequest`, dhikr_logs only, rowid
+  order) folds them into one: newest payload, oldest base version. Writers
+  never edit queued ops, so a tap during it is kept (that is why
+  `enqueueOrReplacePendingUpsert` is not used: it edits an op the batcher
+  may have read already). Kaza ops carry deltas: never coalesce them.
+  Test: `test/core/sync/dhikr_upsert_coalescing_test.dart`.
+- 0089: `trim_sync_operation_log(keep_days 3, batch 20000)` + hourly pg_cron
+  job `trim-sync-operation-log` (pg_cron was off on 2026-12-19; rerun the
+  file after turning it on). After the first big trim run `VACUUM FULL
+  public.sync_operation_log` alone to get the disk back.
+- 0090: `challenge_archives` keeps challenge 1's admin overview and each
+  person's summary, then deletes its `challenge_report_log` rows. Run it
+  before the first trim. 0088 is taken by branch
+  `claude/project-thread-krqht8` (shared days); the next new migration is
+  **0091**.
+- Not changed, noted: 9 indexes on the log; tracker_categories 16.7k rows for
+  770 users (defaults likely duplicated); dhikr_logs index bloat.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done
