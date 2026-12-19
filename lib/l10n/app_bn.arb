@@ -6003,5 +6003,10 @@
   "quranSearchExamples": "ইয়াসীন|১৮:১-১০|পারা ৩০|পৃষ্ঠা ৫৬২|الملك",
   "quranPageSwipeHint": "পাতা উল্টাতে পাশে সোয়াইপ করুন",
   "quranArabicFont": "আরবি ফন্ট",
-  "quranTextSize": "লেখার আকার"
+  "quranTextSize": "লেখার আকার",
+  "quranTranslationsTitle": "অনুবাদ",
+  "quranTranslationsHint": "প্রতিটা আয়াতের নিচে দেখাবে। সবগুলো বন্ধ রাখলে শুধু আরবি থাকবে।",
+  "quranTranslationFrom": "{source} থেকে",
+  "quranAckTranslationsTitle": "অনুবাদ",
+  "quranAckTranslationKhan": "মুহিউদ্দীন খানের বাংলা অনুবাদ, Tanzil থেকে (tanzil.net, bn.bengali, শেষ হালনাগাদ ৩০ এপ্রিল ২০১১)। Tanzil যেভাবে দিয়েছে, হুবহু সেভাবেই দেখানো হয়।"
 }

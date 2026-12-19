@@ -15887,4 +15887,23 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranTextSize => 'লেখার আকার';
+
+  @override
+  String get quranTranslationsTitle => 'অনুবাদ';
+
+  @override
+  String get quranTranslationsHint =>
+      'প্রতিটা আয়াতের নিচে দেখাবে। সবগুলো বন্ধ রাখলে শুধু আরবি থাকবে।';
+
+  @override
+  String quranTranslationFrom(String source) {
+    return '$source থেকে';
+  }
+
+  @override
+  String get quranAckTranslationsTitle => 'অনুবাদ';
+
+  @override
+  String get quranAckTranslationKhan =>
+      'মুহিউদ্দীন খানের বাংলা অনুবাদ, Tanzil থেকে (tanzil.net, bn.bengali, শেষ হালনাগাদ ৩০ এপ্রিল ২০১১)। Tanzil যেভাবে দিয়েছে, হুবহু সেভাবেই দেখানো হয়।';
 }
