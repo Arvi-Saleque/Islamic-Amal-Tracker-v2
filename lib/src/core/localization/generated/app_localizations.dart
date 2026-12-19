@@ -25062,6 +25062,12 @@ abstract class AppLocalizations {
   /// **'{minutes} min today'**
   String quickStatusMinutes(int minutes);
 
+  /// No description provided for @moreGroupCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 place} other{{count} places}}'**
+  String moreGroupCount(int count);
+
   /// No description provided for @quickStatusStart.
   ///
   /// In en, this message translates to:

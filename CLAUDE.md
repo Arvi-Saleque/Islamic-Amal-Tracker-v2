@@ -4579,6 +4579,34 @@ and app map: `docs/notes/trusted-circle-full-access.md` (read it first).
   the Stats day cards (`sharedDayReport`), theme tokens only.
 - Tests: `test/features/partner_sharing/partner_access_test.dart`.
 
+### 132. More page and Today quick access restyled (2026-12-19, branch claude/project-thread-51tyfp)
+The owner: the UX is right but the UI looked cheap (every item the same
+cream double ring, mustard on cream). Mockup approved with "শেডসহ":
+https://claude.ai/artifact/4WfbmwS9SgnVS3kLgD5VMB (all 12 themes).
+- **No theme changed** and the bottom navigation is untouched (owner's
+  rule). New colours are worked out from the active theme in
+  `lib/src/core/theme/app_tones.dart` (`tokens.tones`, cached per tokens):
+  worship = primaryAccent, day = secondaryAccent (or a copper neighbour of
+  the primary, hue -20, when both are within 30 degrees), progress = the
+  primary with 42 % saturation. Each `AppTone` has solid (deepened in
+  light themes until textInverse reads 4.6:1, lightened in dark themes
+  until 6:1; darkened yellows lean 6 degrees warm so they read gold),
+  solidLight (gradient), tint, ink (5:1 on the tint), border, onSolid.
+  Use tones for any new tinted UI; never hard-code a colour.
+- `AppShortcut.toneGroup` decides each place's tone everywhere (More
+  groups, Today cells, the arrange sheet's icon via `color()`).
+- Widgets in `home/presentation/quick_actions/shortcut_tiles.dart`:
+  `ToneIconBadge`, `ToneProgressBar`, `ToneSurfaceCard`,
+  `ShortcutGridCell` (Today, 4 to a row on one card) and
+  `ShortcutGroupTile` (More, 2 to a row; an odd group puts its first one
+  across the card). `ring_circle.dart` is no longer used (kept).
+- Durood & Istighfar card: big count over "/target" in the ring, status in
+  the tone's ink, gradient pills, tune button 48dp.
+- More: own header (badge + title), profile card with a tone avatar,
+  group title + count (`moreGroupCount`), Settings and How to use as rows.
+- Tests: `test/features/home/premium_quick_actions_test.dart` (contrast of
+  every tone in every theme, both screens in all 12 themes, 1.3x text).
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

@@ -14743,6 +14743,15 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String moreGroupCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি';
+  }
+
+  @override
   String get quickStatusStart => 'শুরু করুন';
 
   @override

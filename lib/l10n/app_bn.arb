@@ -5690,6 +5690,8 @@
   "quickStatusRunning": "চলছে",
   "quickStatusMinutes": "আজ {minutes} মিনিট",
   "@quickStatusMinutes": {"placeholders": {"minutes": {"type": "int", "format": "decimalPattern"}}},
+  "moreGroupCount": "{count}টি",
+  "@moreGroupCount": {"placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "quickStatusStart": "শুরু করুন",
   "quickStatusKaza": "বাকি নামাজ",
   "quickStatusJamaatSet": "{count} ওয়াক্ত দেওয়া",

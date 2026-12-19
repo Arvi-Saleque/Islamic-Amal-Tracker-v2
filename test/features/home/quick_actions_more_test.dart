@@ -75,10 +75,11 @@ void main() {
     }
   });
 
-  testWidgets('More page: profile, three groups of circles, two pills', (
+  testWidgets('More page: profile, three groups of tiles, two links', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1080, 2400);
+    // Tall enough that the whole page is built at once.
+    tester.view.physicalSize = const Size(1080, 6000);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final today = DateTime(2026, 12, 15);
@@ -90,9 +91,7 @@ void main() {
           todayReflectionLogsProvider.overrideWith(
             (ref) => Stream.value(const []),
           ),
-          routineProgressProvider.overrideWithValue(
-            const AsyncValue.loading(),
-          ),
+          routineProgressProvider.overrideWithValue(const AsyncValue.loading()),
           routineDayViewProvider.overrideWith(
             (ref, day) => Completer<Never>().future,
           ),

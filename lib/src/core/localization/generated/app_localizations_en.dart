@@ -14765,6 +14765,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String moreGroupCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString places',
+      one: '1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get quickStatusStart => 'Start';
 
   @override
