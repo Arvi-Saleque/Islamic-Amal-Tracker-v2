@@ -26981,6 +26981,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bangla word-by-word meanings from QUL, the Quranic Universal Library by Tarteel (qul.tarteel.ai), shown as published. Where the source has no Bangla for a word, none is shown.'**
   String get quranAckWordMeanings;
+
+  /// No description provided for @quranDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get quranDownloads;
+
+  /// No description provided for @quranDownloadsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet is needed only while downloading. After that it opens without internet.'**
+  String get quranDownloadsHint;
+
+  /// No description provided for @quranDownloadsTafsir.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir'**
+  String get quranDownloadsTafsir;
+
+  /// No description provided for @quranVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'version {version}'**
+  String quranVersion(String version);
+
+  /// No description provided for @quranDownloadSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String quranDownloadSize(String size);
+
+  /// No description provided for @quranDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get quranDownload;
+
+  /// No description provided for @quranDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {percent}%'**
+  String quranDownloading(String percent);
+
+  /// No description provided for @quranDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone'**
+  String get quranDownloaded;
+
+  /// No description provided for @quranDownloadDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get quranDownloadDelete;
+
+  /// No description provided for @quranDownloadDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String quranDownloadDeleteTitle(String name);
+
+  /// No description provided for @quranDownloadDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It leaves this phone. You can download it again any time.'**
+  String get quranDownloadDeleteBody;
+
+  /// No description provided for @quranDownloadFailedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download: no internet. Try again when you\'re connected.'**
+  String get quranDownloadFailedOffline;
+
+  /// No description provided for @quranDownloadFailedDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The file didn\'t arrive whole. Try again.'**
+  String get quranDownloadFailedDamaged;
+
+  /// No description provided for @quranDownloadFailedServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download right now. Try again a little later.'**
+  String get quranDownloadFailedServer;
+
+  /// No description provided for @quranTafsir.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir'**
+  String get quranTafsir;
+
+  /// No description provided for @quranTafsirNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No tafsir on this phone yet'**
+  String get quranTafsirNoneTitle;
+
+  /// No description provided for @quranTafsirNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Download one once; after that it opens without internet.'**
+  String get quranTafsirNoneBody;
+
+  /// No description provided for @quranTafsirLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'This tafsir couldn\'t be opened. Remove it and download it again.'**
+  String get quranTafsirLoadError;
+
+  /// No description provided for @quranAckTafsirMukhtasar.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir: the Bangla translation of Al-Mukhtasar fi Tafsir al-Quran, from QuranEnc.com. It is downloaded as QuranEnc publishes it, unchanged.'**
+  String get quranAckTafsirMukhtasar;
+
+  /// No description provided for @quranDownloadsSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir to read without internet'**
+  String get quranDownloadsSettingHint;
 }
 
 class _AppLocalizationsDelegate

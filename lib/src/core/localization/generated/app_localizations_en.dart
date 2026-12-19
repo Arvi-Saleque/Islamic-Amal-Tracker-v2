@@ -15955,4 +15955,80 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quranAckWordMeanings =>
       'Bangla word-by-word meanings from QUL, the Quranic Universal Library by Tarteel (qul.tarteel.ai), shown as published. Where the source has no Bangla for a word, none is shown.';
+
+  @override
+  String get quranDownloads => 'Downloads';
+
+  @override
+  String get quranDownloadsHint =>
+      'Internet is needed only while downloading. After that it opens without internet.';
+
+  @override
+  String get quranDownloadsTafsir => 'Tafsir';
+
+  @override
+  String quranVersion(String version) {
+    return 'version $version';
+  }
+
+  @override
+  String quranDownloadSize(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String get quranDownload => 'Download';
+
+  @override
+  String quranDownloading(String percent) {
+    return 'Downloading… $percent%';
+  }
+
+  @override
+  String get quranDownloaded => 'On this phone';
+
+  @override
+  String get quranDownloadDelete => 'Remove';
+
+  @override
+  String quranDownloadDeleteTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get quranDownloadDeleteBody =>
+      'It leaves this phone. You can download it again any time.';
+
+  @override
+  String get quranDownloadFailedOffline =>
+      'Couldn\'t download: no internet. Try again when you\'re connected.';
+
+  @override
+  String get quranDownloadFailedDamaged =>
+      'The file didn\'t arrive whole. Try again.';
+
+  @override
+  String get quranDownloadFailedServer =>
+      'Couldn\'t download right now. Try again a little later.';
+
+  @override
+  String get quranTafsir => 'Tafsir';
+
+  @override
+  String get quranTafsirNoneTitle => 'No tafsir on this phone yet';
+
+  @override
+  String get quranTafsirNoneBody =>
+      'Download one once; after that it opens without internet.';
+
+  @override
+  String get quranTafsirLoadError =>
+      'This tafsir couldn\'t be opened. Remove it and download it again.';
+
+  @override
+  String get quranAckTafsirMukhtasar =>
+      'Tafsir: the Bangla translation of Al-Mukhtasar fi Tafsir al-Quran, from QuranEnc.com. It is downloaded as QuranEnc publishes it, unchanged.';
+
+  @override
+  String get quranDownloadsSettingHint => 'Tafsir to read without internet';
 }
