@@ -21,10 +21,22 @@ class SequenceReaderNav {
   void goTo(int page) => _state._goTo(page);
 }
 
+/// Moves a [SequenceReader] from outside its builders (for example after
+/// a delay), and tells which page is on screen.
+class SequenceReaderController {
+  _SequenceReaderState? _state;
+
+  /// The page on screen; the item count when the finish page shows.
+  int get index => _state?._index ?? 0;
+
+  void goTo(int page) => _state?._goTo(page);
+  void next() => goTo(index + 1);
+}
+
 /// The one-after-another reader of the app (the owner, 2026-12-18): one
 /// item a page, full screen, moved by a swipe, a tap or the bar. Quran story
-/// mode and dua search results use it; the routine dua reader can move onto
-/// it later.
+/// mode, dua search results, the routine dua reader and the routine dhikr
+/// session use it.
 ///
 /// - [axis]: vertical (swipe up for the next, like reels) unless a caller
 ///   wants sideways.
@@ -33,6 +45,9 @@ class SequenceReaderNav {
 /// - [tapToAdvance]: a tap on the page opens the next one. Leave it off for
 ///   pages with their own buttons.
 /// - [finishBuilder]: an extra last page after the items.
+/// - [progressBuilder]: what shows under the top bar in place of the thin
+///   progress line (dots, a notice); it gets the page on screen, which is
+///   the item count on the finish page.
 class SequenceReader extends StatefulWidget {
   const SequenceReader({
     required this.itemCount,
@@ -42,7 +57,11 @@ class SequenceReader extends StatefulWidget {
     this.axis = Axis.vertical,
     this.tapToAdvance = false,
     this.positionLabel,
+    this.finishPositionLabel,
     this.subtitleBuilder,
+    this.progressBuilder,
+    this.controller,
+    this.accent,
     this.bottomBuilder,
     this.finishBuilder,
     this.onPageChanged,
@@ -59,6 +78,16 @@ class SequenceReader extends StatefulWidget {
 
   /// "৩/১২" on the right of the top bar; null for none.
   final String Function(int index)? positionLabel;
+
+  /// The same place on the finish page ("৫/৭ done"); null for none.
+  final String? finishPositionLabel;
+
+  final Widget Function(BuildContext context, int index)? progressBuilder;
+  final SequenceReaderController? controller;
+
+  /// The colour of the position label and the progress line; the theme's
+  /// primary accent when null.
+  final Color? accent;
 
   /// A line under the title, for the page on screen.
   final String Function(int index)? subtitleBuilder;
@@ -89,10 +118,21 @@ class _SequenceReaderState extends State<SequenceReader> {
     super.initState();
     _index = widget.initialIndex.clamp(0, _pageCount - 1);
     _pages = PageController(initialPage: _index);
+    widget.controller?._state = this;
+  }
+
+  @override
+  void didUpdateWidget(SequenceReader old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      if (old.controller?._state == this) old.controller?._state = null;
+      widget.controller?._state = this;
+    }
   }
 
   @override
   void dispose() {
+    if (widget.controller?._state == this) widget.controller?._state = null;
     _pages.dispose();
     super.dispose();
   }
@@ -132,7 +172,9 @@ class _SequenceReaderState extends State<SequenceReader> {
     final nav = SequenceReaderNav._(this);
     final onItem = _index < widget.itemCount;
     final subtitle = onItem ? widget.subtitleBuilder?.call(_index) : null;
-    final position = onItem ? widget.positionLabel?.call(_index) : null;
+    final position = onItem
+        ? widget.positionLabel?.call(_index)
+        : widget.finishPositionLabel;
 
     return Scaffold(
       backgroundColor: tokens.pageBackground,
@@ -187,18 +229,20 @@ class _SequenceReaderState extends State<SequenceReader> {
                     Text(
                       position,
                       style: textTheme.titleSmall?.copyWith(
-                        color: tokens.primaryAccent,
+                        color: widget.accent ?? tokens.primaryAccent,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                 ],
               ),
             ),
-            if (widget.itemCount > 1)
+            if (widget.progressBuilder != null)
+              widget.progressBuilder!(context, _index)
+            else if (widget.itemCount > 1)
               LinearProgressIndicator(
                 value: ((_index + 1) / widget.itemCount).clamp(0.0, 1.0),
                 minHeight: 2,
-                color: tokens.primaryAccent,
+                color: widget.accent ?? tokens.primaryAccent,
                 backgroundColor: tokens.borderColor,
               ),
             Expanded(
@@ -333,6 +377,54 @@ class SequenceReaderBar extends StatelessWidget {
                 ),
               ],
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One dot per item under a [SequenceReader]'s top bar: done ones in the
+/// success colour, the one on screen long in [accent]. Shown for 2-15
+/// items; nothing otherwise.
+class SequenceReaderDots extends StatelessWidget {
+  const SequenceReaderDots({
+    required this.index,
+    required this.done,
+    required this.accent,
+    super.key,
+  });
+
+  final int index;
+  final List<bool> done;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = done.length;
+    if (count < 2 || count > 15) return const SizedBox.shrink();
+    final tokens = context.tokens;
+    return ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < count; i++)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: i == index ? 18 : 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: i == index
+                      ? accent
+                      : done[i]
+                      ? tokens.successColor
+                      : tokens.borderColor,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
           ],
         ),
       ),

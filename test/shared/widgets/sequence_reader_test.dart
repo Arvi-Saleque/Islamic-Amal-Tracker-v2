@@ -114,4 +114,62 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('page 0'), findsOneWidget);
   });
+
+  testWidgets('sideways: a controller moves it, the finish page has its own '
+      'label, and a progress builder replaces the line', (tester) async {
+    final controller = SequenceReaderController();
+    await tester.pumpWidget(
+      _app(
+        SequenceReader(
+          itemCount: 2,
+          title: 'T',
+          axis: Axis.horizontal,
+          controller: controller,
+          positionLabel: (i) => '${i + 1}/2',
+          finishPositionLabel: 'all 2',
+          progressBuilder: (_, i) => Text('dots at $i'),
+          pageBuilder: (_, i) => Center(child: Text('page $i')),
+          finishBuilder: (_, nav) => const Center(child: Text('finish')),
+        ),
+      ),
+    );
+    expect(find.text('dots at 0'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+
+    await tester.fling(find.text('page 0'), const Offset(-400, 0), 1500);
+    await tester.pumpAndSettle();
+    expect(find.text('page 1'), findsOneWidget);
+    expect(controller.index, 1);
+
+    controller.next();
+    await tester.pumpAndSettle();
+    expect(find.text('finish'), findsOneWidget);
+    expect(find.text('all 2'), findsOneWidget);
+    expect(find.text('dots at 2'), findsOneWidget);
+
+    controller.goTo(0);
+    await tester.pumpAndSettle();
+    expect(find.text('page 0'), findsOneWidget);
+  });
+
+  testWidgets('dots: one per item, only for 2 to 15 items', (tester) async {
+    Future<int> dots(int count) async {
+      await tester.pumpWidget(
+        _app(
+          Scaffold(
+            body: SequenceReaderDots(
+              index: 0,
+              done: List.filled(count, false),
+              accent: Colors.teal,
+            ),
+          ),
+        ),
+      );
+      return find.byType(AnimatedContainer).evaluate().length;
+    }
+
+    expect(await dots(1), 0);
+    expect(await dots(5), 5);
+    expect(await dots(16), 0);
+  });
 }

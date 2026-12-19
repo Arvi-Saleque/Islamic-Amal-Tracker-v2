@@ -8,6 +8,7 @@ import '../../../../core/database/routine_time_key.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
+import '../../../../shared/widgets/reader/sequence_reader.dart';
 import '../../../dua/presentation/sheets/dua_detail_sheet.dart';
 import '../../../dua/utils/dua_l10n_helper.dart';
 import '../../../tracker/data/tracker_repository.dart';
@@ -17,7 +18,8 @@ import '../widgets/routine_helpers.dart';
 
 // The dua reader of a routine time (routine redesign step 2, 2026-11-14):
 // the time's duas one after another, swipe or ‹ › to move, "read, next"
-// marks the dua done for today and opens the next one.
+// marks the dua done for today and opens the next one. Built on the app's
+// shared SequenceReader (moving sideways), like Quran story mode.
 
 /// One dua of the reader: the routine item and the dua it stands for.
 class RoutineDuaRef {
@@ -117,8 +119,6 @@ class RoutineDuaReaderPage extends ConsumerStatefulWidget {
 }
 
 class _RoutineDuaReaderPageState extends ConsumerState<RoutineDuaReaderPage> {
-  late final PageController _pages;
-  late int _index;
   Map<String, DuaEntry>? _entries;
   bool _saving = false;
 
@@ -127,8 +127,6 @@ class _RoutineDuaReaderPageState extends ConsumerState<RoutineDuaReaderPage> {
   @override
   void initState() {
     super.initState();
-    _index = widget.initialIndex.clamp(0, _count - 1);
-    _pages = PageController(initialPage: _index);
     _loadEntries();
   }
 
@@ -142,25 +140,10 @@ class _RoutineDuaReaderPageState extends ConsumerState<RoutineDuaReaderPage> {
     setState(() => _entries = {for (final row in rows) row.id: row});
   }
 
-  @override
-  void dispose() {
-    _pages.dispose();
-    super.dispose();
-  }
-
   /// The dua's name in the app's language once its entry is loaded.
   String _titleOf(RoutineDuaRef dua) {
     final entry = _entries?[dua.duaId];
     return entry == null ? dua.title : DuaL10nHelper.entryTitle(context, entry);
-  }
-
-  void _goTo(int page) {
-    if (page < 0 || page > _count) return;
-    _pages.animateToPage(
-      page,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-    );
   }
 
   Future<void> _setRead(RoutineDuaRef dua, bool read) async {
@@ -180,9 +163,13 @@ class _RoutineDuaReaderPageState extends ConsumerState<RoutineDuaReaderPage> {
     }
   }
 
-  Future<void> _readAndNext(RoutineDuaRef dua, bool isRead) async {
+  Future<void> _readAndNext(
+    SequenceReaderNav nav,
+    RoutineDuaRef dua,
+    bool isRead,
+  ) async {
     if (!isRead) await _setRead(dua, true);
-    if (mounted) _goTo(_index + 1);
+    if (mounted) nav.next();
   }
 
   @override
@@ -202,170 +189,75 @@ class _RoutineDuaReaderPageState extends ConsumerState<RoutineDuaReaderPage> {
     };
     bool isRead(RoutineDuaRef dua) => readIds.contains(dua.trackerItemId);
     final readCount = widget.duas.where(isRead).length;
-    final onFinish = _index >= _count;
-    final current = onFinish ? null : widget.duas[_index];
 
-    return Scaffold(
-      backgroundColor: tokens.pageBackground,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Close, the time's name and where we are.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xs,
-                AppSpacing.xs,
-                AppSpacing.md,
-                0,
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).closeButtonTooltip,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                  Expanded(
-                    child: Text(
-                      l10n.duaReaderTitle(widget.timeName),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    onFinish
-                        ? '${digits(readCount)}/${digits(_count)}'
-                        : '${digits(_index + 1)}/${digits(_count)}',
-                    style: textTheme.titleSmall?.copyWith(
-                      color: tokens.primaryAccent,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (_count > 1 && _count <= 15)
-              _ReaderDots(
-                count: _count,
-                index: _index,
-                read: [for (final dua in widget.duas) isRead(dua)],
-              ),
-            Expanded(
-              child: PageView.builder(
-                controller: _pages,
-                itemCount: _count + 1,
-                onPageChanged: (page) => setState(() => _index = page),
-                itemBuilder: (context, page) {
-                  if (page >= _count) {
-                    return _ReaderFinish(
-                      read: readCount,
-                      total: _count,
-                      onBack: () => Navigator.of(context).maybePop(),
-                      onReadRest: readCount < _count
-                          ? () => _goTo(
-                              widget.duas.indexWhere((dua) => !isRead(dua)),
-                            )
-                          : null,
-                    );
-                  }
-                  final dua = widget.duas[page];
-                  final entries = _entries;
-                  if (entries == null) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  final entry = entries[dua.duaId];
-                  if (entry == null) {
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.xl),
-                        child: Text(
-                          '${dua.title}\n${l10n.duaReaderMissing}',
-                          textAlign: TextAlign.center,
-                          style: textTheme.bodyLarge?.copyWith(
-                            color: tokens.textSecondary,
-                          ),
-                        ),
-                      ),
-                    );
-                  }
-                  return DuaDetailSheet(
-                    key: ValueKey(entry.id),
-                    entry: entry,
-                    category: null,
-                    state: null,
-                    reminder: null,
-                    embedded: true,
-                  );
-                },
-              ),
-            ),
-            if (current != null)
-              _ReaderBar(
-                isRead: isRead(current),
-                isFirst: _index == 0,
-                isLast: _index == _count - 1,
-                busy: _saving,
-                nextTitle: _index + 1 < _count
-                    ? _titleOf(widget.duas[_index + 1])
-                    : null,
-                onPrevious: () => _goTo(_index - 1),
-                onNext: () => _goTo(_index + 1),
-                onMain: () => _readAndNext(current, isRead(current)),
-                onUndo: () => _setRead(current, false),
-              ),
-          ],
-        ),
+    return SequenceReader(
+      itemCount: _count,
+      initialIndex: widget.initialIndex,
+      // Sideways, as the routine reader always moved.
+      axis: Axis.horizontal,
+      title: l10n.duaReaderTitle(widget.timeName),
+      positionLabel: (index) => '${digits(index + 1)}/${digits(_count)}',
+      finishPositionLabel: '${digits(readCount)}/${digits(_count)}',
+      progressBuilder: (context, index) => SequenceReaderDots(
+        index: index,
+        done: [for (final dua in widget.duas) isRead(dua)],
+        accent: tokens.primaryAccent,
       ),
-    );
-  }
-}
-
-/// One dot per dua: read ones green, the open one long.
-class _ReaderDots extends StatelessWidget {
-  const _ReaderDots({
-    required this.count,
-    required this.index,
-    required this.read,
-  });
-
-  final int count;
-  final int index;
-  final List<bool> read;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return ExcludeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < count; i++)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: i == index ? 18 : 7,
-                height: 7,
-                decoration: BoxDecoration(
-                  color: i == index
-                      ? tokens.primaryAccent
-                      : read[i]
-                      ? tokens.successColor
-                      : tokens.borderColor,
-                  borderRadius: BorderRadius.circular(4),
+      pageBuilder: (context, page) {
+        final dua = widget.duas[page];
+        final entries = _entries;
+        if (entries == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final entry = entries[dua.duaId];
+        if (entry == null) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: Text(
+                '${dua.title}\n${l10n.duaReaderMissing}',
+                textAlign: TextAlign.center,
+                style: textTheme.bodyLarge?.copyWith(
+                  color: tokens.textSecondary,
                 ),
               ),
-          ],
-        ),
+            ),
+          );
+        }
+        return DuaDetailSheet(
+          key: ValueKey(entry.id),
+          entry: entry,
+          category: null,
+          state: null,
+          reminder: null,
+          embedded: true,
+        );
+      },
+      finishBuilder: (context, nav) => _ReaderFinish(
+        read: readCount,
+        total: _count,
+        onBack: () => Navigator.of(context).maybePop(),
+        onReadRest: readCount < _count
+            ? () => nav.goTo(widget.duas.indexWhere((dua) => !isRead(dua)))
+            : null,
       ),
+      bottomBuilder: (context, nav) {
+        if (nav.onFinish) return const SizedBox.shrink();
+        final current = widget.duas[nav.index];
+        return _ReaderBar(
+          isRead: isRead(current),
+          isFirst: nav.isFirst,
+          isLast: nav.isLast,
+          busy: _saving,
+          nextTitle: nav.index + 1 < _count
+              ? _titleOf(widget.duas[nav.index + 1])
+              : null,
+          onPrevious: nav.previous,
+          onNext: nav.next,
+          onMain: () => _readAndNext(nav, current, isRead(current)),
+          onUndo: () => _setRead(current, false),
+        );
+      },
     );
   }
 }
