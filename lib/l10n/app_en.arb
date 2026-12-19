@@ -6647,6 +6647,8 @@
   "quickStatusRunning": "Running",
   "quickStatusMinutes": "{minutes} min today",
   "@quickStatusMinutes": {"placeholders": {"minutes": {"type": "int", "format": "decimalPattern"}}},
+  "moreGroupCount": "{count, plural, =1{1 place} other{{count} places}}",
+  "@moreGroupCount": {"placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "quickStatusStart": "Start",
   "quickStatusKaza": "Missed prayers",
   "quickStatusJamaatSet": "{count} set",

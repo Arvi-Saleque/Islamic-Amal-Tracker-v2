@@ -3,14 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/theme/app_tones.dart';
 import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../quick_actions/app_shortcuts.dart';
 import '../quick_actions/dhikr_reminder_home_card.dart';
-import '../quick_actions/ring_circle.dart';
+import '../quick_actions/shortcut_tiles.dart';
 
-/// Home's "দ্রুত প্রবেশ": the Durood & Istighfar card, then the user's
-/// shortcuts as coloured circles with a progress ring (the owner,
-/// 2026-12-15). "সাজান" picks which circles show and their order.
+/// Home's "দ্রুত প্রবেশ": a title with "সাজান", the Durood & Istighfar card,
+/// then the user's shortcuts on one raised card, four to a row (the owner,
+/// 2026-12-15; restyled 2026-12-19 with colours from the theme's tones).
 class HomeQuickActionsRow extends ConsumerWidget {
   const HomeQuickActionsRow({super.key});
 
@@ -18,6 +19,7 @@ class HomeQuickActionsRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
+    final tone = tokens.tones.worship;
     final shortcuts = ref.watch(homeQuickLayoutProvider).visible;
 
     return Column(
@@ -26,49 +28,58 @@ class HomeQuickActionsRow extends ConsumerWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                l10n.homeQuickActionsTitle.toUpperCase(),
-                style: TextStyle(
-                  color: tokens.textMuted,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                  letterSpacing: 0.6,
+              child: Padding(
+                padding: const EdgeInsets.only(left: AppSpacing.xs),
+                child: Text(
+                  l10n.homeQuickActionsTitle,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
-            TextButton.icon(
+            FilledButton.icon(
               onPressed: () => showHomeQuickArrangeSheet(context),
               icon: const Icon(Icons.edit_rounded, size: 16),
               label: Text(l10n.quickActionsArrange),
+              style: FilledButton.styleFrom(
+                backgroundColor: tone.tint,
+                foregroundColor: tone.ink,
+                side: BorderSide(color: tone.border),
+                elevation: 0,
+                minimumSize: const Size(48, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                shape: const StadiumBorder(),
+              ),
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
         const DhikrReminderHomeCard(),
         if (shortcuts.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
-          ShortcutCircleGrid(shortcuts: shortcuts, columns: 4),
+          ToneSurfaceCard(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+            child: ShortcutCircleGrid(shortcuts: shortcuts, columns: 4),
+          ),
         ],
       ],
     );
   }
 }
 
-/// [shortcuts] as circles, [columns] to a row (one fewer on a narrow
-/// screen or with large text).
+/// [shortcuts] as badges, [columns] to a row (one fewer on a narrow screen
+/// or with large text).
 class ShortcutCircleGrid extends StatelessWidget {
   const ShortcutCircleGrid({
     required this.shortcuts,
     required this.columns,
     super.key,
-    this.colorOf,
   });
 
   final List<AppShortcut> shortcuts;
   final int columns;
-
-  /// Overrides each circle's colour (the More page colours by group).
-  final Color Function(AppShortcut)? colorOf;
 
   @override
   Widget build(BuildContext context) {
@@ -81,40 +92,16 @@ class ShortcutCircleGrid extends StatelessWidget {
         }
         final width = constraints.maxWidth / perRow;
         return Wrap(
+          runSpacing: AppSpacing.sm,
           children: [
             for (final shortcut in shortcuts)
               SizedBox(
                 width: width,
-                child: ShortcutCircle(
-                  shortcut: shortcut,
-                  color: colorOf?.call(shortcut),
-                ),
+                child: ShortcutGridCell(shortcut: shortcut),
               ),
           ],
         );
       },
-    );
-  }
-}
-
-class ShortcutCircle extends ConsumerWidget {
-  const ShortcutCircle({required this.shortcut, super.key, this.color});
-
-  final AppShortcut shortcut;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final status = watchShortcutStatus(ref, l10n, shortcut);
-    return RingCircle(
-      icon: shortcut.icon,
-      color: color ?? shortcut.color(context.tokens),
-      label: shortcut.label(l10n),
-      status: status.text,
-      progress: status.progress,
-      highlight: status.highlight,
-      onTap: () => openShortcut(context, ref, shortcut),
     );
   }
 }

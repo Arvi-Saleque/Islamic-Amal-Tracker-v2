@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/theme/app_tones.dart';
 import '../../../../core/utils/app_time_formatter.dart';
-import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../reminders/data/dhikr_interval_service.dart';
 import '../../../reminders/data/dhikr_interval_settings.dart';
 import '../../../reminders/presentation/providers/dhikr_interval_providers.dart';
@@ -15,6 +15,7 @@ import '../../../smart/data/smart_event_types.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import '../providers/home_date_provider.dart';
 import '../providers/today_dashboard_providers.dart';
+import 'shortcut_tiles.dart';
 
 /// Today's Durood and Istighfar on Home: what was recited, the target, and
 /// whether the reminders are on.
@@ -150,7 +151,7 @@ class _DhikrReminderHomeCardState extends ConsumerState<DhikrReminderHomeCard> {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final accent = tokens.dhikr;
+    final tone = tokens.tones.worship;
     final today = ref.watch(dhikrReminderTodayProvider);
     final status = ref.watch(dhikrIntervalStatusProvider).value;
     final durood = ref
@@ -181,41 +182,69 @@ class _DhikrReminderHomeCardState extends ConsumerState<DhikrReminderHomeCard> {
       '${today.count}',
       l10n.localeName,
     );
+    final targetText = today.target > 0
+        ? AppTimeFormatter.localizeDigits('/${today.target}', l10n.localeName)
+        : null;
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
-    return PremiumCard(
-      accent: accent,
-      padding: const EdgeInsets.all(AppSpacing.md),
+    return ToneSurfaceCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               SizedBox.square(
-                dimension: 64,
+                dimension: 76,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    SizedBox.square(
-                      dimension: 64,
-                      child: CircularProgressIndicator(
-                        value: (progress ?? 0).clamp(0.0, 1.0),
-                        strokeWidth: 5,
-                        strokeCap: StrokeCap.round,
-                        backgroundColor: accent.withValues(alpha: 0.16),
-                        valueColor: AlwaysStoppedAnimation(accent),
+                    Container(
+                      width: 70,
+                      height: 70,
+                      decoration: BoxDecoration(
+                        color: tone.tint,
+                        shape: BoxShape.circle,
                       ),
                     ),
-                    Text(
-                      countText,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.w800,
+                    SizedBox.square(
+                      dimension: 76,
+                      child: CircularProgressIndicator(
+                        value: (progress ?? 0).clamp(0.0, 1.0),
+                        strokeWidth: 7,
+                        strokeCap: StrokeCap.round,
+                        backgroundColor: tone.solid.withValues(
+                          alpha: dark ? 0.28 : 0.18,
+                        ),
+                        valueColor: AlwaysStoppedAnimation(tone.solid),
                       ),
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          countText,
+                          style: textTheme.titleLarge?.copyWith(
+                            color: tokens.textPrimary,
+                            fontWeight: FontWeight.w700,
+                            height: 1.1,
+                          ),
+                        ),
+                        if (targetText != null)
+                          Text(
+                            targetText,
+                            style: textTheme.labelMedium?.copyWith(
+                              color: tokens.textMuted,
+                              fontSize: 12,
+                              height: 1.1,
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -224,25 +253,43 @@ class _DhikrReminderHomeCardState extends ConsumerState<DhikrReminderHomeCard> {
                       l10n.dhikrCardTitle,
                       style: textTheme.titleMedium?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 2),
                     Text(
                       dhikrReminderTodayText(l10n, today),
                       style: textTheme.bodyMedium?.copyWith(
-                        color: tokens.textSecondary,
+                        color: tone.ink,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     if (line.isNotEmpty)
-                      Text(
-                        line,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: tokens.textMuted,
-                          fontSize: 12,
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Icon(
+                                Icons.notifications_none_rounded,
+                                size: 14,
+                                color: tokens.textMuted,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                line,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: tokens.textSecondary,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                   ],
@@ -252,48 +299,110 @@ class _DhikrReminderHomeCardState extends ConsumerState<DhikrReminderHomeCard> {
                 label: l10n.dhikrCardSwitch,
                 child: Switch(
                   value: today.on,
+                  activeTrackColor: tone.solid,
+                  activeThumbColor: tone.onSolid,
                   onChanged: !loaded || _busy ? null : _setOn,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.lg),
           Row(
             children: [
               Expanded(
-                child: FilledButton.tonal(
-                  onPressed: _busy
-                      ? null
-                      : () => _recite(DhikrIntervalKind.durood),
-                  child: Text(
-                    l10n.dhikrCardDurood(durood?.countPerTap ?? 11),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                child: _RecitePill(
+                  tone: tone,
+                  label: l10n.dhikrCardDurood(durood?.countPerTap ?? 11),
+                  onTap: _busy ? null : () => _recite(DhikrIntervalKind.durood),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: FilledButton.tonal(
-                  onPressed: _busy
+                child: _RecitePill(
+                  tone: tone,
+                  label: l10n.dhikrCardIstighfar(istighfar?.countPerTap ?? 11),
+                  onTap: _busy
                       ? null
                       : () => _recite(DhikrIntervalKind.istighfar),
-                  child: Text(
-                    l10n.dhikrCardIstighfar(istighfar?.countPerTap ?? 11),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.xs),
-              IconButton(
-                tooltip: l10n.settings,
-                onPressed: () => openDhikrReminderSettings(context),
-                icon: Icon(Icons.tune_rounded, color: accent),
+              const SizedBox(width: AppSpacing.sm),
+              Tooltip(
+                message: l10n.settings,
+                child: Material(
+                  color: tone.tint,
+                  shape: CircleBorder(side: BorderSide(color: tone.border)),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => openDhikrReminderSettings(context),
+                    child: SizedBox.square(
+                      dimension: 48,
+                      child: Icon(
+                        Icons.tune_rounded,
+                        color: tone.ink,
+                        semanticLabel: l10n.settings,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A filled pill in the tone's gradient; dimmed while [onTap] is null.
+class _RecitePill extends StatelessWidget {
+  const _RecitePill({
+    required this.tone,
+    required this.label,
+    required this.onTap,
+  });
+
+  final AppTone tone;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      child: Opacity(
+        opacity: onTap == null ? 0.55 : 1,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Ink(
+            decoration: ShapeDecoration(
+              gradient: tone.gradient,
+              shape: const StadiumBorder(),
+            ),
+            child: InkWell(
+              onTap: onTap,
+              customBorder: const StadiumBorder(),
+              child: SizedBox(
+                height: 48,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: tone.onSolid,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

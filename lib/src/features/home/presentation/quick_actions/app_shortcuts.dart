@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/theme/app_tones.dart';
 import '../../../focus/presentation/focus_start_sheet.dart';
 import '../../../focus/presentation/focus_timer_controller.dart';
 import '../../../focus/presentation/focus_timer_screen.dart';
@@ -22,8 +23,8 @@ import '../providers/home_date_provider.dart';
 import '../providers/today_dashboard_providers.dart';
 import 'dhikr_reminder_home_card.dart';
 
-/// A place in the app that Home's quick actions and the More page open as a
-/// coloured circle with a progress ring.
+/// A place in the app that Home's quick actions and the More page open, drawn
+/// as a badge in its tone group with its live status.
 enum AppShortcut {
   dua,
   routine,
@@ -51,19 +52,24 @@ enum AppShortcut {
     AppShortcut.durood => Icons.spa_rounded,
   };
 
-  Color color(AppThemeTokens tokens) => switch (this) {
-    AppShortcut.dua => tokens.dua,
-    AppShortcut.routine => tokens.amal,
-    AppShortcut.reminders => tokens.secondaryAccent,
-    AppShortcut.reflection => tokens.reflectionAccent,
-    AppShortcut.stats => tokens.primaryAccent,
-    AppShortcut.focus => tokens.success,
-    AppShortcut.kaza => tokens.warning,
-    AppShortcut.jamaat => tokens.prayer,
-    AppShortcut.reading => tokens.readingAccent,
-    AppShortcut.friends => tokens.secondaryAccent,
-    AppShortcut.durood => tokens.dhikr,
+  /// Which tone group colours this place, the same everywhere: worship
+  /// (primary), day (secondary or copper), progress (quiet primary).
+  AppToneGroup get toneGroup => switch (this) {
+    AppShortcut.dua ||
+    AppShortcut.reflection ||
+    AppShortcut.jamaat ||
+    AppShortcut.reading => AppToneGroup.worship,
+    AppShortcut.routine ||
+    AppShortcut.reminders ||
+    AppShortcut.focus ||
+    AppShortcut.durood => AppToneGroup.day,
+    AppShortcut.stats ||
+    AppShortcut.kaza ||
+    AppShortcut.friends => AppToneGroup.progress,
   };
+
+  /// The colour for this place's icon on a plain surface.
+  Color color(AppThemeTokens tokens) => tokens.tones.of(toneGroup).ink;
 
   String label(AppLocalizations l10n) => switch (this) {
     AppShortcut.dua => l10n.dua,
