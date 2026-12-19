@@ -231,12 +231,8 @@ class _ProfileCard extends ConsumerWidget {
           height: 54,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            gradient: tone.gradient,
+            color: tone.solid,
             shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(color: tone.border, spreadRadius: 4),
-              BoxShadow(color: tone.tint, spreadRadius: 3),
-            ],
           ),
           child: letter == null
               ? Icon(Icons.person_rounded, color: tone.onSolid, size: 26)

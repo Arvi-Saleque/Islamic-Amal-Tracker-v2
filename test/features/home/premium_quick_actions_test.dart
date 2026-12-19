@@ -89,25 +89,20 @@ void main() {
 
   group('Theme tones', () {
     for (final preset in AppThemePreset.values) {
-      test('${preset.name}: every tone reads on its backgrounds', () {
+      test('${preset.name}: every tone colour is one the theme defines', () {
         final tokens = AppTheme.tokensForPreset(preset);
+        final scheme = AppTheme.fromPreset(preset).colorScheme;
         for (final group in AppToneGroup.values) {
           final tone = tokens.tones.of(group);
           expect(
-            AppTones.contrast(tone.onSolid, tone.solid),
-            greaterThanOrEqualTo(4.5),
-            reason: '${group.name} icon on its badge',
+            [tokens.primaryAccent, tokens.secondaryAccent],
+            contains(tone.solid),
+            reason: '${group.name} accent',
           );
-          expect(
-            AppTones.contrast(tone.ink, tone.tint),
-            greaterThanOrEqualTo(4.5),
-            reason: '${group.name} text on its tile',
-          );
-          expect(
-            AppTones.contrast(tone.ink, tokens.elevatedCardBackground),
-            greaterThanOrEqualTo(4.5),
-            reason: '${group.name} text on the card',
-          );
+          expect(tone.onSolid, scheme.onPrimary, reason: '${group.name} on');
+          expect(tone.tint, scheme.primaryContainer, reason: group.name);
+          expect(tone.ink, scheme.onPrimaryContainer, reason: group.name);
+          expect(tone.border, tokens.borderColor, reason: group.name);
         }
       });
     }

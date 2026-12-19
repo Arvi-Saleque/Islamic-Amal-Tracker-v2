@@ -6,7 +6,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/theme/app_tones.dart';
 import 'app_shortcuts.dart';
 
-/// A rounded square filled with [tone]'s gradient and an icon on it.
+/// A rounded square filled with [tone]'s accent and an icon on it.
 class ToneIconBadge extends StatelessWidget {
   const ToneIconBadge({
     required this.tone,
@@ -21,22 +21,12 @@ class ToneIconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        gradient: tone.gradient,
+        color: tone.solid,
         borderRadius: BorderRadius.circular(size * 0.32),
-        boxShadow: dark
-            ? null
-            : [
-                BoxShadow(
-                  color: tone.solid.withValues(alpha: 0.22),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
       ),
       alignment: Alignment.center,
       child: Icon(icon, color: tone.onSolid, size: size * 0.5),
@@ -59,7 +49,6 @@ class ToneProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return SizedBox(
       width: width,
       height: 5,
@@ -68,7 +57,7 @@ class ToneProgressBar extends StatelessWidget {
         child: LinearProgressIndicator(
           value: value.clamp(0.0, 1.0),
           minHeight: 5,
-          backgroundColor: tone.solid.withValues(alpha: dark ? 0.24 : 0.16),
+          backgroundColor: context.tokens.progressTrack,
           valueColor: AlwaysStoppedAnimation(tone.solid),
         ),
       ),
@@ -77,8 +66,8 @@ class ToneProgressBar extends StatelessWidget {
 }
 
 /// The raised card the quick actions and the More groups sit on: the
-/// theme's raised surface, a hairline and a soft shadow (light themes) or a
-/// border (dark themes).
+/// theme's raised surface, its card border and a soft shadow (light
+/// themes only).
 class ToneSurfaceCard extends StatelessWidget {
   const ToneSurfaceCard({
     required this.child,
@@ -94,17 +83,12 @@ class ToneSurfaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: padding,
       decoration: BoxDecoration(
         color: tokens.elevatedCardBackground,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
-          color: dark
-              ? tokens.borderColor
-              : tokens.textPrimary.withValues(alpha: 0.06),
-        ),
+        border: Border.all(color: tokens.borderColor),
         boxShadow: context.lightShadows([
           BoxShadow(
             color: tokens.shadowColor.withValues(alpha: 0.05),
@@ -124,7 +108,8 @@ class ToneSurfaceCard extends StatelessWidget {
 }
 
 /// One of Home's quick actions: the badge, the name, the live status in
-/// the tone's ink and, when the place has one, a small progress bar.
+/// the theme's secondary text and, when the place has one, a small
+/// progress bar.
 class ShortcutGridCell extends ConsumerWidget {
   const ShortcutGridCell({required this.shortcut, super.key});
 
@@ -197,7 +182,7 @@ class ShortcutGridCell extends ConsumerWidget {
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.labelMedium?.copyWith(
-                      color: tone.ink,
+                      color: tokens.textSecondary,
                       fontWeight: FontWeight.w600,
                       fontSize: 12,
                       height: 1.25,
@@ -264,7 +249,7 @@ class ShortcutGroupTile extends ConsumerWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: textTheme.bodySmall?.copyWith(
-              color: tone.ink,
+              color: tokens.textSecondary,
               fontWeight: FontWeight.w600,
               fontSize: wide ? 14 : 13,
               height: 1.3,

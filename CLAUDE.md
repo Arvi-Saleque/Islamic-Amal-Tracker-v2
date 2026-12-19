@@ -4584,15 +4584,15 @@ The owner: the UX is right but the UI looked cheap (every item the same
 cream double ring, mustard on cream). Mockup approved with "শেডসহ":
 https://claude.ai/artifact/4WfbmwS9SgnVS3kLgD5VMB (all 12 themes).
 - **No theme changed** and the bottom navigation is untouched (owner's
-  rule). New colours are worked out from the active theme in
-  `lib/src/core/theme/app_tones.dart` (`tokens.tones`, cached per tokens):
-  worship = primaryAccent, day = secondaryAccent (or a copper neighbour of
-  the primary, hue -20, when both are within 30 degrees), progress = the
-  primary with 42 % saturation. Each `AppTone` has solid (deepened in
-  light themes until textInverse reads 4.6:1, lightened in dark themes
-  until 6:1; darkened yellows lean 6 degrees warm so they read gold),
-  solidLight (gradient), tint, ink (5:1 on the tint), border, onSolid.
-  Use tones for any new tinted UI; never hard-code a colour.
+  rule). Fix the same day (owner on the phone: IAM Light showed colours
+  found nowhere else in the app): `lib/src/core/theme/app_tones.dart`
+  (`tokens.tones`) invents no colour any more. Every tone value is an
+  exact theme colour other screens already use: solid = primaryAccent
+  (worship), secondaryAccent (day), reportsAccent (progress); onSolid =
+  textInverse (onPrimary); tint = selectedNavBackground
+  (primaryContainer); ink = textPrimary; border = borderColor; bar track =
+  progressTrack; status lines textSecondary; no gradients. Never derive
+  (HSL, darken, lighten) a colour here again.
 - `AppShortcut.toneGroup` decides each place's tone everywhere (More
   groups, Today cells, the arrange sheet's icon via `color()`).
 - Widgets in `home/presentation/quick_actions/shortcut_tiles.dart`:
@@ -4601,11 +4601,11 @@ https://claude.ai/artifact/4WfbmwS9SgnVS3kLgD5VMB (all 12 themes).
   `ShortcutGroupTile` (More, 2 to a row; an odd group puts its first one
   across the card). `ring_circle.dart` is no longer used (kept).
 - Durood & Istighfar card: big count over "/target" in the ring, status in
-  the tone's ink, gradient pills, tune button 48dp.
+  textSecondary, flat accent pills, theme's own switch, tune button 48dp.
 - More: own header (badge + title), profile card with a tone avatar,
   group title + count (`moreGroupCount`), Settings and How to use as rows.
-- Tests: `test/features/home/premium_quick_actions_test.dart` (contrast of
-  every tone in every theme, both screens in all 12 themes, 1.3x text).
+- Tests: `test/features/home/premium_quick_actions_test.dart` (every tone
+  colour is a theme colour in every theme, both screens in all 12 themes, 1.3x text).
 
 ## Open items (in priority order)
 

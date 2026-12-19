@@ -69,7 +69,7 @@ enum AppShortcut {
   };
 
   /// The colour for this place's icon on a plain surface.
-  Color color(AppThemeTokens tokens) => tokens.tones.of(toneGroup).ink;
+  Color color(AppThemeTokens tokens) => tokens.tones.of(toneGroup).solid;
 
   String label(AppLocalizations l10n) => switch (this) {
     AppShortcut.dua => l10n.dua,

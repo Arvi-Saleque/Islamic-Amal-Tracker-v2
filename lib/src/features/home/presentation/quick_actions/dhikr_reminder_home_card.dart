@@ -185,7 +185,6 @@ class _DhikrReminderHomeCardState extends ConsumerState<DhikrReminderHomeCard> {
     final targetText = today.target > 0
         ? AppTimeFormatter.localizeDigits('/${today.target}', l10n.localeName)
         : null;
-    final dark = Theme.of(context).brightness == Brightness.dark;
 
     return ToneSurfaceCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -213,9 +212,7 @@ class _DhikrReminderHomeCardState extends ConsumerState<DhikrReminderHomeCard> {
                         value: (progress ?? 0).clamp(0.0, 1.0),
                         strokeWidth: 7,
                         strokeCap: StrokeCap.round,
-                        backgroundColor: tone.solid.withValues(
-                          alpha: dark ? 0.28 : 0.18,
-                        ),
+                        backgroundColor: tokens.progressTrack,
                         valueColor: AlwaysStoppedAnimation(tone.solid),
                       ),
                     ),
@@ -259,7 +256,7 @@ class _DhikrReminderHomeCardState extends ConsumerState<DhikrReminderHomeCard> {
                     Text(
                       dhikrReminderTodayText(l10n, today),
                       style: textTheme.bodyMedium?.copyWith(
-                        color: tone.ink,
+                        color: tokens.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -299,8 +296,6 @@ class _DhikrReminderHomeCardState extends ConsumerState<DhikrReminderHomeCard> {
                 label: l10n.dhikrCardSwitch,
                 child: Switch(
                   value: today.on,
-                  activeTrackColor: tone.solid,
-                  activeThumbColor: tone.onSolid,
                   onChanged: !loaded || _busy ? null : _setOn,
                 ),
               ),
@@ -354,7 +349,7 @@ class _DhikrReminderHomeCardState extends ConsumerState<DhikrReminderHomeCard> {
   }
 }
 
-/// A filled pill in the tone's gradient; dimmed while [onTap] is null.
+/// A filled pill in the tone's accent; dimmed while [onTap] is null.
 class _RecitePill extends StatelessWidget {
   const _RecitePill({
     required this.tone,
@@ -377,7 +372,7 @@ class _RecitePill extends StatelessWidget {
           type: MaterialType.transparency,
           child: Ink(
             decoration: ShapeDecoration(
-              gradient: tone.gradient,
+              color: tone.solid,
               shape: const StadiumBorder(),
             ),
             child: InkWell(
