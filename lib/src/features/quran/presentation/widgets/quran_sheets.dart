@@ -9,9 +9,11 @@ import '../../../../core/utils/app_number_formatter.dart';
 import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../../settings/data/text_reading_settings_repository.dart';
 import '../../../settings/presentation/widgets/arabic_font_settings_card.dart';
+import '../../data/quran_download_store.dart';
 import '../../data/quran_fonts.dart';
 import '../../data/quran_reader_store.dart';
 import '../../data/quran_repository.dart';
+import '../../domain/quran_download.dart';
 import '../../domain/quran_models.dart';
 import '../../domain/quran_translation.dart';
 import '../quran_downloads_screen.dart';
@@ -397,6 +399,7 @@ class _ReaderSettingsSheet extends ConsumerWidget {
     final current = prefs.effectiveFont;
     final size = prefs.fontSizeOr(app);
     final store = ref.read(quranReaderStoreProvider);
+    final downloads = ref.watch(quranDownloadsProvider).value ?? const {};
     final sample = data?.text(const QuranRef(1, 2)) ?? _fallbackSample;
     final bismillah = (data?.text(const QuranRef(1, 1)) ?? _fallbackSample)
         .split(' ')
@@ -579,7 +582,11 @@ class _ReaderSettingsSheet extends ConsumerWidget {
               height: 1.5,
             ),
           ),
-          for (final t in quranTranslations)
+          for (final t in [
+            ...quranTranslations,
+            for (final item in quranDownloadTranslations)
+              if (downloads[item.id] is QuranDownloaded) item.info,
+          ])
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               activeThumbColor: tokens.quranAccent,

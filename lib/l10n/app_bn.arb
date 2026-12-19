@@ -6039,5 +6039,8 @@
   "quranTafsirGroup": "আয়াত {from}–{to}-এর তাফসীর একসাথে",
   "quranAckTafsirIbnKathir": "তাফসীর ইবনে কাসীর বাংলা (তাফসীর পাবলিকেশন কমিটি), Tarteel-এর QUL (qul.tarteel.ai) থেকে। QUL যেভাবে দিয়েছে, হুবহু সেভাবেই নামানো হয়; QUL-এর ফাইলে যেখানে আরবির জায়গায় \"(আরবি)\" লেখা, সেখানে সেটাই দেখায়।",
   "quranAckTafsirAhsanulBayaan": "তাফসীর আহসানুল বায়ান বাংলা (হাফেয সালাহুদ্দীন ইউসুফ), Tarteel-এর QUL (qul.tarteel.ai) থেকে। QUL যেভাবে দিয়েছে, হুবহু সেভাবেই নামানো হয়।",
-  "quranAckTafsirZakaria": "ড. আবু বকর মুহাম্মাদ যাকারিয়ার বাংলা তাফসীর, Tarteel-এর QUL (qul.tarteel.ai) থেকে। QUL যেভাবে দিয়েছে, হুবহু সেভাবেই নামানো হয়।"
+  "quranAckTafsirZakaria": "ড. আবু বকর মুহাম্মাদ যাকারিয়ার বাংলা তাফসীর, Tarteel-এর QUL (qul.tarteel.ai) থেকে। QUL যেভাবে দিয়েছে, হুবহু সেভাবেই নামানো হয়।",
+  "quranDownloadsTranslations": "অনুবাদ",
+  "quranDownloadsHintTranslation": "নামানোর পর পড়ার সেটিংসে অন্য অনুবাদের সাথে দেখাবে।",
+  "quranAckTranslationSaheeh": "ইংরেজি অনুবাদ (ডাউনলোড): সহীহ ইন্টারন্যাশনাল, Tanzil (tanzil.net/trans) থেকে, ২৪ এপ্রিল ২০১১-এর সংস্করণ, কোনো বদল ছাড়া, Tanzil-এর নোটিশসহ।"
 }

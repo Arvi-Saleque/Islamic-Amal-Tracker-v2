@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_reader_store.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_translation_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_download.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_models.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_translation.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_tafsir_view.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_translation_view.dart';
 
@@ -114,6 +116,22 @@ void main() {
     expect(
       parts.firstWhere((p) => p.text == 'খ').style!.fontWeight,
       FontWeight.w700,
+    );
+  });
+
+  test('Saheeh International is a downloadable Tanzil translation', () {
+    expect(quranDownloadTranslations, [quranDownloadSaheehEn]);
+    expect(
+      quranDownloadSaheehEn.info.format,
+      QuranTranslationFormat.tanzilText,
+    );
+    expect(quranDownloadSaheehEn.languageCode, 'en');
+    const prefs = QuranReaderPrefs(translationIds: ['en.sahih', 'bn.bengali']);
+    // Bundled ones first, then downloaded ones, in the settings' order.
+    expect(prefs.shownTranslationIds, ['bn.bengali', 'en.sahih']);
+    expect(
+      prefs.withTranslation('en.sahih', shown: false).shownTranslationIds,
+      ['bn.bengali'],
     );
   });
 }

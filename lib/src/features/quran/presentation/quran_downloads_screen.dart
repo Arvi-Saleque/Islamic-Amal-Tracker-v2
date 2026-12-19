@@ -61,6 +61,31 @@ class QuranDownloadsScreen extends ConsumerWidget {
                   status: states[item.id] ?? const QuranNotDownloaded(),
                 ),
               ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.quranDownloadsTranslations,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: tokens.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.quranDownloadsHintTranslation,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: tokens.textSecondary,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          for (final item in quranDownloadTranslations)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: _DownloadCard(
+                item: item,
+                status: states[item.id] ?? const QuranNotDownloaded(),
+              ),
+            ),
         ],
       ),
     );

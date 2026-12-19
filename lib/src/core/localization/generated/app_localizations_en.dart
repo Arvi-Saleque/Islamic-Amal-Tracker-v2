@@ -16048,4 +16048,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quranAckTafsirZakaria =>
       'Tafsir of Dr. Abu Bakr Muhammad Zakaria in Bangla, from QUL by Tarteel (qul.tarteel.ai). It is downloaded as QUL publishes it, unchanged.';
+
+  @override
+  String get quranDownloadsTranslations => 'Translations';
+
+  @override
+  String get quranDownloadsHintTranslation =>
+      'Once downloaded, it shows up in the reader\'s settings with the other translations.';
+
+  @override
+  String get quranAckTranslationSaheeh =>
+      'English translation (downloaded): Saheeh International, from Tanzil (tanzil.net/trans), version of 24 April 2011, unchanged and with its notice.';
 }

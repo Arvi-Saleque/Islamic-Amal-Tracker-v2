@@ -16024,4 +16024,15 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get quranAckTafsirZakaria =>
       'ড. আবু বকর মুহাম্মাদ যাকারিয়ার বাংলা তাফসীর, Tarteel-এর QUL (qul.tarteel.ai) থেকে। QUL যেভাবে দিয়েছে, হুবহু সেভাবেই নামানো হয়।';
+
+  @override
+  String get quranDownloadsTranslations => 'অনুবাদ';
+
+  @override
+  String get quranDownloadsHintTranslation =>
+      'নামানোর পর পড়ার সেটিংসে অন্য অনুবাদের সাথে দেখাবে।';
+
+  @override
+  String get quranAckTranslationSaheeh =>
+      'ইংরেজি অনুবাদ (ডাউনলোড): সহীহ ইন্টারন্যাশনাল, Tanzil (tanzil.net/trans) থেকে, ২৪ এপ্রিল ২০১১-এর সংস্করণ, কোনো বদল ছাড়া, Tanzil-এর নোটিশসহ।';
 }
