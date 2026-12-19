@@ -88,6 +88,25 @@ Future<void> maybeAskPrayerGender(BuildContext context, WidgetRef ref) async {
   if (picked != null) await service.save(picked);
 }
 
+/// Asks ভাই / বোন now, whether or not it was asked before (the
+/// leaderboard: the boards are separate, so it needs the answer). Saves and
+/// returns the pick; null when closed.
+Future<PrayerGender?> askPrayerGender(BuildContext context, WidgetRef ref) async {
+  final service = ref.read(prayerGenderServiceProvider);
+  final picked = await showAppBottomSheet<PrayerGender>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => const _PrayerGenderSheet(),
+  );
+  if (picked != null) {
+    await service.markAsked();
+    await service.save(picked);
+  }
+  return picked;
+}
+
 class _PrayerGenderSheet extends StatelessWidget {
   const _PrayerGenderSheet();
 

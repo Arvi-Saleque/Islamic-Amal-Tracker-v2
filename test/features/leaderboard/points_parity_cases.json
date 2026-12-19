@@ -1,0 +1,658 @@
+[
+  {
+    "name": "brother, five in jamaat from the first takbir, all sunnah, full day",
+    "input": {
+      "gender": "male",
+      "split": true,
+      "prayers": [
+        {
+          "key": "fajr",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time",
+          "sb": "prayed",
+          "sa": "not_applicable",
+          "witr": "not_applicable"
+        },
+        {
+          "key": "dhuhr",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time",
+          "sb": "prayed",
+          "sa": "prayed",
+          "witr": "not_applicable"
+        },
+        {
+          "key": "asr",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time",
+          "sb": "not_applicable",
+          "sa": "not_applicable",
+          "witr": "not_applicable"
+        },
+        {
+          "key": "maghrib",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time",
+          "sb": "not_applicable",
+          "sa": "prayed",
+          "witr": "not_applicable"
+        },
+        {
+          "key": "isha",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time",
+          "sb": "not_applicable",
+          "sa": "prayed",
+          "witr": "prayed"
+        }
+      ],
+      "amal": 12,
+      "dhikr": 1500,
+      "target": 1000,
+      "quran": [
+        {
+          "unit": "pages",
+          "value": 20,
+          "target": null
+        }
+      ]
+    },
+    "expected": {
+      "points": 100,
+      "max": 100,
+      "eligible": true,
+      "all_fard": true,
+      "all_sunnah": true,
+      "perfect": true,
+      "fajr_takbir": true,
+      "amal": 8,
+      "fard": 65,
+      "dhikr": 7,
+      "quran": 8,
+      "sunnah": 10,
+      "target": 2
+    }
+  },
+  {
+    "name": "brother, jamaat split off: jamaat is 11, never takbir-e-ula",
+    "input": {
+      "gender": "male",
+      "split": false,
+      "prayers": [
+        {
+          "key": "fajr",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time"
+        },
+        {
+          "key": "dhuhr",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time"
+        },
+        {
+          "key": "asr",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time"
+        },
+        {
+          "key": "maghrib",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time"
+        },
+        {
+          "key": "isha",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time"
+        }
+      ]
+    },
+    "expected": {
+      "points": 55,
+      "max": 100,
+      "eligible": true,
+      "all_fard": true,
+      "all_sunnah": false,
+      "perfect": false,
+      "fajr_takbir": false,
+      "amal": 0,
+      "fard": 55,
+      "dhikr": 0,
+      "quran": 0,
+      "sunnah": 0,
+      "target": 0
+    }
+  },
+  {
+    "name": "brother, every kind of mark",
+    "input": {
+      "gender": "male",
+      "split": true,
+      "prayers": [
+        {
+          "key": "fajr",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time",
+          "sb": "prayed"
+        },
+        {
+          "key": "dhuhr",
+          "fard": "prayed",
+          "jamaat": "congregation_masbuq",
+          "punct": "on_time",
+          "sb": "prayed",
+          "sa": "missed"
+        },
+        {
+          "key": "asr",
+          "fard": "prayed",
+          "jamaat": "alone",
+          "punct": "late_within_time"
+        },
+        {
+          "key": "maghrib",
+          "fard": "kaza",
+          "jamaat": "alone",
+          "punct": "on_time",
+          "sa": "prayed"
+        },
+        {
+          "key": "isha",
+          "fard": "missed",
+          "sa": "not_applicable",
+          "witr": "prayed"
+        }
+      ],
+      "amal": 2,
+      "dhikr": 1050,
+      "target": 1050,
+      "quran": [
+        {
+          "unit": "minutes",
+          "value": 35,
+          "target": null
+        }
+      ]
+    },
+    "expected": {
+      "points": 56,
+      "max": 100,
+      "eligible": true,
+      "all_fard": false,
+      "all_sunnah": false,
+      "perfect": false,
+      "fajr_takbir": true,
+      "amal": 2,
+      "fard": 34,
+      "dhikr": 7,
+      "quran": 3,
+      "sunnah": 8,
+      "target": 2
+    }
+  },
+  {
+    "name": "brother, nothing marked: 0, never a minus",
+    "input": {
+      "gender": "male",
+      "split": true,
+      "prayers": []
+    },
+    "expected": {
+      "points": 0,
+      "max": 100,
+      "eligible": true,
+      "all_fard": false,
+      "all_sunnah": false,
+      "perfect": false,
+      "fajr_takbir": false,
+      "amal": 0,
+      "fard": 0,
+      "dhikr": 0,
+      "quran": 0,
+      "sunnah": 0,
+      "target": 0
+    }
+  },
+  {
+    "name": "brother, Friday: Jumu'ah prayed with the split on",
+    "input": {
+      "gender": "male",
+      "split": true,
+      "prayers": [
+        {
+          "key": "dhuhr",
+          "fard": "not_marked",
+          "jumuah": true,
+          "js": "prayed_jumuah",
+          "sb": "prayed",
+          "sa": "prayed"
+        }
+      ]
+    },
+    "expected": {
+      "points": 16,
+      "max": 100,
+      "eligible": true,
+      "all_fard": false,
+      "all_sunnah": false,
+      "perfect": false,
+      "fajr_takbir": false,
+      "amal": 0,
+      "fard": 13,
+      "dhikr": 0,
+      "quran": 0,
+      "sunnah": 3,
+      "target": 0
+    }
+  },
+  {
+    "name": "brother, Friday: Dhuhr instead of Jumu'ah",
+    "input": {
+      "gender": "male",
+      "split": true,
+      "prayers": [
+        {
+          "key": "dhuhr",
+          "fard": "not_marked",
+          "jumuah": true,
+          "js": "prayed_dhuhr_instead"
+        }
+      ]
+    },
+    "expected": {
+      "points": 8,
+      "max": 100,
+      "eligible": true,
+      "all_fard": false,
+      "all_sunnah": false,
+      "perfect": false,
+      "fajr_takbir": false,
+      "amal": 0,
+      "fard": 8,
+      "dhikr": 0,
+      "quran": 0,
+      "sunnah": 0,
+      "target": 0
+    }
+  },
+  {
+    "name": "brother, Fajr marked after the next morning's cutoff",
+    "input": {
+      "gender": "male",
+      "split": true,
+      "prayers": [
+        {
+          "key": "fajr",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time",
+          "sb": "prayed",
+          "late": true
+        },
+        {
+          "key": "dhuhr",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time"
+        },
+        {
+          "key": "asr",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time"
+        },
+        {
+          "key": "maghrib",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time"
+        },
+        {
+          "key": "isha",
+          "fard": "prayed",
+          "jamaat": "congregation",
+          "punct": "on_time"
+        }
+      ]
+    },
+    "expected": {
+      "points": 52,
+      "max": 100,
+      "eligible": true,
+      "all_fard": false,
+      "all_sunnah": false,
+      "perfect": false,
+      "fajr_takbir": false,
+      "amal": 0,
+      "fard": 52,
+      "dhikr": 0,
+      "quran": 0,
+      "sunnah": 0,
+      "target": 0
+    }
+  },
+  {
+    "name": "sister, awal, late and one excused prayer",
+    "input": {
+      "gender": "female",
+      "split": false,
+      "prayers": [
+        {
+          "key": "fajr",
+          "fard": "prayed",
+          "jamaat": "not_applicable",
+          "punct": "on_time",
+          "sb": "prayed",
+          "sa": "not_applicable",
+          "witr": "not_applicable"
+        },
+        {
+          "key": "dhuhr",
+          "fard": "prayed",
+          "jamaat": "not_applicable",
+          "punct": "on_time",
+          "sb": "prayed",
+          "sa": "prayed"
+        },
+        {
+          "key": "asr",
+          "fard": "prayed",
+          "jamaat": "not_applicable",
+          "punct": "late_within_time",
+          "sb": "not_applicable",
+          "sa": "not_applicable"
+        },
+        {
+          "key": "maghrib",
+          "fard": "prayed",
+          "jamaat": "not_applicable",
+          "punct": "on_time",
+          "sb": "not_applicable",
+          "sa": "prayed"
+        },
+        {
+          "key": "isha",
+          "fard": "excused",
+          "sa": "prayed",
+          "witr": "prayed"
+        }
+      ]
+    },
+    "expected": {
+      "points": 57,
+      "max": 87,
+      "eligible": true,
+      "all_fard": true,
+      "all_sunnah": true,
+      "perfect": false,
+      "fajr_takbir": false,
+      "amal": 0,
+      "fard": 47,
+      "dhikr": 0,
+      "quran": 0,
+      "sunnah": 10,
+      "target": 0
+    }
+  },
+  {
+    "name": "sister, a fully excused day is not counted",
+    "input": {
+      "gender": "female",
+      "prayers": [
+        {
+          "key": "fajr",
+          "fard": "excused"
+        },
+        {
+          "key": "dhuhr",
+          "fard": "excused"
+        },
+        {
+          "key": "asr",
+          "fard": "excused"
+        },
+        {
+          "key": "maghrib",
+          "fard": "excused"
+        },
+        {
+          "key": "isha",
+          "fard": "excused"
+        }
+      ],
+      "amal": 5,
+      "dhikr": 500
+    },
+    "expected": {
+      "points": 0,
+      "max": 0,
+      "eligible": false,
+      "all_fard": false,
+      "all_sunnah": false,
+      "perfect": false,
+      "fajr_takbir": false,
+      "amal": 0,
+      "fard": 0,
+      "dhikr": 0,
+      "quran": 0,
+      "sunnah": 0,
+      "target": 0
+    }
+  },
+  {
+    "name": "sister, prayed with no time given is 11",
+    "input": {
+      "gender": "female",
+      "prayers": [
+        {
+          "key": "fajr",
+          "fard": "prayed",
+          "jamaat": "not_applicable",
+          "punct": "not_applicable",
+          "sb": "not_applicable",
+          "sa": "not_applicable",
+          "witr": "not_applicable"
+        },
+        {
+          "key": "dhuhr",
+          "fard": "prayed",
+          "jamaat": "not_applicable",
+          "punct": "not_applicable",
+          "sb": "not_applicable",
+          "sa": "not_applicable",
+          "witr": "not_applicable"
+        },
+        {
+          "key": "asr",
+          "fard": "prayed",
+          "jamaat": "not_applicable",
+          "punct": "not_applicable",
+          "sb": "not_applicable",
+          "sa": "not_applicable",
+          "witr": "not_applicable"
+        },
+        {
+          "key": "maghrib",
+          "fard": "prayed",
+          "jamaat": "not_applicable",
+          "punct": "not_applicable",
+          "sb": "not_applicable",
+          "sa": "not_applicable",
+          "witr": "not_applicable"
+        },
+        {
+          "key": "isha",
+          "fard": "prayed",
+          "jamaat": "not_applicable",
+          "punct": "not_applicable",
+          "sb": "not_applicable",
+          "sa": "not_applicable",
+          "witr": "not_applicable"
+        }
+      ]
+    },
+    "expected": {
+      "points": 55,
+      "max": 90,
+      "eligible": true,
+      "all_fard": true,
+      "all_sunnah": false,
+      "perfect": false,
+      "fajr_takbir": false,
+      "amal": 0,
+      "fard": 55,
+      "dhikr": 0,
+      "quran": 0,
+      "sunnah": 0,
+      "target": 0
+    }
+  },
+  {
+    "name": "dhikr tiers and Quran units",
+    "input": {
+      "gender": "male",
+      "prayers": [],
+      "amal": 0,
+      "dhikr": 749,
+      "target": 999,
+      "quran": [
+        {
+          "unit": "juz",
+          "value": 1,
+          "target": null
+        },
+        {
+          "unit": "ayah",
+          "value": 15,
+          "target": null
+        },
+        {
+          "unit": "custom",
+          "value": 3,
+          "target": 3
+        },
+        {
+          "unit": "chapters",
+          "value": 4,
+          "target": null
+        }
+      ]
+    },
+    "expected": {
+      "points": 13,
+      "max": 100,
+      "eligible": true,
+      "all_fard": false,
+      "all_sunnah": false,
+      "perfect": false,
+      "fajr_takbir": false,
+      "amal": 0,
+      "fard": 0,
+      "dhikr": 5,
+      "quran": 8,
+      "sunnah": 0,
+      "target": 0
+    }
+  },
+  {
+    "name": "Quran is capped at 8 and amal at 8",
+    "input": {
+      "gender": "male",
+      "prayers": [],
+      "amal": 30,
+      "dhikr": 49,
+      "quran": [
+        {
+          "unit": "juz",
+          "value": 3,
+          "target": null
+        }
+      ]
+    },
+    "expected": {
+      "points": 16,
+      "max": 100,
+      "eligible": true,
+      "all_fard": false,
+      "all_sunnah": false,
+      "perfect": false,
+      "fajr_takbir": false,
+      "amal": 8,
+      "fard": 0,
+      "dhikr": 0,
+      "quran": 8,
+      "sunnah": 0,
+      "target": 0
+    }
+  },
+  {
+    "name": "sunnah by share: 3 of 6 gives 5",
+    "input": {
+      "gender": "male",
+      "split": true,
+      "prayers": [
+        {
+          "key": "fajr",
+          "fard": "prayed",
+          "jamaat": "alone",
+          "punct": "on_time",
+          "sb": "prayed"
+        },
+        {
+          "key": "dhuhr",
+          "fard": "prayed",
+          "jamaat": "alone",
+          "punct": "on_time",
+          "sb": "prayed",
+          "sa": "missed"
+        },
+        {
+          "key": "asr",
+          "fard": "prayed",
+          "jamaat": "alone",
+          "punct": "on_time"
+        },
+        {
+          "key": "maghrib",
+          "fard": "prayed",
+          "jamaat": "alone",
+          "punct": "on_time",
+          "sa": "prayed"
+        },
+        {
+          "key": "isha",
+          "fard": "prayed",
+          "jamaat": "alone",
+          "punct": "on_time",
+          "sa": "missed",
+          "witr": "not_marked"
+        }
+      ]
+    },
+    "expected": {
+      "points": 45,
+      "max": 100,
+      "eligible": true,
+      "all_fard": true,
+      "all_sunnah": false,
+      "perfect": false,
+      "fajr_takbir": false,
+      "amal": 0,
+      "fard": 40,
+      "dhikr": 0,
+      "quran": 0,
+      "sunnah": 5,
+      "target": 0
+    }
+  }
+]

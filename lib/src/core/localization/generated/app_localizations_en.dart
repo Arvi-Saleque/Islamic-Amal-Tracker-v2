@@ -15453,4 +15453,359 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partnerAccessModeFull => 'Full / summary';
+
+  @override
+  String get leaderboardTitle => 'Leaderboard';
+
+  @override
+  String get leaderboardBoardBrothers => 'Brothers\' board';
+
+  @override
+  String get leaderboardBoardSisters => 'Sisters\' board';
+
+  @override
+  String get leaderboardBoardFajr => 'Rijalul Fajr';
+
+  @override
+  String get leaderboardTabProgress => 'My progress';
+
+  @override
+  String get leaderboardPeriodWeek => 'This week';
+
+  @override
+  String get leaderboardPeriodMonth => 'This month';
+
+  @override
+  String get leaderboardPeriodHijri => 'Hijri month';
+
+  @override
+  String get leaderboardPeriodAll => 'All time';
+
+  @override
+  String get leaderboardCardWeek => 'This week, Saturday to Friday';
+
+  @override
+  String get leaderboardSignInBody =>
+      'Sign in to join the leaderboard. Points come from what you already mark in the app.';
+
+  @override
+  String get leaderboardSignIn => 'Sign in';
+
+  @override
+  String get leaderboardGenderBody =>
+      'Brothers and sisters have separate boards, and neither sees the other. Tell us which one is yours first.';
+
+  @override
+  String get leaderboardGenderButton => 'Brother or sister?';
+
+  @override
+  String get leaderboardJoinBody =>
+      'See your points for the week. At first only you see them.';
+
+  @override
+  String get leaderboardJoin => 'Join';
+
+  @override
+  String get leaderboardJoinTitle => 'Join the leaderboard';
+
+  @override
+  String leaderboardPlaceOf(String place, String people) {
+    return '#$place of $people';
+  }
+
+  @override
+  String leaderboardPlace(String place) {
+    return '#$place';
+  }
+
+  @override
+  String leaderboardPointsValue(String points) {
+    return '$points points';
+  }
+
+  @override
+  String leaderboardPercentValue(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String leaderboardDaysValue(String days) {
+    return '$days days';
+  }
+
+  @override
+  String get leaderboardProvisional => 'Provisional';
+
+  @override
+  String get leaderboardOnlyYou => 'Only you see your place.';
+
+  @override
+  String leaderboardMember(String code) {
+    return 'Member $code';
+  }
+
+  @override
+  String get leaderboardYou => 'You';
+
+  @override
+  String get leaderboardEmpty => 'No one here yet for this period.';
+
+  @override
+  String get leaderboardError =>
+      'Couldn\'t load the board. Check the internet and try again.';
+
+  @override
+  String get leaderboardRetry => 'Try again';
+
+  @override
+  String get leaderboardNiyyah =>
+      'Amal is for the pleasure of Allah. These points only help you stay steady and improve; they do not measure the reward or acceptance of any amal, or anyone\'s worth.';
+
+  @override
+  String get leaderboardModeTitle => 'Who sees you';
+
+  @override
+  String get leaderboardModeSelf => 'Only me';
+
+  @override
+  String get leaderboardModeSelfBody =>
+      'Your points and place are yours alone. Nobody else sees you on the board.';
+
+  @override
+  String get leaderboardModeAnon => 'Without a name';
+
+  @override
+  String get leaderboardModeAnonBody =>
+      'Others see a random code instead of a name.';
+
+  @override
+  String get leaderboardModeHandle => 'With my nickname';
+
+  @override
+  String leaderboardModeHandleBody(String name) {
+    return 'Others see your nickname: $name.';
+  }
+
+  @override
+  String get leaderboardModeHandleNone =>
+      'Others see a nickname you pick. Pick one below.';
+
+  @override
+  String get leaderboardHandleHint => 'Nickname';
+
+  @override
+  String get leaderboardHandleSave => 'Save nickname';
+
+  @override
+  String get leaderboardSave => 'Save';
+
+  @override
+  String get leaderboardSettings => 'Who sees me';
+
+  @override
+  String get leaderboardLeave => 'Leave the leaderboard';
+
+  @override
+  String get leaderboardLeaveBody =>
+      'All your points will be deleted. You can join again later.';
+
+  @override
+  String get leaderboardCancel => 'Cancel';
+
+  @override
+  String get leaderboardGenderLocked =>
+      'Brother / sister has been changed too many times, so your board stays as it was.';
+
+  @override
+  String get leaderboardPrevious => 'Previous';
+
+  @override
+  String get leaderboardNext => 'Next';
+
+  @override
+  String leaderboardPageNumber(String page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get leaderboardRulesTooltip => 'How points work';
+
+  @override
+  String get leaderboardRulesTitle => 'How points are counted';
+
+  @override
+  String get leaderboardRulesIntro =>
+      'A day has at most 100 points, and never a minus. The server counts them from what you mark in the app; the phone sends no score.';
+
+  @override
+  String get leaderboardRuleFardTitle => 'Five fard: up to 65';
+
+  @override
+  String get leaderboardRuleFardBrother =>
+      'Each prayer: in jamaat from the first takbir 13, in jamaat 11, masbuq 10, alone 8, kaza 3, missed 0. Takbir-e-ula counts when the jamaat split is on (Settings, prayer tracking).';
+
+  @override
+  String get leaderboardRuleFardSister =>
+      'Each prayer: at the start of its time (awal waqt) 13, on time 11, late in its time 8, kaza 3, missed 0. Excused prayers and days are left out: no points, no minus.';
+
+  @override
+  String get leaderboardRuleSunnahTitle => 'Sunnah and witr: up to 10';
+
+  @override
+  String get leaderboardRuleSunnahBody =>
+      'By share: 6 of 6 gives 10, 3 of 6 gives 5.';
+
+  @override
+  String get leaderboardRuleAmalTitle => 'Daily amal: up to 8';
+
+  @override
+  String get leaderboardRuleAmalBody =>
+      '1 point for each of the app\'s own amal (miswak, azkar, Surah Mulk and the like). Amal you add yourself show in My progress, not on the board.';
+
+  @override
+  String get leaderboardRuleDhikrTitle => 'Dhikr: up to 7';
+
+  @override
+  String get leaderboardRuleDhikrBody =>
+      'The day\'s total dhikr: 50 gives 1, 100 gives 2, 200 gives 3, 300 gives 4, 500 gives 5, 750 gives 6, 1000 gives 7.';
+
+  @override
+  String get leaderboardRuleQuranTitle => 'Quran: up to 8';
+
+  @override
+  String get leaderboardRuleQuranBody =>
+      '10 minutes, 2 pages, 10 ayahs or 1 surah give 1 point; 1 juz gives 5. Other books are not counted.';
+
+  @override
+  String get leaderboardRuleTargetTitle => 'Istighfar and Durood: +2';
+
+  @override
+  String get leaderboardRuleTargetBody =>
+      'When the two together reach 1000 in a day.';
+
+  @override
+  String get leaderboardRuleTimeTitle => 'Mark before the next Fajr';
+
+  @override
+  String get leaderboardRuleTimeBody =>
+      'A mark counts if you make it before about 5 am the next morning. A day marked later gets no points for it, but no minus either.';
+
+  @override
+  String get leaderboardRuleWeekTitle => 'Weekly streak: +10';
+
+  @override
+  String get leaderboardRuleWeekBody =>
+      '5 days in a row in one week with every fard and sunnah gives +10. 5 days in a row with every fard from the first takbir (sisters: awal waqt) gives another +10. Every Saturday everyone starts from zero.';
+
+  @override
+  String get leaderboardRuleBadgeTitle => 'Badges';
+
+  @override
+  String get leaderboardRuleBadgeBody =>
+      'Days in a row with every fard prayed earn badges at 3, 7, 10, 20, 40, 100 and 365 days. A badge stays for life; it adds no points.';
+
+  @override
+  String get leaderboardRuleRankTitle => 'Equal points, equal place';
+
+  @override
+  String get leaderboardRuleRankBody =>
+      'Two people on the same score share a place: two at #2, and the next is #4.';
+
+  @override
+  String get leaderboardRuleSisterTitle => 'Sisters rank by per cent';
+
+  @override
+  String get leaderboardRuleSisterBody =>
+      'Your points out of the points possible on your counted days. Excused days are left out, and nobody sees them. With fewer than 3 counted days the place is provisional.';
+
+  @override
+  String get leaderboardRuleFajrTitle => 'Rijalul Fajr';
+
+  @override
+  String get leaderboardRuleFajrBody =>
+      'The days you prayed Fajr in jamaat from the first takbir. Turn on the jamaat split so the app can tell.';
+
+  @override
+  String get leaderboardRulePrivacyTitle => 'What others see';
+
+  @override
+  String get leaderboardRulePrivacyBody =>
+      'Only your nickname or code, your score and your place. Never your prayers, dhikr or anything else. At first you are on \"only me\".';
+
+  @override
+  String get leaderboardThisWeek => 'This week';
+
+  @override
+  String get leaderboardLastWeek => 'Last week';
+
+  @override
+  String leaderboardMore(String diff) {
+    return '$diff more than last week';
+  }
+
+  @override
+  String leaderboardLess(String diff) {
+    return '$diff less than last week';
+  }
+
+  @override
+  String get leaderboardSame => 'The same as last week';
+
+  @override
+  String leaderboardStreakNow(String days) {
+    return '$days days in a row with every fard';
+  }
+
+  @override
+  String leaderboardBestStreak(String days) {
+    return 'Best: $days days';
+  }
+
+  @override
+  String leaderboardNextBadge(String days) {
+    return 'Next badge at $days days';
+  }
+
+  @override
+  String leaderboardBadgeValue(String days) {
+    return '$days-day badge';
+  }
+
+  @override
+  String leaderboardPerfectDays(String count) {
+    return 'Days with every fard at its best this week: $count';
+  }
+
+  @override
+  String get leaderboardPartFard => 'Fard';
+
+  @override
+  String get leaderboardPartSunnah => 'Sunnah';
+
+  @override
+  String get leaderboardPartAmal => 'Amal';
+
+  @override
+  String get leaderboardPartDhikr => 'Dhikr';
+
+  @override
+  String get leaderboardPartQuran => 'Quran';
+
+  @override
+  String get leaderboardPartTarget => 'Istighfar + Durood';
+
+  @override
+  String get leaderboardDayNotCounted => 'Not counted';
+
+  @override
+  String get leaderboardDaysTitle => 'Day by day';
+
+  @override
+  String get leaderboardUpdating => 'Points update every few minutes.';
+
+  @override
+  String get leaderboardTabBrothers => 'Brothers';
+
+  @override
+  String get leaderboardTabSisters => 'Sisters';
 }
