@@ -18,6 +18,7 @@ import 'widgets/quran_ayah_view.dart';
 import 'widgets/quran_look.dart';
 import 'widgets/quran_star_badge.dart';
 import 'widgets/quran_sheets.dart';
+import 'widgets/quran_tafsir_view.dart';
 import 'widgets/quran_keep_awake.dart';
 import 'widgets/quran_translation_view.dart';
 import 'widgets/quran_word_view.dart';
@@ -331,6 +332,15 @@ class _StoryAyahPage extends ConsumerWidget {
                   index: index,
                   title: context.surahAyahLabel(ayahRef),
                   look: look,
+                ),
+              ),
+              _StoryAction(
+                icon: Icons.menu_book_rounded,
+                label: l10n.quranTafsir,
+                onTap: () => showQuranTafsir(
+                  context: context,
+                  index: index,
+                  title: context.surahAyahLabel(ayahRef),
                 ),
               ),
               _StoryAction(

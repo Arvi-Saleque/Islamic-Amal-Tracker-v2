@@ -21,6 +21,7 @@ import '../domain/quran_models.dart';
 import '../domain/quran_reading_time.dart';
 import '../domain/quran_translation.dart';
 import '../domain/quran_word_meanings.dart';
+import 'quran_downloads_screen.dart';
 import 'quran_l10n.dart';
 import 'quran_page_screen.dart';
 import 'quran_share_image.dart';
@@ -513,6 +514,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
     ref: ref,
     ayah: data.refAt(index),
     text: data.textAt(index),
+    index: index,
   );
 
   Future<void> _toggleBookmark(
@@ -1210,6 +1212,16 @@ class _ReaderTopBar extends StatelessWidget {
                             contentPadding: EdgeInsets.zero,
                             leading: const Icon(Icons.bookmarks_outlined),
                             title: Text(l10n.quranBookmarksTab),
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: () => openQuranDownloads(context),
+                          child: ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(
+                              Icons.download_for_offline_outlined,
+                            ),
+                            title: Text(l10n.quranDownloads),
                           ),
                         ),
                       ],

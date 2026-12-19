@@ -14,10 +14,12 @@ import '../../data/quran_reader_store.dart';
 import '../../data/quran_repository.dart';
 import '../../domain/quran_models.dart';
 import '../../domain/quran_translation.dart';
+import '../quran_downloads_screen.dart';
 import '../quran_l10n.dart';
 import '../quran_share_image.dart';
 import 'quran_ayah_view.dart';
 import 'quran_look.dart';
+import 'quran_tafsir_view.dart';
 
 /// The colour of a bookmark on screen.
 Color quranBookmarkColor(AppThemeTokens tokens, QuranBookmarkColor color) =>
@@ -49,6 +51,7 @@ Future<void> showQuranAyahActions({
   required WidgetRef ref,
   required QuranRef ayah,
   required String text,
+  int? index,
 }) {
   return showAppBottomSheet<void>(
     context: context,
@@ -109,6 +112,22 @@ Future<void> showQuranAyahActions({
                   openQuranAyahImage(context, ayah);
                 },
               ),
+              if (index != null)
+                ListTile(
+                  leading: Icon(
+                    Icons.menu_book_rounded,
+                    color: tokens.textSecondary,
+                  ),
+                  title: Text(l10n.quranTafsir),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    showQuranTafsir(
+                      context: context,
+                      index: index,
+                      title: context.surahAyahLabel(ayah),
+                    );
+                  },
+                ),
               ListTile(
                 leading: Icon(
                   bookmark == null
@@ -579,6 +598,18 @@ class _ReaderSettingsSheet extends ConsumerWidget {
             value: prefs.wordByWord,
             onChanged: (value) =>
                 store.savePrefs(prefs.copyWith(wordByWord: value)),
+          ),
+          Divider(color: tokens.borderColor, height: 1),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(
+              Icons.download_for_offline_outlined,
+              color: tokens.quranAccent,
+            ),
+            title: Text(l10n.quranDownloads),
+            subtitle: Text(l10n.quranDownloadsSettingHint),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => openQuranDownloads(context),
           ),
           Divider(color: tokens.borderColor, height: 1),
           SwitchListTile(

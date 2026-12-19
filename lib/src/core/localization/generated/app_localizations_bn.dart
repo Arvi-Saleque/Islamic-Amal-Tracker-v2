@@ -15931,4 +15931,80 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get quranAckWordMeanings =>
       'বাংলা শব্দার্থ QUL থেকে, Tarteel-এর কুরআনিক ইউনিভার্সাল লাইব্রেরি (qul.tarteel.ai), যেভাবে দিয়েছে সেভাবেই। যে শব্দের বাংলা অর্থ উৎসে নেই, সেখানে কিছু দেখানো হয় না।';
+
+  @override
+  String get quranDownloads => 'ডাউনলোড';
+
+  @override
+  String get quranDownloadsHint =>
+      'শুধু নামানোর সময় ইন্টারনেট লাগবে, এরপর ইন্টারনেট ছাড়াই খুলবে।';
+
+  @override
+  String get quranDownloadsTafsir => 'তাফসীর';
+
+  @override
+  String quranVersion(String version) {
+    return 'সংস্করণ $version';
+  }
+
+  @override
+  String quranDownloadSize(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String get quranDownload => 'নামান';
+
+  @override
+  String quranDownloading(String percent) {
+    return 'নামানো হচ্ছে… $percent%';
+  }
+
+  @override
+  String get quranDownloaded => 'ফোনে আছে';
+
+  @override
+  String get quranDownloadDelete => 'মুছে দিন';
+
+  @override
+  String quranDownloadDeleteTitle(String name) {
+    return '$name মুছে দেবেন?';
+  }
+
+  @override
+  String get quranDownloadDeleteBody =>
+      'ফোন থেকে মুছে যাবে। পরে যেকোনো সময় আবার নামানো যাবে।';
+
+  @override
+  String get quranDownloadFailedOffline =>
+      'নামানো যায়নি: ইন্টারনেট নেই। সংযোগ পেলে আবার চেষ্টা করুন।';
+
+  @override
+  String get quranDownloadFailedDamaged =>
+      'ফাইলটা পুরো আসেনি। আবার চেষ্টা করুন।';
+
+  @override
+  String get quranDownloadFailedServer =>
+      'এখন নামানো যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get quranTafsir => 'তাফসীর';
+
+  @override
+  String get quranTafsirNoneTitle => 'ফোনে এখনো কোনো তাফসীর নেই';
+
+  @override
+  String get quranTafsirNoneBody =>
+      'একবার নামিয়ে নিলে এরপর ইন্টারনেট ছাড়াই পড়া যাবে।';
+
+  @override
+  String get quranTafsirLoadError =>
+      'তাফসীরটা খোলা যায়নি। মুছে আবার নামিয়ে দেখুন।';
+
+  @override
+  String get quranAckTafsirMukhtasar =>
+      'তাফসীর: আল-মুখতাসার ফি তাফসীরিল কুরআনের বাংলা অনুবাদ, QuranEnc.com থেকে। QuranEnc যেভাবে দিয়েছে, হুবহু সেভাবেই নামানো হয়।';
+
+  @override
+  String get quranDownloadsSettingHint => 'ইন্টারনেট ছাড়া পড়ার জন্য তাফসীর';
 }
