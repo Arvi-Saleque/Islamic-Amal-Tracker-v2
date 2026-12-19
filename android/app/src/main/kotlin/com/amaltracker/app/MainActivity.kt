@@ -27,6 +27,12 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "iam/native_alarm"
     private val WIDGET_CHANNEL = "iam/prayer_widget"
+
+    // Keeps the screen on while a Quran page is open (the reader asks).
+    // The strong alarm sets and clears the same window flag, so each side
+    // leaves it alone while the other still wants it.
+    private var quranKeepScreenOn = false
+    private var strongAlarmWindowFlagsApplied = false
     private val RELIABILITY_TEST_ALARM_ID = "reminder_reliability_test_alarm"
     private val CHANNEL_GENTLE = "iam_gentle_default_v6"
     private val CHANNEL_PRAYER = "iam_prayer_alerts_default_v6"
@@ -54,6 +60,15 @@ class MainActivity : FlutterActivity() {
         activeChannel = channel
         channel?.setMethodCallHandler { call, result ->
             when (call.method) {
+                "setQuranKeepScreenOn" -> {
+                    quranKeepScreenOn = call.argument<Boolean>("on") ?: false
+                    if (quranKeepScreenOn) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    } else if (!strongAlarmWindowFlagsApplied) {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    }
+                    result.success(null)
+                }
                 "scheduleStrongAlarm" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
                     val occurrenceId = call.argument<String>("occurrenceId") ?: ""
@@ -1401,6 +1416,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun applyStrongAlarmWindowFlags() {
+        strongAlarmWindowFlagsApplied = true
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
@@ -1416,7 +1432,10 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun clearStrongAlarmWindowFlags() {
-        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        strongAlarmWindowFlagsApplied = false
+        if (!quranKeepScreenOn) {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(false)
             setTurnScreenOn(false)

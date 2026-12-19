@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/platform/app_platform.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_number_formatter.dart';
 import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
@@ -12,6 +13,7 @@ import '../../data/quran_fonts.dart';
 import '../../data/quran_reader_store.dart';
 import '../../domain/quran_models.dart';
 import '../quran_l10n.dart';
+import '../quran_share_image.dart';
 
 /// The colour of a bookmark on screen.
 Color quranBookmarkColor(AppThemeTokens tokens, QuranBookmarkColor color) =>
@@ -90,6 +92,17 @@ Future<void> showQuranAyahActions({
                   if (!sheetContext.mounted) return;
                   Navigator.of(sheetContext).pop();
                   _snack(context, l10n.quranCopied);
+                },
+              ),
+              ListTile(
+                leading: Icon(
+                  Icons.image_outlined,
+                  color: tokens.textSecondary,
+                ),
+                title: Text(l10n.quranShareImage),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  openQuranAyahImage(context, ayah);
                 },
               ),
               ListTile(
@@ -410,6 +423,24 @@ class _ReaderSettingsSheet extends ConsumerWidget {
               context,
             ).textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
           ),
+          const SizedBox(height: AppSpacing.md),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.quranFocusLine),
+            subtitle: Text(l10n.quranFocusLineHint),
+            value: prefs.focusLine,
+            onChanged: (value) =>
+                store.savePrefs(prefs.copyWith(focusLine: value)),
+          ),
+          if (hasAndroidNativeFeatures)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.quranKeepScreenOn),
+              subtitle: Text(l10n.quranKeepScreenOnHint),
+              value: prefs.keepScreenOn,
+              onChanged: (value) =>
+                  store.savePrefs(prefs.copyWith(keepScreenOn: value)),
+            ),
         ],
       ),
     );

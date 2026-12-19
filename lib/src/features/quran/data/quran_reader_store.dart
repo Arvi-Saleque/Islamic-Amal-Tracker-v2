@@ -129,10 +129,21 @@ List<QuranBookmark> quranBookmarksFromJson(String? raw) {
 /// The reader's own look. Null font or size: the defaults (Hafs, and the
 /// app's Arabic size from "লেখা ও পড়া").
 class QuranReaderPrefs {
-  const QuranReaderPrefs({this.font, this.fontSize});
+  const QuranReaderPrefs({
+    this.font,
+    this.fontSize,
+    this.focusLine = true,
+    this.keepScreenOn = true,
+  });
 
   final QuranFont? font;
   final double? fontSize;
+
+  /// Tints the ayah being read (the one at the top of the screen).
+  final bool focusLine;
+
+  /// Keeps the phone's screen from turning off while a Quran page is open.
+  final bool keepScreenOn;
 
   static const minFontSize = 22.0;
   static const maxFontSize = 60.0;
@@ -144,18 +155,27 @@ class QuranReaderPrefs {
           .clamp(minFontSize, maxFontSize)
           .toDouble();
 
-  QuranReaderPrefs copyWith({QuranFont? font, double? fontSize}) =>
-      QuranReaderPrefs(
-        font: font ?? this.font,
-        fontSize: fontSize ?? this.fontSize,
-      );
+  QuranReaderPrefs copyWith({
+    QuranFont? font,
+    double? fontSize,
+    bool? focusLine,
+    bool? keepScreenOn,
+  }) => QuranReaderPrefs(
+    font: font ?? this.font,
+    fontSize: fontSize ?? this.fontSize,
+    focusLine: focusLine ?? this.focusLine,
+    keepScreenOn: keepScreenOn ?? this.keepScreenOn,
+  );
 
   Map<String, Object?> toJson() => {
     if (font != null) 'font': font!.id,
     if (fontSize != null) 'font_size': fontSize,
+    if (!focusLine) 'focus_line': false,
+    if (!keepScreenOn) 'keep_screen_on': false,
   };
 
-  /// Reads 'font', or 'font_mode' as the first drafts wrote it.
+  /// Reads 'font', or 'font_mode' as the first drafts wrote it. The two
+  /// switches are stored only when turned off.
   static QuranReaderPrefs fromJson(String? raw) {
     final map = _decodeMap(raw);
     if (map == null) return const QuranReaderPrefs();
@@ -164,6 +184,8 @@ class QuranReaderPrefs {
     return QuranReaderPrefs(
       font: QuranFont.byId(id is String ? id : null),
       fontSize: size is num ? size.toDouble() : null,
+      focusLine: map['focus_line'] != false,
+      keepScreenOn: map['keep_screen_on'] != false,
     );
   }
 }

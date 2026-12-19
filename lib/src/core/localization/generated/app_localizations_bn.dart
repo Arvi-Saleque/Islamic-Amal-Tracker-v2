@@ -15163,4 +15163,51 @@ class AppLocalizationsBn extends AppLocalizations {
   String quranPageOf(String page, String total) {
     return 'পৃষ্ঠা $page / $total';
   }
+
+  @override
+  String get quranFocusLine => 'যে আয়াত পড়ছি সেটা আলাদা করে দেখাও';
+
+  @override
+  String get quranFocusLineHint =>
+      'ওপরের দিকের আয়াতটা হালকা রঙে থাকবে, পড়ার জায়গা হারাবে না।';
+
+  @override
+  String get quranKeepScreenOn => 'পর্দা জ্বলে থাকুক';
+
+  @override
+  String get quranKeepScreenOnHint => 'কুরআন খোলা থাকলে পর্দা নিভবে না।';
+
+  @override
+  String get quranShareImage => 'ছবি করে শেয়ার করুন';
+
+  @override
+  String get quranShare => 'শেয়ার করুন';
+
+  @override
+  String get quranShareFailed => 'ছবি বানানো গেল না, আবার চেষ্টা করুন।';
+
+  @override
+  String quranShareFooter(String app) {
+    return 'কুরআনের লেখা: Tanzil.net · $app';
+  }
+
+  @override
+  String quranTimeLeftSurah(String minutes) {
+    return 'সূরা শেষ হতে ~$minutes মিনিট';
+  }
+
+  @override
+  String quranTimeLeftJuz(String minutes) {
+    return 'পারা শেষ হতে ~$minutes মিনিট';
+  }
+
+  @override
+  String quranTimeLeftRange(String minutes) {
+    return 'এই অংশ শেষ হতে ~$minutes মিনিট';
+  }
+
+  @override
+  String quranGoBack(String place) {
+    return 'ফিরে যান: $place';
+  }
 }

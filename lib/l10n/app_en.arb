@@ -6783,5 +6783,22 @@
   "quranPageMode": "Page view",
   "quranAyahByAyah": "Ayah by ayah",
   "quranPageOf": "Page {page} of {total}",
-  "@quranPageOf": {"placeholders": {"page": {"type": "String"}, "total": {"type": "String"}}}
+  "@quranPageOf": {"placeholders": {"page": {"type": "String"}, "total": {"type": "String"}}},
+  "quranFocusLine": "Mark the ayah I'm reading",
+  "quranFocusLineHint": "A light tint on the ayah at the top, so you don't lose your place.",
+  "quranKeepScreenOn": "Keep the screen on",
+  "quranKeepScreenOnHint": "The screen won't turn off while the Quran is open.",
+  "quranShareImage": "Share as picture",
+  "quranShare": "Share",
+  "quranShareFailed": "Couldn't make the picture. Please try again.",
+  "quranShareFooter": "Quran text: Tanzil.net · {app}",
+  "@quranShareFooter": {"placeholders": {"app": {"type": "String"}}},
+  "quranTimeLeftSurah": "Surah: about {minutes} min left",
+  "@quranTimeLeftSurah": {"placeholders": {"minutes": {"type": "String"}}},
+  "quranTimeLeftJuz": "juz: about {minutes} min",
+  "@quranTimeLeftJuz": {"placeholders": {"minutes": {"type": "String"}}},
+  "quranTimeLeftRange": "About {minutes} min to the end of this part",
+  "@quranTimeLeftRange": {"placeholders": {"minutes": {"type": "String"}}},
+  "quranGoBack": "Back to {place}",
+  "@quranGoBack": {"placeholders": {"place": {"type": "String"}}}
 }
