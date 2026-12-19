@@ -15779,4 +15779,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partnerAccessModeFull => 'Full / summary';
+
+  @override
+  String get quranHomeTitle => 'The Quran';
+
+  @override
+  String quranHomeStats(String surahs, String juz, String pages) {
+    return '$surahs surahs · $juz juz · $pages pages';
+  }
+
+  @override
+  String get quranWhereYouStopped => 'Where you stopped';
+
+  @override
+  String get quranStartHere => 'Start here';
+
+  @override
+  String quranSurahPercentRead(String percent) {
+    return '$percent% of the surah read';
+  }
+
+  @override
+  String quranMinutesToFinish(String minutes) {
+    return 'About $minutes min to finish';
+  }
+
+  @override
+  String get quranStartNow => 'Start reading';
+
+  @override
+  String get quranDailySurahs => 'Daily surahs';
+
+  @override
+  String get quranWhenFriday => 'Friday';
+
+  @override
+  String get quranWhenBeforeSleep => 'Before sleep';
+
+  @override
+  String get quranWhenAfterPrayer => 'After prayer';
+
+  @override
+  String get quranWhenAnyTime => 'Any time';
+
+  @override
+  String get quranAyatulKursi => 'Ayat al-Kursi';
+
+  @override
+  String get quranPagesTab => 'Pages';
+
+  @override
+  String get quranReadingNow => 'Reading';
+
+  @override
+  String get quranSearch => 'Search';
+
+  @override
+  String quranStartsFrom(String place) {
+    return 'From $place';
+  }
+
+  @override
+  String get quranBack => 'Back';
 }
