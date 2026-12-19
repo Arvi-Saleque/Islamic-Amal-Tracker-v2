@@ -14882,7 +14882,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranSearchHint =>
-      'সূরা, ২:২৫৫, বাকারা ২৫৫-২৫৭, পৃষ্ঠা ৩০২ বা আরবি শব্দ';
+      'সূরা, ২:২৫৫, পৃষ্ঠা ৩০২, আরবি শব্দ বা অর্থের শব্দ (যেমন ধৈর্য)';
 
   @override
   String get quranContinueReading => 'পড়া চালিয়ে যান';
@@ -15877,7 +15877,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get quranSearchTryThese => 'এভাবেও খোঁজা যায়';
 
   @override
-  String get quranSearchExamples => 'ইয়াসীন|১৮:১-১০|পারা ৩০|পৃষ্ঠা ৫৬২|الملك';
+  String get quranSearchExamples => 'ইয়াসীন|১৮:১-১০|পারা ৩০|ধৈর্য|الملك';
 
   @override
   String get quranPageSwipeHint => 'পাতা উল্টাতে পাশে সোয়াইপ করুন';
@@ -16035,4 +16035,20 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get quranAckTranslationSaheeh =>
       'ইংরেজি অনুবাদ (ডাউনলোড): সহীহ ইন্টারন্যাশনাল, Tanzil (tanzil.net/trans) থেকে, ২৪ এপ্রিল ২০১১-এর সংস্করণ, কোনো বদল ছাড়া, Tanzil-এর নোটিশসহ।';
+
+  @override
+  String quranSearchMeaning(String count) {
+    return 'অনুবাদে পাওয়া গেছে ($count)';
+  }
+
+  @override
+  String get quranShareTranslation => 'ছবিতে অনুবাদ';
+
+  @override
+  String get quranShareArabicOnly => 'শুধু আরবি';
+
+  @override
+  String quranShareTranslator(String name) {
+    return 'অনুবাদ: $name';
+  }
 }

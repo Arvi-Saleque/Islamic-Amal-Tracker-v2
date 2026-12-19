@@ -6,6 +6,8 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_reader_store.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_translation_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_translation.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_search_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_bookmark_list.dart';
@@ -28,6 +30,18 @@ Widget _app(Widget home, {AppThemePreset preset = AppThemePreset.iamLight}) {
       arabicFontSettingsProvider.overrideWith(
         (ref) => Stream.value(ArabicFontSettings.defaults),
       ),
+      quranShownTranslationsProvider.overrideWithValue([
+        QuranTranslation(
+          info: quranTranslationBnZakaria,
+          texts: [
+            for (var i = 0; i < data.ayahCount; i++)
+              i == 4
+                  ? 'আর তোমরা ধৈর্য ও সালাতের মাধ্যমে সাহায্য চাও'
+                  : 'লেখা $i',
+          ],
+          notice: '',
+        ),
+      ]),
     ],
     child: MaterialApp(
       locale: const Locale('bn'),
@@ -68,6 +82,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text(bn.quranNoResults), findsOneWidget);
+
+    // Words of the meaning find the ayah through its translation.
+    await tester.enterText(find.byType(TextField), 'ধৈর্য সালাত');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.text(bn.quranSearchMeaning('১')), findsOneWidget);
+    expect(
+      find.textContaining('সাহায্য চাও', findRichText: true),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

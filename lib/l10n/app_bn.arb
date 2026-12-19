@@ -5727,7 +5727,7 @@
   "quranSurahsTab": "সূরা",
   "quranJuzTab": "পারা",
   "quranBookmarksTab": "বুকমার্ক",
-  "quranSearchHint": "সূরা, ২:২৫৫, বাকারা ২৫৫-২৫৭, পৃষ্ঠা ৩০২ বা আরবি শব্দ",
+  "quranSearchHint": "সূরা, ২:২৫৫, পৃষ্ঠা ৩০২, আরবি শব্দ বা অর্থের শব্দ (যেমন ধৈর্য)",
   "quranContinueReading": "পড়া চালিয়ে যান",
   "quranStartReading": "কুরআন পড়া শুরু করুন",
   "quranStartReadingHint": "আল-ফাতিহা থেকে শুরু করুন। পরের বার যেখানে থেমেছিলেন, সেখান থেকেই খুলবে।",
@@ -6000,7 +6000,7 @@
   "quranSeeInStory": "স্টোরিতে দেখুন",
   "quranMoreMatches": "আরও মিল",
   "quranSearchTryThese": "এভাবেও খোঁজা যায়",
-  "quranSearchExamples": "ইয়াসীন|১৮:১-১০|পারা ৩০|পৃষ্ঠা ৫৬২|الملك",
+  "quranSearchExamples": "ইয়াসীন|১৮:১-১০|পারা ৩০|ধৈর্য|الملك",
   "quranPageSwipeHint": "পাতা উল্টাতে পাশে সোয়াইপ করুন",
   "quranArabicFont": "আরবি ফন্ট",
   "quranTextSize": "লেখার আকার",
@@ -6042,5 +6042,9 @@
   "quranAckTafsirZakaria": "ড. আবু বকর মুহাম্মাদ যাকারিয়ার বাংলা তাফসীর, Tarteel-এর QUL (qul.tarteel.ai) থেকে। QUL যেভাবে দিয়েছে, হুবহু সেভাবেই নামানো হয়।",
   "quranDownloadsTranslations": "অনুবাদ",
   "quranDownloadsHintTranslation": "নামানোর পর পড়ার সেটিংসে অন্য অনুবাদের সাথে দেখাবে।",
-  "quranAckTranslationSaheeh": "ইংরেজি অনুবাদ (ডাউনলোড): সহীহ ইন্টারন্যাশনাল, Tanzil (tanzil.net/trans) থেকে, ২৪ এপ্রিল ২০১১-এর সংস্করণ, কোনো বদল ছাড়া, Tanzil-এর নোটিশসহ।"
+  "quranAckTranslationSaheeh": "ইংরেজি অনুবাদ (ডাউনলোড): সহীহ ইন্টারন্যাশনাল, Tanzil (tanzil.net/trans) থেকে, ২৪ এপ্রিল ২০১১-এর সংস্করণ, কোনো বদল ছাড়া, Tanzil-এর নোটিশসহ।",
+  "quranSearchMeaning": "অনুবাদে পাওয়া গেছে ({count})",
+  "quranShareTranslation": "ছবিতে অনুবাদ",
+  "quranShareArabicOnly": "শুধু আরবি",
+  "quranShareTranslator": "অনুবাদ: {name}"
 }

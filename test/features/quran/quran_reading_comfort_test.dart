@@ -9,6 +9,7 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_reader_store.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_models.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_translation.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_reading_time.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_share_image.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_ayah_view.dart';
@@ -96,6 +97,48 @@ void main() {
     expect(QuranKeepAwake.holders, 1);
     await tester.pumpWidget(app(const SizedBox()));
     expect(QuranKeepAwake.holders, 0);
+  });
+
+  testWidgets('the picture card can carry a translation and its name', (
+    tester,
+  ) async {
+    final data = fixtureQuran();
+    final translation = QuranTranslation(
+      info: quranTranslationBnZakaria,
+      texts: [for (var i = 0; i < data.ayahCount; i++) 'অনুবাদ $i'],
+      notice: '',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('bn'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.fromPreset(AppThemePreset.iamLight),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: QuranAyahImageCard(
+              data: data,
+              ayah: const QuranRef(2, 1),
+              look: QuranTextLook(
+                font: const QuranReaderPrefs().effectiveFont,
+                fontSize: 28,
+                lineHeight: 2,
+              ),
+              translation: translation,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final bn = await AppLocalizations.delegate.load(const Locale('bn'));
+    final index = data.indexOf(const QuranRef(2, 1));
+    expect(find.text('অনুবাদ $index', findRichText: true), findsOneWidget);
+    expect(
+      find.text(bn.quranShareTranslator(quranTranslationBnZakaria.nameBn)),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the picture card shows the ayah without the bismillah', (

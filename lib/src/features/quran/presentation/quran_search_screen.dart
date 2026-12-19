@@ -9,7 +9,10 @@ import '../../../shared/widgets/inputs/premium_search_field.dart';
 import '../data/quran_fonts.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
+import '../data/quran_translation_repository.dart';
+import '../domain/quran_meaning_search.dart';
 import '../domain/quran_search.dart';
+import '../domain/quran_translation.dart';
 import 'quran_l10n.dart';
 import 'quran_navigation.dart';
 import 'quran_page_screen.dart';
@@ -40,6 +43,9 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
   Timer? _debounce;
   String _query = '';
   QuranSearch? _search;
+  final _meaningSearch = QuranMeaningSearch();
+  String? _meaningKey;
+  QuranMeaningResult? _meaningCache;
 
   @override
   void initState() {
@@ -108,6 +114,8 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
               SliverToBoxAdapter(child: _Examples(onPick: _fill))
             else if (data != null)
               ..._searchResults(context, data, _search!.search(_query)),
+            if (_query.isNotEmpty && data != null)
+              ..._meaningResults(context, data),
             const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           ],
         ),
@@ -122,7 +130,7 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
   ) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    if (result.isEmpty) {
+    if (result.isEmpty && _meaning(result).total == 0) {
       return [
         SliverPadding(
           padding: EdgeInsets.all(tokens.pagePadding),
@@ -217,6 +225,68 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
           ),
           childCount: result.ayahIndexes.length,
         ),
+      ),
+    ];
+  }
+
+  /// The translations searched by meaning: the ones the reader shows,
+  /// else the default one.
+  List<QuranTranslation> _meaningSources() {
+    final shown = ref.watch(quranShownTranslationsProvider);
+    if (shown.isNotEmpty) return shown;
+    final fallback = ref
+        .watch(quranTranslationProvider(quranDefaultTranslationIds.first))
+        .value;
+    return [?fallback];
+  }
+
+  /// A search of the translations, for a query that is not a reference,
+  /// a page, a juz or Arabic.
+  QuranMeaningResult _meaning(QuranSearchResult result) {
+    if (result.ref != null ||
+        result.range != null ||
+        result.page != null ||
+        result.juz != null ||
+        result.ayahTotal > 0 ||
+        RegExp('[\u0600-\u06FF]').hasMatch(_query)) {
+      return const QuranMeaningResult();
+    }
+    final sources = _meaningSources();
+    final key = '$_query|${sources.map((t) => t.info.id).join(',')}';
+    if (key != _meaningKey) {
+      _meaningKey = key;
+      _meaningCache = _meaningSearch.search(_query, sources);
+    }
+    return _meaningCache!;
+  }
+
+  List<Widget> _meaningResults(BuildContext context, QuranData data) {
+    final l10n = AppLocalizations.of(context);
+    final result = _meaning(_search!.search(_query));
+    if (result.total == 0) return const [];
+    final words = QuranMeaningSearch.queryWords(_query);
+    final several = _meaningSources().length > 1;
+    return [
+      SliverToBoxAdapter(
+        child: _SectionTitle(
+          [
+            l10n.quranSearchMeaning(context.qn(result.total)),
+            if (result.total > result.hits.length)
+              l10n.quranSearchShowingFirst(context.qn(result.hits.length)),
+          ].join(' '),
+        ),
+      ),
+      SliverList(
+        delegate: SliverChildBuilderDelegate((context, i) {
+          final hit = result.hits[i];
+          return _MeaningResultTile(
+            data: data,
+            hit: hit,
+            words: words,
+            showTranslator: several,
+            onTap: () => _open(data.refAt(hit.index), highlight: true),
+          );
+        }, childCount: result.hits.length),
       ),
     ];
   }
@@ -442,6 +512,106 @@ class _AyahResultTile extends ConsumerWidget {
               textDirection: TextDirection.rtl,
               style: look.style(tokens.textPrimary),
             ),
+            Divider(color: tokens.dividerColor, height: AppSpacing.lg),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// An ayah found by its translation: the reference and a few words of the
+/// translation around the match, the match in bold.
+class _MeaningResultTile extends StatelessWidget {
+  const _MeaningResultTile({
+    required this.data,
+    required this.hit,
+    required this.words,
+    required this.showTranslator,
+    required this.onTap,
+  });
+
+  final QuranData data;
+  final QuranMeaningHit hit;
+  final List<String> words;
+  final bool showTranslator;
+  final VoidCallback onTap;
+
+  static const _before = 50;
+  static const _after = 110;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final text = hit.translation.textAt(hit.index);
+    final match = QuranMeaningSearch.firstMatch(text, words);
+    final plain = match?.plain ?? text.replaceAll(RegExp('<[^>]*>'), '').trim();
+    final spans = <TextSpan>[];
+    if (match == null) {
+      spans.add(TextSpan(text: plain));
+    } else {
+      final from = (match.start - _before).clamp(0, plain.length);
+      final to = (match.end + _after).clamp(0, plain.length);
+      spans
+        ..add(
+          TextSpan(
+            text:
+                '${from > 0 ? '… ' : ''}${plain.substring(from, match.start)}',
+          ),
+        )
+        ..add(
+          TextSpan(
+            text: plain.substring(match.start, match.end),
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: tokens.quranInk,
+            ),
+          ),
+        )
+        ..add(
+          TextSpan(
+            text:
+                '${plain.substring(match.end, to)}${to < plain.length ? ' …' : ''}',
+          ),
+        );
+    }
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: tokens.pagePadding,
+          vertical: AppSpacing.sm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.surahAyahLabel(data.refAt(hit.index)),
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: tokens.dua,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text.rich(
+              TextSpan(children: spans),
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              locale: Locale(hit.translation.info.languageCode),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: tokens.textPrimary,
+                height: 1.6,
+              ),
+            ),
+            if (showTranslator)
+              Text(
+                hit.translation.info.name(locale),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: tokens.textSecondary,
+                ),
+              ),
             Divider(color: tokens.dividerColor, height: AppSpacing.lg),
           ],
         ),
