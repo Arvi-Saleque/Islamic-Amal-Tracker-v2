@@ -144,10 +144,11 @@ Future<AppLocalizations> _bn() =>
     AppLocalizations.delegate.load(const Locale('bn'));
 
 void main() {
-  testWidgets('off by default: the card takes no room', (tester) async {
+  testWidgets('switched off: the card takes no room', (tester) async {
     await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(
+      ProviderScope(
+        overrides: [leaderboardEnabledProvider.overrideWithValue(false)],
+        child: const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: StatsLeaderboardCard()),
