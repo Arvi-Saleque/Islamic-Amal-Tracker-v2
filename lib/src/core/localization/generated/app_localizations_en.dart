@@ -15911,4 +15911,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranTextSize => 'Text size';
+
+  @override
+  String get quranTranslationsTitle => 'Translation';
+
+  @override
+  String get quranTranslationsHint =>
+      'Shown under each ayah. Turn all off to read the Arabic only.';
+
+  @override
+  String quranTranslationFrom(String source) {
+    return 'From $source';
+  }
+
+  @override
+  String get quranAckTranslationsTitle => 'Translations';
+
+  @override
+  String get quranAckTranslationKhan =>
+      'Bangla translation of the meanings by Muhiuddin Khan, from Tanzil (tanzil.net, bn.bengali, last updated 30 April 2011). It is shown exactly as Tanzil publishes it.';
+
+  @override
+  String get quranFootnotes => 'Footnotes';
+
+  @override
+  String get quranAckTranslationZakaria =>
+      'Bangla translation of the meanings by Dr. Abu Bakr Muhammad Zakaria, with his footnotes, from QuranEnc.com (version 1.1.1). It is shown exactly as QuranEnc publishes it.';
 }

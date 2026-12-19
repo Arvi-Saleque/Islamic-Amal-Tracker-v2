@@ -13,6 +13,7 @@ import '../../data/quran_fonts.dart';
 import '../../data/quran_reader_store.dart';
 import '../../data/quran_repository.dart';
 import '../../domain/quran_models.dart';
+import '../../domain/quran_translation.dart';
 import '../quran_l10n.dart';
 import '../quran_share_image.dart';
 import 'quran_ayah_view.dart';
@@ -548,6 +549,27 @@ class _ReaderSettingsSheet extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
+          Divider(color: tokens.borderColor, height: 1),
+          const SizedBox(height: AppSpacing.md),
+          Text(l10n.quranTranslationsTitle, style: labelStyle),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.quranTranslationsHint,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: tokens.textSecondary,
+              height: 1.5,
+            ),
+          ),
+          for (final t in quranTranslations)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              activeThumbColor: tokens.quranAccent,
+              title: Text(t.name(Localizations.localeOf(context).languageCode)),
+              subtitle: Text(l10n.quranTranslationFrom(t.sourceName)),
+              value: prefs.shownTranslationIds.contains(t.id),
+              onChanged: (value) =>
+                  store.savePrefs(prefs.withTranslation(t.id, shown: value)),
+            ),
           Divider(color: tokens.borderColor, height: 1),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,

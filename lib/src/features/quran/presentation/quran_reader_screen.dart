@@ -14,9 +14,11 @@ import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../settings/data/text_reading_settings_repository.dart';
 import '../data/quran_reader_store.dart';
 import '../data/quran_repository.dart';
+import '../data/quran_translation_repository.dart';
 import '../domain/quran_display.dart';
 import '../domain/quran_models.dart';
 import '../domain/quran_reading_time.dart';
+import '../domain/quran_translation.dart';
 import 'quran_l10n.dart';
 import 'quran_page_screen.dart';
 import 'quran_share_image.dart';
@@ -26,6 +28,7 @@ import 'widgets/quran_bookmark_list.dart';
 import 'widgets/quran_keep_awake.dart';
 import 'widgets/quran_look.dart';
 import 'widgets/quran_sheets.dart';
+import 'widgets/quran_translation_view.dart';
 
 /// The reading screen: the whole Quran, ayah after ayah (reflowed, not
 /// the printed page; quran.md 4.3 A), opened at [start]. The printed
@@ -295,6 +298,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
         ref.watch(quranReaderPrefsProvider).value ?? const QuranReaderPrefs();
     final bookmarks = ref.watch(quranBookmarksProvider).value ?? const [];
     final bookmarked = {for (final b in bookmarks) data.indexOf(b.ref): b};
+    final translations = ref.watch(quranShownTranslationsProvider);
     final look = QuranTextLook(
       font: prefs.effectiveFont,
       fontSize: prefs.fontSizeOr(app),
@@ -312,6 +316,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
       index: index,
       data: data,
       look: look,
+      translations: translations,
       bookmark: bookmarked[index],
       highlighted: index == _highlighted,
       current: prefs.focusLine ? _current : null,
@@ -604,6 +609,7 @@ class _AyahItem extends StatefulWidget {
     required this.index,
     required this.data,
     required this.look,
+    required this.translations,
     required this.bookmark,
     required this.highlighted,
     required this.selected,
@@ -622,6 +628,9 @@ class _AyahItem extends StatefulWidget {
   final int index;
   final QuranData data;
   final QuranTextLook look;
+
+  /// Shown under the Arabic (the reader's settings).
+  final List<QuranTranslation> translations;
   final QuranBookmark? bookmark;
   final bool highlighted;
 
@@ -754,6 +763,10 @@ class _AyahItemState extends State<_AyahItem> {
                     text: parts.body,
                     number: ref.ayah,
                     look: widget.look,
+                  ),
+                  QuranAyahTranslations(
+                    index: index,
+                    translations: widget.translations,
                   ),
                   if (data.isSajdaAt(index) || bookmark != null)
                     Padding(

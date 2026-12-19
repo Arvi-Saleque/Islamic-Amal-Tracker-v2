@@ -9,6 +9,7 @@ import '../../../shared/widgets/reader/sequence_reader.dart';
 import '../../settings/data/text_reading_settings_repository.dart';
 import '../data/quran_reader_store.dart';
 import '../data/quran_repository.dart';
+import '../data/quran_translation_repository.dart';
 import '../domain/quran_display.dart';
 import '../domain/quran_models.dart';
 import 'quran_l10n.dart';
@@ -18,6 +19,7 @@ import 'widgets/quran_look.dart';
 import 'widgets/quran_star_badge.dart';
 import 'widgets/quran_sheets.dart';
 import 'widgets/quran_keep_awake.dart';
+import 'widgets/quran_translation_view.dart';
 
 /// Story mode (the owner, 2026-12-18): one ayah a screen in a big font;
 /// swipe up or tap for the next one, like reels. Reads [range] from
@@ -184,6 +186,7 @@ class _StoryAyahPage extends ConsumerWidget {
     final parts = ayahDisplayParts(data, index);
     final bookmarks = ref.watch(quranBookmarksProvider).value ?? const [];
     final kept = bookmarks.any((b) => b.ref == ayahRef);
+    final translations = ref.watch(quranShownTranslationsProvider);
 
     Future<void> toggleKeep() async {
       final store = ref.read(quranReaderStoreProvider);
@@ -274,6 +277,14 @@ class _StoryAyahPage extends ConsumerWidget {
                       style: look.style(tokens.textPrimary),
                     ),
                   ),
+                  if (translations.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    QuranAyahTranslations(
+                      index: index,
+                      translations: translations,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                   if (data.isSajdaAt(index)) ...[
                     const SizedBox(height: AppSpacing.md),
                     Center(

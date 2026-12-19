@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../settings/data/text_reading_settings_repository.dart';
 import '../domain/quran_models.dart';
+import '../domain/quran_translation.dart';
 import 'quran_fonts.dart';
 
 // The reader's user data lives in app_settings, which already syncs between
@@ -134,6 +135,7 @@ class QuranReaderPrefs {
     this.fontSize,
     this.focusLine = true,
     this.keepScreenOn = true,
+    this.translationIds,
   });
 
   final QuranFont? font;
@@ -144,6 +146,19 @@ class QuranReaderPrefs {
 
   /// Keeps the phone's screen from turning off while a Quran page is open.
   final bool keepScreenOn;
+
+  /// The translations shown under each ayah, by id; null = never picked
+  /// (the default one), empty = Arabic only.
+  final List<String>? translationIds;
+
+  /// [translationIds] that the app has, in the settings' order.
+  List<String> get shownTranslationIds {
+    final picked = translationIds ?? quranDefaultTranslationIds;
+    return [
+      for (final t in quranTranslations)
+        if (picked.contains(t.id)) t.id,
+    ];
+  }
 
   static const minFontSize = 22.0;
   static const maxFontSize = 60.0;
@@ -160,18 +175,28 @@ class QuranReaderPrefs {
     double? fontSize,
     bool? focusLine,
     bool? keepScreenOn,
+    List<String>? translationIds,
   }) => QuranReaderPrefs(
     font: font ?? this.font,
     fontSize: fontSize ?? this.fontSize,
     focusLine: focusLine ?? this.focusLine,
     keepScreenOn: keepScreenOn ?? this.keepScreenOn,
+    translationIds: translationIds ?? this.translationIds,
   );
+
+  /// Shows or hides translation [id], keeping the others.
+  QuranReaderPrefs withTranslation(String id, {required bool shown}) {
+    final next = [...shownTranslationIds]..remove(id);
+    if (shown) next.add(id);
+    return copyWith(translationIds: next);
+  }
 
   Map<String, Object?> toJson() => {
     if (font != null) 'font': font!.id,
     if (fontSize != null) 'font_size': fontSize,
     if (!focusLine) 'focus_line': false,
     if (!keepScreenOn) 'keep_screen_on': false,
+    if (translationIds != null) 'translations': translationIds,
   };
 
   /// Reads 'font', or 'font_mode' as the first drafts wrote it. The two
@@ -181,11 +206,18 @@ class QuranReaderPrefs {
     if (map == null) return const QuranReaderPrefs();
     final id = map['font'] ?? map['font_mode'];
     final size = map['font_size'];
+    final translations = map['translations'];
     return QuranReaderPrefs(
       font: QuranFont.byId(id is String ? id : null),
       fontSize: size is num ? size.toDouble() : null,
       focusLine: map['focus_line'] != false,
       keepScreenOn: map['keep_screen_on'] != false,
+      translationIds: translations is List
+          ? [
+              for (final t in translations)
+                if (t is String) t,
+            ]
+          : null,
     );
   }
 }

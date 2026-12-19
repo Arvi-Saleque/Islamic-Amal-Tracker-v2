@@ -2,3 +2,5 @@
 # git never changes their line endings, also with core.autocrlf on Windows.
 assets/quran/quran-uthmani.txt -text
 assets/quran/quran-data.xml -text
+assets/quran/bn.bengali.txt -text
+assets/quran/bengali_zakaria.json -text

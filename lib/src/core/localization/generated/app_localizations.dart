@@ -26909,6 +26909,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Text size'**
   String get quranTextSize;
+
+  /// No description provided for @quranTranslationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation'**
+  String get quranTranslationsTitle;
+
+  /// No description provided for @quranTranslationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown under each ayah. Turn all off to read the Arabic only.'**
+  String get quranTranslationsHint;
+
+  /// No description provided for @quranTranslationFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {source}'**
+  String quranTranslationFrom(String source);
+
+  /// No description provided for @quranAckTranslationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Translations'**
+  String get quranAckTranslationsTitle;
+
+  /// No description provided for @quranAckTranslationKhan.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla translation of the meanings by Muhiuddin Khan, from Tanzil (tanzil.net, bn.bengali, last updated 30 April 2011). It is shown exactly as Tanzil publishes it.'**
+  String get quranAckTranslationKhan;
+
+  /// No description provided for @quranFootnotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Footnotes'**
+  String get quranFootnotes;
+
+  /// No description provided for @quranAckTranslationZakaria.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla translation of the meanings by Dr. Abu Bakr Muhammad Zakaria, with his footnotes, from QuranEnc.com (version 1.1.1). It is shown exactly as QuranEnc publishes it.'**
+  String get quranAckTranslationZakaria;
 }
 
 class _AppLocalizationsDelegate
