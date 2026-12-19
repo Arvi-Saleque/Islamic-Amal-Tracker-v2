@@ -14904,7 +14904,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranSearchHint =>
-      'Surah, 2:255, Baqarah 255-257, page 302 or an Arabic word';
+      'Surah, 2:255, page 302, an Arabic word or words of the meaning (e.g. patience)';
 
   @override
   String get quranContinueReading => 'Continue reading';
@@ -15901,7 +15901,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranSearchTryThese => 'You can also search like this';
 
   @override
-  String get quranSearchExamples => 'Ya-Sin|18:1-10|juz 30|page 562|الملك';
+  String get quranSearchExamples => 'Ya-Sin|18:1-10|juz 30|patience|الملك';
 
   @override
   String get quranPageSwipeHint => 'Swipe sideways to turn the page';
@@ -16059,4 +16059,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quranAckTranslationSaheeh =>
       'English translation (downloaded): Saheeh International, from Tanzil (tanzil.net/trans), version of 24 April 2011, unchanged and with its notice.';
+
+  @override
+  String quranSearchMeaning(String count) {
+    return 'Found in the translation ($count)';
+  }
+
+  @override
+  String get quranShareTranslation => 'Translation in the picture';
+
+  @override
+  String get quranShareArabicOnly => 'Arabic only';
+
+  @override
+  String quranShareTranslator(String name) {
+    return 'Translation: $name';
+  }
 }

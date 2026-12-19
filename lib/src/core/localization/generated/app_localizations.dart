@@ -25251,7 +25251,7 @@ abstract class AppLocalizations {
   /// No description provided for @quranSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Surah, 2:255, Baqarah 255-257, page 302 or an Arabic word'**
+  /// **'Surah, 2:255, page 302, an Arabic word or words of the meaning (e.g. patience)'**
   String get quranSearchHint;
 
   /// No description provided for @quranContinueReading.
@@ -26889,7 +26889,7 @@ abstract class AppLocalizations {
   /// No description provided for @quranSearchExamples.
   ///
   /// In en, this message translates to:
-  /// **'Ya-Sin|18:1-10|juz 30|page 562|الملك'**
+  /// **'Ya-Sin|18:1-10|juz 30|patience|الملك'**
   String get quranSearchExamples;
 
   /// No description provided for @quranPageSwipeHint.
@@ -27143,6 +27143,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'English translation (downloaded): Saheeh International, from Tanzil (tanzil.net/trans), version of 24 April 2011, unchanged and with its notice.'**
   String get quranAckTranslationSaheeh;
+
+  /// No description provided for @quranSearchMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in the translation ({count})'**
+  String quranSearchMeaning(String count);
+
+  /// No description provided for @quranShareTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation in the picture'**
+  String get quranShareTranslation;
+
+  /// No description provided for @quranShareArabicOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic only'**
+  String get quranShareArabicOnly;
+
+  /// No description provided for @quranShareTranslator.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation: {name}'**
+  String quranShareTranslator(String name);
 }
 
 class _AppLocalizationsDelegate
