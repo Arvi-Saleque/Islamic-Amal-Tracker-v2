@@ -304,8 +304,11 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
-        <!-- Content filter (off until the user turns it on): a local VPN that
-             carries only DNS, for forced SafeSearch and family DNS. -->
+        <!-- Content filter: held back from 4112 (FeatureFlags.contentFilter,
+             NativeFeatureFlags.CONTENT_FILTER). Left out of the manifest so
+             Play asks for no VPN declaration. To ship it, put this service
+             back (a local VPN that carries only DNS, for forced SafeSearch
+             and family DNS) and fill Play's VpnService declaration.
         <service
             android:name=".FilterVpnService"
             android:exported="false"
@@ -318,8 +321,14 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="User-enabled content filter: a local VPN that carries only DNS questions, to block adult sites through a family DNS resolver and force SafeSearch. No other traffic passes through it." />
         </service>
+        -->
 
-        <!-- Strict alarm protection (off until the user turns it on). -->
+        <!-- Strict alarm protection: held back from 4112
+             (FeatureFlags.strictAlarm, NativeFeatureFlags.STRICT_ALARM). Left
+             out of the manifest so Play asks for no Accessibility declaration;
+             a tester's device admin from an earlier build is dropped by
+             Android when this receiver is gone. To ship it, put both back and
+             fill Play's Accessibility API declaration.
         <service
             android:name=".AlarmGuardAccessibilityService"
             android:exported="false"
@@ -344,6 +353,7 @@
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
             </intent-filter>
         </receiver>
+        -->
 
         <!-- Strict alarm: starts a guarded mission alarm again if the app is
              killed while it rings; starts recovered alarms after boot on

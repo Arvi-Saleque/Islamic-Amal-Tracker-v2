@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_connectivity_checker.dart';
+import 'package:islamic_amal_tracker_v2/src/features/partner_sharing/data/partner_access_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/partner_sharing/data/partner_sharing_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/partner_sharing/data/partner_sharing_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -188,6 +189,116 @@ void main() {
           ),
         ),
       );
+    });
+  });
+
+  group('PartnerSharingRepository full access', () {
+    test('setAccess sends the choice to set_partner_access', () async {
+      final httpClient = _QueuedHttpClient([const _FakeResponse(body: 'null')]);
+      final repository = _repository(httpClient);
+
+      await repository.setAccess(
+        _acceptedId,
+        const PartnerAccessChoice(
+          level: PartnerAccessLevel.full,
+          scopes: {PartnerAccessScope.jamaat, PartnerAccessScope.dhikr},
+          duration: PartnerAccessDuration.sevenDays,
+        ),
+        now: DateTime(2026, 12, 18, 21),
+      );
+
+      final request = httpClient.requests.single;
+      expect(request.url.path, _rpcPath('set_partner_access'));
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['p_connection_id'], _acceptedId);
+      expect(body['p_level'], 'full');
+      // Jamaat hangs on prayer, so prayer comes along.
+      expect(body['p_scopes'], ['prayer', 'jamaat', 'dhikr']);
+      expect(body['p_share_from'], '2026-12-18');
+      expect(
+        DateTime.parse(body['p_expires_at'] as String).toLocal(),
+        DateTime(2026, 12, 25, 21),
+      );
+    });
+
+    test(
+      'getSharedDays maps a missing grant to fullAccessNotGranted',
+      () async {
+        final httpClient = _QueuedHttpClient([
+          _FakeResponse(
+            statusCode: 403,
+            body: jsonEncode({
+              'message': 'partner_full_access_not_granted',
+              'code': '42501',
+              'details': null,
+              'hint': null,
+            }),
+          ),
+        ]);
+        final repository = _repository(httpClient);
+
+        await expectLater(
+          repository.getSharedDays(
+            ownerId: _partnerId,
+            from: DateTime(2026, 12, 12),
+            to: DateTime(2026, 12, 18),
+          ),
+          throwsA(
+            isA<PartnerSharingException>().having(
+              (error) => error.reason,
+              'reason',
+              PartnerSharingFailureReason.fullAccessNotGranted,
+            ),
+          ),
+        );
+        final body = jsonDecode(httpClient.requests.single.body);
+        expect(body['p_owner_id'], _partnerId);
+        expect(body['p_from'], '2026-12-12');
+        expect(body['p_to'], '2026-12-18');
+      },
+    );
+
+    test('getMyAccess parses given and received grants', () async {
+      final httpClient = _QueuedHttpClient([
+        _FakeResponse(
+          body: jsonEncode({
+            'given': [
+              {
+                'connection_id': _acceptedId,
+                'user_id': _partnerId,
+                'level': 'full',
+                'scopes': ['prayer', 'mood'],
+                'share_from': '2026-12-18',
+                'expires_at': null,
+                'status': 'active',
+                'expired': false,
+                'last_viewed_at': '2026-12-18T15:12:00Z',
+              },
+            ],
+            'received': [
+              {
+                'connection_id': _incomingId,
+                'user_id': _partnerId,
+                'level': 'none',
+                'scopes': <String>[],
+                'status': 'active',
+                'expired': false,
+              },
+            ],
+          }),
+        ),
+      ]);
+      final repository = _repository(httpClient);
+
+      final overview = await repository.getMyAccess();
+
+      final given = overview.given[_acceptedId]!;
+      expect(given.isLiveFull, isTrue);
+      expect(given.regularScopes, {PartnerAccessScope.prayer});
+      expect(given.shareFrom, DateTime(2026, 12, 18));
+      expect(given.lastViewedAt, isNotNull);
+      expect(overview.receivedLevel(_incomingId), PartnerAccessLevel.none);
+      expect(overview.givenLevel('unknown'), PartnerAccessLevel.summary);
     });
   });
 

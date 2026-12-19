@@ -25787,6 +25787,894 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to {place}'**
   String quranGoBack(String place);
+
+  /// No description provided for @partnerAccessWhatSees.
+  ///
+  /// In en, this message translates to:
+  /// **'What will {name} see of you?'**
+  String partnerAccessWhatSees(String name);
+
+  /// No description provided for @partnerAccessWhatYouShow.
+  ///
+  /// In en, this message translates to:
+  /// **'What will you show {name}?'**
+  String partnerAccessWhatYouShow(String name);
+
+  /// No description provided for @partnerAccessSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get partnerAccessSummary;
+
+  /// No description provided for @partnerAccessSummaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Like now: %, streak, calendar'**
+  String get partnerAccessSummaryHint;
+
+  /// No description provided for @partnerAccessFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get partnerAccessFull;
+
+  /// No description provided for @partnerAccessFullHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Day by day, the parts you choose'**
+  String get partnerAccessFullHint;
+
+  /// No description provided for @partnerAccessPartsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which parts'**
+  String get partnerAccessPartsTitle;
+
+  /// No description provided for @partnerAccessSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get partnerAccessSelectAll;
+
+  /// No description provided for @partnerScopePrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer (each waqt)'**
+  String get partnerScopePrayer;
+
+  /// No description provided for @partnerScopeJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat and takbir-e-ula'**
+  String get partnerScopeJamaat;
+
+  /// No description provided for @partnerScopeSunnah.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunnah and witr'**
+  String get partnerScopeSunnah;
+
+  /// No description provided for @partnerScopeAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily amal'**
+  String get partnerScopeAmal;
+
+  /// No description provided for @partnerScopeDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr'**
+  String get partnerScopeDhikr;
+
+  /// No description provided for @partnerScopeReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran and reading'**
+  String get partnerScopeReading;
+
+  /// No description provided for @partnerScopeKaza.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza'**
+  String get partnerScopeKaza;
+
+  /// No description provided for @partnerScopeRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Planner and routine'**
+  String get partnerScopeRoutine;
+
+  /// No description provided for @partnerScopeGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals and focus'**
+  String get partnerScopeGoals;
+
+  /// No description provided for @partnerAccessPrivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get partnerAccessPrivateTitle;
+
+  /// No description provided for @partnerScopeMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Muhasabah mood and tomorrow\'s niyyah'**
+  String get partnerScopeMood;
+
+  /// No description provided for @partnerScopeMoodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks once more when turned on'**
+  String get partnerScopeMoodHint;
+
+  /// No description provided for @partnerAccessMoodConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show mood and niyyah?'**
+  String get partnerAccessMoodConfirmTitle;
+
+  /// No description provided for @partnerAccessMoodConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will see your muhasabah mood and tomorrow\'s niyyah. Your notes are never shared.'**
+  String partnerAccessMoodConfirmBody(String name);
+
+  /// No description provided for @partnerAccessMoodConfirmYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get partnerAccessMoodConfirmYes;
+
+  /// No description provided for @partnerAccessNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never shared: gunah record · muhasabah notes · location · settings · lock codes'**
+  String get partnerAccessNever;
+
+  /// No description provided for @partnerAccessOldDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier days'**
+  String get partnerAccessOldDays;
+
+  /// No description provided for @partnerAccessFromToday.
+  ///
+  /// In en, this message translates to:
+  /// **'From today'**
+  String get partnerAccessFromToday;
+
+  /// No description provided for @partnerAccessAllPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier too'**
+  String get partnerAccessAllPast;
+
+  /// No description provided for @partnerAccessHowLong.
+  ///
+  /// In en, this message translates to:
+  /// **'How long'**
+  String get partnerAccessHowLong;
+
+  /// No description provided for @partnerAccess7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get partnerAccess7Days;
+
+  /// No description provided for @partnerAccess30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get partnerAccess30Days;
+
+  /// No description provided for @partnerAccessUntilStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Until I stop it'**
+  String get partnerAccessUntilStopped;
+
+  /// No description provided for @partnerAccessPickParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one part'**
+  String get partnerAccessPickParts;
+
+  /// No description provided for @partnerAccessDefaultNote.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Summary\" is picked to start with. \"Full\" opens the list of parts, all unticked.'**
+  String get partnerAccessDefaultNote;
+
+  /// No description provided for @partnerAccessConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the request to {name}?'**
+  String partnerAccessConfirmTitle(String name);
+
+  /// No description provided for @partnerAccessConfirmAcceptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept {name}\'s request?'**
+  String partnerAccessConfirmAcceptTitle(String name);
+
+  /// No description provided for @partnerAccessConfirmChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change what {name} sees?'**
+  String partnerAccessConfirmChangeTitle(String name);
+
+  /// No description provided for @partnerAccessConfirmLead.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will see these, day by day:'**
+  String partnerAccessConfirmLead(String name);
+
+  /// No description provided for @partnerAccessConfirmLeadOnAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Once {name} accepts, they will see these, day by day:'**
+  String partnerAccessConfirmLeadOnAccept(String name);
+
+  /// No description provided for @partnerAccessConfirmFromDay.
+  ///
+  /// In en, this message translates to:
+  /// **'From today ({date}), not earlier days'**
+  String partnerAccessConfirmFromDay(String date);
+
+  /// No description provided for @partnerAccessConfirmAllDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier days too'**
+  String get partnerAccessConfirmAllDays;
+
+  /// No description provided for @partnerAccessConfirmUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until you stop it'**
+  String get partnerAccessConfirmUntil;
+
+  /// No description provided for @partnerAccessConfirmForDays.
+  ///
+  /// In en, this message translates to:
+  /// **'For {days} days, then summary again'**
+  String partnerAccessConfirmForDays(String days);
+
+  /// No description provided for @partnerAccessConfirmMoodOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Muhasabah mood and niyyah: shown'**
+  String get partnerAccessConfirmMoodOn;
+
+  /// No description provided for @partnerAccessConfirmMoodOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Muhasabah mood and niyyah: not shown'**
+  String get partnerAccessConfirmMoodOff;
+
+  /// No description provided for @partnerAccessConfirmSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will see only the summary: %, streak, calendar.'**
+  String partnerAccessConfirmSummary(String name);
+
+  /// No description provided for @partnerAccessConfirmFoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Never: gunah record · muhasabah notes · location · settings · lock codes. You can stop it any time; it works at once.'**
+  String get partnerAccessConfirmFoot;
+
+  /// No description provided for @partnerAccessBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get partnerAccessBack;
+
+  /// No description provided for @partnerAccessSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get partnerAccessSend;
+
+  /// No description provided for @partnerAccessSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get partnerAccessSave;
+
+  /// No description provided for @partnerAccessAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get partnerAccessAccept;
+
+  /// No description provided for @partnerAccessSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get partnerAccessSendRequest;
+
+  /// No description provided for @partnerAccessAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to {name}'**
+  String partnerAccessAddTitle(String name);
+
+  /// No description provided for @partnerAccessFullSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Full access: what they will see'**
+  String get partnerAccessFullSubtitle;
+
+  /// No description provided for @partnerAccessSeesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Sees all · {count} parts'**
+  String partnerAccessSeesAll(String count);
+
+  /// No description provided for @partnerAccessSeesSome.
+  ///
+  /// In en, this message translates to:
+  /// **'Sees {count} parts'**
+  String partnerAccessSeesSome(String count);
+
+  /// No description provided for @partnerAccessSeesNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sees nothing'**
+  String get partnerAccessSeesNothing;
+
+  /// No description provided for @partnerAccessOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'Offered: full'**
+  String get partnerAccessOffered;
+
+  /// No description provided for @partnerAccessLastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen: {time}'**
+  String partnerAccessLastSeen(String time);
+
+  /// No description provided for @partnerAccessYouShow.
+  ///
+  /// In en, this message translates to:
+  /// **'You show: {level}'**
+  String partnerAccessYouShow(String level);
+
+  /// No description provided for @partnerAccessShowsYouAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows you everything'**
+  String get partnerAccessShowsYouAll;
+
+  /// No description provided for @partnerAccessShowsYouParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows you {count} parts'**
+  String partnerAccessShowsYouParts(String count);
+
+  /// No description provided for @partnerAccessBothSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'You both share a summary'**
+  String get partnerAccessBothSummary;
+
+  /// No description provided for @partnerAccessSeeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'See {name}\'s day'**
+  String partnerAccessSeeDay(String name);
+
+  /// No description provided for @partnerAccessSeeStats.
+  ///
+  /// In en, this message translates to:
+  /// **'See stats'**
+  String get partnerAccessSeeStats;
+
+  /// No description provided for @partnerAccessMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Access'**
+  String get partnerAccessMenu;
+
+  /// No description provided for @partnerAccessSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s access'**
+  String partnerAccessSheetTitle(String name);
+
+  /// No description provided for @partnerAccessRowSees.
+  ///
+  /// In en, this message translates to:
+  /// **'Sees'**
+  String get partnerAccessRowSees;
+
+  /// No description provided for @partnerAccessRowLastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen'**
+  String get partnerAccessRowLastSeen;
+
+  /// No description provided for @partnerAccessNeverSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get partnerAccessNeverSeen;
+
+  /// No description provided for @partnerAccessRowParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts'**
+  String get partnerAccessRowParts;
+
+  /// No description provided for @partnerAccessPartsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 9'**
+  String partnerAccessPartsCount(String count);
+
+  /// No description provided for @partnerAccessRowMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Muhasabah mood and niyyah'**
+  String get partnerAccessRowMood;
+
+  /// No description provided for @partnerAccessShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown'**
+  String get partnerAccessShown;
+
+  /// No description provided for @partnerAccessNotShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shown'**
+  String get partnerAccessNotShown;
+
+  /// No description provided for @partnerAccessRowFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier days'**
+  String get partnerAccessRowFrom;
+
+  /// No description provided for @partnerAccessFromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}'**
+  String partnerAccessFromDate(String date);
+
+  /// No description provided for @partnerAccessAllDays.
+  ///
+  /// In en, this message translates to:
+  /// **'All days'**
+  String get partnerAccessAllDays;
+
+  /// No description provided for @partnerAccessRowExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry'**
+  String get partnerAccessRowExpiry;
+
+  /// No description provided for @partnerAccessExpiresOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}'**
+  String partnerAccessExpiresOn(String date);
+
+  /// No description provided for @partnerAccessChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get partnerAccessChange;
+
+  /// No description provided for @partnerAccessHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get partnerAccessHistory;
+
+  /// No description provided for @partnerAccessPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get partnerAccessPreview;
+
+  /// No description provided for @partnerAccessToSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to summary'**
+  String get partnerAccessToSummary;
+
+  /// No description provided for @partnerAccessStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop access'**
+  String get partnerAccessStop;
+
+  /// No description provided for @partnerAccessStopNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Works at once. {name} stays connected but sees nothing. To remove them fully, use \"Disconnect\" in the ⋮ menu.'**
+  String partnerAccessStopNote(String name);
+
+  /// No description provided for @partnerAccessStopConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop {name}\'s access?'**
+  String partnerAccessStopConfirmTitle(String name);
+
+  /// No description provided for @partnerAccessSummaryConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {name} only the summary?'**
+  String partnerAccessSummaryConfirmTitle(String name);
+
+  /// No description provided for @partnerAccessSummaryConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The day details close at once. {name} keeps seeing %, streak and calendar.'**
+  String partnerAccessSummaryConfirmBody(String name);
+
+  /// No description provided for @partnerAccessGiveSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the summary again'**
+  String get partnerAccessGiveSummary;
+
+  /// No description provided for @partnerAccessGiveFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Give full access'**
+  String get partnerAccessGiveFull;
+
+  /// No description provided for @partnerAccessSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get partnerAccessSaved;
+
+  /// No description provided for @partnerAccessHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View history'**
+  String get partnerAccessHistoryTitle;
+
+  /// No description provided for @partnerAccessHistorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When {name} opened what'**
+  String partnerAccessHistorySubtitle(String name);
+
+  /// No description provided for @partnerAccessHistoryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of {date}'**
+  String partnerAccessHistoryDay(String date);
+
+  /// No description provided for @partnerAccessHistoryRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String partnerAccessHistoryRange(String from, String to);
+
+  /// No description provided for @partnerAccessHistoryGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Full access given'**
+  String get partnerAccessHistoryGranted;
+
+  /// No description provided for @partnerAccessHistoryChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Access changed'**
+  String get partnerAccessHistoryChanged;
+
+  /// No description provided for @partnerAccessHistorySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to summary'**
+  String get partnerAccessHistorySummary;
+
+  /// No description provided for @partnerAccessHistoryBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Access stopped'**
+  String get partnerAccessHistoryBlocked;
+
+  /// No description provided for @partnerAccessHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing opened yet'**
+  String get partnerAccessHistoryEmpty;
+
+  /// No description provided for @partnerAccessHistoryToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get partnerAccessHistoryToday;
+
+  /// No description provided for @partnerAccessHistoryYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get partnerAccessHistoryYesterday;
+
+  /// No description provided for @partnerAccessHistoryFoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the time and which day or week was opened are kept, for the last 30 days. Your data is not stored on {name}\'s phone.'**
+  String partnerAccessHistoryFoot(String name);
+
+  /// No description provided for @partnerAccessOffersDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to show you their day'**
+  String partnerAccessOffersDay(String name);
+
+  /// No description provided for @partnerAccessOfferUntilStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'until they stop it'**
+  String get partnerAccessOfferUntilStopped;
+
+  /// No description provided for @partnerAccessOfferForDays.
+  ///
+  /// In en, this message translates to:
+  /// **'for {days} days'**
+  String partnerAccessOfferForDays(String days);
+
+  /// No description provided for @partnerAccessAcceptNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepting is the consent; no separate card comes. What you show is separate: even if {name} gives full, you can keep the summary.'**
+  String partnerAccessAcceptNote(String name);
+
+  /// No description provided for @partnerAccessDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s day'**
+  String partnerAccessDayTitle(String name);
+
+  /// No description provided for @partnerAccessReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'View only, can\'t be changed · updated {ago}'**
+  String partnerAccessReadOnly(String ago);
+
+  /// No description provided for @partnerAccessReadOnlyNoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'View only, can\'t be changed'**
+  String get partnerAccessReadOnlyNoTime;
+
+  /// No description provided for @partnerAccessTabDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get partnerAccessTabDay;
+
+  /// No description provided for @partnerAccessTabWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week & month'**
+  String get partnerAccessTabWeek;
+
+  /// No description provided for @partnerAccessTileQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get partnerAccessTileQuran;
+
+  /// No description provided for @partnerAccessMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String partnerAccessMinutes(String count);
+
+  /// No description provided for @partnerAccessNotCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted'**
+  String get partnerAccessNotCounted;
+
+  /// No description provided for @partnerAccessSunnahLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunnah {done}/{total} rakat'**
+  String partnerAccessSunnahLine(String done, String total);
+
+  /// No description provided for @partnerAccessWitrDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Witr prayed'**
+  String get partnerAccessWitrDone;
+
+  /// No description provided for @partnerAccessWitrNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Witr not prayed'**
+  String get partnerAccessWitrNotDone;
+
+  /// No description provided for @partnerAccessLateMadeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Made up later'**
+  String get partnerAccessLateMadeUp;
+
+  /// No description provided for @partnerAccessOnTimeAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'Alone, on time'**
+  String get partnerAccessOnTimeAlone;
+
+  /// No description provided for @partnerAccessHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits'**
+  String get partnerAccessHabits;
+
+  /// No description provided for @partnerAccessSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get partnerAccessSkipped;
+
+  /// No description provided for @partnerAccessFocusMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus {count} min'**
+  String partnerAccessFocusMinutes(String count);
+
+  /// No description provided for @partnerAccessGoalTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} tasks'**
+  String partnerAccessGoalTasks(String done, String total);
+
+  /// No description provided for @partnerAccessTodayTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks of the day'**
+  String get partnerAccessTodayTasks;
+
+  /// No description provided for @partnerAccessKazaLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza left: {count} waqt'**
+  String partnerAccessKazaLeft(String count);
+
+  /// No description provided for @partnerAccessKazaToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Made up this day: {count}'**
+  String partnerAccessKazaToday(String count);
+
+  /// No description provided for @partnerAccessMoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Muhasabah'**
+  String get partnerAccessMoodTitle;
+
+  /// No description provided for @partnerAccessMoodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood: {mood}'**
+  String partnerAccessMoodLabel(String mood);
+
+  /// No description provided for @partnerAccessIntentionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow\'s niyyah: {text}'**
+  String partnerAccessIntentionLabel(String text);
+
+  /// No description provided for @partnerAccessMoodNotShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Muhasabah: {name} doesn\'t share it. If turned on, only the mood and tomorrow\'s niyyah show here, never notes.'**
+  String partnerAccessMoodNotShared(String name);
+
+  /// No description provided for @partnerAccessLockedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} isn\'t shared. {name} shares from {from}.'**
+  String partnerAccessLockedDay(String date, String name, String from);
+
+  /// No description provided for @partnerAccessRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} no longer shows their day in detail.'**
+  String partnerAccessRevoked(String name);
+
+  /// No description provided for @partnerAccessOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll see it when you\'re online.'**
+  String get partnerAccessOffline;
+
+  /// No description provided for @partnerAccessLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load. Try again.'**
+  String get partnerAccessLoadError;
+
+  /// No description provided for @partnerAccessRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get partnerAccessRetry;
+
+  /// No description provided for @partnerAccessWeekPrayers.
+  ///
+  /// In en, this message translates to:
+  /// **'This week\'s prayers'**
+  String get partnerAccessWeekPrayers;
+
+  /// No description provided for @partnerAccessMonthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day by day this month'**
+  String get partnerAccessMonthTitle;
+
+  /// No description provided for @partnerAccessLegendNotShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shared'**
+  String get partnerAccessLegendNotShared;
+
+  /// No description provided for @partnerAccessThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get partnerAccessThisWeek;
+
+  /// No description provided for @partnerAccessInARow.
+  ///
+  /// In en, this message translates to:
+  /// **'In a row'**
+  String get partnerAccessInARow;
+
+  /// No description provided for @partnerAccessDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String partnerAccessDays(String count);
+
+  /// No description provided for @partnerAccessInJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'In jamaat'**
+  String get partnerAccessInJamaat;
+
+  /// No description provided for @partnerAccessPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview: {name} sees it like this'**
+  String partnerAccessPreviewTitle(String name);
+
+  /// No description provided for @partnerAccessNotSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'This friend is not sharing their day in detail.'**
+  String get partnerAccessNotSharing;
+
+  /// No description provided for @partnerAccessBlockedError.
+  ///
+  /// In en, this message translates to:
+  /// **'This friend is not sharing anything with you now.'**
+  String get partnerAccessBlockedError;
+
+  /// No description provided for @partnerAccessNothingRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded'**
+  String get partnerAccessNothingRecorded;
+
+  /// No description provided for @partnerAccessModeFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full / summary'**
+  String get partnerAccessModeFull;
 }
 
 class _AppLocalizationsDelegate

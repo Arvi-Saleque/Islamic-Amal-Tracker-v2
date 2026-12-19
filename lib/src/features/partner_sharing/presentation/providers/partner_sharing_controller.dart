@@ -8,8 +8,10 @@ import '../../../stats/data/stats_models.dart';
 import '../../../stats/data/stats_repository_provider.dart';
 import '../../../stats/presentation/stats_screen.dart';
 import '../../application/partner_stats_snapshot_sync_service.dart';
+import '../../data/partner_access_models.dart';
 import '../../data/partner_sharing_models.dart';
 import '../../data/partner_sharing_repository.dart';
+import 'partner_access_providers.dart';
 
 final partnerSharingControllerProvider =
     NotifierProvider<PartnerSharingController, PartnerSharingState>(
@@ -77,6 +79,7 @@ class PartnerSharingController extends Notifier<PartnerSharingState> {
       final partnerStatus = await _repository.getPartnerStatus();
       state = state.copyWith(partnerStatus: partnerStatus);
     });
+    ref.invalidate(partnerAccessOverviewProvider);
   }
 
   Future<void> searchByEmail(String email) async {
@@ -112,6 +115,51 @@ class PartnerSharingController extends Notifier<PartnerSharingState> {
     });
   }
 
+  /// Full access: a request that says what the friend will see of me.
+  Future<bool> sendRequestWithAccess(
+    String email,
+    PartnerAccessChoice choice,
+  ) async {
+    return _runAccess(() async {
+      await _repository.sendRequestWithAccess(email, choice);
+      final partnerStatus = await _repository.getPartnerStatus();
+      state = state.copyWith(partnerStatus: partnerStatus, searchResult: null);
+      unawaited(_publishRecentSnapshotsSilently());
+    });
+  }
+
+  /// Full access: accepting is the consent; [choice] is what I show back.
+  Future<bool> acceptRequestWithAccess(
+    String connectionId,
+    PartnerAccessChoice choice,
+  ) async {
+    return _runAccess(() async {
+      await _repository.respondRequestWithAccess(
+        connectionId,
+        accept: true,
+        choice: choice,
+      );
+      final partnerStatus = await _repository.getPartnerStatus();
+      state = state.copyWith(partnerStatus: partnerStatus);
+      unawaited(_publishRecentSnapshotsSilently());
+    });
+  }
+
+  /// Changes what one friend sees of me (summary, full or none).
+  Future<bool> setAccess(String connectionId, PartnerAccessChoice choice) {
+    return _runAccess(() => _repository.setAccess(connectionId, choice));
+  }
+
+  Future<bool> _runAccess(Future<void> Function() action) async {
+    var ok = false;
+    await _run(() async {
+      await action();
+      ok = true;
+    });
+    ref.invalidate(partnerAccessOverviewProvider);
+    return ok;
+  }
+
   Future<void> declineRequest(String connectionId) async {
     await _run(() async {
       await _repository.respondRequest(connectionId, accept: false);
@@ -129,6 +177,7 @@ class PartnerSharingController extends Notifier<PartnerSharingState> {
         selectedPartnerStatsSnapshot: null,
       );
     });
+    ref.invalidate(partnerAccessOverviewProvider);
   }
 
   Future<void> fetchPartnerStats(

@@ -82,3 +82,21 @@ class DayDetailRepository {
     );
   }
 }
+
+/// The same day summary rule for days that come from elsewhere (a friend's
+/// day in the Trusted Circle full access).
+DayOverallSummary buildDayOverallSummary({
+  required List<DayPrayerRecord> prayers,
+  required List<DayAmalRecord> amals,
+  required List<DayDhikrRecord> dhikrs,
+  required List<DayReadingRecord> readings,
+}) {
+  return _buildOverallSummary(
+    prayers: prayers,
+    amals: amals,
+    dhikrs: dhikrs,
+    readings: readings,
+    reflections: const [],
+    kazaLogs: const [],
+  );
+}

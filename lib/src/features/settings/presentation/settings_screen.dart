@@ -375,7 +375,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ref.watch(jamaahSettingsProvider).value?.regularTimes.length ?? 0;
     // The same list as the page it opens (Android only).
     final missing = android ? watchPhoneChecksMissing(ref) : 0;
-    final alarmGuard = android
+    // Held back from 4112 (FeatureFlags.strictAlarm).
+    final alarmGuard = android && FeatureFlags.strictAlarm
         ? ref.watch(alarmGuardStatusProvider).value
         : null;
     String n(int value) =>
@@ -558,8 +559,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           accent: tokens.primaryAccent,
           onTap: () => _openDetail(context, const LocksHubPage()),
         ),
-      // Content filter (moved up from the locks page, 2026-12-14).
-      if (android)
+      // Content filter (moved up from the locks page, 2026-12-14). Held
+      // back from 4112 (FeatureFlags.contentFilter).
+      if (android && FeatureFlags.contentFilter)
         _SettingsEntry(
           group: l10n.settingsGroupFocus,
           icon: Icons.shield_rounded,

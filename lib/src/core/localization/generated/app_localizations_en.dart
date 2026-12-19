@@ -15233,4 +15233,550 @@ class AppLocalizationsEn extends AppLocalizations {
   String quranGoBack(String place) {
     return 'Back to $place';
   }
+
+  @override
+  String partnerAccessWhatSees(String name) {
+    return 'What will $name see of you?';
+  }
+
+  @override
+  String partnerAccessWhatYouShow(String name) {
+    return 'What will you show $name?';
+  }
+
+  @override
+  String get partnerAccessSummary => 'Summary';
+
+  @override
+  String get partnerAccessSummaryHint => 'Like now: %, streak, calendar';
+
+  @override
+  String get partnerAccessFull => 'Full';
+
+  @override
+  String get partnerAccessFullHint => 'Day by day, the parts you choose';
+
+  @override
+  String get partnerAccessPartsTitle => 'Which parts';
+
+  @override
+  String get partnerAccessSelectAll => 'Select all';
+
+  @override
+  String get partnerScopePrayer => 'Prayer (each waqt)';
+
+  @override
+  String get partnerScopeJamaat => 'Jamaat and takbir-e-ula';
+
+  @override
+  String get partnerScopeSunnah => 'Sunnah and witr';
+
+  @override
+  String get partnerScopeAmal => 'Daily amal';
+
+  @override
+  String get partnerScopeDhikr => 'Dhikr';
+
+  @override
+  String get partnerScopeReading => 'Quran and reading';
+
+  @override
+  String get partnerScopeKaza => 'Kaza';
+
+  @override
+  String get partnerScopeRoutine => 'Planner and routine';
+
+  @override
+  String get partnerScopeGoals => 'Goals and focus';
+
+  @override
+  String get partnerAccessPrivateTitle => 'Private';
+
+  @override
+  String get partnerScopeMood => 'Muhasabah mood and tomorrow\'s niyyah';
+
+  @override
+  String get partnerScopeMoodHint => 'Asks once more when turned on';
+
+  @override
+  String get partnerAccessMoodConfirmTitle => 'Show mood and niyyah?';
+
+  @override
+  String partnerAccessMoodConfirmBody(String name) {
+    return '$name will see your muhasabah mood and tomorrow\'s niyyah. Your notes are never shared.';
+  }
+
+  @override
+  String get partnerAccessMoodConfirmYes => 'Show';
+
+  @override
+  String get partnerAccessNever =>
+      'Never shared: gunah record · muhasabah notes · location · settings · lock codes';
+
+  @override
+  String get partnerAccessOldDays => 'Earlier days';
+
+  @override
+  String get partnerAccessFromToday => 'From today';
+
+  @override
+  String get partnerAccessAllPast => 'Earlier too';
+
+  @override
+  String get partnerAccessHowLong => 'How long';
+
+  @override
+  String get partnerAccess7Days => '7 days';
+
+  @override
+  String get partnerAccess30Days => '30 days';
+
+  @override
+  String get partnerAccessUntilStopped => 'Until I stop it';
+
+  @override
+  String get partnerAccessPickParts => 'Choose at least one part';
+
+  @override
+  String get partnerAccessDefaultNote =>
+      '\"Summary\" is picked to start with. \"Full\" opens the list of parts, all unticked.';
+
+  @override
+  String partnerAccessConfirmTitle(String name) {
+    return 'Send the request to $name?';
+  }
+
+  @override
+  String partnerAccessConfirmAcceptTitle(String name) {
+    return 'Accept $name\'s request?';
+  }
+
+  @override
+  String partnerAccessConfirmChangeTitle(String name) {
+    return 'Change what $name sees?';
+  }
+
+  @override
+  String partnerAccessConfirmLead(String name) {
+    return '$name will see these, day by day:';
+  }
+
+  @override
+  String partnerAccessConfirmLeadOnAccept(String name) {
+    return 'Once $name accepts, they will see these, day by day:';
+  }
+
+  @override
+  String partnerAccessConfirmFromDay(String date) {
+    return 'From today ($date), not earlier days';
+  }
+
+  @override
+  String get partnerAccessConfirmAllDays => 'Earlier days too';
+
+  @override
+  String get partnerAccessConfirmUntil => 'Until you stop it';
+
+  @override
+  String partnerAccessConfirmForDays(String days) {
+    return 'For $days days, then summary again';
+  }
+
+  @override
+  String get partnerAccessConfirmMoodOn => 'Muhasabah mood and niyyah: shown';
+
+  @override
+  String get partnerAccessConfirmMoodOff =>
+      'Muhasabah mood and niyyah: not shown';
+
+  @override
+  String partnerAccessConfirmSummary(String name) {
+    return '$name will see only the summary: %, streak, calendar.';
+  }
+
+  @override
+  String get partnerAccessConfirmFoot =>
+      'Never: gunah record · muhasabah notes · location · settings · lock codes. You can stop it any time; it works at once.';
+
+  @override
+  String get partnerAccessBack => 'Back';
+
+  @override
+  String get partnerAccessSend => 'Send';
+
+  @override
+  String get partnerAccessSave => 'Save';
+
+  @override
+  String get partnerAccessAccept => 'Accept';
+
+  @override
+  String get partnerAccessSendRequest => 'Send request';
+
+  @override
+  String partnerAccessAddTitle(String name) {
+    return 'Request to $name';
+  }
+
+  @override
+  String get partnerAccessFullSubtitle => 'Full access: what they will see';
+
+  @override
+  String partnerAccessSeesAll(String count) {
+    return 'Sees all · $count parts';
+  }
+
+  @override
+  String partnerAccessSeesSome(String count) {
+    return 'Sees $count parts';
+  }
+
+  @override
+  String get partnerAccessSeesNothing => 'Sees nothing';
+
+  @override
+  String get partnerAccessOffered => 'Offered: full';
+
+  @override
+  String partnerAccessLastSeen(String time) {
+    return 'Last seen: $time';
+  }
+
+  @override
+  String partnerAccessYouShow(String level) {
+    return 'You show: $level';
+  }
+
+  @override
+  String get partnerAccessShowsYouAll => 'Shows you everything';
+
+  @override
+  String partnerAccessShowsYouParts(String count) {
+    return 'Shows you $count parts';
+  }
+
+  @override
+  String get partnerAccessBothSummary => 'You both share a summary';
+
+  @override
+  String partnerAccessSeeDay(String name) {
+    return 'See $name\'s day';
+  }
+
+  @override
+  String get partnerAccessSeeStats => 'See stats';
+
+  @override
+  String get partnerAccessMenu => 'Access';
+
+  @override
+  String partnerAccessSheetTitle(String name) {
+    return '$name\'s access';
+  }
+
+  @override
+  String get partnerAccessRowSees => 'Sees';
+
+  @override
+  String get partnerAccessRowLastSeen => 'Last seen';
+
+  @override
+  String get partnerAccessNeverSeen => 'Not yet';
+
+  @override
+  String get partnerAccessRowParts => 'Parts';
+
+  @override
+  String partnerAccessPartsCount(String count) {
+    return '$count of 9';
+  }
+
+  @override
+  String get partnerAccessRowMood => 'Muhasabah mood and niyyah';
+
+  @override
+  String get partnerAccessShown => 'Shown';
+
+  @override
+  String get partnerAccessNotShown => 'Not shown';
+
+  @override
+  String get partnerAccessRowFrom => 'Earlier days';
+
+  @override
+  String partnerAccessFromDate(String date) {
+    return 'From $date';
+  }
+
+  @override
+  String get partnerAccessAllDays => 'All days';
+
+  @override
+  String get partnerAccessRowExpiry => 'Expiry';
+
+  @override
+  String partnerAccessExpiresOn(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String get partnerAccessChange => 'Change';
+
+  @override
+  String get partnerAccessHistory => 'History';
+
+  @override
+  String get partnerAccessPreview => 'Preview';
+
+  @override
+  String get partnerAccessToSummary => 'Back to summary';
+
+  @override
+  String get partnerAccessStop => 'Stop access';
+
+  @override
+  String partnerAccessStopNote(String name) {
+    return 'Works at once. $name stays connected but sees nothing. To remove them fully, use \"Disconnect\" in the ⋮ menu.';
+  }
+
+  @override
+  String partnerAccessStopConfirmTitle(String name) {
+    return 'Stop $name\'s access?';
+  }
+
+  @override
+  String partnerAccessSummaryConfirmTitle(String name) {
+    return 'Show $name only the summary?';
+  }
+
+  @override
+  String partnerAccessSummaryConfirmBody(String name) {
+    return 'The day details close at once. $name keeps seeing %, streak and calendar.';
+  }
+
+  @override
+  String get partnerAccessGiveSummary => 'Show the summary again';
+
+  @override
+  String get partnerAccessGiveFull => 'Give full access';
+
+  @override
+  String get partnerAccessSaved => 'Saved';
+
+  @override
+  String get partnerAccessHistoryTitle => 'View history';
+
+  @override
+  String partnerAccessHistorySubtitle(String name) {
+    return 'When $name opened what';
+  }
+
+  @override
+  String partnerAccessHistoryDay(String date) {
+    return 'Day of $date';
+  }
+
+  @override
+  String partnerAccessHistoryRange(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get partnerAccessHistoryGranted => 'Full access given';
+
+  @override
+  String get partnerAccessHistoryChanged => 'Access changed';
+
+  @override
+  String get partnerAccessHistorySummary => 'Back to summary';
+
+  @override
+  String get partnerAccessHistoryBlocked => 'Access stopped';
+
+  @override
+  String get partnerAccessHistoryEmpty => 'Nothing opened yet';
+
+  @override
+  String get partnerAccessHistoryToday => 'Today';
+
+  @override
+  String get partnerAccessHistoryYesterday => 'Yesterday';
+
+  @override
+  String partnerAccessHistoryFoot(String name) {
+    return 'Only the time and which day or week was opened are kept, for the last 30 days. Your data is not stored on $name\'s phone.';
+  }
+
+  @override
+  String partnerAccessOffersDay(String name) {
+    return '$name wants to show you their day';
+  }
+
+  @override
+  String get partnerAccessOfferUntilStopped => 'until they stop it';
+
+  @override
+  String partnerAccessOfferForDays(String days) {
+    return 'for $days days';
+  }
+
+  @override
+  String partnerAccessAcceptNote(String name) {
+    return 'Accepting is the consent; no separate card comes. What you show is separate: even if $name gives full, you can keep the summary.';
+  }
+
+  @override
+  String partnerAccessDayTitle(String name) {
+    return '$name\'s day';
+  }
+
+  @override
+  String partnerAccessReadOnly(String ago) {
+    return 'View only, can\'t be changed · updated $ago';
+  }
+
+  @override
+  String get partnerAccessReadOnlyNoTime => 'View only, can\'t be changed';
+
+  @override
+  String get partnerAccessTabDay => 'Day';
+
+  @override
+  String get partnerAccessTabWeek => 'Week & month';
+
+  @override
+  String get partnerAccessTileQuran => 'Quran';
+
+  @override
+  String partnerAccessMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String get partnerAccessNotCounted => 'Not counted';
+
+  @override
+  String partnerAccessSunnahLine(String done, String total) {
+    return 'Sunnah $done/$total rakat';
+  }
+
+  @override
+  String get partnerAccessWitrDone => 'Witr prayed';
+
+  @override
+  String get partnerAccessWitrNotDone => 'Witr not prayed';
+
+  @override
+  String get partnerAccessLateMadeUp => 'Made up later';
+
+  @override
+  String get partnerAccessOnTimeAlone => 'Alone, on time';
+
+  @override
+  String get partnerAccessHabits => 'Habits';
+
+  @override
+  String get partnerAccessSkipped => 'Skipped';
+
+  @override
+  String partnerAccessFocusMinutes(String count) {
+    return 'Focus $count min';
+  }
+
+  @override
+  String partnerAccessGoalTasks(String done, String total) {
+    return '$done/$total tasks';
+  }
+
+  @override
+  String get partnerAccessTodayTasks => 'Tasks of the day';
+
+  @override
+  String partnerAccessKazaLeft(String count) {
+    return 'Kaza left: $count waqt';
+  }
+
+  @override
+  String partnerAccessKazaToday(String count) {
+    return 'Made up this day: $count';
+  }
+
+  @override
+  String get partnerAccessMoodTitle => 'Muhasabah';
+
+  @override
+  String partnerAccessMoodLabel(String mood) {
+    return 'Mood: $mood';
+  }
+
+  @override
+  String partnerAccessIntentionLabel(String text) {
+    return 'Tomorrow\'s niyyah: $text';
+  }
+
+  @override
+  String partnerAccessMoodNotShared(String name) {
+    return 'Muhasabah: $name doesn\'t share it. If turned on, only the mood and tomorrow\'s niyyah show here, never notes.';
+  }
+
+  @override
+  String partnerAccessLockedDay(String date, String name, String from) {
+    return '$date isn\'t shared. $name shares from $from.';
+  }
+
+  @override
+  String partnerAccessRevoked(String name) {
+    return '$name no longer shows their day in detail.';
+  }
+
+  @override
+  String get partnerAccessOffline => 'You\'ll see it when you\'re online.';
+
+  @override
+  String get partnerAccessLoadError => 'Couldn\'t load. Try again.';
+
+  @override
+  String get partnerAccessRetry => 'Try again';
+
+  @override
+  String get partnerAccessWeekPrayers => 'This week\'s prayers';
+
+  @override
+  String get partnerAccessMonthTitle => 'Day by day this month';
+
+  @override
+  String get partnerAccessLegendNotShared => 'Not shared';
+
+  @override
+  String get partnerAccessThisWeek => 'This week';
+
+  @override
+  String get partnerAccessInARow => 'In a row';
+
+  @override
+  String partnerAccessDays(String count) {
+    return '$count days';
+  }
+
+  @override
+  String get partnerAccessInJamaat => 'In jamaat';
+
+  @override
+  String partnerAccessPreviewTitle(String name) {
+    return 'Preview: $name sees it like this';
+  }
+
+  @override
+  String get partnerAccessNotSharing =>
+      'This friend is not sharing their day in detail.';
+
+  @override
+  String get partnerAccessBlockedError =>
+      'This friend is not sharing anything with you now.';
+
+  @override
+  String get partnerAccessNothingRecorded => 'Nothing recorded';
+
+  @override
+  String get partnerAccessModeFull => 'Full / summary';
 }

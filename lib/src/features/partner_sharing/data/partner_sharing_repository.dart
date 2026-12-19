@@ -7,6 +7,7 @@ import '../../../../core/auth/data/supabase_auth_repository.dart';
 import '../../../../core/supabase/supabase_client_provider.dart';
 import '../../../../core/sync/application/sync_connectivity_checker.dart';
 import '../../../../core/sync/infrastructure/connectivity_sync_checker.dart';
+import 'partner_access_models.dart';
 import 'partner_sharing_models.dart';
 
 final partnerSharingConnectivityProvider = Provider<SyncConnectivityChecker>((
@@ -36,6 +37,12 @@ enum PartnerSharingFailureReason {
   backendRejectedPayload,
   invalidResponse,
   rpcError,
+
+  /// The friend does not (or no longer) share their day in detail.
+  fullAccessNotGranted,
+
+  /// The friend set this viewer's access to "none".
+  accessBlocked,
 }
 
 final class PartnerSharingException implements Exception {
@@ -207,6 +214,124 @@ final class PartnerSharingRepository {
     );
   }
 
+  /// A request that also says what the receiver will see of the caller
+  /// (Trusted Circle full access, migration 0086).
+  Future<PartnerConnection> sendRequestWithAccess(
+    String receiverEmail,
+    PartnerAccessChoice choice, {
+    DateTime? now,
+  }) async {
+    await _ensureOnline();
+    final statusBefore = await getPartnerStatus();
+    if (statusBefore.hasAcceptedWithEmail(receiverEmail)) {
+      throw const PartnerSharingException(
+        'You are already connected with this friend.',
+        reason: PartnerSharingFailureReason.alreadyConnected,
+      );
+    }
+    if (statusBefore.hasPendingWithEmail(receiverEmail)) {
+      throw const PartnerSharingException(
+        'A friend request is already pending.',
+        reason: PartnerSharingFailureReason.requestAlreadyPending,
+      );
+    }
+    final response = await _rpc(
+      'send_partner_request_v2',
+      params: {
+        'p_receiver_email': receiverEmail.trim(),
+        ...choice.toRpcParams(now: now ?? DateTime.now()),
+      },
+    );
+    final summary = _connectionSummary(response, 'send_partner_request_v2');
+    final updatedStatus = await getPartnerStatus();
+    return updatedStatus.findById(summary.connectionId) ??
+        _minimalConnectionFromSearch(
+          connectionId: summary.connectionId,
+          receiverEmail: receiverEmail,
+          status: summary.status,
+        );
+  }
+
+  /// Accept (with what the requester will see of the caller) or decline.
+  Future<void> respondRequestWithAccess(
+    String connectionId, {
+    required bool accept,
+    PartnerAccessChoice choice = const PartnerAccessChoice(),
+    DateTime? now,
+  }) async {
+    await _ensureOnline();
+    await _rpc(
+      'respond_partner_request_v2',
+      params: {
+        'p_connection_id': connectionId,
+        'p_accept': accept,
+        ...choice.toRpcParams(now: now ?? DateTime.now()),
+      },
+    );
+  }
+
+  /// Changes what one friend sees of the caller. Works at once.
+  Future<void> setAccess(
+    String connectionId,
+    PartnerAccessChoice choice, {
+    DateTime? now,
+  }) async {
+    await _ensureOnline();
+    await _rpc(
+      'set_partner_access',
+      params: {
+        'p_connection_id': connectionId,
+        ...choice.toRpcParams(now: now ?? DateTime.now()),
+      },
+    );
+  }
+
+  Future<PartnerAccessOverview> getMyAccess() async {
+    await _ensureOnline();
+    final response = await _rpc('get_my_partner_access');
+    final json = _asMap(response, 'get_my_partner_access');
+    return _parse(
+      () => PartnerAccessOverview.fromJson(json),
+      'get_my_partner_access',
+    );
+  }
+
+  Future<List<PartnerAccessLogEntry>> getAccessHistory(
+    String connectionId,
+  ) async {
+    await _ensureOnline();
+    final response = await _rpc(
+      'get_partner_access_history',
+      params: {'p_connection_id': connectionId},
+    );
+    return _parse(
+      () => _asRows(response).map(PartnerAccessLogEntry.fromJson).toList(),
+      'get_partner_access_history',
+    );
+  }
+
+  /// A friend's days [from]..[to] (at most 31). With [previewViewerId] the
+  /// caller sees their own days as that friend sees them.
+  Future<SharedDays> getSharedDays({
+    required String ownerId,
+    required DateTime from,
+    required DateTime to,
+    String? previewViewerId,
+  }) async {
+    await _ensureOnline(statsMessage: true);
+    final response = await _rpc(
+      'get_shared_days',
+      params: {
+        'p_owner_id': ownerId,
+        'p_from': formatPartnerDate(from),
+        'p_to': formatPartnerDate(to),
+        'p_preview_viewer': previewViewerId,
+      },
+    );
+    final json = _asMap(response, 'get_shared_days');
+    return _parse(() => SharedDays.fromJson(json), 'get_shared_days');
+  }
+
   Future<void> _ensureOnline({bool statsMessage = false}) async {
     if (_client == null || _currentUserIdReader() == null) {
       throw const PartnerSharingException(
@@ -264,6 +389,10 @@ final class PartnerSharingRepository {
   ) {
     final message = error.message.toLowerCase();
     final reason = switch (message) {
+      final value when value.contains('partner_full_access_not_granted') =>
+        PartnerSharingFailureReason.fullAccessNotGranted,
+      final value when value.contains('partner_access_blocked') =>
+        PartnerSharingFailureReason.accessBlocked,
       final value when value.contains('no user found') =>
         PartnerSharingFailureReason.userNotFound,
       final value when value.contains('no accepted partner') =>
@@ -415,5 +544,9 @@ String _messageForReason(PartnerSharingFailureReason reason) {
     PartnerSharingFailureReason.invalidResponse =>
       'Friend sharing returned an unexpected response.',
     PartnerSharingFailureReason.rpcError => 'Friend sharing request failed.',
+    PartnerSharingFailureReason.fullAccessNotGranted =>
+      'This friend is not sharing their day in detail.',
+    PartnerSharingFailureReason.accessBlocked =>
+      'This friend is not sharing anything with you now.',
   };
 }

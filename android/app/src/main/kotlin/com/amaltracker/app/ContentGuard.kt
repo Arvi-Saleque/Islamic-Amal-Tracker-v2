@@ -29,6 +29,8 @@ class ContentGuard(private val service: AccessibilityService) {
     private var lastAddress: String? = null
 
     fun onEvent(pkg: String, windowStateChange: Boolean) {
+        // Held back from 4112 (the config also reads all-off then).
+        if (!NativeFeatureFlags.CONTENT_FILTER) return
         val config = ContentFilterStore.config(service)
         if (config.shorts == ShortsPolicy.Mode.OFF && !config.keywords) return
         val now = System.currentTimeMillis()

@@ -19,8 +19,9 @@ object AlarmGuardSettings {
     private const val KEY_ENABLED = "enabled"
     private const val KEY_RESTORE_VOLUME = "restore_music_volume"
 
+    /** Always false while [NativeFeatureFlags.STRICT_ALARM] is off. */
     fun isEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_ENABLED, false)
+        NativeFeatureFlags.STRICT_ALARM && prefs(context).getBoolean(KEY_ENABLED, false)
 
     fun setEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply()
