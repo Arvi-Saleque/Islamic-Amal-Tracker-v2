@@ -6046,5 +6046,12 @@
   "quranSearchMeaning": "অনুবাদে পাওয়া গেছে ({count})",
   "quranShareTranslation": "ছবিতে অনুবাদ",
   "quranShareArabicOnly": "শুধু আরবি",
-  "quranShareTranslator": "অনুবাদ: {name}"
+  "quranShareTranslator": "অনুবাদ: {name}",
+  "quranReadingMode": "পড়ার ধরন",
+  "quranReadingModeHint": "কুরআনের মূল পাতা আর তালিকা থেকে সূরা কীভাবে খুলবে।",
+  "quranReadingModeList": "তালিকা",
+  "quranReadingModePage": "পাতা",
+  "quranReadingModeStory": "স্টোরি",
+  "quranRecentSearches": "সম্প্রতি খোঁজা",
+  "quranRecentSearchesClear": "মুছে দিন"
 }

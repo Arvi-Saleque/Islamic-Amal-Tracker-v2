@@ -6,6 +6,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/platform/app_platform.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_number_formatter.dart';
+import '../../../../shared/widgets/chips/premium_segmented_control.dart';
 import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../../settings/data/text_reading_settings_repository.dart';
 import '../../../settings/presentation/widgets/arabic_font_settings_card.dart';
@@ -449,6 +450,37 @@ class _ReaderSettingsSheet extends ConsumerWidget {
               locale: const Locale('ar'),
               style: look.style(tokens.textPrimary),
             ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(l10n.quranReadingMode, style: labelStyle),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.quranReadingModeHint,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: tokens.textSecondary,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          PremiumSegmentedControl<QuranReadingMode>(
+            value: prefs.readingMode,
+            accent: tokens.quranAccent,
+            options: [
+              PremiumSegmentedOption(
+                value: QuranReadingMode.list,
+                label: l10n.quranReadingModeList,
+              ),
+              PremiumSegmentedOption(
+                value: QuranReadingMode.page,
+                label: l10n.quranReadingModePage,
+              ),
+              PremiumSegmentedOption(
+                value: QuranReadingMode.story,
+                label: l10n.quranReadingModeStory,
+              ),
+            ],
+            onChanged: (mode) =>
+                store.savePrefs(prefs.copyWith(readingMode: mode)),
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(l10n.quranArabicFont, style: labelStyle),

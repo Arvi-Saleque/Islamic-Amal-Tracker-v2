@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../domain/quran_models.dart';
 import '../quran_l10n.dart';
-import '../quran_navigation.dart';
+import '../quran_open.dart';
 
 /// "প্রতিদিনের সূরা": quick ways into the surahs and the ayah people read
 /// at set times (Al-Kahf on Friday, Al-Mulk and As-Sajdah before sleep,
 /// Ayat al-Kursi after prayer, Ya-Sin).
-class QuranDailySurahs extends StatelessWidget {
+class QuranDailySurahs extends ConsumerWidget {
   const QuranDailySurahs({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final theme = Theme.of(context);
@@ -79,8 +80,9 @@ class QuranDailySurahs extends StatelessWidget {
                     ),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(14),
-                      onTap: () => openQuranReader(
+                      onTap: () => openQuranAt(
                         context,
+                        ref,
                         target,
                         highlight: highlight,
                       ),

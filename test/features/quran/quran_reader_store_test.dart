@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
@@ -140,5 +142,35 @@ void main() {
       for (final m in arabicFontChoices) m.name,
     ]);
     expect(ids.last, 'kitab');
+  });
+
+  test('reading style is saved with the reader prefs', () async {
+    const prefs = QuranReaderPrefs();
+    expect(prefs.readingMode, QuranReadingMode.list);
+    expect(prefs.toJson().containsKey('reading_mode'), isFalse);
+    final story = prefs.copyWith(readingMode: QuranReadingMode.story);
+    expect(story.toJson()['reading_mode'], 'story');
+    expect(
+      QuranReaderPrefs.fromJson(jsonEncode(story.toJson())).readingMode,
+      QuranReadingMode.story,
+    );
+    expect(QuranReadingMode.byId('nope'), QuranReadingMode.list);
+  });
+
+  test('recent searches: newest first, no repeats, at most 8', () async {
+    expect(await store.watchRecentSearches().first, isEmpty);
+    await store.addRecentSearch('  ধৈর্য  ');
+    await store.addRecentSearch('Mercy');
+    await store.addRecentSearch('mercy');
+    await store.addRecentSearch('   ');
+    expect(await store.watchRecentSearches().first, ['mercy', 'ধৈর্য']);
+    for (var i = 0; i < 10; i++) {
+      await store.addRecentSearch('q$i');
+    }
+    final list = await store.watchRecentSearches().first;
+    expect(list.length, quranRecentSearchLimit);
+    expect(list.first, 'q9');
+    await store.clearRecentSearches();
+    expect(await store.watchRecentSearches().first, isEmpty);
   });
 }

@@ -7092,5 +7092,12 @@
   "quranShareTranslation": "Translation in the picture",
   "quranShareArabicOnly": "Arabic only",
   "quranShareTranslator": "Translation: {name}",
-  "@quranShareTranslator": {"placeholders": {"name": {"type": "String"}}}
+  "@quranShareTranslator": {"placeholders": {"name": {"type": "String"}}},
+  "quranReadingMode": "Reading style",
+  "quranReadingModeHint": "How a surah opens from the Quran's home and lists.",
+  "quranReadingModeList": "Ayah list",
+  "quranReadingModePage": "Pages",
+  "quranReadingModeStory": "Story",
+  "quranRecentSearches": "Recent searches",
+  "quranRecentSearchesClear": "Clear"
 }

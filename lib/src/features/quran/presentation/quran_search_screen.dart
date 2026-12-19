@@ -7,6 +7,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/inputs/premium_search_field.dart';
 import '../data/quran_fonts.dart';
+import '../data/quran_reader_store.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
 import '../data/quran_translation_repository.dart';
@@ -65,8 +66,17 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
     super.dispose();
   }
 
-  void _open(QuranRef ref, {bool highlight = false}) =>
-      openQuranReader(context, ref, highlight: highlight);
+  /// Keeps the query among the recent searches once a result is opened.
+  void _remember() {
+    final query = _searchController.text.trim();
+    if (query.isEmpty) return;
+    ref.read(quranReaderStoreProvider).addRecentSearch(query);
+  }
+
+  void _open(QuranRef at, {bool highlight = false}) {
+    _remember();
+    openQuranReader(context, at, highlight: highlight);
+  }
 
   void _fill(String text) {
     _searchController.text = text;
@@ -111,7 +121,15 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
               ),
             ),
             if (_query.isEmpty)
-              SliverToBoxAdapter(child: _Examples(onPick: _fill))
+              SliverToBoxAdapter(
+                child: _Examples(
+                  onPick: _fill,
+                  recent:
+                      ref.watch(quranRecentSearchesProvider).value ?? const [],
+                  onClearRecent: () =>
+                      ref.read(quranReaderStoreProvider).clearRecentSearches(),
+                ),
+              )
             else if (data != null)
               ..._searchResults(context, data, _search!.search(_query)),
             if (_query.isNotEmpty && data != null)
@@ -162,11 +180,14 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
             ),
             arabic: data.text(ref),
             onRead: () => _open(ref, highlight: true),
-            onStory: () => openQuranStory(
-              context,
-              quranSurahRange(data, ref.surah),
-              start: ref,
-            ),
+            onStory: () {
+              _remember();
+              openQuranStory(
+                context,
+                quranSurahRange(data, ref.surah),
+                start: ref,
+              );
+            },
           ),
         ),
       if (range != null)
@@ -179,8 +200,14 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
               context.qn(data.pageAt(data.indexOf(range.start))),
             ),
             arabic: data.text(range.start),
-            onRead: () => openQuranRange(context, range),
-            onStory: () => openQuranStory(context, range),
+            onRead: () {
+              _remember();
+              openQuranRange(context, range);
+            },
+            onStory: () {
+              _remember();
+              openQuranStory(context, range);
+            },
           ),
         ),
       if (hasMore)
@@ -191,7 +218,10 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
             QuranPageTile(
               page: result.page!,
               data: data,
-              onTap: () => openQuranPages(context, result.page!),
+              onTap: () {
+                _remember();
+                openQuranPages(context, result.page!);
+              },
             ),
           if (result.juz != null)
             QuranJuzTile(
@@ -435,9 +465,17 @@ class _JumpCard extends StatelessWidget {
 
 /// Before anything is typed: kinds of search to try, as chips.
 class _Examples extends StatelessWidget {
-  const _Examples({required this.onPick});
+  const _Examples({
+    required this.onPick,
+    this.recent = const [],
+    this.onClearRecent,
+  });
 
   final ValueChanged<String> onPick;
+
+  /// Searches whose result was opened, newest first.
+  final List<String> recent;
+  final VoidCallback? onClearRecent;
 
   @override
   Widget build(BuildContext context) {
@@ -464,6 +502,34 @@ class _Examples extends StatelessWidget {
             ],
           ),
         ),
+        if (recent.isNotEmpty) ...[
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: tokens.pagePadding),
+            child: Row(
+              children: [
+                Expanded(child: _SectionTitle(l10n.quranRecentSearches)),
+                if (onClearRecent != null)
+                  TextButton(
+                    onPressed: onClearRecent,
+                    style: TextButton.styleFrom(
+                      foregroundColor: tokens.textSecondary,
+                      minimumSize: const Size(48, 48),
+                    ),
+                    child: Text(l10n.quranRecentSearchesClear),
+                  ),
+              ],
+            ),
+          ),
+          for (final query in recent)
+            ListTile(
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: tokens.pagePadding,
+              ),
+              leading: Icon(Icons.history_rounded, color: tokens.textSecondary),
+              title: Text(query),
+              onTap: () => onPick(query),
+            ),
+        ],
       ],
     );
   }

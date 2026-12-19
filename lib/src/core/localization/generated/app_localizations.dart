@@ -27167,6 +27167,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Translation: {name}'**
   String quranShareTranslator(String name);
+
+  /// No description provided for @quranReadingMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading style'**
+  String get quranReadingMode;
+
+  /// No description provided for @quranReadingModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How a surah opens from the Quran\'s home and lists.'**
+  String get quranReadingModeHint;
+
+  /// No description provided for @quranReadingModeList.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah list'**
+  String get quranReadingModeList;
+
+  /// No description provided for @quranReadingModePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get quranReadingModePage;
+
+  /// No description provided for @quranReadingModeStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get quranReadingModeStory;
+
+  /// No description provided for @quranRecentSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get quranRecentSearches;
+
+  /// No description provided for @quranRecentSearchesClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get quranRecentSearchesClear;
 }
 
 class _AppLocalizationsDelegate

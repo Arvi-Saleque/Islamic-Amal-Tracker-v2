@@ -10,7 +10,7 @@ import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
 import 'quran_acknowledgements_screen.dart';
 import 'quran_l10n.dart';
-import 'quran_navigation.dart';
+import 'quran_open.dart';
 import 'quran_page_screen.dart';
 import 'quran_search_screen.dart';
 import 'widgets/quran_bookmark_list.dart';
@@ -35,8 +35,8 @@ class QuranTab extends ConsumerStatefulWidget {
 class _QuranTabState extends ConsumerState<QuranTab> {
   _QuranIndex _index = _QuranIndex.surahs;
 
-  void _open(QuranRef ref, {bool highlight = false}) =>
-      openQuranReader(context, ref, highlight: highlight);
+  void _open(QuranRef at, {bool highlight = false}) =>
+      openQuranAt(context, ref, at, highlight: highlight);
 
   @override
   Widget build(BuildContext context) {
