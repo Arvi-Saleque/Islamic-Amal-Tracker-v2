@@ -95,6 +95,14 @@ void main() {
     expect(quranDownloadAhsanulBayaanBn.sha256, hasLength(64));
   });
 
+  test('Zakaria\'s tafsir is a QUL tafsir before Al-Mukhtasar', () {
+    expect(
+      quranDownloads.indexOf(quranDownloadZakariaTafsirBn),
+      quranDownloads.indexOf(quranDownloadMukhtasarBn) - 1,
+    );
+    expect(quranDownloadZakariaTafsirBn.sha256, hasLength(64));
+  });
+
   test('em is italic, b is bold, other tags are dropped', () {
     final span = quranRichText('ক <em>(সূরা ২:২)</em> <b>খ</b><u>গ</u>');
     final parts = span.children!.cast<TextSpan>();

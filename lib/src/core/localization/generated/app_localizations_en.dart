@@ -16044,4 +16044,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quranAckTafsirAhsanulBayaan =>
       'Tafsir Ahsanul Bayaan in Bangla (Hafiz Salahuddin Yusuf), from QUL by Tarteel (qul.tarteel.ai). It is downloaded as QUL publishes it, unchanged.';
+
+  @override
+  String get quranAckTafsirZakaria =>
+      'Tafsir of Dr. Abu Bakr Muhammad Zakaria in Bangla, from QUL by Tarteel (qul.tarteel.ai). It is downloaded as QUL publishes it, unchanged.';
 }

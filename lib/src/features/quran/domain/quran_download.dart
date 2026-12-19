@@ -77,8 +77,27 @@ const quranDataRepoBase =
 const quranDownloads = <QuranDownloadItem>[
   quranDownloadIbnKathirBn,
   quranDownloadAhsanulBayaanBn,
+  quranDownloadZakariaTafsirBn,
   quranDownloadMukhtasarBn,
 ];
+
+/// Dr. Abu Bakr Muhammad Zakaria's Bangla tafsir, from QUL
+/// (`bn-tafsir-abu-bakr-zakaria`, last updated 26 May 2025), the file as
+/// downloaded: the ayah's translation, then his notes.
+const quranDownloadZakariaTafsirBn = QuranDownloadItem(
+  id: 'bn_tafsir_abu_bakr_zakaria',
+  kind: QuranDownloadKind.tafsir,
+  path: 'tafsir/bn-tafsir-abu-bakr-zakaria.json.gz',
+  sha256: '9640142299561af844eb68c2d4fa2d894171e9f92ad5476264193f77d12dc0b0',
+  bytes: 2454363,
+  version: '',
+  languageCode: 'bn',
+  nameBn: 'তাফসীরে যাকারিয়া',
+  nameEn: 'Tafsir Abu Bakr Zakaria',
+  sourceName: 'QUL (Tarteel)',
+  sourceUrl: 'https://qul.tarteel.ai/resources/tafsir',
+  format: QuranTranslationFormat.qulTafsirJson,
+);
 
 /// Tafsir Ahsanul Bayaan (Hafiz Salahuddin Yusuf) in Bangla, from QUL
 /// (`bn-tafsir-ahsanul-bayaan`, last updated 26 May 2025), the file as

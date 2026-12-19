@@ -8,6 +8,7 @@ import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_download_s
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_download.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_translation.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_acknowledgements_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_downloads_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_tafsir_view.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/text_reading_settings_repository.dart';
@@ -67,7 +68,10 @@ void main() {
     ),
   );
 
-  testWidgets('downloads page offers Mukhtasar', (tester) async {
+  testWidgets('downloads page offers every tafsir', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     final bn = await AppLocalizations.delegate.load(const Locale('bn'));
     await tester.pumpWidget(
       app([
@@ -76,7 +80,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(quranDownloadMukhtasarBn.nameBn), findsOneWidget);
-    expect(find.text(quranDownloadIbnKathirBn.nameBn), findsOneWidget);
+    for (final item in quranDownloads) {
+      expect(find.text(item.nameBn), findsOneWidget);
+    }
     expect(find.text(bn.quranDownload), findsNWidgets(quranDownloads.length));
     expect(tester.takeException(), isNull);
   });
@@ -155,6 +161,24 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the credits name every downloadable tafsir', (tester) async {
+    tester.view.physicalSize = const Size(390, 6000) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final bn = await AppLocalizations.delegate.load(const Locale('bn'));
+    await tester.pumpWidget(app([], const QuranAcknowledgementsScreen()));
+    await tester.pumpAndSettle();
+    for (final line in [
+      bn.quranAckTafsirIbnKathir,
+      bn.quranAckTafsirAhsanulBayaan,
+      bn.quranAckTafsirZakaria,
+      bn.quranAckTafsirMukhtasar,
+    ]) {
+      expect(find.text(line), findsOneWidget);
+    }
     expect(tester.takeException(), isNull);
   });
 }

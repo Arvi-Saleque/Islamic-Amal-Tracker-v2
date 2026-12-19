@@ -27119,6 +27119,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tafsir Ahsanul Bayaan in Bangla (Hafiz Salahuddin Yusuf), from QUL by Tarteel (qul.tarteel.ai). It is downloaded as QUL publishes it, unchanged.'**
   String get quranAckTafsirAhsanulBayaan;
+
+  /// No description provided for @quranAckTafsirZakaria.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir of Dr. Abu Bakr Muhammad Zakaria in Bangla, from QUL by Tarteel (qul.tarteel.ai). It is downloaded as QUL publishes it, unchanged.'**
+  String get quranAckTafsirZakaria;
 }
 
 class _AppLocalizationsDelegate
