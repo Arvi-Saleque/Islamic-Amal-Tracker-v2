@@ -11,9 +11,12 @@ import '../../../settings/data/text_reading_settings_repository.dart';
 import '../../../settings/presentation/widgets/arabic_font_settings_card.dart';
 import '../../data/quran_fonts.dart';
 import '../../data/quran_reader_store.dart';
+import '../../data/quran_repository.dart';
 import '../../domain/quran_models.dart';
 import '../quran_l10n.dart';
 import '../quran_share_image.dart';
+import 'quran_ayah_view.dart';
+import 'quran_look.dart';
 
 /// The colour of a bookmark on screen.
 Color quranBookmarkColor(AppThemeTokens tokens, QuranBookmarkColor color) =>
@@ -364,14 +367,34 @@ class _ReaderSettingsSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
+    final theme = Theme.of(context);
     final app =
         ref.watch(arabicFontSettingsProvider).value ??
         ArabicFontSettings.defaults;
     final prefs =
         ref.watch(quranReaderPrefsProvider).value ?? const QuranReaderPrefs();
+    final data = ref.watch(quranDataProvider).value;
     final current = prefs.effectiveFont;
     final size = prefs.fontSizeOr(app);
     final store = ref.read(quranReaderStoreProvider);
+    final sample = data?.text(const QuranRef(1, 2)) ?? _fallbackSample;
+    final bismillah = (data?.text(const QuranRef(1, 1)) ?? _fallbackSample)
+        .split(' ')
+        .take(2)
+        .join(' ');
+    final look = QuranTextLook(font: current, fontSize: size, lineHeight: 2);
+    final labelStyle = theme.textTheme.titleSmall?.copyWith(
+      color: tokens.textSecondary,
+      fontWeight: FontWeight.w600,
+    );
+    void setSize(double value) => store.savePrefs(
+      prefs.copyWith(
+        fontSize: value.clamp(
+          QuranReaderPrefs.minFontSize,
+          QuranReaderPrefs.maxFontSize,
+        ),
+      ),
+    );
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
@@ -384,68 +407,185 @@ class _ReaderSettingsSheet extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ReadingCardTitle(l10n.quranReaderSettings),
-          Text(
-            l10n.arabicFontTitle,
-            style: Theme.of(
-              context,
-            ).textTheme.labelLarge?.copyWith(color: tokens.textSecondary),
+          Container(
+            constraints: const BoxConstraints(minHeight: 88),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              color: tokens.pageBackground,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: tokens.borderColor),
+            ),
+            child: Text(
+              look.display(sample),
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              locale: const Locale('ar'),
+              style: look.style(tokens.textPrimary),
+            ),
           ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(l10n.quranArabicFont, style: labelStyle),
           const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+          SizedBox(
+            height: 92,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: QuranFont.choices.length,
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+              itemBuilder: (context, i) {
+                final choice = QuranFont.choices[i];
+                final selected = choice == current;
+                final cardLook = QuranTextLook(
+                  font: choice,
+                  fontSize: 22,
+                  lineHeight: 1.5,
+                );
+                return Semantics(
+                  selected: selected,
+                  button: true,
+                  child: Material(
+                    color: selected ? tokens.quranSoft : tokens.pageBackground,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(
+                        color: selected
+                            ? tokens.quranAccent
+                            : tokens.borderColor,
+                        width: selected ? 2 : 1,
+                      ),
+                    ),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () =>
+                          store.savePrefs(prefs.copyWith(font: choice)),
+                      child: SizedBox(
+                        width: 104,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            ExcludeSemantics(
+                              child: Text(
+                                cardLook.display(bismillah),
+                                maxLines: 1,
+                                textDirection: TextDirection.rtl,
+                                style: cardLook.style(tokens.textPrimary),
+                              ),
+                            ),
+                            Text(
+                              quranFontLabel(l10n, choice),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: tokens.textPrimary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Row(
             children: [
-              for (final choice in QuranFont.choices)
-                ChoiceChip(
-                  label: Text(quranFontLabel(l10n, choice)),
-                  selected: choice == current,
-                  onSelected: (_) =>
-                      store.savePrefs(prefs.copyWith(font: choice)),
+              Text(l10n.quranTextSize, style: labelStyle),
+              const Spacer(),
+              Text(
+                AppNumberFormatter.localizeDigits(
+                  '${size.round()}',
+                  Localizations.localeOf(context).languageCode,
                 ),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          ReadingSizeStepper(
-            label: l10n.arabicSizeTitle,
-            value: size,
-            min: QuranReaderPrefs.minFontSize,
-            max: QuranReaderPrefs.maxFontSize,
-            step: 2,
-            decreaseTooltip: l10n.arabicSmaller,
-            increaseTooltip: l10n.arabicBigger,
-            onChanged: (value) =>
-                store.savePrefs(prefs.copyWith(fontSize: value)),
+          Row(
+            children: [
+              IconButton.outlined(
+                tooltip: l10n.arabicSmaller,
+                onPressed: size <= QuranReaderPrefs.minFontSize
+                    ? null
+                    : () => setSize(size - 2),
+                icon: const Icon(Icons.text_decrease_rounded, size: 20),
+              ),
+              Expanded(
+                child: Slider(
+                  value: size.clamp(
+                    QuranReaderPrefs.minFontSize,
+                    QuranReaderPrefs.maxFontSize,
+                  ),
+                  min: QuranReaderPrefs.minFontSize,
+                  max: QuranReaderPrefs.maxFontSize,
+                  divisions:
+                      ((QuranReaderPrefs.maxFontSize -
+                                  QuranReaderPrefs.minFontSize) /
+                              2)
+                          .round(),
+                  activeColor: tokens.quranAccent,
+                  inactiveColor: tokens.borderColor,
+                  label: '${size.round()}',
+                  onChanged: setSize,
+                ),
+              ),
+              IconButton.outlined(
+                tooltip: l10n.arabicBigger,
+                onPressed: size >= QuranReaderPrefs.maxFontSize
+                    ? null
+                    : () => setSize(size + 2),
+                icon: const Icon(Icons.text_increase_rounded, size: 20),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            l10n.quranReaderFontNote,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
-          ),
-          const SizedBox(height: AppSpacing.md),
+          Divider(color: tokens.borderColor, height: 1),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
+            activeThumbColor: tokens.quranAccent,
             title: Text(l10n.quranFocusLine),
             subtitle: Text(l10n.quranFocusLineHint),
             value: prefs.focusLine,
             onChanged: (value) =>
                 store.savePrefs(prefs.copyWith(focusLine: value)),
           ),
-          if (hasAndroidNativeFeatures)
+          if (hasAndroidNativeFeatures) ...[
+            Divider(color: tokens.borderColor, height: 1),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
+              activeThumbColor: tokens.quranAccent,
               title: Text(l10n.quranKeepScreenOn),
               subtitle: Text(l10n.quranKeepScreenOnHint),
               value: prefs.keepScreenOn,
               onChanged: (value) =>
                   store.savePrefs(prefs.copyWith(keepScreenOn: value)),
             ),
+          ],
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            '${l10n.quranReaderFontNote} ${l10n.quranThemeNote}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: tokens.textSecondary,
+              height: 1.5,
+            ),
+          ),
         ],
       ),
     );
   }
 }
+
+/// Al-Fatihah 1:2 for the preview before the Quran's text has loaded.
+const _fallbackSample = 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ';
 
 /// The font's name in the picker: the app's own label for its fonts.
 String quranFontLabel(AppLocalizations l10n, QuranFont font) {

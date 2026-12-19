@@ -7027,5 +7027,19 @@
   "quranKept": "Saved",
   "quranPicture": "Picture",
   "quranCopyShort": "Copy",
-  "quranMore": "More"
+  "quranMore": "More",
+  "quranThemeNote": "Colours come from the app's theme. To change them: Settings › Display.",
+  "quranBookmarksEmptyTitle": "No saved ayahs yet",
+  "quranBookmarksEmptyBody": "While reading, tap an ayah and press Save. It will be kept here.",
+  "quranLoadErrorHint": "Try again. If it still doesn't open, close the app once and open it again.",
+  "quranSearchGoTo": "Go straight to the ayah",
+  "quranSearchReadPart": "Read this part",
+  "quranReadIt": "Read",
+  "quranSeeInStory": "Open in story",
+  "quranMoreMatches": "More matches",
+  "quranSearchTryThese": "You can also search like this",
+  "quranSearchExamples": "Ya-Sin|18:1-10|juz 30|page 562|الملك",
+  "quranPageSwipeHint": "Swipe sideways to turn the page",
+  "quranArabicFont": "Arabic font",
+  "quranTextSize": "Text size"
 }

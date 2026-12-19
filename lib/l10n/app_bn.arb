@@ -5989,5 +5989,19 @@
   "quranKept": "রাখা আছে",
   "quranPicture": "ছবি",
   "quranCopyShort": "কপি",
-  "quranMore": "আরও"
+  "quranMore": "আরও",
+  "quranThemeNote": "রং আসে অ্যাপের থিম থেকে। বদলাতে: সেটিংস › প্রদর্শন",
+  "quranBookmarksEmptyTitle": "এখনো কোনো আয়াত রাখেননি",
+  "quranBookmarksEmptyBody": "পড়ার সময় আয়াতে একবার ছুঁয়ে \"রাখুন\" চাপলে এখানে জমা থাকবে।",
+  "quranLoadErrorHint": "আবার চেষ্টা করুন। না হলে অ্যাপটা একবার বন্ধ করে খুলুন।",
+  "quranSearchGoTo": "সরাসরি আয়াতে যান",
+  "quranSearchReadPart": "এই অংশটা পড়ুন",
+  "quranReadIt": "পড়ুন",
+  "quranSeeInStory": "স্টোরিতে দেখুন",
+  "quranMoreMatches": "আরও মিল",
+  "quranSearchTryThese": "এভাবেও খোঁজা যায়",
+  "quranSearchExamples": "ইয়াসীন|১৮:১-১০|পারা ৩০|পৃষ্ঠা ৫৬২|الملك",
+  "quranPageSwipeHint": "পাতা উল্টাতে পাশে সোয়াইপ করুন",
+  "quranArabicFont": "আরবি ফন্ট",
+  "quranTextSize": "লেখার আকার"
 }

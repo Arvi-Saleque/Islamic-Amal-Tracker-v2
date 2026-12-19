@@ -26825,6 +26825,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More'**
   String get quranMore;
+
+  /// No description provided for @quranThemeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours come from the app\'s theme. To change them: Settings › Display.'**
+  String get quranThemeNote;
+
+  /// No description provided for @quranBookmarksEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved ayahs yet'**
+  String get quranBookmarksEmptyTitle;
+
+  /// No description provided for @quranBookmarksEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'While reading, tap an ayah and press Save. It will be kept here.'**
+  String get quranBookmarksEmptyBody;
+
+  /// No description provided for @quranLoadErrorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again. If it still doesn\'t open, close the app once and open it again.'**
+  String get quranLoadErrorHint;
+
+  /// No description provided for @quranSearchGoTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go straight to the ayah'**
+  String get quranSearchGoTo;
+
+  /// No description provided for @quranSearchReadPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this part'**
+  String get quranSearchReadPart;
+
+  /// No description provided for @quranReadIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get quranReadIt;
+
+  /// No description provided for @quranSeeInStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in story'**
+  String get quranSeeInStory;
+
+  /// No description provided for @quranMoreMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'More matches'**
+  String get quranMoreMatches;
+
+  /// No description provided for @quranSearchTryThese.
+  ///
+  /// In en, this message translates to:
+  /// **'You can also search like this'**
+  String get quranSearchTryThese;
+
+  /// No description provided for @quranSearchExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Ya-Sin|18:1-10|juz 30|page 562|الملك'**
+  String get quranSearchExamples;
+
+  /// No description provided for @quranPageSwipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe sideways to turn the page'**
+  String get quranPageSwipeHint;
+
+  /// No description provided for @quranArabicFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic font'**
+  String get quranArabicFont;
+
+  /// No description provided for @quranTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get quranTextSize;
 }
 
 class _AppLocalizationsDelegate

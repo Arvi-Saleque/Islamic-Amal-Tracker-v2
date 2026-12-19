@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
@@ -11,7 +12,10 @@ import '../data/quran_repository.dart';
 import '../domain/quran_display.dart';
 import '../domain/quran_models.dart';
 import 'quran_l10n.dart';
+import 'quran_share_image.dart';
 import 'widgets/quran_ayah_view.dart';
+import 'widgets/quran_look.dart';
+import 'widgets/quran_star_badge.dart';
 import 'widgets/quran_sheets.dart';
 import 'widgets/quran_keep_awake.dart';
 
@@ -100,6 +104,7 @@ class QuranStoryScreen extends ConsumerWidget {
         : null;
 
     return SequenceReader(
+      accent: tokens.quranAccent,
       itemCount: count,
       initialIndex: initial,
       tapToAdvance: true,
@@ -124,12 +129,20 @@ class QuranStoryScreen extends ConsumerWidget {
         look: look,
         headerLook: headerLook,
       ),
-      bottomBuilder: (context, nav) => SequenceReaderBar(
+      bottomBuilder: (context, nav) => _StoryBottom(
         nav: nav,
-        axis: Axis.vertical,
-        previousTooltip: l10n.quranStoryPrevious,
-        nextTooltip: l10n.quranStoryNext,
-        hint: nav.isFirst && !nav.onFinish ? l10n.quranStoryHint : null,
+        positionLabel: nav.onFinish
+            ? null
+            : l10n.quranAyahOfTotal(
+                context.qn(data.refAt(first + nav.index).ayah),
+                context.qn(
+                  data.surah(data.refAt(first + nav.index).surah).ayahCount,
+                ),
+              ),
+        nextText: nav.onFinish || nav.isLast
+            ? null
+            : ayahDisplayParts(data, first + nav.index + 1).body,
+        look: headerLook,
       ),
       finishBuilder: (context, nav) => _StoryFinish(
         nextSurah: nextSurah,
@@ -147,9 +160,10 @@ class QuranStoryScreen extends ConsumerWidget {
   }
 }
 
-/// One ayah, centred; the surah's heading above its first ayah. A long
+/// One ayah, centred, over a faint star; the surah's heading above its
+/// first ayah. Keep, picture and copy sit at the side, like reels. A long
 /// ayah scrolls, and pulling on past its end moves on.
-class _StoryAyahPage extends StatelessWidget {
+class _StoryAyahPage extends ConsumerWidget {
   const _StoryAyahPage({
     required this.data,
     required this.index,
@@ -163,71 +177,321 @@ class _StoryAyahPage extends StatelessWidget {
   final QuranTextLook headerLook;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final ayahRef = data.refAt(index);
     final parts = ayahDisplayParts(data, index);
+    final bookmarks = ref.watch(quranBookmarksProvider).value ?? const [];
+    final kept = bookmarks.any((b) => b.ref == ayahRef);
 
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        padding: EdgeInsets.symmetric(
-          horizontal: tokens.pagePadding,
-          vertical: AppSpacing.lg,
+    Future<void> toggleKeep() async {
+      final store = ref.read(quranReaderStoreProvider);
+      HapticFeedback.lightImpact();
+      if (kept) {
+        await store.removeBookmark(ayahRef);
+      } else {
+        await store.addBookmark(ayahRef);
+      }
+    }
+
+    Future<void> copy() async {
+      await Clipboard.setData(
+        ClipboardData(
+          text: quranCopyText(context, ayahRef, data.textAt(index)),
         ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: constraints.maxHeight - AppSpacing.lg * 2,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (ayahRef.ayah == 1)
-                QuranSurahHeader(
-                  surah: data.surah(ayahRef.surah),
-                  look: headerLook,
-                  bismillah: parts.bismillah,
-                ),
-              const SizedBox(height: AppSpacing.md),
-              Semantics(
-                label: context.surahAyahLabel(ayahRef),
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(text: look.display(parts.body)),
-                      const TextSpan(text: ' '),
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.middle,
-                        child: AyahNumberBadge(
-                          number: ayahRef.ayah,
-                          size: look.fontSize * 0.7,
-                        ),
+      );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.quranCopied)));
+    }
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: Center(
+                child: FractionallySizedBox(
+                  widthFactor: 1.3,
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: CustomPaint(
+                      painter: QuranStarPainter(
+                        color: tokens.quranInk.withValues(alpha: 0.07),
+                        strokeWidth: 2,
                       ),
-                    ],
+                    ),
                   ),
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
-                  locale: const Locale('ar'),
-                  style: look.style(tokens.textPrimary),
                 ),
               ),
-              if (data.isSajdaAt(index)) ...[
-                const SizedBox(height: AppSpacing.md),
-                Center(
-                  child: Chip(
-                    avatar: Icon(
-                      Icons.south_rounded,
-                      size: 16,
-                      color: tokens.dua,
+            ),
+          ),
+        ),
+        LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              tokens.pagePadding,
+              AppSpacing.lg,
+              72,
+              AppSpacing.lg,
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight - AppSpacing.lg * 2,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (ayahRef.ayah == 1)
+                    QuranSurahHeader(
+                      surah: data.surah(ayahRef.surah),
+                      look: headerLook,
+                      bismillah: parts.bismillah,
                     ),
-                    label: Text(l10n.quranSajdaHint),
+                  const SizedBox(height: AppSpacing.md),
+                  Semantics(
+                    label: context.surahAyahLabel(ayahRef),
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: look.display(parts.body)),
+                          const TextSpan(text: ' '),
+                          WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: AyahNumberBadge(
+                              number: ayahRef.ayah,
+                              size: look.fontSize * 0.7,
+                            ),
+                          ),
+                        ],
+                      ),
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.rtl,
+                      locale: const Locale('ar'),
+                      style: look.style(tokens.textPrimary),
+                    ),
                   ),
-                ),
-              ],
+                  if (data.isSajdaAt(index)) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Center(
+                      child: Chip(
+                        avatar: Icon(
+                          Icons.south_rounded,
+                          size: 16,
+                          color: tokens.quranInk,
+                        ),
+                        label: Text(l10n.quranSajdaHint),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+        PositionedDirectional(
+          end: AppSpacing.sm,
+          bottom: AppSpacing.lg,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _StoryAction(
+                icon: kept
+                    ? Icons.bookmark_rounded
+                    : Icons.bookmark_border_rounded,
+                label: kept ? l10n.quranKept : l10n.quranKeep,
+                onTap: toggleKeep,
+              ),
+              _StoryAction(
+                icon: Icons.image_outlined,
+                label: l10n.quranPicture,
+                onTap: () => openQuranAyahImage(context, ayahRef),
+              ),
+              _StoryAction(
+                icon: Icons.copy_rounded,
+                label: l10n.quranCopyShort,
+                onTap: copy,
+              ),
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// A round button with its word under it, at the side of a story page.
+class _StoryAction extends StatelessWidget {
+  const _StoryAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Semantics(
+        button: true,
+        label: label,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: ExcludeSemantics(
+            child: Column(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: tokens.cardBackground,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: tokens.borderColor),
+                  ),
+                  child: Icon(icon, size: 20, color: tokens.textPrimary),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(color: tokens.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Under a story page: "swipe up" and a peek at the next ayah, which
+/// opens it when tapped; arrows for those who don't swipe.
+class _StoryBottom extends StatelessWidget {
+  const _StoryBottom({
+    required this.nav,
+    required this.positionLabel,
+    required this.nextText,
+    required this.look,
+  });
+
+  final SequenceReaderNav nav;
+  final String? positionLabel;
+  final String? nextText;
+  final QuranTextLook look;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return SafeArea(
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!nav.onFinish)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.keyboard_arrow_up_rounded,
+                    size: 18,
+                    color: tokens.quranInk,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Flexible(
+                    child: Text(
+                      l10n.quranStoryHint,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: tokens.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          Material(
+            color: tokens.cardBackground,
+            shape: RoundedRectangleBorder(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(20),
+              ),
+              side: BorderSide(color: tokens.borderColor),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xs,
+                AppSpacing.xs,
+                AppSpacing.xs,
+                AppSpacing.xs,
+              ),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: l10n.quranStoryPrevious,
+                    onPressed: nav.isFirst ? null : nav.previous,
+                    icon: const Icon(Icons.keyboard_arrow_up_rounded),
+                  ),
+                  if (positionLabel != null)
+                    Text(
+                      positionLabel!,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: tokens.textSecondary,
+                      ),
+                    ),
+                  Expanded(
+                    child: nextText == null
+                        ? const SizedBox(height: 48)
+                        : InkWell(
+                            onTap: nav.next,
+                            borderRadius: BorderRadius.circular(12),
+                            child: SizedBox(
+                              height: 48,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                ),
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: Text(
+                                    look.display(nextText!),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textDirection: TextDirection.rtl,
+                                    style: look
+                                        .style(tokens.textMuted)
+                                        .copyWith(fontSize: 18, height: 1.6),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.quranStoryNext,
+                    onPressed: nav.onFinish ? null : nav.next,
+                    icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -269,7 +533,8 @@ class _StoryFinish extends StatelessWidget {
               FilledButton(
                 onPressed: onNextSurah,
                 style: FilledButton.styleFrom(
-                  backgroundColor: tokens.primaryAccent,
+                  backgroundColor: tokens.quranAccent,
+                  foregroundColor: tokens.quranOnAccent,
                   minimumSize: const Size(240, 48),
                 ),
                 child: Text(

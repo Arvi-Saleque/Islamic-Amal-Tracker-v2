@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
+import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
+import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_reader_store.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_models.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_search_screen.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_bookmark_list.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_sheets.dart';
+import 'package:islamic_amal_tracker_v2/src/features/settings/data/text_reading_settings_repository.dart';
+
+import 'quran_fixture.dart';
+
+Widget _app(Widget home, {AppThemePreset preset = AppThemePreset.iamLight}) {
+  final data = fixtureQuran();
+  return ProviderScope(
+    overrides: [
+      quranDataProvider.overrideWith((ref) async => data),
+      quranReaderPrefsProvider.overrideWith(
+        (ref) => Stream.value(const QuranReaderPrefs()),
+      ),
+      quranBookmarksProvider.overrideWith(
+        (ref) => Stream.value(const <QuranBookmark>[]),
+      ),
+      arabicFontSettingsProvider.overrideWith(
+        (ref) => Stream.value(ArabicFontSettings.defaults),
+      ),
+    ],
+    child: MaterialApp(
+      locale: const Locale('bn'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: AppTheme.fromPreset(preset),
+      home: home,
+    ),
+  );
+}
+
+void _phone(WidgetTester tester) {
+  tester.view.physicalSize = const Size(390, 844) * 3;
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+}
+
+void main() {
+  testWidgets('search: examples first, then a card for an ayah', (
+    tester,
+  ) async {
+    _phone(tester);
+    await tester.pumpWidget(_app(const QuranSearchScreen()));
+    await tester.pumpAndSettle();
+    final bn = await AppLocalizations.delegate.load(const Locale('bn'));
+
+    expect(find.text(bn.quranSearchTryThese), findsOneWidget);
+    expect(find.byType(ActionChip), findsNWidgets(5));
+
+    await tester.enterText(find.byType(TextField), '২:২');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.text(bn.quranSearchGoTo), findsOneWidget);
+    expect(find.text(bn.quranReadIt), findsOneWidget);
+    expect(find.text(bn.quranSeeInStory), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'zzzz');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.text(bn.quranNoResults), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the reading settings sheet shows fonts, size and switches', (
+    tester,
+  ) async {
+    _phone(tester);
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => showQuranReaderSettings(context),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+        preset: AppThemePreset.iamDark,
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final bn = await AppLocalizations.delegate.load(const Locale('bn'));
+
+    expect(find.text(bn.quranArabicFont), findsOneWidget);
+    expect(find.text(bn.quranTextSize), findsOneWidget);
+    expect(find.byType(Slider), findsOneWidget);
+    expect(find.text(bn.quranFocusLine), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('no bookmarks: a card that says how to keep an ayah', (
+    tester,
+  ) async {
+    _phone(tester);
+    await tester.pumpWidget(
+      _app(Scaffold(body: QuranBookmarkList(onOpen: (QuranRef _) {}))),
+    );
+    await tester.pumpAndSettle();
+    final bn = await AppLocalizations.delegate.load(const Locale('bn'));
+    expect(find.text(bn.quranBookmarksEmptyTitle), findsOneWidget);
+    expect(find.text(bn.quranBookmarksEmptyBody), findsOneWidget);
+  });
+}

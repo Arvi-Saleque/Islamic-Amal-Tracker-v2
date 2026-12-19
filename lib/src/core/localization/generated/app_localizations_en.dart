@@ -15866,4 +15866,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranMore => 'More';
+
+  @override
+  String get quranThemeNote =>
+      'Colours come from the app\'s theme. To change them: Settings › Display.';
+
+  @override
+  String get quranBookmarksEmptyTitle => 'No saved ayahs yet';
+
+  @override
+  String get quranBookmarksEmptyBody =>
+      'While reading, tap an ayah and press Save. It will be kept here.';
+
+  @override
+  String get quranLoadErrorHint =>
+      'Try again. If it still doesn\'t open, close the app once and open it again.';
+
+  @override
+  String get quranSearchGoTo => 'Go straight to the ayah';
+
+  @override
+  String get quranSearchReadPart => 'Read this part';
+
+  @override
+  String get quranReadIt => 'Read';
+
+  @override
+  String get quranSeeInStory => 'Open in story';
+
+  @override
+  String get quranMoreMatches => 'More matches';
+
+  @override
+  String get quranSearchTryThese => 'You can also search like this';
+
+  @override
+  String get quranSearchExamples => 'Ya-Sin|18:1-10|juz 30|page 562|الملك';
+
+  @override
+  String get quranPageSwipeHint => 'Swipe sideways to turn the page';
+
+  @override
+  String get quranArabicFont => 'Arabic font';
+
+  @override
+  String get quranTextSize => 'Text size';
 }
