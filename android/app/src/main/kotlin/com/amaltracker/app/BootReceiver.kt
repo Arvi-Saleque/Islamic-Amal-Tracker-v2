@@ -23,7 +23,8 @@ class BootReceiver : BroadcastReceiver() {
             DhikrIntervalScheduler.reschedule(context)
             RoutineStickyScheduler.reschedule(context)
             StrictLockScheduler.reschedule(context)
-            FilterVpnService.sync(context)
+            // Content filter held back from 4112 (NativeFeatureFlags).
+            if (NativeFeatureFlags.CONTENT_FILTER) FilterVpnService.sync(context)
             NativeFullScreenReminderScheduler.rescheduleAll(context)
             PrayerWidgetRefreshScheduler.rescheduleStoredRefreshes(context)
             PrayerWidgetRefreshScheduler.scheduleMidnightRefresh(context)

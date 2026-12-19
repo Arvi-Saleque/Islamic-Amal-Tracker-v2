@@ -15210,4 +15210,549 @@ class AppLocalizationsBn extends AppLocalizations {
   String quranGoBack(String place) {
     return 'ফিরে যান: $place';
   }
+
+  @override
+  String partnerAccessWhatSees(String name) {
+    return '$name আপনার কী দেখবেন?';
+  }
+
+  @override
+  String partnerAccessWhatYouShow(String name) {
+    return 'আপনি $name-কে কী দেখাবেন?';
+  }
+
+  @override
+  String get partnerAccessSummary => 'সারাংশ';
+
+  @override
+  String get partnerAccessSummaryHint => 'এখন যেমন: %, স্ট্রিক, ক্যালেন্ডার';
+
+  @override
+  String get partnerAccessFull => 'পূর্ণ';
+
+  @override
+  String get partnerAccessFullHint => 'দিন ধরে, আপনি যে অংশগুলো বাছবেন';
+
+  @override
+  String get partnerAccessPartsTitle => 'কোন অংশগুলো';
+
+  @override
+  String get partnerAccessSelectAll => 'সব বেছে নিন';
+
+  @override
+  String get partnerScopePrayer => 'নামাজ (প্রতি ওয়াক্ত)';
+
+  @override
+  String get partnerScopeJamaat => 'জামাত ও তাকবীরে উলা';
+
+  @override
+  String get partnerScopeSunnah => 'সুন্নাত ও বিতর';
+
+  @override
+  String get partnerScopeAmal => 'দৈনিক আমল';
+
+  @override
+  String get partnerScopeDhikr => 'যিকির';
+
+  @override
+  String get partnerScopeReading => 'কুরআন ও পড়া';
+
+  @override
+  String get partnerScopeKaza => 'কাযা';
+
+  @override
+  String get partnerScopeRoutine => 'প্ল্যানার ও রুটিন';
+
+  @override
+  String get partnerScopeGoals => 'লক্ষ্য ও ফোকাস';
+
+  @override
+  String get partnerAccessPrivateTitle => 'ব্যক্তিগত';
+
+  @override
+  String get partnerScopeMood => 'মুহাসাবার মুড ও আগামীকালের নিয়ত';
+
+  @override
+  String get partnerScopeMoodHint => 'চালু করলে আরেকবার নিশ্চিত করতে হবে';
+
+  @override
+  String get partnerAccessMoodConfirmTitle => 'মুড ও নিয়ত দেখাবেন?';
+
+  @override
+  String partnerAccessMoodConfirmBody(String name) {
+    return '$name আপনার মুহাসাবার মুড আর আগামীকালের নিয়ত দেখবেন। নোট কখনো যাবে না।';
+  }
+
+  @override
+  String get partnerAccessMoodConfirmYes => 'দেখান';
+
+  @override
+  String get partnerAccessNever =>
+      'কখনো যাবে না: গুনাহের হিসাব · মুহাসাবার নোট · লোকেশন · সেটিংস · লকের কোড';
+
+  @override
+  String get partnerAccessOldDays => 'পুরনো দিনগুলো';
+
+  @override
+  String get partnerAccessFromToday => 'আজ থেকে';
+
+  @override
+  String get partnerAccessAllPast => 'আগের সবও';
+
+  @override
+  String get partnerAccessHowLong => 'কতদিন';
+
+  @override
+  String get partnerAccess7Days => '৭ দিন';
+
+  @override
+  String get partnerAccess30Days => '৩০ দিন';
+
+  @override
+  String get partnerAccessUntilStopped => 'যতদিন না বন্ধ করি';
+
+  @override
+  String get partnerAccessPickParts => 'অন্তত একটা অংশ বাছুন';
+
+  @override
+  String get partnerAccessDefaultNote =>
+      'শুরুতে \"সারাংশ\" বাছা থাকে। \"পূর্ণ\" বাছলে অংশের তালিকা খোলে, সব টিক বন্ধ অবস্থায়।';
+
+  @override
+  String partnerAccessConfirmTitle(String name) {
+    return '$name-কে অনুরোধ পাঠাবেন?';
+  }
+
+  @override
+  String partnerAccessConfirmAcceptTitle(String name) {
+    return '$name-এর অনুরোধ গ্রহণ করবেন?';
+  }
+
+  @override
+  String partnerAccessConfirmChangeTitle(String name) {
+    return '$name যা দেখেন, বদলাবেন?';
+  }
+
+  @override
+  String partnerAccessConfirmLead(String name) {
+    return '$name দিন ধরে এগুলো দেখবেন:';
+  }
+
+  @override
+  String partnerAccessConfirmLeadOnAccept(String name) {
+    return '$name গ্রহণ করলে তিনি দিন ধরে এগুলো দেখবেন:';
+  }
+
+  @override
+  String partnerAccessConfirmFromDay(String date) {
+    return 'আজ ($date) থেকে, আগের দিন নয়';
+  }
+
+  @override
+  String get partnerAccessConfirmAllDays => 'আগের দিনগুলোও';
+
+  @override
+  String get partnerAccessConfirmUntil => 'যতদিন না আপনি বন্ধ করেন';
+
+  @override
+  String partnerAccessConfirmForDays(String days) {
+    return '$days দিন, তারপর আবার সারাংশ';
+  }
+
+  @override
+  String get partnerAccessConfirmMoodOn => 'মুহাসাবার মুড ও নিয়ত: দেখাবেন';
+
+  @override
+  String get partnerAccessConfirmMoodOff => 'মুহাসাবার মুড ও নিয়ত: দেখাবেন না';
+
+  @override
+  String partnerAccessConfirmSummary(String name) {
+    return '$name শুধু সারাংশ দেখবেন: %, স্ট্রিক, ক্যালেন্ডার।';
+  }
+
+  @override
+  String get partnerAccessConfirmFoot =>
+      'দেখবেন না: গুনাহের হিসাব · মুহাসাবার নোট · লোকেশন · সেটিংস · লকের কোড। যেকোনো সময় বন্ধ করতে পারবেন, সঙ্গে সঙ্গে কাজ করবে।';
+
+  @override
+  String get partnerAccessBack => 'ফিরে যান';
+
+  @override
+  String get partnerAccessSend => 'পাঠান';
+
+  @override
+  String get partnerAccessSave => 'সংরক্ষণ করুন';
+
+  @override
+  String get partnerAccessAccept => 'গ্রহণ করুন';
+
+  @override
+  String get partnerAccessSendRequest => 'অনুরোধ পাঠান';
+
+  @override
+  String partnerAccessAddTitle(String name) {
+    return '$name-কে অনুরোধ';
+  }
+
+  @override
+  String get partnerAccessFullSubtitle => 'পূর্ণ অ্যাক্সেস: কী কী দেখবেন';
+
+  @override
+  String partnerAccessSeesAll(String count) {
+    return 'সব দেখেন · $countটি অংশ';
+  }
+
+  @override
+  String partnerAccessSeesSome(String count) {
+    return '$countটি অংশ দেখেন';
+  }
+
+  @override
+  String get partnerAccessSeesNothing => 'কিছুই দেখেন না';
+
+  @override
+  String get partnerAccessOffered => 'প্রস্তাব: পূর্ণ';
+
+  @override
+  String partnerAccessLastSeen(String time) {
+    return 'শেষ দেখেছেন: $time';
+  }
+
+  @override
+  String partnerAccessYouShow(String level) {
+    return 'আপনি দেখান: $level';
+  }
+
+  @override
+  String get partnerAccessShowsYouAll => 'আপনাকে সব দেখান';
+
+  @override
+  String partnerAccessShowsYouParts(String count) {
+    return 'আপনাকে $countটি অংশ দেখান';
+  }
+
+  @override
+  String get partnerAccessBothSummary => 'দুজনেই সারাংশ দেখান';
+
+  @override
+  String partnerAccessSeeDay(String name) {
+    return '$name-এর দিন দেখুন';
+  }
+
+  @override
+  String get partnerAccessSeeStats => 'পরিসংখ্যান দেখুন';
+
+  @override
+  String get partnerAccessMenu => 'অ্যাক্সেস';
+
+  @override
+  String partnerAccessSheetTitle(String name) {
+    return '$name-এর অ্যাক্সেস';
+  }
+
+  @override
+  String get partnerAccessRowSees => 'দেখেন';
+
+  @override
+  String get partnerAccessRowLastSeen => 'শেষ দেখেছেন';
+
+  @override
+  String get partnerAccessNeverSeen => 'এখনো দেখেননি';
+
+  @override
+  String get partnerAccessRowParts => 'অংশ';
+
+  @override
+  String partnerAccessPartsCount(String count) {
+    return '৯টির মধ্যে $countটি';
+  }
+
+  @override
+  String get partnerAccessRowMood => 'মুহাসাবার মুড ও নিয়ত';
+
+  @override
+  String get partnerAccessShown => 'দেখান';
+
+  @override
+  String get partnerAccessNotShown => 'দেখান না';
+
+  @override
+  String get partnerAccessRowFrom => 'পুরনো দিন';
+
+  @override
+  String partnerAccessFromDate(String date) {
+    return '$date থেকে';
+  }
+
+  @override
+  String get partnerAccessAllDays => 'সব দিন';
+
+  @override
+  String get partnerAccessRowExpiry => 'মেয়াদ';
+
+  @override
+  String partnerAccessExpiresOn(String date) {
+    return '$date পর্যন্ত';
+  }
+
+  @override
+  String get partnerAccessChange => 'বদলান';
+
+  @override
+  String get partnerAccessHistory => 'ইতিহাস';
+
+  @override
+  String get partnerAccessPreview => 'প্রিভিউ';
+
+  @override
+  String get partnerAccessToSummary => 'সারাংশে নামিয়ে দিন';
+
+  @override
+  String get partnerAccessStop => 'অ্যাক্সেস বন্ধ করুন';
+
+  @override
+  String partnerAccessStopNote(String name) {
+    return 'বন্ধ করলে সঙ্গে সঙ্গে কাজ করে। $name যুক্ত থাকবেন, কিন্তু আর কিছুই দেখবেন না। পুরোপুরি সরাতে ⋮ মেনুর \"বিচ্ছিন্ন করুন\"।';
+  }
+
+  @override
+  String partnerAccessStopConfirmTitle(String name) {
+    return '$name-এর অ্যাক্সেস বন্ধ করবেন?';
+  }
+
+  @override
+  String partnerAccessSummaryConfirmTitle(String name) {
+    return '$name-কে শুধু সারাংশ দেখাবেন?';
+  }
+
+  @override
+  String partnerAccessSummaryConfirmBody(String name) {
+    return 'দিনের বিস্তারিত সঙ্গে সঙ্গে বন্ধ হবে। $name %, স্ট্রিক আর ক্যালেন্ডার দেখতে থাকবেন।';
+  }
+
+  @override
+  String get partnerAccessGiveSummary => 'আবার সারাংশ দেখান';
+
+  @override
+  String get partnerAccessGiveFull => 'পূর্ণ অ্যাক্সেস দিন';
+
+  @override
+  String get partnerAccessSaved => 'সংরক্ষণ হয়েছে';
+
+  @override
+  String get partnerAccessHistoryTitle => 'দেখার ইতিহাস';
+
+  @override
+  String partnerAccessHistorySubtitle(String name) {
+    return '$name কখন কী খুলেছেন';
+  }
+
+  @override
+  String partnerAccessHistoryDay(String date) {
+    return '$date-এর দিন';
+  }
+
+  @override
+  String partnerAccessHistoryRange(String from, String to) {
+    return '$from থেকে $to';
+  }
+
+  @override
+  String get partnerAccessHistoryGranted => 'পূর্ণ অ্যাক্সেস দেওয়া হয়েছে';
+
+  @override
+  String get partnerAccessHistoryChanged => 'অ্যাক্সেস বদলানো হয়েছে';
+
+  @override
+  String get partnerAccessHistorySummary => 'সারাংশে নামানো হয়েছে';
+
+  @override
+  String get partnerAccessHistoryBlocked => 'অ্যাক্সেস বন্ধ করা হয়েছে';
+
+  @override
+  String get partnerAccessHistoryEmpty => 'এখনো কিছু খোলা হয়নি';
+
+  @override
+  String get partnerAccessHistoryToday => 'আজ';
+
+  @override
+  String get partnerAccessHistoryYesterday => 'গতকাল';
+
+  @override
+  String partnerAccessHistoryFoot(String name) {
+    return 'শুধু সময় আর কোন দিন বা সপ্তাহ খুলেছেন, সেটুকু রাখা হয়, শেষ ৩০ দিনের। $name-এর ফোনে আপনার তথ্য জমা থাকে না।';
+  }
+
+  @override
+  String partnerAccessOffersDay(String name) {
+    return '$name আপনাকে তার দিন দেখাতে চান';
+  }
+
+  @override
+  String get partnerAccessOfferUntilStopped => 'যতদিন না তিনি বন্ধ করেন';
+
+  @override
+  String partnerAccessOfferForDays(String days) {
+    return '$days দিনের জন্য';
+  }
+
+  @override
+  String partnerAccessAcceptNote(String name) {
+    return 'গ্রহণ করাই সম্মতি, আলাদা কোনো কার্ড আসবে না। আপনি কী দেখাবেন সেটা আলাদা: $name পূর্ণ দিলেও আপনি সারাংশ রাখতে পারেন।';
+  }
+
+  @override
+  String partnerAccessDayTitle(String name) {
+    return '$name-এর দিন';
+  }
+
+  @override
+  String partnerAccessReadOnly(String ago) {
+    return 'শুধু দেখা যাবে, বদলানো যাবে না · শেষ আপডেট $ago';
+  }
+
+  @override
+  String get partnerAccessReadOnlyNoTime => 'শুধু দেখা যাবে, বদলানো যাবে না';
+
+  @override
+  String get partnerAccessTabDay => 'দিন';
+
+  @override
+  String get partnerAccessTabWeek => 'সপ্তাহ ও মাস';
+
+  @override
+  String get partnerAccessTileQuran => 'কুরআন';
+
+  @override
+  String partnerAccessMinutes(String count) {
+    return '$count মি.';
+  }
+
+  @override
+  String get partnerAccessNotCounted => 'হিসাবে নেই';
+
+  @override
+  String partnerAccessSunnahLine(String done, String total) {
+    return 'সুন্নাত $done/$total রাকাত';
+  }
+
+  @override
+  String get partnerAccessWitrDone => 'বিতর পড়েছেন';
+
+  @override
+  String get partnerAccessWitrNotDone => 'বিতর পড়া হয়নি';
+
+  @override
+  String get partnerAccessLateMadeUp => 'পরে আদায়';
+
+  @override
+  String get partnerAccessOnTimeAlone => 'একা, সময়মতো';
+
+  @override
+  String get partnerAccessHabits => 'অভ্যাস';
+
+  @override
+  String get partnerAccessSkipped => 'বাদ';
+
+  @override
+  String partnerAccessFocusMinutes(String count) {
+    return 'ফোকাস $count মিনিট';
+  }
+
+  @override
+  String partnerAccessGoalTasks(String done, String total) {
+    return '$done/$totalটি কাজ';
+  }
+
+  @override
+  String get partnerAccessTodayTasks => 'দিনের কাজ';
+
+  @override
+  String partnerAccessKazaLeft(String count) {
+    return 'কাযা বাকি $count ওয়াক্ত';
+  }
+
+  @override
+  String partnerAccessKazaToday(String count) {
+    return 'এই দিনে আদায় $count';
+  }
+
+  @override
+  String get partnerAccessMoodTitle => 'মুহাসাবা';
+
+  @override
+  String partnerAccessMoodLabel(String mood) {
+    return 'মুড: $mood';
+  }
+
+  @override
+  String partnerAccessIntentionLabel(String text) {
+    return 'আগামীকালের নিয়ত: $text';
+  }
+
+  @override
+  String partnerAccessMoodNotShared(String name) {
+    return 'মুহাসাবা: $name শেয়ার করেননি। চালু করলে এখানে শুধু মুড আর আগামীকালের নিয়ত দেখাবে, নোট কখনো না।';
+  }
+
+  @override
+  String partnerAccessLockedDay(String date, String name, String from) {
+    return '$date শেয়ার করা হয়নি। $name $from থেকে দেখাচ্ছেন।';
+  }
+
+  @override
+  String partnerAccessRevoked(String name) {
+    return '$name এখন আর দিনের বিস্তারিত দেখাচ্ছেন না।';
+  }
+
+  @override
+  String get partnerAccessOffline => 'অনলাইনে এলে দেখা যাবে।';
+
+  @override
+  String get partnerAccessLoadError => 'লোড করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get partnerAccessRetry => 'আবার চেষ্টা করুন';
+
+  @override
+  String get partnerAccessWeekPrayers => 'এই সপ্তাহের নামাজ';
+
+  @override
+  String get partnerAccessMonthTitle => 'এই মাসের দিনগুলো';
+
+  @override
+  String get partnerAccessLegendNotShared => 'শেয়ার হয়নি';
+
+  @override
+  String get partnerAccessThisWeek => 'এই সপ্তাহ';
+
+  @override
+  String get partnerAccessInARow => 'টানা';
+
+  @override
+  String partnerAccessDays(String count) {
+    return '$count দিন';
+  }
+
+  @override
+  String get partnerAccessInJamaat => 'জামাতে';
+
+  @override
+  String partnerAccessPreviewTitle(String name) {
+    return 'প্রিভিউ: $name ঠিক এভাবে দেখবেন';
+  }
+
+  @override
+  String get partnerAccessNotSharing =>
+      'এই বন্ধু দিনের বিস্তারিত দেখাচ্ছেন না।';
+
+  @override
+  String get partnerAccessBlockedError =>
+      'এই বন্ধু এখন আপনাকে কিছুই দেখাচ্ছেন না।';
+
+  @override
+  String get partnerAccessNothingRecorded => 'কিছু লেখা নেই';
+
+  @override
+  String get partnerAccessModeFull => 'পূর্ণ / সারাংশ';
 }

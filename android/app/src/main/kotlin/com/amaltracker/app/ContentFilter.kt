@@ -77,7 +77,9 @@ object ContentFilterStore {
 
     @Volatile private var cached: Pair<String?, ContentFilterConfig>? = null
 
+    /** Everything off while [NativeFeatureFlags.CONTENT_FILTER] is off. */
     fun config(context: Context): ContentFilterConfig {
+        if (!NativeFeatureFlags.CONTENT_FILTER) return ContentFilterConfig()
         val raw = prefs(context).getString(KEY_CONFIG, null)
         val c = cached
         if (c != null && c.first == raw) return c.second

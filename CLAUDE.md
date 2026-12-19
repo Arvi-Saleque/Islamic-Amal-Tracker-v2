@@ -28,6 +28,15 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
+### Where things stand (2026-12-18)
+- Trusted Circle full access (section 131, `docs/notes/trusted-circle-full-access.md`)
+  is a PR from branch `feat/trusted-circle-full-access`, behind
+  `FeatureFlags.partnerFullAccess`. Migration **0086** was applied live and
+  checked by the owner on 2026-12-18 (`supabase/partner_full_access_0086_check.sql`);
+  the next new migration is **0087**. **2.3.20+4112** turns the flag on
+  (branch `release/2.3.20-trusted-circle`), first for testers through Play
+  internal app sharing; two-phone test pending.
+
 ### Where things stand (2026-12-17)
 - `main` = **2.3.19+4111**: #235 (UX audit P2/P3, section 127) and #237
   (strict alarm bypasses from testers, section 128). The owner built the
@@ -4524,6 +4533,51 @@ reload (`coalesced_reload.dart`), and a kaza balance card
   before).
 - Test: `test/features/prayer/takbir_ula_streak_test.dart` (group "Stats
   period").
+
+### 130. Strict alarm and content filter held back from 4112 (2026-12-18, branch claude/hide-strict-alarm-filter)
+The owner's phase plan (claude.ai doc "আমল ট্র্যাকার: পরের কাজগুলোর ধাপে ধাপে
+পরিকল্পনা"): 4112 = Trusted Circle full access (other branch), 4113 = points
+leaderboard, strict alarm later in its own release, content filter later
+still. 4111 went to testers only (Play internal app sharing), never to
+production. Nothing is deleted; turning a feature back on is the list below
+in reverse.
+- Dart `FeatureFlags.strictAlarm` / `FeatureFlags.contentFilter` (false):
+  Settings rows gone (search finds nothing either), `alarmGuardStatusProvider`
+  not watched, `contentFilterSyncProvider` not watched at the app root, the
+  dormant mentor `locks` part reports the filter off.
+- Kotlin `NativeFeatureFlags.STRICT_ALARM` / `CONTENT_FILTER` (false):
+  `AlarmGuardSettings.isEnabled` is always false (so no restart watch, boot
+  resume, volume or key guard, even for a tester who turned it on in 4111),
+  `ContentFilterStore.config` reads all off, `ContentGuard.onEvent` returns,
+  `BootReceiver` skips `FilterVpnService.sync`.
+- AndroidManifest: `FilterVpnService` (BIND_VPN_SERVICE),
+  `AlarmGuardAccessibilityService` and `AlarmGuardDeviceAdminReceiver` are
+  commented out, so Play asks for no VPN or Accessibility declaration.
+  Android drops a tester's device admin when its receiver is gone.
+  `AlarmRestartReceiver` stays (it also starts recovered alarms after boot).
+- Accessibility service strings (`values/`, `values-bn/`) describe strict
+  alarm only; the content filter wording waits in a comment beside them.
+- Check on a phone after the build: Settings has no strict alarm or content
+  filter row; a mission alarm still rings and stops as before; on a tester
+  phone that had strict alarm on, the app updates, Settings → Accessibility
+  no longer lists the service and Device admin apps no longer lists it.
+
+### 131. Trusted Circle full access (2026-12-18, branch feat/trusted-circle-full-access)
+The owner wants chosen friends to see the day in detail. Decisions, server
+and app map: `docs/notes/trusted-circle-full-access.md` (read it first).
+- Levels summary / full (picked parts) / none; picked when adding a friend
+  and when accepting (accepting = consent); several friends may have full;
+  each side grants only its own data. Mood + niyyah opt-in with a confirm;
+  notes, gunah logs, location, settings, lock codes never.
+- Migration 0086 (tables `partner_access_grants`, `partner_access_log`,
+  RPCs `send_partner_request_v2`, `respond_partner_request_v2`,
+  `set_partner_access`, `get_my_partner_access`,
+  `get_partner_access_history`, `get_shared_days`; the summary snapshot RPC
+  honours "none"). Tested on local PG16; **not applied live**. Check file:
+  `supabase/partner_full_access_0086_check.sql`.
+- App behind `FeatureFlags.partnerFullAccess` (off). A friend's day reuses
+  the Stats day cards (`sharedDayReport`), theme tokens only.
+- Tests: `test/features/partner_sharing/partner_access_test.dart`.
 
 ## Open items (in priority order)
 

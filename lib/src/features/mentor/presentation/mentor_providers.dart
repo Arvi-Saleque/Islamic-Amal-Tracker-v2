@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/application/auth_notifier.dart';
 import '../../../../core/auth/application/auth_state.dart';
+import '../../../core/feature_flags.dart';
+import '../../content_filter/domain/content_filter_settings.dart';
 import '../../content_filter/presentation/content_filter_providers.dart';
 import '../../day_planner/domain/life_category.dart';
 import '../../focus/domain/time_stats.dart';
@@ -123,8 +125,12 @@ final mentorDayPartsProvider =
       final unlocks = day.isAtSameMomentAs(today)
           ? await ref.watch(_unlockCountsProvider.future)
           : null;
-      final filter = ref.watch(contentFilterSettingsNowProvider);
-      final filterStatus = day.isAtSameMomentAs(today)
+      // Held back from 4112 (FeatureFlags.contentFilter): report it off.
+      final filter = FeatureFlags.contentFilter
+          ? ref.watch(contentFilterSettingsNowProvider)
+          : const ContentFilterSettings();
+      final filterStatus =
+          FeatureFlags.contentFilter && day.isAtSameMomentAs(today)
           ? await ref.watch(contentFilterStatusProvider.future)
           : null;
       parts[MentorScope.locks.value] = {
