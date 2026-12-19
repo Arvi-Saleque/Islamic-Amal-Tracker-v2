@@ -15,6 +15,7 @@ import 'quran_l10n.dart';
 import 'quran_reader_screen.dart';
 import 'widgets/quran_ayah_view.dart';
 import 'widgets/quran_sheets.dart';
+import 'widgets/quran_keep_awake.dart';
 
 /// Opens page mode at [page]. From the reader, pass [fromReader]: going
 /// back to ayah-by-ayah reading then returns the page's first ayah to it
@@ -130,7 +131,10 @@ class _QuranPageScreenState extends ConsumerState<QuranPageScreen>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      QuranKeepAwake(child: _buildPage(context));
+
+  Widget _buildPage(BuildContext context) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final dataAsync = ref.watch(quranDataProvider);

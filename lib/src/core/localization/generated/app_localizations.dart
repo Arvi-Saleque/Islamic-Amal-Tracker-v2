@@ -25715,6 +25715,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {page} of {total}'**
   String quranPageOf(String page, String total);
+
+  /// No description provided for @quranFocusLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark the ayah I\'m reading'**
+  String get quranFocusLine;
+
+  /// No description provided for @quranFocusLineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A light tint on the ayah at the top, so you don\'t lose your place.'**
+  String get quranFocusLineHint;
+
+  /// No description provided for @quranKeepScreenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the screen on'**
+  String get quranKeepScreenOn;
+
+  /// No description provided for @quranKeepScreenOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen won\'t turn off while the Quran is open.'**
+  String get quranKeepScreenOnHint;
+
+  /// No description provided for @quranShareImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as picture'**
+  String get quranShareImage;
+
+  /// No description provided for @quranShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get quranShare;
+
+  /// No description provided for @quranShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t make the picture. Please try again.'**
+  String get quranShareFailed;
+
+  /// No description provided for @quranShareFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran text: Tanzil.net · {app}'**
+  String quranShareFooter(String app);
+
+  /// No description provided for @quranTimeLeftSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah: about {minutes} min left'**
+  String quranTimeLeftSurah(String minutes);
+
+  /// No description provided for @quranTimeLeftJuz.
+  ///
+  /// In en, this message translates to:
+  /// **'juz: about {minutes} min'**
+  String quranTimeLeftJuz(String minutes);
+
+  /// No description provided for @quranTimeLeftRange.
+  ///
+  /// In en, this message translates to:
+  /// **'About {minutes} min to the end of this part'**
+  String quranTimeLeftRange(String minutes);
+
+  /// No description provided for @quranGoBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to {place}'**
+  String quranGoBack(String place);
 }
 
 class _AppLocalizationsDelegate

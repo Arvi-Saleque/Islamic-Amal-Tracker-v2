@@ -15184,4 +15184,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String quranPageOf(String page, String total) {
     return 'Page $page of $total';
   }
+
+  @override
+  String get quranFocusLine => 'Mark the ayah I\'m reading';
+
+  @override
+  String get quranFocusLineHint =>
+      'A light tint on the ayah at the top, so you don\'t lose your place.';
+
+  @override
+  String get quranKeepScreenOn => 'Keep the screen on';
+
+  @override
+  String get quranKeepScreenOnHint =>
+      'The screen won\'t turn off while the Quran is open.';
+
+  @override
+  String get quranShareImage => 'Share as picture';
+
+  @override
+  String get quranShare => 'Share';
+
+  @override
+  String get quranShareFailed =>
+      'Couldn\'t make the picture. Please try again.';
+
+  @override
+  String quranShareFooter(String app) {
+    return 'Quran text: Tanzil.net · $app';
+  }
+
+  @override
+  String quranTimeLeftSurah(String minutes) {
+    return 'Surah: about $minutes min left';
+  }
+
+  @override
+  String quranTimeLeftJuz(String minutes) {
+    return 'juz: about $minutes min';
+  }
+
+  @override
+  String quranTimeLeftRange(String minutes) {
+    return 'About $minutes min to the end of this part';
+  }
+
+  @override
+  String quranGoBack(String place) {
+    return 'Back to $place';
+  }
 }

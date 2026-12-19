@@ -5804,5 +5804,17 @@
   "duaStoryBack": "খোঁজায় ফিরে যান",
   "quranPageMode": "পৃষ্ঠা মোড",
   "quranAyahByAyah": "আয়াত ধরে পড়ুন",
-  "quranPageOf": "পৃষ্ঠা {page} / {total}"
+  "quranPageOf": "পৃষ্ঠা {page} / {total}",
+  "quranFocusLine": "যে আয়াত পড়ছি সেটা আলাদা করে দেখাও",
+  "quranFocusLineHint": "ওপরের দিকের আয়াতটা হালকা রঙে থাকবে, পড়ার জায়গা হারাবে না।",
+  "quranKeepScreenOn": "পর্দা জ্বলে থাকুক",
+  "quranKeepScreenOnHint": "কুরআন খোলা থাকলে পর্দা নিভবে না।",
+  "quranShareImage": "ছবি করে শেয়ার করুন",
+  "quranShare": "শেয়ার করুন",
+  "quranShareFailed": "ছবি বানানো গেল না, আবার চেষ্টা করুন।",
+  "quranShareFooter": "কুরআনের লেখা: Tanzil.net · {app}",
+  "quranTimeLeftSurah": "সূরা শেষ হতে ~{minutes} মিনিট",
+  "quranTimeLeftJuz": "পারা শেষ হতে ~{minutes} মিনিট",
+  "quranTimeLeftRange": "এই অংশ শেষ হতে ~{minutes} মিনিট",
+  "quranGoBack": "ফিরে যান: {place}"
 }

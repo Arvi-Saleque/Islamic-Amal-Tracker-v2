@@ -13,6 +13,7 @@ import '../domain/quran_models.dart';
 import 'quran_l10n.dart';
 import 'widgets/quran_ayah_view.dart';
 import 'widgets/quran_sheets.dart';
+import 'widgets/quran_keep_awake.dart';
 
 /// Story mode (the owner, 2026-12-18): one ayah a screen in a big font;
 /// swipe up or tap for the next one, like reels. Reads [range] from
@@ -47,7 +48,10 @@ class QuranStoryScreen extends ConsumerWidget {
   final QuranRef? start;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) =>
+      QuranKeepAwake(child: _buildStory(context, ref));
+
+  Widget _buildStory(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final data = ref.watch(quranDataProvider).value;

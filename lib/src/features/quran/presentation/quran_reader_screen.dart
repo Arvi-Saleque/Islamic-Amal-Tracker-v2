@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,11 +15,13 @@ import '../data/quran_reader_store.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_display.dart';
 import '../domain/quran_models.dart';
+import '../domain/quran_reading_time.dart';
 import 'quran_l10n.dart';
 import 'quran_page_screen.dart';
 import 'quran_story_screen.dart';
 import 'widgets/quran_ayah_view.dart';
 import 'widgets/quran_bookmark_list.dart';
+import 'widgets/quran_keep_awake.dart';
 import 'widgets/quran_sheets.dart';
 
 /// The reading screen: the whole Quran, ayah after ayah (reflowed, not
@@ -73,6 +76,10 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
   /// The range being read, as indexes; null = the whole Quran.
   ({int first, int last})? _range;
 
+  /// Where the reader was before the last jump (surah picker, bookmark,
+  /// page number, next or previous surah): one tap goes back there.
+  int? _backTo;
+
   @override
   void initState() {
     super.initState();
@@ -125,12 +132,20 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
     });
   }
 
-  void _jumpTo(QuranRef ref, {bool highlight = false}) {
+  void _jumpTo(
+    QuranRef ref, {
+    bool highlight = false,
+    bool rememberBack = false,
+  }) {
     final data = _data;
     if (data == null) return;
     final index = data.indexOf(data.clamp(ref));
+    final from = _current.value;
     HapticFeedback.selectionClick();
     setState(() {
+      if (rememberBack) {
+        _backTo = from != null && (from - index).abs() > 1 ? from : null;
+      }
       _range = null;
       _anchor = index;
       _centerKey = UniqueKey();
@@ -206,7 +221,10 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
   // ── building ───────────────────────────────────────────────────────────
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      QuranKeepAwake(child: _buildState(context));
+
+  Widget _buildState(BuildContext context) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final dataAsync = ref.watch(quranDataProvider);
@@ -273,6 +291,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
       look: look,
       bookmark: bookmarked[index],
       highlighted: index == _highlighted,
+      current: prefs.focusLine ? _current : null,
       onRegister: _register,
       onUnregister: _unregister,
       onLongPress: () => showQuranAyahActions(
@@ -336,6 +355,17 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
             );
           },
         ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(24),
+          child: ValueListenableBuilder<int?>(
+            valueListenable: _current,
+            builder: (context, index, _) => _TimeLeftLine(
+              data: data,
+              index: index ?? anchor,
+              rangeLast: range?.last,
+            ),
+          ),
+        ),
         actions: [
           IconButton(
             tooltip: l10n.quranStoryMode,
@@ -369,7 +399,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
             icon: const Icon(Icons.find_in_page_outlined),
             onPressed: () async {
               final page = await showQuranGoToPageDialog(context);
-              if (page != null) _jumpTo(data.pageStart(page));
+              if (page != null) {
+                _jumpTo(data.pageStart(page), rememberBack: true);
+              }
             },
           ),
           IconButton(
@@ -379,6 +411,14 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
           ),
         ],
       ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: _backTo == null
+          ? null
+          : _BackPill(
+              label: context.surahAyahLabel(data.refAt(_backTo!)),
+              onBack: () => _jumpTo(data.refAt(_backTo!), rememberBack: true),
+              onClose: () => setState(() => _backTo = null),
+            ),
       body: NotificationListener<ScrollNotification>(
         onNotification: _onScroll,
         child: CustomScrollView(
@@ -440,7 +480,10 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
                   Expanded(
                     child: TextButton.icon(
                       onPressed: surah > 1
-                          ? () => _jumpTo(QuranRef(surah - 1, 1))
+                          ? () => _jumpTo(
+                              QuranRef(surah - 1, 1),
+                              rememberBack: true,
+                            )
                           : null,
                       icon: const Icon(Icons.chevron_left_rounded),
                       label: Text(l10n.quranPreviousSurah),
@@ -454,7 +497,10 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
                   Expanded(
                     child: TextButton(
                       onPressed: surah < QuranData.surahCount
-                          ? () => _jumpTo(QuranRef(surah + 1, 1))
+                          ? () => _jumpTo(
+                              QuranRef(surah + 1, 1),
+                              rememberBack: true,
+                            )
                           : null,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -513,7 +559,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
         );
       },
     );
-    if (picked != null) _jumpTo(QuranRef(picked, 1));
+    if (picked != null) _jumpTo(QuranRef(picked, 1), rememberBack: true);
   }
 
   Future<void> _showBookmarks(QuranData data) async {
@@ -530,7 +576,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
         ),
       ),
     );
-    if (picked != null) _jumpTo(picked, highlight: true);
+    if (picked != null) {
+      _jumpTo(picked, highlight: true, rememberBack: true);
+    }
   }
 }
 
@@ -546,6 +594,7 @@ class _AyahItem extends StatefulWidget {
     required this.onRegister,
     required this.onUnregister,
     required this.onLongPress,
+    this.current,
     super.key,
   });
 
@@ -554,6 +603,9 @@ class _AyahItem extends StatefulWidget {
   final QuranTextLook look;
   final QuranBookmark? bookmark;
   final bool highlighted;
+
+  /// The ayah being read, for the focus tint; null = no focus tint.
+  final ValueListenable<int?>? current;
   final void Function(int, BuildContext) onRegister;
   final void Function(int, BuildContext) onUnregister;
   final VoidCallback onLongPress;
@@ -613,23 +665,29 @@ class _AyahItemState extends State<_AyahItem> {
           child: InkWell(
             onLongPress: widget.onLongPress,
             borderRadius: BorderRadius.circular(AppRadius.md),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeOut,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.sm,
-              ),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                color: widget.highlighted
-                    ? tokens.dua.withValues(alpha: 0.14)
-                    : markColor?.withValues(alpha: 0.06),
-                border: markColor == null
-                    ? null
-                    : BorderDirectional(
-                        start: BorderSide(color: markColor, width: 3),
-                      ),
+            child: ValueListenableBuilder<int?>(
+              valueListenable: widget.current ?? _noFocus,
+              builder: (context, current, child) => AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOut,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.sm,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  color: widget.highlighted
+                      ? tokens.dua.withValues(alpha: 0.14)
+                      : current == index
+                      ? tokens.dua.withValues(alpha: 0.07)
+                      : markColor?.withValues(alpha: 0.06),
+                  border: markColor == null
+                      ? null
+                      : BorderDirectional(
+                          start: BorderSide(color: markColor, width: 3),
+                        ),
+                ),
+                child: child,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -756,6 +814,136 @@ class _Tag extends StatelessWidget {
               color: color,
               fontWeight: FontWeight.w700,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Listened to by ayahs when the focus tint is off: never changes.
+final ValueListenable<int?> _noFocus = ValueNotifier<int?>(null);
+
+/// "About N minutes to the end of the surah · M to the end of the juz",
+/// or of the range being read.
+class _TimeLeftLine extends StatelessWidget {
+  const _TimeLeftLine({
+    required this.data,
+    required this.index,
+    required this.rangeLast,
+  });
+
+  final QuranData data;
+  final int index;
+  final int? rangeLast;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final String text;
+    final last = rangeLast;
+    if (last != null) {
+      text = l10n.quranTimeLeftRange(
+        context.qn(quranMinutesBetween(data, index, last)),
+      );
+    } else {
+      final ends = quranSectionEnds(data, index);
+      text = [
+        l10n.quranTimeLeftSurah(
+          context.qn(quranMinutesBetween(data, index, ends.surahEnd)),
+        ),
+        if (ends.juzEnd != ends.surahEnd)
+          l10n.quranTimeLeftJuz(
+            context.qn(quranMinutesBetween(data, index, ends.juzEnd)),
+          ),
+      ].join(' · ');
+    }
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        tokens.pagePadding,
+        0,
+        tokens.pagePadding,
+        AppSpacing.xs,
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.schedule_rounded, size: 14, color: tokens.textMuted),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: tokens.textMuted),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// After a jump: back to where the reader was, or close.
+class _BackPill extends StatelessWidget {
+  const _BackPill({
+    required this.label,
+    required this.onBack,
+    required this.onClose,
+  });
+
+  final String label;
+  final VoidCallback onBack;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final onAccent = Theme.of(context).colorScheme.onPrimary;
+    return Material(
+      color: tokens.primaryAccent,
+      elevation: 3,
+      shape: const StadiumBorder(),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          InkWell(
+            onTap: onBack,
+            customBorder: const StadiumBorder(),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.xs,
+                AppSpacing.sm,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.undo_rounded, size: 18, color: onAccent),
+                  const SizedBox(width: AppSpacing.xs),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 220),
+                    child: Text(
+                      l10n.quranGoBack(label),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelLarge?.copyWith(color: onAccent),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.close,
+            icon: Icon(Icons.close_rounded, size: 18, color: onAccent),
+            onPressed: onClose,
           ),
         ],
       ),
