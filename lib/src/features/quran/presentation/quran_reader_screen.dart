@@ -15,10 +15,12 @@ import '../../settings/data/text_reading_settings_repository.dart';
 import '../data/quran_reader_store.dart';
 import '../data/quran_repository.dart';
 import '../data/quran_translation_repository.dart';
+import '../data/quran_word_meanings_repository.dart';
 import '../domain/quran_display.dart';
 import '../domain/quran_models.dart';
 import '../domain/quran_reading_time.dart';
 import '../domain/quran_translation.dart';
+import '../domain/quran_word_meanings.dart';
 import 'quran_l10n.dart';
 import 'quran_page_screen.dart';
 import 'quran_share_image.dart';
@@ -29,6 +31,7 @@ import 'widgets/quran_keep_awake.dart';
 import 'widgets/quran_look.dart';
 import 'widgets/quran_sheets.dart';
 import 'widgets/quran_translation_view.dart';
+import 'widgets/quran_word_view.dart';
 
 /// The reading screen: the whole Quran, ayah after ayah (reflowed, not
 /// the printed page; quran.md 4.3 A), opened at [start]. The printed
@@ -299,6 +302,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
     final bookmarks = ref.watch(quranBookmarksProvider).value ?? const [];
     final bookmarked = {for (final b in bookmarks) data.indexOf(b.ref): b};
     final translations = ref.watch(quranShownTranslationsProvider);
+    final wordMeanings = prefs.wordByWord
+        ? ref.watch(quranWordMeaningsProvider).value
+        : null;
     final look = QuranTextLook(
       font: prefs.effectiveFont,
       fontSize: prefs.fontSizeOr(app),
@@ -317,6 +323,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
       data: data,
       look: look,
       translations: translations,
+      wordMeanings: wordMeanings?.at(index),
       bookmark: bookmarked[index],
       highlighted: index == _highlighted,
       current: prefs.focusLine ? _current : null,
@@ -331,6 +338,13 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
       onBookmark: () => _toggleBookmark(data, index, bookmarked[index]),
       onPicture: () => openQuranAyahImage(context, data.refAt(index)),
       onCopy: () => _copy(data, index),
+      onWords: () => showQuranWordMeanings(
+        context: context,
+        body: ayahDisplayParts(data, index).body,
+        index: index,
+        title: context.surahAyahLabel(data.refAt(index)),
+        look: look,
+      ),
       onMore: () => _more(data, index),
     );
 
@@ -610,6 +624,7 @@ class _AyahItem extends StatefulWidget {
     required this.data,
     required this.look,
     required this.translations,
+    required this.wordMeanings,
     required this.bookmark,
     required this.highlighted,
     required this.selected,
@@ -620,6 +635,7 @@ class _AyahItem extends StatefulWidget {
     required this.onBookmark,
     required this.onPicture,
     required this.onCopy,
+    required this.onWords,
     required this.onMore,
     this.current,
     super.key,
@@ -631,6 +647,10 @@ class _AyahItem extends StatefulWidget {
 
   /// Shown under the Arabic (the reader's settings).
   final List<QuranTranslation> translations;
+
+  /// The meaning of each word, in word-by-word mode; null = the ayah as
+  /// one text.
+  final List<String?>? wordMeanings;
   final QuranBookmark? bookmark;
   final bool highlighted;
 
@@ -644,6 +664,7 @@ class _AyahItem extends StatefulWidget {
   final VoidCallback onBookmark;
   final VoidCallback onPicture;
   final VoidCallback onCopy;
+  final VoidCallback onWords;
   final VoidCallback onMore;
 
   @override
@@ -748,6 +769,7 @@ class _AyahItemState extends State<_AyahItem> {
                                 onBookmark: widget.onBookmark,
                                 onPicture: widget.onPicture,
                                 onCopy: widget.onCopy,
+                                onWords: widget.onWords,
                                 onMore: widget.onMore,
                               )
                             : const SizedBox(width: double.infinity),
@@ -759,11 +781,18 @@ class _AyahItemState extends State<_AyahItem> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  QuranAyahText(
-                    text: parts.body,
-                    number: ref.ayah,
-                    look: widget.look,
-                  ),
+                  if (widget.wordMeanings case final meanings?)
+                    QuranWordByWordText(
+                      words: quranAyahWords(parts.body, meanings),
+                      number: ref.ayah,
+                      look: widget.look,
+                    )
+                  else
+                    QuranAyahText(
+                      text: parts.body,
+                      number: ref.ayah,
+                      look: widget.look,
+                    ),
                   QuranAyahTranslations(
                     index: index,
                     translations: widget.translations,
@@ -809,6 +838,7 @@ class _AyahActions extends StatelessWidget {
     required this.onBookmark,
     required this.onPicture,
     required this.onCopy,
+    required this.onWords,
     required this.onMore,
   });
 
@@ -817,6 +847,7 @@ class _AyahActions extends StatelessWidget {
   final VoidCallback onBookmark;
   final VoidCallback onPicture;
   final VoidCallback onCopy;
+  final VoidCallback onWords;
   final VoidCallback onMore;
 
   @override
@@ -857,7 +888,16 @@ class _AyahActions extends StatelessWidget {
             bookmarked ? l10n.quranKept : l10n.quranKeep,
             onBookmark,
           ),
-          action(Icons.image_outlined, l10n.quranPicture, onPicture),
+          IconButton(
+            tooltip: l10n.quranPicture,
+            onPressed: onPicture,
+            icon: const Icon(Icons.image_outlined, size: 18),
+          ),
+          IconButton(
+            tooltip: l10n.quranWordMeanings,
+            onPressed: onWords,
+            icon: const Icon(Icons.translate_rounded, size: 18),
+          ),
           IconButton(
             tooltip: l10n.quranCopyShort,
             onPressed: onCopy,

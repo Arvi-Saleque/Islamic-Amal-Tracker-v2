@@ -136,6 +136,7 @@ class QuranReaderPrefs {
     this.focusLine = true,
     this.keepScreenOn = true,
     this.translationIds,
+    this.wordByWord = false,
   });
 
   final QuranFont? font;
@@ -150,6 +151,10 @@ class QuranReaderPrefs {
   /// The translations shown under each ayah, by id; null = never picked
   /// (the default one), empty = Arabic only.
   final List<String>? translationIds;
+
+  /// Shows each word with its meaning under it, instead of the ayah as
+  /// one line of text.
+  final bool wordByWord;
 
   /// [translationIds] that the app has, in the settings' order.
   List<String> get shownTranslationIds {
@@ -176,12 +181,14 @@ class QuranReaderPrefs {
     bool? focusLine,
     bool? keepScreenOn,
     List<String>? translationIds,
+    bool? wordByWord,
   }) => QuranReaderPrefs(
     font: font ?? this.font,
     fontSize: fontSize ?? this.fontSize,
     focusLine: focusLine ?? this.focusLine,
     keepScreenOn: keepScreenOn ?? this.keepScreenOn,
     translationIds: translationIds ?? this.translationIds,
+    wordByWord: wordByWord ?? this.wordByWord,
   );
 
   /// Shows or hides translation [id], keeping the others.
@@ -197,6 +204,7 @@ class QuranReaderPrefs {
     if (!focusLine) 'focus_line': false,
     if (!keepScreenOn) 'keep_screen_on': false,
     if (translationIds != null) 'translations': translationIds,
+    if (wordByWord) 'word_by_word': true,
   };
 
   /// Reads 'font', or 'font_mode' as the first drafts wrote it. The two
@@ -218,6 +226,7 @@ class QuranReaderPrefs {
                 if (t is String) t,
             ]
           : null,
+      wordByWord: map['word_by_word'] == true,
     );
   }
 }

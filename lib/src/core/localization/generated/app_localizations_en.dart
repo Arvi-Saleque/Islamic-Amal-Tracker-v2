@@ -15937,4 +15937,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quranAckTranslationZakaria =>
       'Bangla translation of the meanings by Dr. Abu Bakr Muhammad Zakaria, with his footnotes, from QuranEnc.com (version 1.1.1). It is shown exactly as QuranEnc publishes it.';
+
+  @override
+  String get quranWordMeanings => 'Word by word';
+
+  @override
+  String get quranWordMeaningsSource =>
+      'Word meanings: QUL (Quranic Universal Library).';
+
+  @override
+  String get quranWordByWordMode => 'Word by word';
+
+  @override
+  String get quranWordByWordModeHint =>
+      'Shows each word with its Bangla meaning under it.';
+
+  @override
+  String get quranAckWordMeanings =>
+      'Bangla word-by-word meanings from QUL, the Quranic Universal Library by Tarteel (qul.tarteel.ai), shown as published. Where the source has no Bangla for a word, none is shown.';
 }

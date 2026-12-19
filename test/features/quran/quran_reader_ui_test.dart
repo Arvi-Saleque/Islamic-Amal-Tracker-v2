@@ -81,7 +81,7 @@ void main() {
       await tester.tap(find.byType(QuranAyahText).first);
       await tester.pumpAndSettle();
       expect(find.text(bn.quranKeep), findsOneWidget);
-      expect(find.text(bn.quranPicture), findsOneWidget);
+      expect(find.byTooltip(bn.quranPicture), findsOneWidget);
 
       await tester.tap(find.byType(QuranAyahText).first);
       await tester.pumpAndSettle();

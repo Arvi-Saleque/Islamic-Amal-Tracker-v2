@@ -18,5 +18,13 @@ Quran text and metadata from the Tanzil Project (https://tanzil.net):
   text). For a new version, rebuild it from the new SQLite file and
   update the hash in quran_translation_test.dart.
 
+- wbw-bn-qul.json: QUL's Bangla word-by-word meanings
+  (bangali-word-by-word-translation.json from qul.tarteel.ai). Each
+  meaning is copied as it is; each ayah's list follows the words of
+  quran-uthmani.txt (bismillah and pause marks left out), null where the
+  source has no Bangla for that word (12 words). QUL counts
+  "إِلْ يَاسِينَ" (37:130) as one word, so both of Tanzil's words show its
+  meaning. quran_word_meanings_test.dart checks the counts.
+
 .gitattributes keeps git from changing their line endings.
 This folder must exist because pubspec.yaml lists it as an asset folder.

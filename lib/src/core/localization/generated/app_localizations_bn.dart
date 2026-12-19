@@ -15913,4 +15913,22 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get quranAckTranslationZakaria =>
       'ড. আবু বকর মুহাম্মাদ যাকারিয়ার বাংলা অনুবাদ ও পাদটীকা, QuranEnc.com থেকে (সংস্করণ ১.১.১)। QuranEnc যেভাবে দিয়েছে, হুবহু সেভাবেই দেখানো হয়।';
+
+  @override
+  String get quranWordMeanings => 'শব্দার্থ';
+
+  @override
+  String get quranWordMeaningsSource =>
+      'শব্দার্থ: QUL (কুরআনিক ইউনিভার্সাল লাইব্রেরি)।';
+
+  @override
+  String get quranWordByWordMode => 'শব্দে শব্দে অর্থ';
+
+  @override
+  String get quranWordByWordModeHint =>
+      'প্রতিটা আরবি শব্দের নিচে তার বাংলা অর্থ দেখাবে।';
+
+  @override
+  String get quranAckWordMeanings =>
+      'বাংলা শব্দার্থ QUL থেকে, Tarteel-এর কুরআনিক ইউনিভার্সাল লাইব্রেরি (qul.tarteel.ai), যেভাবে দিয়েছে সেভাবেই। যে শব্দের বাংলা অর্থ উৎসে নেই, সেখানে কিছু দেখানো হয় না।';
 }

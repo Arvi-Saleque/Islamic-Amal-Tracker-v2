@@ -6010,5 +6010,10 @@
   "quranAckTranslationsTitle": "অনুবাদ",
   "quranAckTranslationKhan": "মুহিউদ্দীন খানের বাংলা অনুবাদ, Tanzil থেকে (tanzil.net, bn.bengali, শেষ হালনাগাদ ৩০ এপ্রিল ২০১১)। Tanzil যেভাবে দিয়েছে, হুবহু সেভাবেই দেখানো হয়।",
   "quranFootnotes": "পাদটীকা",
-  "quranAckTranslationZakaria": "ড. আবু বকর মুহাম্মাদ যাকারিয়ার বাংলা অনুবাদ ও পাদটীকা, QuranEnc.com থেকে (সংস্করণ ১.১.১)। QuranEnc যেভাবে দিয়েছে, হুবহু সেভাবেই দেখানো হয়।"
+  "quranAckTranslationZakaria": "ড. আবু বকর মুহাম্মাদ যাকারিয়ার বাংলা অনুবাদ ও পাদটীকা, QuranEnc.com থেকে (সংস্করণ ১.১.১)। QuranEnc যেভাবে দিয়েছে, হুবহু সেভাবেই দেখানো হয়।",
+  "quranWordMeanings": "শব্দার্থ",
+  "quranWordMeaningsSource": "শব্দার্থ: QUL (কুরআনিক ইউনিভার্সাল লাইব্রেরি)।",
+  "quranWordByWordMode": "শব্দে শব্দে অর্থ",
+  "quranWordByWordModeHint": "প্রতিটা আরবি শব্দের নিচে তার বাংলা অর্থ দেখাবে।",
+  "quranAckWordMeanings": "বাংলা শব্দার্থ QUL থেকে, Tarteel-এর কুরআনিক ইউনিভার্সাল লাইব্রেরি (qul.tarteel.ai), যেভাবে দিয়েছে সেভাবেই। যে শব্দের বাংলা অর্থ উৎসে নেই, সেখানে কিছু দেখানো হয় না।"
 }
