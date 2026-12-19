@@ -26951,6 +26951,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bangla translation of the meanings by Dr. Abu Bakr Muhammad Zakaria, with his footnotes, from QuranEnc.com (version 1.1.1). It is shown exactly as QuranEnc publishes it.'**
   String get quranAckTranslationZakaria;
+
+  /// No description provided for @quranWordMeanings.
+  ///
+  /// In en, this message translates to:
+  /// **'Word by word'**
+  String get quranWordMeanings;
+
+  /// No description provided for @quranWordMeaningsSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Word meanings: QUL (Quranic Universal Library).'**
+  String get quranWordMeaningsSource;
+
+  /// No description provided for @quranWordByWordMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Word by word'**
+  String get quranWordByWordMode;
+
+  /// No description provided for @quranWordByWordModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows each word with its Bangla meaning under it.'**
+  String get quranWordByWordModeHint;
+
+  /// No description provided for @quranAckWordMeanings.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla word-by-word meanings from QUL, the Quranic Universal Library by Tarteel (qul.tarteel.ai), shown as published. Where the source has no Bangla for a word, none is shown.'**
+  String get quranAckWordMeanings;
 }
 
 class _AppLocalizationsDelegate

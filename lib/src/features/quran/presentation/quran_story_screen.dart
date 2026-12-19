@@ -20,6 +20,7 @@ import 'widgets/quran_star_badge.dart';
 import 'widgets/quran_sheets.dart';
 import 'widgets/quran_keep_awake.dart';
 import 'widgets/quran_translation_view.dart';
+import 'widgets/quran_word_view.dart';
 
 /// Story mode (the owner, 2026-12-18): one ayah a screen in a big font;
 /// swipe up or tap for the next one, like reels. Reads [range] from
@@ -320,6 +321,17 @@ class _StoryAyahPage extends ConsumerWidget {
                 icon: Icons.image_outlined,
                 label: l10n.quranPicture,
                 onTap: () => openQuranAyahImage(context, ayahRef),
+              ),
+              _StoryAction(
+                icon: Icons.translate_rounded,
+                label: l10n.quranWordMeanings,
+                onTap: () => showQuranWordMeanings(
+                  context: context,
+                  body: parts.body,
+                  index: index,
+                  title: context.surahAyahLabel(ayahRef),
+                  look: look,
+                ),
               ),
               _StoryAction(
                 icon: Icons.copy_rounded,

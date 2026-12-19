@@ -574,6 +574,16 @@ class _ReaderSettingsSheet extends ConsumerWidget {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             activeThumbColor: tokens.quranAccent,
+            title: Text(l10n.quranWordByWordMode),
+            subtitle: Text(l10n.quranWordByWordModeHint),
+            value: prefs.wordByWord,
+            onChanged: (value) =>
+                store.savePrefs(prefs.copyWith(wordByWord: value)),
+          ),
+          Divider(color: tokens.borderColor, height: 1),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            activeThumbColor: tokens.quranAccent,
             title: Text(l10n.quranFocusLine),
             subtitle: Text(l10n.quranFocusLineHint),
             value: prefs.focusLine,
