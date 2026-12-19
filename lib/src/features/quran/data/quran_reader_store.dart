@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../settings/data/text_reading_settings_repository.dart';
 import '../domain/quran_models.dart';
+import '../domain/quran_download.dart';
 import '../domain/quran_translation.dart';
 import 'quran_fonts.dart';
 
@@ -161,6 +162,8 @@ class QuranReaderPrefs {
     final picked = translationIds ?? quranDefaultTranslationIds;
     return [
       for (final t in quranTranslations)
+        if (picked.contains(t.id)) t.id,
+      for (final t in quranDownloadTranslations)
         if (picked.contains(t.id)) t.id,
     ];
   }

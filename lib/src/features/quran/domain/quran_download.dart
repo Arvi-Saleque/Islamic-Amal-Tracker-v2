@@ -79,7 +79,33 @@ const quranDownloads = <QuranDownloadItem>[
   quranDownloadAhsanulBayaanBn,
   quranDownloadZakariaTafsirBn,
   quranDownloadMukhtasarBn,
+  quranDownloadSaheehEn,
 ];
+
+/// Downloadable translations, shown with the bundled ones once on the
+/// phone.
+List<QuranDownloadItem> get quranDownloadTranslations => [
+  for (final item in quranDownloads)
+    if (item.kind == QuranDownloadKind.translation) item,
+];
+
+/// Saheeh International's English translation from Tanzil (`en.sahih`,
+/// last updated 24 April 2011), the text file as downloaded with its
+/// notice. Tanzil's terms: verbatim, with a link to tanzil.net.
+const quranDownloadSaheehEn = QuranDownloadItem(
+  id: 'en.sahih',
+  kind: QuranDownloadKind.translation,
+  path: 'translation/en.sahih.txt.gz',
+  sha256: '1e16d4e2dfb5ebb8f64a7266ca01ce8a81fcd58f2d410b2028eec8ca5aeca0c4',
+  bytes: 281272,
+  version: '2011-04-24',
+  languageCode: 'en',
+  nameBn: 'সহীহ ইন্টারন্যাশনাল (ইংরেজি)',
+  nameEn: 'Saheeh International',
+  sourceName: 'Tanzil',
+  sourceUrl: 'https://tanzil.net/trans/',
+  format: QuranTranslationFormat.tanzilText,
+);
 
 /// Dr. Abu Bakr Muhammad Zakaria's Bangla tafsir, from QUL
 /// (`bn-tafsir-abu-bakr-zakaria`, last updated 26 May 2025), the file as

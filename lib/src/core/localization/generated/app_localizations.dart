@@ -27125,6 +27125,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tafsir of Dr. Abu Bakr Muhammad Zakaria in Bangla, from QUL by Tarteel (qul.tarteel.ai). It is downloaded as QUL publishes it, unchanged.'**
   String get quranAckTafsirZakaria;
+
+  /// No description provided for @quranDownloadsTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'Translations'**
+  String get quranDownloadsTranslations;
+
+  /// No description provided for @quranDownloadsHintTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Once downloaded, it shows up in the reader\'s settings with the other translations.'**
+  String get quranDownloadsHintTranslation;
+
+  /// No description provided for @quranAckTranslationSaheeh.
+  ///
+  /// In en, this message translates to:
+  /// **'English translation (downloaded): Saheeh International, from Tanzil (tanzil.net/trans), version of 24 April 2011, unchanged and with its notice.'**
+  String get quranAckTranslationSaheeh;
 }
 
 class _AppLocalizationsDelegate

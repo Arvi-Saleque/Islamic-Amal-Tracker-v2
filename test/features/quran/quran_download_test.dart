@@ -176,6 +176,7 @@ void main() {
       bn.quranAckTafsirAhsanulBayaan,
       bn.quranAckTafsirZakaria,
       bn.quranAckTafsirMukhtasar,
+      bn.quranAckTranslationSaheeh,
     ]) {
       expect(find.text(line), findsOneWidget);
     }

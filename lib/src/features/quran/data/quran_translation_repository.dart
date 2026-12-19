@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/quran_models.dart';
 import '../domain/quran_translation.dart';
+import 'quran_download_store.dart';
 import 'quran_reader_store.dart';
 import 'quran_repository.dart';
 import 'quran_text_parser.dart';
@@ -130,8 +131,12 @@ final quranTranslationProvider =
 final quranShownTranslationsProvider = Provider<List<QuranTranslation>>((ref) {
   final prefs =
       ref.watch(quranReaderPrefsProvider).value ?? const QuranReaderPrefs();
+  final downloads = ref.watch(quranDownloadsProvider).value ?? const {};
   return [
     for (final id in prefs.shownTranslationIds)
-      ?ref.watch(quranTranslationProvider(id)).value,
+      if (QuranTranslationInfo.byId(id) != null)
+        ?ref.watch(quranTranslationProvider(id)).value
+      else if (downloads[id] is QuranDownloaded)
+        ?ref.watch(quranDownloadedTextProvider(id)).value,
   ];
 });
