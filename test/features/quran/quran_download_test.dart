@@ -5,11 +5,14 @@ import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_loca
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_download_store.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_download.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_translation.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_downloads_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_tafsir_view.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/text_reading_settings_repository.dart';
+
+import 'quran_fixture.dart';
 
 class _FakeStore implements QuranDownloadStore {
   _FakeStore({this.downloaded = const {}});
@@ -40,6 +43,7 @@ void main() {
       arabicFontSettingsProvider.overrideWith(
         (ref) => Stream.value(ArabicFontSettings.defaults),
       ),
+      quranDataProvider.overrideWith((ref) async => fixtureQuran()),
       ...overrides.cast(),
     ],
     child: MaterialApp(
@@ -72,7 +76,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(quranDownloadMukhtasarBn.nameBn), findsOneWidget);
-    expect(find.text(bn.quranDownload), findsOneWidget);
+    expect(find.text(quranDownloadIbnKathirBn.nameBn), findsOneWidget);
+    expect(find.text(bn.quranDownload), findsNWidgets(quranDownloads.length));
     expect(tester.takeException(), isNull);
   });
 
@@ -112,6 +117,49 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.text('তাফসীর 7'), findsOneWidget);
+    expect(find.textContaining('একসাথে'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a group of ayahs says which ayahs it explains', (tester) async {
+    final data = fixtureQuran();
+    final texts = [for (var i = 0; i < data.ayahCount; i++) 'একসাথের লেখা'];
+    await tester.pumpWidget(
+      app([
+        quranDownloadStoreProvider.overrideWithValue(
+          _FakeStore(downloaded: {quranDownloadIbnKathirBn.id}),
+        ),
+        quranDownloadedTextProvider(quranDownloadIbnKathirBn.id).overrideWith(
+          (ref) async => QuranTranslation(
+            info: quranDownloadIbnKathirBn.info,
+            texts: texts,
+            notice: '',
+            groupStarts: [
+              for (var i = 0; i < data.ayahCount; i++) i >= 7 ? 7 : i,
+            ],
+          ),
+        ),
+      ], opener()),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('একসাথের লেখা'), findsOneWidget);
+    expect(find.textContaining('একসাথে'), findsWidgets);
+    final bn = await AppLocalizations.delegate.load(const Locale('bn'));
+    expect(
+      find.text(
+        bn.quranTafsirGroup(
+          '${data.refAt(7).ayah}'.toBnDigits(),
+          '${data.refAt(8).ayah}'.toBnDigits(),
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+}
+
+extension on String {
+  String toBnDigits() =>
+      replaceAllMapped(RegExp('[0-9]'), (m) => '০১২৩৪৫৬৭৮৯'[int.parse(m[0]!)]);
 }

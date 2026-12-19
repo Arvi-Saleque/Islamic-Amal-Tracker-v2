@@ -10,6 +10,11 @@ enum QuranTranslationFormat {
   /// as they are into one JSON file: `{"version", "ayahs": [[sura, aya,
   /// translation, footnotes], ...]}`.
   quranEncJson,
+
+  /// QUL's tafsir JSON, as downloaded: `{"surah:ayah": {"text",
+  /// "ayah_keys"?}}` for the ayah that starts a group, and
+  /// `{"surah:ayah": "start surah:ayah"}` for the others in that group.
+  qulTafsirJson,
 }
 
 class QuranTranslationInfo {
@@ -105,6 +110,7 @@ class QuranTranslation {
     required this.texts,
     required this.notice,
     this.footnotes,
+    this.groupStarts,
   });
 
   final QuranTranslationInfo info;
@@ -115,7 +121,24 @@ class QuranTranslation {
   /// none. They may hold `<b>` for bold.
   final List<String>? footnotes;
 
+  /// For a source that explains several ayahs together: the index of the
+  /// first ayah of each ayah's group. Null when every ayah stands alone.
+  final List<int>? groupStarts;
+
   String textAt(int index) => texts[index];
+
+  /// The ayahs explained together with [index], first and last (both
+  /// inclusive); `(index, index)` for an ayah on its own.
+  ({int first, int last}) groupAt(int index) {
+    final starts = groupStarts;
+    if (starts == null) return (first: index, last: index);
+    final first = starts[index];
+    var last = index;
+    while (last + 1 < starts.length && starts[last + 1] == first) {
+      last++;
+    }
+    return (first: first, last: last);
+  }
 
   /// The ayah's notes, or null.
   String? footnoteAt(int index) {
