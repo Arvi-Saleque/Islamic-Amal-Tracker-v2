@@ -420,7 +420,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           const SizedBox(height: AppSpacing.lg),
         ],
         // The leaderboard in short, only on one's own stats (the owner,
-        // 2026-12-19; off until the beta, FeatureFlags.pointsLeaderboard).
+        // 2026-12-19; FeatureFlags.pointsLeaderboard).
         if (effectiveOwner == StatsOwner.me) const StatsLeaderboardCard(),
         StatsShowcase.buildPeriodTarget(
           context: context,

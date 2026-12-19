@@ -29,8 +29,8 @@ abstract final class FeatureFlags {
   static const partnerFullAccess = true;
 
   /// The points leaderboard (Stats card, brothers' / sisters' / Rijalul
-  /// Fajr boards, My progress). Off until the beta: it needs migration 0087
-  /// on the live project first (supabase/migrations/0087_points_leaderboard
-  /// .sql, run by the owner), then update 4113 with this on.
-  static const pointsLeaderboard = false;
+  /// Fajr boards, My progress). On since 2026-12-19 for the owner's test
+  /// build; it needs migration 0087 on the live project
+  /// (supabase/migrations/0087_points_leaderboard.sql, run by the owner).
+  static const pointsLeaderboard = true;
 }
