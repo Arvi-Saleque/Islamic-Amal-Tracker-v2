@@ -31,6 +31,9 @@ void main() {
           arabicFontSettingsProvider.overrideWith(
             (ref) => Stream.value(ArabicFontSettings.defaults),
           ),
+          quranBookmarksProvider.overrideWith(
+            (ref) => Stream.value(const <QuranBookmark>[]),
+          ),
         ],
         child: MaterialApp(
           locale: const Locale('bn'),

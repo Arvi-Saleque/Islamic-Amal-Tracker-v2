@@ -7,6 +7,7 @@ import '../../data/quran_reader_store.dart';
 import '../../domain/quran_models.dart';
 import '../quran_l10n.dart';
 import 'quran_sheets.dart';
+import 'quran_state_views.dart';
 
 /// The user's bookmarks, newest first. Tap opens; the menu edits or
 /// removes. [shrinkWrap] for use inside another scrolling list.
@@ -28,20 +29,11 @@ class QuranBookmarkList extends ConsumerWidget {
 
     if (bookmarks.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.bookmarks_outlined, size: 40, color: tokens.textMuted),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              l10n.quranBookmarksEmpty,
-              textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
-            ),
-          ],
+        padding: EdgeInsets.all(tokens.pagePadding),
+        child: QuranStateCard(
+          icon: Icons.bookmark_border_rounded,
+          title: l10n.quranBookmarksEmptyTitle,
+          body: l10n.quranBookmarksEmptyBody,
         ),
       );
     }

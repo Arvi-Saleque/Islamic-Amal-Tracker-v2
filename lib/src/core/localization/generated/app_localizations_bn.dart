@@ -15842,4 +15842,49 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranMore => 'আরও';
+
+  @override
+  String get quranThemeNote =>
+      'রং আসে অ্যাপের থিম থেকে। বদলাতে: সেটিংস › প্রদর্শন';
+
+  @override
+  String get quranBookmarksEmptyTitle => 'এখনো কোনো আয়াত রাখেননি';
+
+  @override
+  String get quranBookmarksEmptyBody =>
+      'পড়ার সময় আয়াতে একবার ছুঁয়ে \"রাখুন\" চাপলে এখানে জমা থাকবে।';
+
+  @override
+  String get quranLoadErrorHint =>
+      'আবার চেষ্টা করুন। না হলে অ্যাপটা একবার বন্ধ করে খুলুন।';
+
+  @override
+  String get quranSearchGoTo => 'সরাসরি আয়াতে যান';
+
+  @override
+  String get quranSearchReadPart => 'এই অংশটা পড়ুন';
+
+  @override
+  String get quranReadIt => 'পড়ুন';
+
+  @override
+  String get quranSeeInStory => 'স্টোরিতে দেখুন';
+
+  @override
+  String get quranMoreMatches => 'আরও মিল';
+
+  @override
+  String get quranSearchTryThese => 'এভাবেও খোঁজা যায়';
+
+  @override
+  String get quranSearchExamples => 'ইয়াসীন|১৮:১-১০|পারা ৩০|পৃষ্ঠা ৫৬২|الملك';
+
+  @override
+  String get quranPageSwipeHint => 'পাতা উল্টাতে পাশে সোয়াইপ করুন';
+
+  @override
+  String get quranArabicFont => 'আরবি ফন্ট';
+
+  @override
+  String get quranTextSize => 'লেখার আকার';
 }

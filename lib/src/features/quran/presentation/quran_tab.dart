@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/chips/premium_segmented_control.dart';
-import '../../../shared/widgets/feedback/premium_error_card.dart';
-import '../../../shared/widgets/feedback/premium_loading_card.dart';
 import '../../../shared/widgets/navigation/premium_bottom_nav_bar.dart';
 import '../data/quran_reader_store.dart';
 import '../data/quran_repository.dart';
@@ -20,6 +18,7 @@ import 'widgets/quran_daily_surahs.dart';
 import 'widgets/quran_hero_card.dart';
 import 'widgets/quran_index_tiles.dart';
 import 'widgets/quran_sheets.dart';
+import 'widgets/quran_state_views.dart';
 
 enum _QuranIndex { surahs, juz, pages, bookmarks }
 
@@ -99,22 +98,19 @@ class _QuranTabState extends ConsumerState<QuranTab> {
         if (dataAsync.isLoading && data == null)
           SliverPadding(
             padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
-            sliver: SliverToBoxAdapter(
-              child: PremiumLoadingCard(accentColor: tokens.dua),
-            ),
+            sliver: const SliverToBoxAdapter(child: QuranListSkeleton()),
           )
         else if (data == null)
           SliverPadding(
             padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
             sliver: SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  PremiumErrorCard(message: l10n.quranLoadError),
-                  TextButton(
-                    onPressed: () => ref.invalidate(quranDataProvider),
-                    child: Text(l10n.quranTryAgain),
-                  ),
-                ],
+              child: QuranStateCard(
+                icon: Icons.refresh_rounded,
+                title: l10n.quranLoadError,
+                body: l10n.quranLoadErrorHint,
+                actionLabel: l10n.quranTryAgain,
+                primary: false,
+                onAction: () => ref.invalidate(quranDataProvider),
               ),
             ),
           )
