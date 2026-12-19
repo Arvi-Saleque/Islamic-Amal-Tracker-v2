@@ -7,6 +7,8 @@ import '../../data/quran_fonts.dart';
 import '../../domain/quran_display.dart';
 import '../../domain/quran_models.dart';
 import '../quran_l10n.dart';
+import 'quran_look.dart';
+import 'quran_star_badge.dart';
 
 /// How the reader draws Arabic.
 class QuranTextLook {
@@ -39,8 +41,8 @@ class QuranTextLook {
       : QuranArabicText.displayTextFor(text, fontFamily);
 }
 
-/// The ayah's number in Arabic-Indic digits inside a ring, where the
-/// mushaf has its ۝ sign. Read out as "আয়াত ২৫৫".
+/// The ayah's number in Arabic-Indic digits inside the eight-pointed
+/// star, where the mushaf has its ۝ sign. Read out as "আয়াত ২৫৫".
 class AyahNumberBadge extends StatelessWidget {
   const AyahNumberBadge({required this.number, required this.size, super.key});
 
@@ -50,37 +52,40 @@ class AyahNumberBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final diameter = (size * 0.95).clamp(26.0, 56.0);
+    final diameter = (size * 1.15).clamp(30.0, 64.0);
     return Semantics(
       label: AppLocalizations.of(
         context,
       ).quranAyahNumberLabel(context.qn(number)),
       excludeSemantics: true,
-      child: Container(
-        width: diameter,
-        height: diameter,
-        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: tokens.dua.withValues(alpha: 0.7),
-            width: 1.5,
-          ),
-          color: tokens.dua.withValues(alpha: 0.08),
-        ),
-        child: FittedBox(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.xs),
-            child: Text(
-              arabicIndicNumber(number),
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                fontFamily: 'NotoNaskhArabic',
-                fontSize: diameter * 0.42,
-                height: 1.1,
-                fontWeight: FontWeight.w700,
-                color: tokens.dua,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+        child: SizedBox.square(
+          dimension: diameter,
+          child: CustomPaint(
+            painter: QuranStarPainter(
+              color: tokens.quranInk,
+              strokeWidth: (diameter / 22).clamp(1.2, 2.4),
+              scale: 0.62,
+              fill: tokens.quranAccent.withValues(alpha: 0.06),
+            ),
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(diameter * 0.22),
+                child: FittedBox(
+                  child: Text(
+                    arabicIndicNumber(number),
+                    textDirection: TextDirection.rtl,
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(
+                      fontFamily: 'NotoNaskhArabic',
+                      fontSize: diameter * 0.36,
+                      height: 1.1,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.textPrimary,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -149,66 +154,72 @@ class QuranSurahHeader extends StatelessWidget {
     final meta = [
       surah.isMakki ? l10n.quranMakki : l10n.quranMadani,
       l10n.quranAyahCount(context.qn(surah.ayahCount)),
+      if (surah.rukuCount > 0) l10n.quranRukuCount(context.qn(surah.rukuCount)),
     ].join(' · ');
 
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.sm),
-      child: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(tokens.cardRadius),
-              color: tokens.dua.withValues(alpha: 0.08),
-              border: Border.all(color: tokens.dua.withValues(alpha: 0.35)),
-            ),
-            child: Column(
-              children: [
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(5),
+        decoration: BoxDecoration(
+          color: tokens.cardBackground,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: tokens.borderColor),
+        ),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.sm,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: tokens.quranSoft, width: 1.5),
+          ),
+          child: Column(
+            children: [
+              Text(
+                surah.nameAr,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontFamily: 'Hafs',
+                  fontFamilyFallback: const ['NotoNaskhArabic'],
+                  fontSize: 30,
+                  height: 1.5,
+                  color: tokens.quranInk,
+                ),
+              ),
+              Text(
+                l10n.quranSurahName(context.surahName(surah.number)),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                meta,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: tokens.textSecondary,
+                ),
+              ),
+              if (bismillah != null) ...[
+                const SizedBox(height: AppSpacing.sm),
                 Text(
-                  surah.nameAr,
+                  look.display(bismillah!),
+                  textAlign: TextAlign.center,
                   textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                    fontFamily: 'Hafs',
-                    fontFamilyFallback: const ['NotoNaskhArabic'],
-                    fontSize: 28,
-                    height: 1.6,
-                    color: tokens.textPrimary,
-                  ),
-                ),
-                Text(
-                  l10n.quranSurahName(context.surahName(surah.number)),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: tokens.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  meta,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: tokens.textSecondary,
-                  ),
+                  locale: const Locale('ar'),
+                  style: look.style(tokens.textPrimary),
                 ),
               ],
-            ),
+            ],
           ),
-          if (bismillah != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              look.display(bismillah!),
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              locale: const Locale('ar'),
-              style: look.style(tokens.textPrimary),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
