@@ -7,6 +7,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../shared/providers/minute_ticker_provider.dart';
+import '../../../../shared/widgets/reader/sequence_reader.dart';
 import '../../../routine_times/routine_times_providers.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import '../../../tracker/presentation/dhikr/utils/dhikr_tap_target.dart';
@@ -19,6 +20,7 @@ import '../widgets/routine_helpers.dart';
 // The dhikr session of a routine time (routine redesign step 3,
 // 2026-11-14): the time's dhikr one after another on the big tasbih
 // counter; reaching a dhikr's target buzzes and moves to the next one.
+// Built on the app's shared SequenceReader (moving sideways).
 
 /// The dhikr items among [items], in their routine order.
 List<String> routineDhikrIds(List<RoutineItemProgress> items) => [
@@ -101,8 +103,7 @@ class RoutineDhikrSessionPage extends ConsumerStatefulWidget {
 
 class _RoutineDhikrSessionPageState
     extends ConsumerState<RoutineDhikrSessionPage> {
-  late final PageController _pages;
-  late int _index;
+  final _reader = SequenceReaderController();
 
   /// Dhikr already at their target when their page was opened: they are
   /// not skipped again on their own.
@@ -116,15 +117,7 @@ class _RoutineDhikrSessionPageState
   @override
   void initState() {
     super.initState();
-    _index = widget.initialIndex.clamp(0, _count - 1);
-    _pages = PageController(initialPage: _index);
-    _noteArrival(_index);
-  }
-
-  @override
-  void dispose() {
-    _pages.dispose();
-    super.dispose();
+    _noteArrival(widget.initialIndex.clamp(0, _count - 1));
   }
 
   Map<String, RoutineItemProgress> _progressById() {
@@ -141,15 +134,6 @@ class _RoutineDhikrSessionPageState
     if (page >= _count) return;
     final id = widget.itemIds[page];
     if (_progressById()[id]?.isComplete ?? false) _doneOnArrival.add(id);
-  }
-
-  void _goTo(int page) {
-    if (page < 0 || page > _count) return;
-    _pages.animateToPage(
-      page,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-    );
   }
 
   /// The time has its own target: the counter shows the time's count, else
@@ -275,9 +259,9 @@ class _RoutineDhikrSessionPageState
     }
     _advanced.add(id);
     HapticFeedback.heavyImpact();
-    final from = _index;
+    final from = _reader.index;
     Future.delayed(const Duration(milliseconds: 900), () {
-      if (mounted && _index == from) _goTo(from + 1);
+      if (mounted && _reader.index == from) _reader.goTo(from + 1);
     });
   }
 
@@ -285,7 +269,6 @@ class _RoutineDhikrSessionPageState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
     String digits(int value) =>
         AppTimeFormatter.localizeDigits(value.toString(), l10n.localeName);
 
@@ -299,269 +282,188 @@ class _RoutineDhikrSessionPageState
     final doneCount = widget.itemIds
         .where((id) => byId[id]?.isComplete ?? false)
         .length;
-    final onFinish = _index >= _count;
     final view = ref.watch(routineDayViewProvider(widget.day)).value;
     final now = ref.watch(minuteTickerProvider);
-    // What the top says when this time is not running: when it opens, or
-    // that it is over.
-    String? banner;
-    if (!onFinish) {
-      final progress = byId[widget.itemIds[_index]];
-      if (progress != null) {
-        final gate = _gateOf(progress, view, now);
-        banner = switch (gate.state) {
-          DhikrTimeGateState.open => null,
-          DhikrTimeGateState.notYet => l10n.dhikrSessionNotYet(
-            widget.timeName,
-            dhikrGateClock(l10n, gate.start!),
-          ),
-          DhikrTimeGateState.over =>
-            gate.canMarkDone
-                ? l10n.dhikrSessionOver(widget.timeName)
-                : l10n.dhikrSessionClosed(widget.timeName),
-        };
-      }
-    }
 
-    if (!onFinish) {
-      final id = widget.itemIds[_index];
-      final progress = byId[id];
-      if (progress != null) {
-        final count = routineDhikrCount(progress, widget.slot);
-        final reached = count.target > 0 && count.current >= count.target;
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => _maybeAdvance(id, reached),
-        );
-      }
-    }
-
-    return Scaffold(
-      backgroundColor: tokens.pageBackground,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xs,
-                AppSpacing.xs,
-                AppSpacing.md,
-                0,
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).closeButtonTooltip,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                  Expanded(
-                    child: Text(
-                      l10n.dhikrSessionTitle(widget.timeName),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    onFinish
-                        ? '${digits(doneCount)}/${digits(_count)}'
-                        : '${digits(_index + 1)}/${digits(_count)}',
-                    style: textTheme.titleSmall?.copyWith(
-                      color: tokens.dhikrAccent,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (_count > 1 && _count <= 15)
-              _SessionDots(
-                count: _count,
-                index: _index,
-                done: [
-                  for (final id in widget.itemIds)
-                    byId[id]?.isComplete ?? false,
-                ],
-              ),
-            if (banner != null)
-              Container(
-                margin: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.xs,
-                  AppSpacing.lg,
-                  0,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                decoration: BoxDecoration(
-                  color: tokens.dhikrAccent.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  border: Border.all(
-                    color: tokens.dhikrAccent.withValues(alpha: 0.25),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.schedule_rounded,
-                      size: 18,
-                      color: tokens.dhikrAccent,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        banner,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: tokens.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            Expanded(
-              child: PageView.builder(
-                controller: _pages,
-                itemCount: _count + 1,
-                onPageChanged: (page) {
-                  _noteArrival(page);
-                  setState(() => _index = page);
-                },
-                itemBuilder: (context, page) {
-                  if (page >= _count) {
-                    return _SessionFinish(
-                      done: doneCount,
-                      total: _count,
-                      onBack: () => Navigator.of(context).maybePop(),
-                      onRest: doneCount < _count
-                          ? () => _goTo(
-                              widget.itemIds.indexWhere(
-                                (id) => !(byId[id]?.isComplete ?? false),
-                              ),
-                            )
-                          : null,
-                    );
-                  }
-                  final progress = byId[widget.itemIds[page]];
-                  if (progress == null) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  final count = routineDhikrCount(progress, widget.slot);
-                  final gate = _gateOf(progress, view, now);
-                  final full =
-                      count.target > 0 && count.current >= count.target;
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      AppSpacing.xl,
-                      AppSpacing.lg,
-                      AppSpacing.xl,
-                    ),
-                    child: DhikrTasbihCounter(
-                      key: ValueKey('${progress.item.id}-${widget.slot.value}'),
-                      title: routineItemTitle(context, ref, progress.item),
-                      subtitle: null,
-                      completed: count.current,
-                      target: count.target,
-                      onAdd: () => _add(progress, 1),
-                      onMinus: () => _add(progress, -1),
-                      onPlusTen: () => _add(progress, 10),
-                      onCustomAmount: (amount) => _add(progress, amount),
-                      onReset: () => _reset(progress),
-                      captureRestore: () => _captureRestore(progress),
-                      lockNote: full
-                          ? null
-                          : dhikrGateNote(
-                              l10n,
-                              gate,
-                              done: count.current,
-                              target: count.target,
-                            ),
-                      onMarkDone:
-                          !full && gate.canMarkDone && _ownTarget(progress)
-                          ? () => _markDone(progress)
-                          : null,
-                    ),
-                  );
-                },
-              ),
-            ),
-            if (!onFinish)
-              _SessionBar(
-                isFirst: _index == 0,
-                isLast: _index == _count - 1,
-                nextTitle: _index + 1 < _count
-                    ? switch (byId[widget.itemIds[_index + 1]]) {
-                        final next? => routineItemTitle(
-                          context,
-                          ref,
-                          next.item,
-                        ),
-                        null => null,
-                      }
-                    : null,
-                onPrevious: () => _goTo(_index - 1),
-                onNext: () => _goTo(_index + 1),
-              ),
-          ],
+    /// What the top says when this time is not running: when it opens, or
+    /// that it is over.
+    String? bannerFor(int index) {
+      if (index >= _count) return null;
+      final progress = byId[widget.itemIds[index]];
+      if (progress == null) return null;
+      final gate = _gateOf(progress, view, now);
+      return switch (gate.state) {
+        DhikrTimeGateState.open => null,
+        DhikrTimeGateState.notYet => l10n.dhikrSessionNotYet(
+          widget.timeName,
+          dhikrGateClock(l10n, gate.start!),
         ),
+        DhikrTimeGateState.over =>
+          gate.canMarkDone
+              ? l10n.dhikrSessionOver(widget.timeName)
+              : l10n.dhikrSessionClosed(widget.timeName),
+      };
+    }
+
+    /// Moves on once the dhikr on screen at [index] is full.
+    void watchTarget(int index) {
+      if (index >= _count) return;
+      final id = widget.itemIds[index];
+      final progress = byId[id];
+      if (progress == null) return;
+      final count = routineDhikrCount(progress, widget.slot);
+      final reached = count.target > 0 && count.current >= count.target;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _maybeAdvance(id, reached),
+      );
+    }
+
+    return SequenceReader(
+      itemCount: _count,
+      initialIndex: widget.initialIndex,
+      // Sideways, as the session always moved.
+      axis: Axis.horizontal,
+      controller: _reader,
+      accent: tokens.dhikrAccent,
+      title: l10n.dhikrSessionTitle(widget.timeName),
+      positionLabel: (index) => '${digits(index + 1)}/${digits(_count)}',
+      finishPositionLabel: '${digits(doneCount)}/${digits(_count)}',
+      onPageChanged: _noteArrival,
+      progressBuilder: (context, index) {
+        watchTarget(index);
+        final banner = bannerFor(index);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SequenceReaderDots(
+              index: index,
+              done: [
+                for (final id in widget.itemIds) byId[id]?.isComplete ?? false,
+              ],
+              accent: tokens.dhikrAccent,
+            ),
+            if (banner != null) _GateBanner(text: banner),
+          ],
+        );
+      },
+      pageBuilder: (context, page) {
+        final progress = byId[widget.itemIds[page]];
+        if (progress == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final count = routineDhikrCount(progress, widget.slot);
+        final gate = _gateOf(progress, view, now);
+        final full = count.target > 0 && count.current >= count.target;
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.xl,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
+          child: DhikrTasbihCounter(
+            key: ValueKey('${progress.item.id}-${widget.slot.value}'),
+            title: routineItemTitle(context, ref, progress.item),
+            subtitle: null,
+            completed: count.current,
+            target: count.target,
+            onAdd: () => _add(progress, 1),
+            onMinus: () => _add(progress, -1),
+            onPlusTen: () => _add(progress, 10),
+            onCustomAmount: (amount) => _add(progress, amount),
+            onReset: () => _reset(progress),
+            captureRestore: () => _captureRestore(progress),
+            lockNote: full
+                ? null
+                : dhikrGateNote(
+                    l10n,
+                    gate,
+                    done: count.current,
+                    target: count.target,
+                  ),
+            onMarkDone: !full && gate.canMarkDone && _ownTarget(progress)
+                ? () => _markDone(progress)
+                : null,
+          ),
+        );
+      },
+      finishBuilder: (context, nav) => _SessionFinish(
+        done: doneCount,
+        total: _count,
+        onBack: () => Navigator.of(context).maybePop(),
+        onRest: doneCount < _count
+            ? () => nav.goTo(
+                widget.itemIds.indexWhere(
+                  (id) => !(byId[id]?.isComplete ?? false),
+                ),
+              )
+            : null,
       ),
+      bottomBuilder: (context, nav) {
+        if (nav.onFinish) return const SizedBox.shrink();
+        final i = nav.index;
+        return _SessionBar(
+          isFirst: nav.isFirst,
+          isLast: nav.isLast,
+          nextTitle: i + 1 < _count
+              ? switch (byId[widget.itemIds[i + 1]]) {
+                  final next? => routineItemTitle(context, ref, next.item),
+                  null => null,
+                }
+              : null,
+          onPrevious: nav.previous,
+          onNext: nav.next,
+        );
+      },
     );
   }
 }
 
-class _SessionDots extends StatelessWidget {
-  const _SessionDots({
-    required this.count,
-    required this.index,
-    required this.done,
-  });
+/// "This time opens at 5:41 PM" / "this time is over", above the counter.
+class _GateBanner extends StatelessWidget {
+  const _GateBanner({required this.text});
 
-  final int count;
-  final int index;
-  final List<bool> done;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    return ExcludeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < count; i++)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: i == index ? 18 : 7,
-                height: 7,
-                decoration: BoxDecoration(
-                  color: i == index
-                      ? tokens.dhikrAccent
-                      : done[i]
-                      ? tokens.successColor
-                      : tokens.borderColor,
-                  borderRadius: BorderRadius.circular(4),
-                ),
+    return Container(
+      margin: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.lg,
+        0,
+      ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: tokens.dhikrAccent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: tokens.dhikrAccent.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.schedule_rounded, size: 18, color: tokens.dhikrAccent),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w600,
               ),
-          ],
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// ‹  "Next"  › with the next dhikr's name. Counting is on the counter.
 class _SessionBar extends StatelessWidget {
   const _SessionBar({
     required this.isFirst,
