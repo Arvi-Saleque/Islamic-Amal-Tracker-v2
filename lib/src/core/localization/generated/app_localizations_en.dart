@@ -16075,4 +16075,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String quranShareTranslator(String name) {
     return 'Translation: $name';
   }
+
+  @override
+  String get quranReadingMode => 'Reading style';
+
+  @override
+  String get quranReadingModeHint =>
+      'How a surah opens from the Quran\'s home and lists.';
+
+  @override
+  String get quranReadingModeList => 'Ayah list';
+
+  @override
+  String get quranReadingModePage => 'Pages';
+
+  @override
+  String get quranReadingModeStory => 'Story';
+
+  @override
+  String get quranRecentSearches => 'Recent searches';
+
+  @override
+  String get quranRecentSearchesClear => 'Clear';
 }

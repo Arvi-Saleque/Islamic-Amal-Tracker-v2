@@ -8,7 +8,7 @@ import '../../data/quran_repository.dart';
 import '../../domain/quran_models.dart';
 import '../../domain/quran_reading_time.dart';
 import '../quran_l10n.dart';
-import '../quran_navigation.dart';
+import '../quran_open.dart';
 import 'quran_look.dart';
 import 'quran_star_badge.dart';
 
@@ -159,7 +159,7 @@ class QuranHeroCard extends ConsumerWidget {
                 ],
                 const SizedBox(height: AppSpacing.md),
                 FilledButton.icon(
-                  onPressed: () => openQuranReader(context, at),
+                  onPressed: () => openQuranAt(context, ref, at),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
                     backgroundColor: tokens.quranAccent,

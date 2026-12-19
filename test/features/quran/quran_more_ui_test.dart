@@ -16,7 +16,11 @@ import 'package:islamic_amal_tracker_v2/src/features/settings/data/text_reading_
 
 import 'quran_fixture.dart';
 
-Widget _app(Widget home, {AppThemePreset preset = AppThemePreset.iamLight}) {
+Widget _app(
+  Widget home, {
+  AppThemePreset preset = AppThemePreset.iamLight,
+  List<String> recent = const [],
+}) {
   final data = fixtureQuran();
   return ProviderScope(
     overrides: [
@@ -27,6 +31,7 @@ Widget _app(Widget home, {AppThemePreset preset = AppThemePreset.iamLight}) {
       quranBookmarksProvider.overrideWith(
         (ref) => Stream.value(const <QuranBookmark>[]),
       ),
+      quranRecentSearchesProvider.overrideWith((ref) => Stream.value(recent)),
       arabicFontSettingsProvider.overrideWith(
         (ref) => Stream.value(ArabicFontSettings.defaults),
       ),
@@ -122,6 +127,35 @@ void main() {
     expect(find.text(bn.quranTextSize), findsOneWidget);
     expect(find.byType(Slider), findsOneWidget);
     expect(find.text(bn.quranFocusLine), findsOneWidget);
+    expect(find.text(bn.quranReadingMode), findsOneWidget);
+    expect(find.text(bn.quranReadingModeList), findsOneWidget);
+    expect(find.text(bn.quranReadingModePage), findsOneWidget);
+    expect(find.text(bn.quranReadingModeStory), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('search: recent searches show and a tap searches again', (
+    tester,
+  ) async {
+    _phone(tester);
+    await tester.pumpWidget(
+      _app(const QuranSearchScreen(), recent: const ['ধৈর্য সালাত', '২:২']),
+    );
+    await tester.pumpAndSettle();
+    final bn = await AppLocalizations.delegate.load(const Locale('bn'));
+
+    expect(find.text(bn.quranRecentSearches), findsOneWidget);
+    expect(find.text(bn.quranRecentSearchesClear), findsOneWidget);
+    expect(find.byIcon(Icons.history_rounded), findsNWidgets(2));
+
+    await tester.tap(find.text('ধৈর্য সালাত'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'ধৈর্য সালাত',
+    );
+    expect(find.text(bn.quranSearchMeaning('১')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

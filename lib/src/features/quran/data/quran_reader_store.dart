@@ -15,6 +15,7 @@ import 'quran_fonts.dart';
 const quranLastReadKey = 'quran.last_read';
 const quranBookmarksKey = 'quran.bookmarks';
 const quranReaderPrefsKey = 'quran.reader_prefs';
+const quranRecentSearchesKey = 'quran.recent_searches';
 
 /// Where the user stopped reading.
 class QuranLastRead {
@@ -128,6 +129,22 @@ List<QuranBookmark> quranBookmarksFromJson(String? raw) {
   return list;
 }
 
+/// How a surah opens from the Quran's home and lists: ayah by ayah (the
+/// reader), as mushaf pages, or one ayah at a time (story).
+enum QuranReadingMode {
+  list('list'),
+  page('page'),
+  story('story');
+
+  const QuranReadingMode(this.id);
+
+  /// Stored in the reader's settings; never change one.
+  final String id;
+
+  static QuranReadingMode byId(Object? id) => QuranReadingMode.values
+      .firstWhere((m) => m.id == id, orElse: () => QuranReadingMode.list);
+}
+
 /// The reader's own look. Null font or size: the defaults (Hafs, and the
 /// app's Arabic size from "লেখা ও পড়া").
 class QuranReaderPrefs {
@@ -138,6 +155,7 @@ class QuranReaderPrefs {
     this.keepScreenOn = true,
     this.translationIds,
     this.wordByWord = false,
+    this.readingMode = QuranReadingMode.list,
   });
 
   final QuranFont? font;
@@ -156,6 +174,9 @@ class QuranReaderPrefs {
   /// Shows each word with its meaning under it, instead of the ayah as
   /// one line of text.
   final bool wordByWord;
+
+  /// How a surah opens from the home and lists.
+  final QuranReadingMode readingMode;
 
   /// [translationIds] that the app has, in the settings' order.
   List<String> get shownTranslationIds {
@@ -185,6 +206,7 @@ class QuranReaderPrefs {
     bool? keepScreenOn,
     List<String>? translationIds,
     bool? wordByWord,
+    QuranReadingMode? readingMode,
   }) => QuranReaderPrefs(
     font: font ?? this.font,
     fontSize: fontSize ?? this.fontSize,
@@ -192,6 +214,7 @@ class QuranReaderPrefs {
     keepScreenOn: keepScreenOn ?? this.keepScreenOn,
     translationIds: translationIds ?? this.translationIds,
     wordByWord: wordByWord ?? this.wordByWord,
+    readingMode: readingMode ?? this.readingMode,
   );
 
   /// Shows or hides translation [id], keeping the others.
@@ -208,6 +231,7 @@ class QuranReaderPrefs {
     if (!keepScreenOn) 'keep_screen_on': false,
     if (translationIds != null) 'translations': translationIds,
     if (wordByWord) 'word_by_word': true,
+    if (readingMode != QuranReadingMode.list) 'reading_mode': readingMode.id,
   };
 
   /// Reads 'font', or 'font_mode' as the first drafts wrote it. The two
@@ -230,6 +254,7 @@ class QuranReaderPrefs {
             ]
           : null,
       wordByWord: map['word_by_word'] == true,
+      readingMode: QuranReadingMode.byId(map['reading_mode']),
     );
   }
 }
@@ -329,6 +354,46 @@ class QuranReaderStore {
     quranReaderPrefsKey,
     jsonEncode(prefs.toJson()),
   );
+
+  Stream<List<String>> watchRecentSearches() => _settings
+      .watchSettingValue(quranRecentSearchesKey)
+      .map(quranRecentSearchesFromJson);
+
+  /// Puts [query] first among the recent searches (once, ignoring case),
+  /// keeping the newest [quranRecentSearchLimit].
+  Future<void> addRecentSearch(String query) async {
+    final text = query.trim();
+    if (text.isEmpty) return;
+    final list = quranRecentSearchesFromJson(
+      await _settings.getSettingValue(quranRecentSearchesKey),
+    );
+    final next = [
+      text,
+      for (final q in list)
+        if (q.toLowerCase() != text.toLowerCase()) q,
+    ].take(quranRecentSearchLimit).toList();
+    await _settings.setSettingValue(quranRecentSearchesKey, jsonEncode(next));
+  }
+
+  Future<void> clearRecentSearches() =>
+      _settings.setSettingValue(quranRecentSearchesKey, jsonEncode(const []));
+}
+
+/// How many recent searches are kept.
+const quranRecentSearchLimit = 8;
+
+List<String> quranRecentSearchesFromJson(String? raw) {
+  if (raw == null || raw.isEmpty) return const [];
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return const [];
+    return [
+      for (final q in decoded)
+        if (q is String && q.trim().isNotEmpty) q,
+    ].take(quranRecentSearchLimit).toList();
+  } on FormatException {
+    return const [];
+  }
 }
 
 final quranReaderStoreProvider = Provider<QuranReaderStore>(
@@ -345,6 +410,10 @@ final quranBookmarksProvider = StreamProvider<List<QuranBookmark>>(
 
 final quranReaderPrefsProvider = StreamProvider<QuranReaderPrefs>(
   (ref) => ref.watch(quranReaderStoreProvider).watchPrefs(),
+);
+
+final quranRecentSearchesProvider = StreamProvider<List<String>>(
+  (ref) => ref.watch(quranReaderStoreProvider).watchRecentSearches(),
 );
 
 Map<String, Object?>? _decodeMap(String? raw) {

@@ -6,7 +6,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../data/quran_reader_store.dart';
 import '../../domain/quran_models.dart';
 import '../quran_l10n.dart';
-import '../quran_navigation.dart';
+import '../quran_open.dart';
 
 /// "পড়া চালিয়ে যান: সূরা আল-কাহফ, আয়াত ৪৫". With nothing read yet it
 /// offers to start at Al-Fatihah, unless [hideWhenNew] (Home).
@@ -40,7 +40,7 @@ class QuranContinueCard extends ConsumerWidget {
       borderRadius: BorderRadius.circular(tokens.cardRadius),
       child: InkWell(
         borderRadius: BorderRadius.circular(tokens.cardRadius),
-        onTap: () => openQuranReader(context, start),
+        onTap: () => openQuranAt(context, ref, start),
         child: Container(
           padding: EdgeInsets.all(tokens.cardPadding),
           decoration: BoxDecoration(

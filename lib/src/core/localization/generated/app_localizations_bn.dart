@@ -16051,4 +16051,26 @@ class AppLocalizationsBn extends AppLocalizations {
   String quranShareTranslator(String name) {
     return 'অনুবাদ: $name';
   }
+
+  @override
+  String get quranReadingMode => 'পড়ার ধরন';
+
+  @override
+  String get quranReadingModeHint =>
+      'কুরআনের মূল পাতা আর তালিকা থেকে সূরা কীভাবে খুলবে।';
+
+  @override
+  String get quranReadingModeList => 'তালিকা';
+
+  @override
+  String get quranReadingModePage => 'পাতা';
+
+  @override
+  String get quranReadingModeStory => 'স্টোরি';
+
+  @override
+  String get quranRecentSearches => 'সম্প্রতি খোঁজা';
+
+  @override
+  String get quranRecentSearchesClear => 'মুছে দিন';
 }
