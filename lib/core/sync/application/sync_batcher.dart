@@ -34,6 +34,10 @@ final class SyncBatcher {
   Future<SyncPushRequest> buildNextPushRequest({
     required String deviceId,
   }) async {
+    // Many taps on one dhikr queue many upserts of the same row; send only
+    // its latest state.
+    await _outboxDao.coalescePendingUpserts();
+
     final eligibleRows = <PendingSyncOperation>[];
     final now = _clock();
     final batchedRecordRemoteIds = <String>{};

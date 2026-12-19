@@ -26123,6 +26123,606 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Full / summary'**
   String get partnerAccessModeFull;
+
+  /// No description provided for @leaderboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get leaderboardTitle;
+
+  /// No description provided for @leaderboardBoardBrothers.
+  ///
+  /// In en, this message translates to:
+  /// **'Brothers\' board'**
+  String get leaderboardBoardBrothers;
+
+  /// No description provided for @leaderboardBoardSisters.
+  ///
+  /// In en, this message translates to:
+  /// **'Sisters\' board'**
+  String get leaderboardBoardSisters;
+
+  /// No description provided for @leaderboardBoardFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Rijalul Fajr'**
+  String get leaderboardBoardFajr;
+
+  /// No description provided for @leaderboardTabProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'My progress'**
+  String get leaderboardTabProgress;
+
+  /// No description provided for @leaderboardPeriodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get leaderboardPeriodWeek;
+
+  /// No description provided for @leaderboardPeriodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get leaderboardPeriodMonth;
+
+  /// No description provided for @leaderboardPeriodHijri.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri month'**
+  String get leaderboardPeriodHijri;
+
+  /// No description provided for @leaderboardPeriodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get leaderboardPeriodAll;
+
+  /// No description provided for @leaderboardCardWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week, Saturday to Friday'**
+  String get leaderboardCardWeek;
+
+  /// No description provided for @leaderboardSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to join the leaderboard. Points come from what you already mark in the app.'**
+  String get leaderboardSignInBody;
+
+  /// No description provided for @leaderboardSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get leaderboardSignIn;
+
+  /// No description provided for @leaderboardGenderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Brothers and sisters have separate boards, and neither sees the other. Tell us which one is yours first.'**
+  String get leaderboardGenderBody;
+
+  /// No description provided for @leaderboardGenderButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Brother or sister?'**
+  String get leaderboardGenderButton;
+
+  /// No description provided for @leaderboardJoinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See your points for the week. At first only you see them.'**
+  String get leaderboardJoinBody;
+
+  /// No description provided for @leaderboardJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get leaderboardJoin;
+
+  /// No description provided for @leaderboardJoinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the leaderboard'**
+  String get leaderboardJoinTitle;
+
+  /// No description provided for @leaderboardPlaceOf.
+  ///
+  /// In en, this message translates to:
+  /// **'#{place} of {people}'**
+  String leaderboardPlaceOf(String place, String people);
+
+  /// No description provided for @leaderboardPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'#{place}'**
+  String leaderboardPlace(String place);
+
+  /// No description provided for @leaderboardPointsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points'**
+  String leaderboardPointsValue(String points);
+
+  /// No description provided for @leaderboardPercentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String leaderboardPercentValue(String percent);
+
+  /// No description provided for @leaderboardDaysValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String leaderboardDaysValue(String days);
+
+  /// No description provided for @leaderboardProvisional.
+  ///
+  /// In en, this message translates to:
+  /// **'Provisional'**
+  String get leaderboardProvisional;
+
+  /// No description provided for @leaderboardOnlyYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you see your place.'**
+  String get leaderboardOnlyYou;
+
+  /// No description provided for @leaderboardMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member {code}'**
+  String leaderboardMember(String code);
+
+  /// No description provided for @leaderboardYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get leaderboardYou;
+
+  /// No description provided for @leaderboardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No one here yet for this period.'**
+  String get leaderboardEmpty;
+
+  /// No description provided for @leaderboardError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the board. Check the internet and try again.'**
+  String get leaderboardError;
+
+  /// No description provided for @leaderboardRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get leaderboardRetry;
+
+  /// No description provided for @leaderboardNiyyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal is for the pleasure of Allah. These points only help you stay steady and improve; they do not measure the reward or acceptance of any amal, or anyone\'s worth.'**
+  String get leaderboardNiyyah;
+
+  /// No description provided for @leaderboardModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sees you'**
+  String get leaderboardModeTitle;
+
+  /// No description provided for @leaderboardModeSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Only me'**
+  String get leaderboardModeSelf;
+
+  /// No description provided for @leaderboardModeSelfBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your points and place are yours alone. Nobody else sees you on the board.'**
+  String get leaderboardModeSelfBody;
+
+  /// No description provided for @leaderboardModeAnon.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a name'**
+  String get leaderboardModeAnon;
+
+  /// No description provided for @leaderboardModeAnonBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Others see a random code instead of a name.'**
+  String get leaderboardModeAnonBody;
+
+  /// No description provided for @leaderboardModeHandle.
+  ///
+  /// In en, this message translates to:
+  /// **'With my nickname'**
+  String get leaderboardModeHandle;
+
+  /// No description provided for @leaderboardModeHandleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Others see your nickname: {name}.'**
+  String leaderboardModeHandleBody(String name);
+
+  /// No description provided for @leaderboardModeHandleNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Others see a nickname you pick. Pick one below.'**
+  String get leaderboardModeHandleNone;
+
+  /// No description provided for @leaderboardHandleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname'**
+  String get leaderboardHandleHint;
+
+  /// No description provided for @leaderboardHandleSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save nickname'**
+  String get leaderboardHandleSave;
+
+  /// No description provided for @leaderboardSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get leaderboardSave;
+
+  /// No description provided for @leaderboardSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sees me'**
+  String get leaderboardSettings;
+
+  /// No description provided for @leaderboardLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the leaderboard'**
+  String get leaderboardLeave;
+
+  /// No description provided for @leaderboardLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All your points will be deleted. You can join again later.'**
+  String get leaderboardLeaveBody;
+
+  /// No description provided for @leaderboardCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get leaderboardCancel;
+
+  /// No description provided for @leaderboardGenderLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Brother / sister has been changed too many times, so your board stays as it was.'**
+  String get leaderboardGenderLocked;
+
+  /// No description provided for @leaderboardPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get leaderboardPrevious;
+
+  /// No description provided for @leaderboardNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get leaderboardNext;
+
+  /// No description provided for @leaderboardPageNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String leaderboardPageNumber(String page);
+
+  /// No description provided for @leaderboardRulesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'How points work'**
+  String get leaderboardRulesTooltip;
+
+  /// No description provided for @leaderboardRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How points are counted'**
+  String get leaderboardRulesTitle;
+
+  /// No description provided for @leaderboardRulesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A day has at most 100 points, and never a minus. The server counts them from what you mark in the app; the phone sends no score.'**
+  String get leaderboardRulesIntro;
+
+  /// No description provided for @leaderboardRuleFardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Five fard: up to 65'**
+  String get leaderboardRuleFardTitle;
+
+  /// No description provided for @leaderboardRuleFardBrother.
+  ///
+  /// In en, this message translates to:
+  /// **'Each prayer: in jamaat from the first takbir 13, in jamaat 11, masbuq 10, alone 8, kaza 3, missed 0. Takbir-e-ula counts when the jamaat split is on (Settings, prayer tracking).'**
+  String get leaderboardRuleFardBrother;
+
+  /// No description provided for @leaderboardRuleFardSister.
+  ///
+  /// In en, this message translates to:
+  /// **'Each prayer: at the start of its time (awal waqt) 13, on time 11, late in its time 8, kaza 3, missed 0. Excused prayers and days are left out: no points, no minus.'**
+  String get leaderboardRuleFardSister;
+
+  /// No description provided for @leaderboardRuleSunnahTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunnah and witr: up to 10'**
+  String get leaderboardRuleSunnahTitle;
+
+  /// No description provided for @leaderboardRuleSunnahBody.
+  ///
+  /// In en, this message translates to:
+  /// **'By share: 6 of 6 gives 10, 3 of 6 gives 5.'**
+  String get leaderboardRuleSunnahBody;
+
+  /// No description provided for @leaderboardRuleAmalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily amal: up to 8'**
+  String get leaderboardRuleAmalTitle;
+
+  /// No description provided for @leaderboardRuleAmalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'1 point for each of the app\'s own amal (miswak, azkar, Surah Mulk and the like). Amal you add yourself show in My progress, not on the board.'**
+  String get leaderboardRuleAmalBody;
+
+  /// No description provided for @leaderboardRuleDhikrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr: up to 7'**
+  String get leaderboardRuleDhikrTitle;
+
+  /// No description provided for @leaderboardRuleDhikrBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The day\'s total dhikr: 50 gives 1, 100 gives 2, 200 gives 3, 300 gives 4, 500 gives 5, 750 gives 6, 1000 gives 7.'**
+  String get leaderboardRuleDhikrBody;
+
+  /// No description provided for @leaderboardRuleQuranTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran: up to 8'**
+  String get leaderboardRuleQuranTitle;
+
+  /// No description provided for @leaderboardRuleQuranBody.
+  ///
+  /// In en, this message translates to:
+  /// **'10 minutes, 2 pages, 10 ayahs or 1 surah give 1 point; 1 juz gives 5. Other books are not counted.'**
+  String get leaderboardRuleQuranBody;
+
+  /// No description provided for @leaderboardRuleTargetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar and Durood: +2'**
+  String get leaderboardRuleTargetTitle;
+
+  /// No description provided for @leaderboardRuleTargetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When the two together reach 1000 in a day.'**
+  String get leaderboardRuleTargetBody;
+
+  /// No description provided for @leaderboardRuleTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark before the next Fajr'**
+  String get leaderboardRuleTimeTitle;
+
+  /// No description provided for @leaderboardRuleTimeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A mark counts if you make it before about 5 am the next morning. A day marked later gets no points for it, but no minus either.'**
+  String get leaderboardRuleTimeBody;
+
+  /// No description provided for @leaderboardRuleWeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly streak: +10'**
+  String get leaderboardRuleWeekTitle;
+
+  /// No description provided for @leaderboardRuleWeekBody.
+  ///
+  /// In en, this message translates to:
+  /// **'5 days in a row in one week with every fard and sunnah gives +10. 5 days in a row with every fard from the first takbir (sisters: awal waqt) gives another +10. Every Saturday everyone starts from zero.'**
+  String get leaderboardRuleWeekBody;
+
+  /// No description provided for @leaderboardRuleBadgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Badges'**
+  String get leaderboardRuleBadgeTitle;
+
+  /// No description provided for @leaderboardRuleBadgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Days in a row with every fard prayed earn badges at 3, 7, 10, 20, 40, 100 and 365 days. A badge stays for life; it adds no points.'**
+  String get leaderboardRuleBadgeBody;
+
+  /// No description provided for @leaderboardRuleRankTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Equal points, equal place'**
+  String get leaderboardRuleRankTitle;
+
+  /// No description provided for @leaderboardRuleRankBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Two people on the same score share a place: two at #2, and the next is #4.'**
+  String get leaderboardRuleRankBody;
+
+  /// No description provided for @leaderboardRuleSisterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sisters rank by per cent'**
+  String get leaderboardRuleSisterTitle;
+
+  /// No description provided for @leaderboardRuleSisterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your points out of the points possible on your counted days. Excused days are left out, and nobody sees them. With fewer than 3 counted days the place is provisional.'**
+  String get leaderboardRuleSisterBody;
+
+  /// No description provided for @leaderboardRuleFajrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rijalul Fajr'**
+  String get leaderboardRuleFajrTitle;
+
+  /// No description provided for @leaderboardRuleFajrBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The days you prayed Fajr in jamaat from the first takbir. Turn on the jamaat split so the app can tell.'**
+  String get leaderboardRuleFajrBody;
+
+  /// No description provided for @leaderboardRulePrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What others see'**
+  String get leaderboardRulePrivacyTitle;
+
+  /// No description provided for @leaderboardRulePrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your nickname or code, your score and your place. Never your prayers, dhikr or anything else. At first you are on \"only me\".'**
+  String get leaderboardRulePrivacyBody;
+
+  /// No description provided for @leaderboardThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get leaderboardThisWeek;
+
+  /// No description provided for @leaderboardLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get leaderboardLastWeek;
+
+  /// No description provided for @leaderboardMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{diff} more than last week'**
+  String leaderboardMore(String diff);
+
+  /// No description provided for @leaderboardLess.
+  ///
+  /// In en, this message translates to:
+  /// **'{diff} less than last week'**
+  String leaderboardLess(String diff);
+
+  /// No description provided for @leaderboardSame.
+  ///
+  /// In en, this message translates to:
+  /// **'The same as last week'**
+  String get leaderboardSame;
+
+  /// No description provided for @leaderboardStreakNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days in a row with every fard'**
+  String leaderboardStreakNow(String days);
+
+  /// No description provided for @leaderboardBestStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {days} days'**
+  String leaderboardBestStreak(String days);
+
+  /// No description provided for @leaderboardNextBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Next badge at {days} days'**
+  String leaderboardNextBadge(String days);
+
+  /// No description provided for @leaderboardBadgeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}-day badge'**
+  String leaderboardBadgeValue(String days);
+
+  /// No description provided for @leaderboardPerfectDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days with every fard at its best this week: {count}'**
+  String leaderboardPerfectDays(String count);
+
+  /// No description provided for @leaderboardPartFard.
+  ///
+  /// In en, this message translates to:
+  /// **'Fard'**
+  String get leaderboardPartFard;
+
+  /// No description provided for @leaderboardPartSunnah.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunnah'**
+  String get leaderboardPartSunnah;
+
+  /// No description provided for @leaderboardPartAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal'**
+  String get leaderboardPartAmal;
+
+  /// No description provided for @leaderboardPartDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr'**
+  String get leaderboardPartDhikr;
+
+  /// No description provided for @leaderboardPartQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get leaderboardPartQuran;
+
+  /// No description provided for @leaderboardPartTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar + Durood'**
+  String get leaderboardPartTarget;
+
+  /// No description provided for @leaderboardDayNotCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted'**
+  String get leaderboardDayNotCounted;
+
+  /// No description provided for @leaderboardDaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day by day'**
+  String get leaderboardDaysTitle;
+
+  /// No description provided for @leaderboardUpdating.
+  ///
+  /// In en, this message translates to:
+  /// **'Points update every few minutes.'**
+  String get leaderboardUpdating;
+
+  /// No description provided for @leaderboardTabBrothers.
+  ///
+  /// In en, this message translates to:
+  /// **'Brothers'**
+  String get leaderboardTabBrothers;
+
+  /// No description provided for @leaderboardTabSisters.
+  ///
+  /// In en, this message translates to:
+  /// **'Sisters'**
+  String get leaderboardTabSisters;
 }
 
 class _AppLocalizationsDelegate

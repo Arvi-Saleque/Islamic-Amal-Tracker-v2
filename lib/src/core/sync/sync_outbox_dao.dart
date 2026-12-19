@@ -366,6 +366,74 @@ class SyncOutboxDao {
     return rows.isNotEmpty;
   }
 
+  /// Tables whose upserts always carry the row's whole current state (no
+  /// counter deltas), so several queued upserts of one row can be sent as
+  /// one. A dhikr tap queues one upsert; a burst of 33 taps would otherwise
+  /// be 33 operations on the server.
+  static const Set<String> coalescedUpsertTables = {SyncTableNames.dhikrLogs};
+
+  /// Folds the pending upserts of each row of [tableNames] into one: the
+  /// newest one (its payload is the row's latest state) is kept with the
+  /// base version of the oldest (the version the server still has), and the
+  /// older ones are removed. Runs before a push batch is built, in one
+  /// transaction; new writes only ever insert rows, so nothing being typed
+  /// meanwhile is lost. A row that also has a pending delete is left alone.
+  /// Returns how many operations were removed.
+  Future<int> coalescePendingUpserts({
+    Set<String> tableNames = coalescedUpsertTables,
+  }) {
+    if (tableNames.isEmpty) return Future.value(0);
+    return _database.transaction(() async {
+      final rows =
+          await (_database.select(_database.syncOutbox)
+                ..where(
+                  (tbl) =>
+                      tbl.recordTableName.isIn(tableNames) &
+                      tbl.status.equals(SyncOutboxStatuses.pending),
+                )
+                // Insertion order: several taps can share one createdAt.
+                ..orderBy([
+                  (_) => OrderingTerm.asc(const CustomExpression<int>('rowid')),
+                ]))
+              .get();
+
+      final byRecord = <String, List<SyncOutboxData>>{};
+      for (final row in rows) {
+        byRecord
+            .putIfAbsent(
+              '${row.recordTableName}|${row.recordRemoteId}',
+              () => [],
+            )
+            .add(row);
+      }
+
+      var removed = 0;
+      for (final ops in byRecord.values) {
+        if (ops.length < 2) continue;
+        if (ops.any((op) => op.operationType != SyncOperationTypes.upsert)) {
+          continue;
+        }
+        final oldest = ops.first;
+        final newest = ops.last;
+        if (newest.baseVersion != oldest.baseVersion) {
+          await (_database.update(
+            _database.syncOutbox,
+          )..where((tbl) => tbl.id.equals(newest.id))).write(
+            SyncOutboxCompanion(baseVersion: Value(oldest.baseVersion)),
+          );
+        }
+        final olderIds = [
+          for (final op in ops)
+            if (op.id != newest.id) op.id,
+        ];
+        removed += await (_database.delete(
+          _database.syncOutbox,
+        )..where((tbl) => tbl.id.isIn(olderIds))).go();
+      }
+      return removed;
+    });
+  }
+
   /// After an earlier operation for a record was accepted at [serverVersion],
   /// moves the later ones onto the server's version line while keeping their
   /// order: the next edit gets [serverVersion], the one after it
