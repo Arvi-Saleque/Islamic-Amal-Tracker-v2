@@ -8,6 +8,8 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../challenge/data/challenge_handle.dart';
 import '../../challenge/data/challenge_server.dart';
 import '../application/leaderboard_providers.dart';
+import '../data/leaderboard_repository.dart';
+import '../domain/leaderboard_period.dart';
 
 /// Every account has one nickname (ছদ্মনাম), shown on the leaderboard and
 /// the Amal Challenge instead of the email (the owner, 2026-12-20). It is
@@ -37,10 +39,27 @@ Future<String?> showNicknameDialog(
     builder: (_) => _NicknameDialog(current: current),
   );
   if (saved != null) {
-    ref.invalidate(leaderboardStatusProvider);
+    await showMemberByNickname(ref);
     ref.invalidate(myNicknameProvider);
   }
   return saved;
+}
+
+/// Everyone on the leaderboard is shown by their nickname (the owner,
+/// 2026-12-20: no "only me" or "without a name" choice). A member who
+/// joined before that, or before having a nickname, is moved to it here.
+/// Nothing happens for someone not on the boards yet.
+Future<void> showMemberByNickname(WidgetRef ref) async {
+  if (ref.read(leaderboardEnabledProvider)) {
+    try {
+      await ref
+          .read(leaderboardRepositoryProvider)
+          .setMode(LeaderboardMode.handle);
+    } catch (_) {
+      // Not joined yet, or offline: the next open tries again.
+    }
+  }
+  ref.invalidate(leaderboardStatusProvider);
 }
 
 /// The account's nickname as the server has it (null: none yet). Errors

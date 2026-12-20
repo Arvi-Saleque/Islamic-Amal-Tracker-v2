@@ -26229,7 +26229,7 @@ abstract class AppLocalizations {
   /// No description provided for @leaderboardJoinBody.
   ///
   /// In en, this message translates to:
-  /// **'See your points for the week. At first only you see them.'**
+  /// **'See your points for the week. Everyone on the board sees your nickname, score and place.'**
   String get leaderboardJoinBody;
 
   /// No description provided for @leaderboardJoin.
@@ -27231,7 +27231,7 @@ abstract class AppLocalizations {
   /// No description provided for @leaderboardRulePrivacyBody.
   ///
   /// In en, this message translates to:
-  /// **'Only your nickname or code, your score and your place. Never your prayers, dhikr or anything else. At first you are on \"only me\".'**
+  /// **'Only your nickname, your score and your place. Never your prayers, dhikr or anything else.'**
   String get leaderboardRulePrivacyBody;
 
   /// No description provided for @leaderboardThisWeek.

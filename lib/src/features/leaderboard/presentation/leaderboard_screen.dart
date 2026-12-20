@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/app_tones.dart';
-import '../../challenge/data/challenge_handle.dart';
 import '../../challenge/data/challenge_server.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../../prayer/domain/prayer_gender.dart';
@@ -39,6 +38,8 @@ class LeaderboardScreen extends ConsumerStatefulWidget {
 }
 
 class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
+  bool _movedToNickname = false;
+
   @override
   void initState() {
     super.initState();
@@ -121,6 +122,17 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
       return plain(_JoinView(gender: gender, status: value));
     }
 
+    final handle = value.handle?.trim();
+    if (!_movedToNickname &&
+        value.mode != LeaderboardMode.handle &&
+        handle != null &&
+        handle.isNotEmpty) {
+      // Joined before everyone was shown by nickname: move them to it.
+      _movedToNickname = true;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => showMemberByNickname(ref),
+      );
+    }
     return _LeaderboardHome(status: value, gender: gender);
   }
 }
@@ -232,17 +244,57 @@ class _NiyyahLine extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Joining and who sees the member
+// Joining and leaving
 // ---------------------------------------------------------------------------
 
-class _JoinView extends ConsumerWidget {
+/// Joining. Everyone on the boards is shown by their nickname, so there is
+/// no "who sees me" choice (the owner, 2026-12-20); without a nickname the
+/// button asks for it first.
+class _JoinView extends ConsumerStatefulWidget {
   const _JoinView({required this.gender, required this.status});
 
   final PrayerGender gender;
   final LeaderboardStatus status;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_JoinView> createState() => _JoinViewState();
+}
+
+class _JoinViewState extends ConsumerState<_JoinView> {
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _join() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      var handle = widget.status.handle?.trim();
+      if (handle == null || handle.isEmpty) {
+        handle = await ref.read(challengeServerProvider).myHandle();
+      }
+      if (!mounted) return;
+      if (handle == null || handle.isEmpty) {
+        // No spinner behind the dialog.
+        setState(() => _busy = false);
+        handle = await showNicknameDialog(context, ref);
+        if (handle == null || !mounted) return;
+        setState(() => _busy = true);
+      }
+      await ref
+          .read(leaderboardActionsProvider)
+          .join(widget.gender, LeaderboardMode.handle);
+    } catch (_) {
+      if (mounted) setState(() => _error = l10n.leaderboardError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
@@ -269,295 +321,6 @@ class _JoinView extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         const _NiyyahLine(),
         const SizedBox(height: AppSpacing.lg),
-        _ModePicker(
-          initial: LeaderboardMode.self,
-          handle: status.handle,
-          actionLabel: l10n.leaderboardJoin,
-          onSave: (mode) =>
-              ref.read(leaderboardActionsProvider).join(gender, mode),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: () =>
-                showLeaderboardRulesSheet(context, boardsFor(gender).first),
-            icon: const Icon(Icons.info_outline_rounded),
-            label: Text(l10n.leaderboardRulesTooltip),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Who sees the member, and leaving the boards: a page of its own (the
-/// nickname field needs the keyboard's room).
-Future<void> _showModeSheet(BuildContext context, LeaderboardStatus status) {
-  return Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      fullscreenDialog: true,
-      builder: (_) => _ModeSheet(status: status),
-    ),
-  );
-}
-
-class _ModeSheet extends ConsumerWidget {
-  const _ModeSheet({required this.status});
-
-  final LeaderboardStatus status;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      backgroundColor: tokens.pageBackground,
-      appBar: AppBar(
-        title: Text(l10n.leaderboardModeTitle),
-        backgroundColor: tokens.pageBackground,
-        surfaceTintColor: Colors.transparent,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md,
-          AppSpacing.lg,
-          120,
-        ),
-        children: [
-          _ModePicker(
-            initial: status.mode,
-            handle: status.handle,
-            actionLabel: l10n.leaderboardSave,
-            onSave: (mode) async {
-              await ref.read(leaderboardActionsProvider).setMode(mode);
-              if (context.mounted) Navigator.of(context).pop();
-            },
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Divider(color: tokens.borderColor),
-          const SizedBox(height: AppSpacing.md),
-          OutlinedButton.icon(
-            key: const ValueKey('leaderboard-leave'),
-            onPressed: () async {
-              final yes = await showDialog<bool>(
-                context: context,
-                builder: (dialog) => AlertDialog(
-                  backgroundColor: tokens.cardBackground,
-                  title: Text(l10n.leaderboardLeave),
-                  content: Text(l10n.leaderboardLeaveBody),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(dialog).pop(false),
-                      child: Text(l10n.leaderboardCancel),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.of(dialog).pop(true),
-                      child: Text(l10n.leaderboardLeave),
-                    ),
-                  ],
-                ),
-              );
-              if (yes != true || !context.mounted) return;
-              try {
-                await ref.read(leaderboardActionsProvider).leave();
-              } on LeaderboardException {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n.leaderboardError)),
-                  );
-                }
-                return;
-              }
-              if (context.mounted) Navigator.of(context).pop();
-            },
-            icon: const Icon(Icons.logout_rounded),
-            label: Text(l10n.leaderboardLeave),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// "Only me" / "without a name" / "with my nickname", and the nickname
-/// itself when there is none yet (the challenge's name: one per account).
-class _ModePicker extends ConsumerStatefulWidget {
-  const _ModePicker({
-    required this.initial,
-    required this.handle,
-    required this.actionLabel,
-    required this.onSave,
-  });
-
-  final LeaderboardMode initial;
-  final String? handle;
-  final String actionLabel;
-  final Future<void> Function(LeaderboardMode mode) onSave;
-
-  @override
-  ConsumerState<_ModePicker> createState() => _ModePickerState();
-}
-
-class _ModePickerState extends ConsumerState<_ModePicker> {
-  late LeaderboardMode _mode = widget.initial;
-  final _name = TextEditingController();
-  String? _handle;
-  String? _error;
-  bool _busy = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _handle = widget.handle;
-  }
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  String _handleProblem(AppLocalizations l10n, ChallengeHandleProblem p) =>
-      switch (p) {
-        ChallengeHandleProblem.empty => l10n.challengeHandleEmpty,
-        ChallengeHandleProblem.invalid => l10n.challengeHandleInvalid,
-        ChallengeHandleProblem.taken => l10n.challengeHandleTaken,
-        ChallengeHandleProblem.offline => l10n.challengeHandleOffline,
-      };
-
-  Future<void> _save() async {
-    final l10n = AppLocalizations.of(context);
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      if (_mode == LeaderboardMode.handle && _handle == null) {
-        final problem = await ref
-            .read(challengeServerProvider)
-            .claim(_name.text);
-        if (problem != null) {
-          setState(() => _error = _handleProblem(l10n, problem));
-          return;
-        }
-        _handle = normalizeChallengeHandle(_name.text);
-      }
-      await widget.onSave(_mode);
-    } on LeaderboardException {
-      if (mounted) setState(() => _error = l10n.leaderboardError);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-
-    Widget option(LeaderboardMode mode, String title, String body) {
-      final selected = _mode == mode;
-      return Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        child: Material(
-          color: selected ? tokens.tones.progress.tint : tokens.cardBackground,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          child: InkWell(
-            key: ValueKey('leaderboard-mode-${mode.value}'),
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            onTap: () => setState(() => _mode = mode),
-            child: Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(
-                  color: selected ? tokens.primaryAccent : tokens.borderColor,
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    selected
-                        ? Icons.radio_button_checked_rounded
-                        : Icons.radio_button_off_rounded,
-                    color: selected
-                        ? tokens.primaryAccent
-                        : tokens.textSecondary,
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: text.titleSmall?.copyWith(
-                            color: tokens.textPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          body,
-                          style: text.bodyMedium?.copyWith(
-                            color: tokens.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          l10n.leaderboardModeTitle,
-          style: text.titleMedium?.copyWith(
-            color: tokens.textPrimary,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        option(
-          LeaderboardMode.self,
-          l10n.leaderboardModeSelf,
-          l10n.leaderboardModeSelfBody,
-        ),
-        option(
-          LeaderboardMode.anon,
-          l10n.leaderboardModeAnon,
-          l10n.leaderboardModeAnonBody,
-        ),
-        option(
-          LeaderboardMode.handle,
-          l10n.leaderboardModeHandle,
-          _handle == null
-              ? l10n.leaderboardModeHandleNone
-              : l10n.leaderboardModeHandleBody(_handle!),
-        ),
-        if (_mode == LeaderboardMode.handle && _handle == null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: TextField(
-              key: const ValueKey('leaderboard-handle-field'),
-              controller: _name,
-              maxLength: challengeHandleMaxLength,
-              decoration: InputDecoration(
-                labelText: l10n.leaderboardHandleHint,
-              ),
-            ),
-          ),
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -566,10 +329,9 @@ class _ModePickerState extends ConsumerState<_ModePicker> {
               style: text.bodyMedium?.copyWith(color: tokens.dangerColor),
             ),
           ),
-        const SizedBox(height: AppSpacing.sm),
         FilledButton(
-          key: const ValueKey('leaderboard-mode-save'),
-          onPressed: _busy ? null : _save,
+          key: const ValueKey('leaderboard-join'),
+          onPressed: _busy ? null : _join,
           child: _busy
               ? SizedBox(
                   width: 18,
@@ -579,10 +341,57 @@ class _ModePickerState extends ConsumerState<_ModePicker> {
                     color: tokens.textInverse,
                   ),
                 )
-              : Text(widget.actionLabel),
+              : Text(l10n.leaderboardJoin),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => showLeaderboardRulesSheet(
+              context,
+              boardsFor(widget.gender).first,
+            ),
+            icon: const Icon(Icons.info_outline_rounded),
+            label: Text(l10n.leaderboardRulesTooltip),
+          ),
         ),
       ],
     );
+  }
+}
+
+/// Leaving the boards, after a yes; every point goes with it.
+Future<void> _confirmLeave(BuildContext context, WidgetRef ref) async {
+  final tokens = context.tokens;
+  final l10n = AppLocalizations.of(context);
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      backgroundColor: tokens.cardBackground,
+      title: Text(l10n.leaderboardLeave),
+      content: Text(l10n.leaderboardLeaveBody),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialog).pop(false),
+          child: Text(l10n.leaderboardCancel),
+        ),
+        TextButton(
+          key: const ValueKey('leaderboard-leave-yes'),
+          onPressed: () => Navigator.of(dialog).pop(true),
+          child: Text(l10n.leaderboardLeave),
+        ),
+      ],
+    ),
+  );
+  if (yes != true || !context.mounted) return;
+  try {
+    await ref.read(leaderboardActionsProvider).leave();
+  } on LeaderboardException {
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.leaderboardError)));
+    }
   }
 }
 
@@ -824,6 +633,19 @@ class _LeaderboardHome extends ConsumerWidget {
             icon: Icon(Icons.info_outline_rounded, color: tokens.textPrimary),
             onPressed: () => showLeaderboardRulesSheet(context, main),
           ),
+          PopupMenuButton<String>(
+            key: const ValueKey('leaderboard-menu'),
+            icon: Icon(Icons.more_vert_rounded, color: tokens.textPrimary),
+            color: tokens.cardBackground,
+            onSelected: (_) => _confirmLeave(context, ref),
+            itemBuilder: (_) => [
+              PopupMenuItem<String>(
+                key: const ValueKey('leaderboard-leave'),
+                value: 'leave',
+                child: Text(l10n.leaderboardLeave),
+              ),
+            ],
+          ),
         ],
       ),
       body: RefreshIndicator(
@@ -900,27 +722,25 @@ class _LeaderboardHome extends ConsumerWidget {
   }
 }
 
-/// The name others see (or "only me"), with a pencil that opens who sees
-/// the member and leaving the boards.
-class _PseudonymCard extends StatelessWidget {
+/// The nickname everyone on the boards sees, with a pencil to change it.
+class _PseudonymCard extends ConsumerWidget {
   const _PseudonymCard({required this.status});
 
   final LeaderboardStatus status;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final tone = tokens.tones.progress;
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final handle = status.handle?.trim();
-    final name = switch (status.mode) {
-      LeaderboardMode.handle when handle != null && handle.isNotEmpty => handle,
-      LeaderboardMode.self => l10n.leaderboardPseudonymSelf,
-      _ => leaderboardDigits(l10n, l10n.leaderboardMember(status.code ?? '')),
-    };
+    final hasHandle = handle != null && handle.isNotEmpty;
+    final name = hasHandle ? handle : l10n.nicknameNone;
+    void edit() =>
+        showNicknameDialog(context, ref, current: hasHandle ? handle : null);
     return ToneCard(
-      onTap: () => _showModeSheet(context, status),
+      onTap: edit,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -969,9 +789,9 @@ class _PseudonymCard extends StatelessWidget {
             ),
             IconButton(
               key: const ValueKey('leaderboard-settings'),
-              tooltip: l10n.leaderboardSettings,
+              tooltip: l10n.nicknameEditTitle,
               icon: Icon(Icons.edit_outlined, color: tokens.textSecondary),
-              onPressed: () => _showModeSheet(context, status),
+              onPressed: edit,
             ),
           ],
         ),

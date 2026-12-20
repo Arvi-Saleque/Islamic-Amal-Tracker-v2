@@ -9,6 +9,7 @@ import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_se
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/home_date_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/features/leaderboard/application/leaderboard_providers.dart';
 import 'package:islamic_amal_tracker_v2/src/features/leaderboard/data/leaderboard_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/leaderboard/domain/leaderboard_period.dart';
 import 'package:islamic_amal_tracker_v2/src/features/leaderboard/presentation/leaderboard_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/leaderboard/presentation/nickname_dialog.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/domain/prayer_gender.dart';
@@ -45,21 +46,44 @@ class _NoSettings implements SettingsRepository {
 }
 
 class _NotJoined implements LeaderboardRepository {
+  final joins = <LeaderboardMode>[];
+  final modes = <LeaderboardMode>[];
+
   @override
   Future<LeaderboardStatus> status(PrayerGender? gender) async =>
       LeaderboardStatus.notJoined;
 
   @override
+  Future<LeaderboardStatus> join(
+    PrayerGender gender,
+    LeaderboardMode mode,
+  ) async {
+    joins.add(mode);
+    return LeaderboardStatus.notJoined;
+  }
+
+  // The server's answer for someone not on the boards yet.
+  @override
+  Future<LeaderboardStatus> setMode(LeaderboardMode mode) async {
+    modes.add(mode);
+    throw const LeaderboardException(LeaderboardProblem.notJoined);
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Widget _app(_FakeServer server, {PrayerGender? gender}) => ProviderScope(
+Widget _app(
+  _FakeServer server, {
+  PrayerGender? gender,
+  _NotJoined? repository,
+}) => ProviderScope(
   overrides: [
     leaderboardEnabledProvider.overrideWithValue(true),
     leaderboardSignedInProvider.overrideWithValue(true),
     leaderboardGenderProvider.overrideWithValue(gender),
     todayDateProvider.overrideWithValue(DateTime(2026, 12, 20)),
-    leaderboardRepositoryProvider.overrideWithValue(_NotJoined()),
+    leaderboardRepositoryProvider.overrideWithValue(repository ?? _NotJoined()),
     challengeServerProvider.overrideWithValue(server),
   ],
   child: MaterialApp(
@@ -180,5 +204,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(saved, 'Musafir 2');
     expect(server.claims, ['Musafir 2']);
+  });
+
+  testWidgets('joining shows the member by nickname, asking it first', (
+    tester,
+  ) async {
+    final server = _FakeServer();
+    final repository = _NotJoined();
+    await tester.pumpWidget(
+      _app(server, gender: PrayerGender.male, repository: repository),
+    );
+    openLeaderboard(tester.element(find.byType(SizedBox).first));
+    await tester.pumpAndSettle();
+    final bn = await _bn();
+    await tester.tap(find.byKey(const ValueKey('nickname-later')));
+    await tester.pumpAndSettle();
+
+    // No "only me" or "without a name" choice anywhere.
+    expect(find.text(bn.leaderboardModeSelf), findsNothing);
+    expect(find.text(bn.leaderboardModeAnon), findsNothing);
+    expect(find.text(bn.leaderboardJoinBody), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('leaderboard-join')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('nickname-dialog')), findsOneWidget);
+    expect(repository.joins, isEmpty);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('nickname-field')),
+      'Musafir',
+    );
+    await tester.tap(find.byKey(const ValueKey('nickname-save')));
+    await tester.pumpAndSettle();
+    expect(repository.joins, [LeaderboardMode.handle]);
+  });
+
+  testWidgets('with a nickname, joining asks nothing', (tester) async {
+    final server = _FakeServer(handle: 'Musafir');
+    final repository = _NotJoined();
+    await tester.pumpWidget(
+      _app(server, gender: PrayerGender.male, repository: repository),
+    );
+    openLeaderboard(tester.element(find.byType(SizedBox).first));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('leaderboard-join')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('nickname-dialog')), findsNothing);
+    expect(repository.joins, [LeaderboardMode.handle]);
+  });
+
+  testWidgets('a saved nickname moves a member onto it', (tester) async {
+    final server = _FakeServer();
+    final repository = _NotJoined();
+    await tester.pumpWidget(_app(server, repository: repository));
+    openLeaderboard(tester.element(find.byType(SizedBox).first));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('nickname-field')),
+      'Musafir',
+    );
+    await tester.tap(find.byKey(const ValueKey('nickname-save')));
+    await tester.pumpAndSettle();
+    // Not on the boards here: the server says so and nothing breaks.
+    expect(repository.modes, [LeaderboardMode.handle]);
   });
 }

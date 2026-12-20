@@ -15486,7 +15486,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get leaderboardJoinBody =>
-      'এই সপ্তাহে আপনার পয়েন্ট দেখুন। শুরুতে শুধু আপনিই দেখবেন।';
+      'এই সপ্তাহে আপনার পয়েন্ট দেখুন। বোর্ডে সবাই আপনার ছদ্মনাম, স্কোর আর অবস্থান দেখবে।';
 
   @override
   String get leaderboardJoin => 'যোগ দিন';
@@ -16076,7 +16076,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get leaderboardRulePrivacyBody =>
-      'শুধু আপনার ডাকনাম বা কোড, স্কোর আর অবস্থান। আপনার নামাজ, জিকির বা আর কিছু কখনো নয়। শুরুতে আপনি \"শুধু আমি\"-তে থাকেন।';
+      'শুধু আপনার ছদ্মনাম, স্কোর আর অবস্থান। আপনার নামাজ, জিকির বা আর কিছু কখনো নয়।';
 
   @override
   String get leaderboardThisWeek => 'এই সপ্তাহ';

@@ -15521,7 +15521,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaderboardJoinBody =>
-      'See your points for the week. At first only you see them.';
+      'See your points for the week. Everyone on the board sees your nickname, score and place.';
 
   @override
   String get leaderboardJoin => 'Join';
@@ -16113,7 +16113,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaderboardRulePrivacyBody =>
-      'Only your nickname or code, your score and your place. Never your prayers, dhikr or anything else. At first you are on \"only me\".';
+      'Only your nickname, your score and your place. Never your prayers, dhikr or anything else.';
 
   @override
   String get leaderboardThisWeek => 'This week';
