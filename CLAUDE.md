@@ -41,6 +41,12 @@ gotchas.
   `docs/notes/points-leaderboard.md`, "Points Breakdown page".
 - Nickname for every account and the More page's progress card (section
   137, branch `claude/nickname-flow`).
+- Quran feature: code lives on branch `feat/quran-reader` (not released;
+  step PRs go into that branch, never main). What is built and every plan
+  still left: `docs/notes/quran-backlog.md` (read it first for any Quran
+  work). Game mode (daily level, quiz, XP, streak, khatam plan) and
+  lock-screen reading: `docs/notes/quran-quiz-mode.md`, plan only, 7
+  decisions open. Add every new Quran plan to the backlog.
 
 ### Where things stand (2026-12-18)
 - Trusted Circle full access (section 131, `docs/notes/trusted-circle-full-access.md`)
@@ -70,7 +76,8 @@ gotchas.
   a git stash ("ux-audit-test before strict alarm build"); return with
   `git checkout ux-audit-test` then `git stash pop`.
 - Quran feature: plan only, no code (`docs/notes/quran.md`); the owner's
-  answers to its questions Q1-Q16 (part 3.2) are pending.
+  answers to its questions Q1-Q16 (part 3.2) are pending. (Old: see
+  `docs/notes/quran-backlog.md` for the state since 2026-12-18.)
 
 ### Where things stood (2026-12-11)
 - **Niyamah Amal Challenge week 1 runs 10-16 Dec 2026** (id
