@@ -78,13 +78,27 @@ class QuranSearch {
   );
   static final _arabicLetter = RegExp('[\u0621-\u064A\u0671-\u06D3]');
 
-  QuranSearchResult search(String query) {
-    final raw = AppNumberFormatter.normalizeDigits(query.trim()).toLowerCase();
+  /// [first]..[last] (ayah indexes) narrow the Arabic text search to a
+  /// surah or a para; [exact] finds whole Arabic words only.
+  QuranSearchResult search(
+    String query, {
+    int? first,
+    int? last,
+    bool exact = false,
+  }) {
+    final raw = AppNumberFormatter.normalizeDigits(
+      query.trim().replaceAll(RegExp(r'\s+'), ' '),
+    ).toLowerCase();
     if (raw.isEmpty) return const QuranSearchResult();
 
     if (_arabicLetter.hasMatch(raw)) {
       final surahs = _surahsByArabicName(raw);
-      final (indexes, total) = _searchArabic(raw);
+      final (indexes, total) = _searchArabic(
+        raw,
+        first: first,
+        last: last,
+        exact: exact,
+      );
       return QuranSearchResult(
         surahs: surahs,
         ayahIndexes: indexes,
@@ -229,10 +243,19 @@ class QuranSearch {
 
   /// A name reduced for matching: lower case, no "al-"/"আল-" style
   /// prefix marks, hyphens, apostrophes or spaces.
+  /// Long and short vowels are read alike (ইয়াসীন = ইয়াসিন, Yaseen =
+  /// Yasin), so a spelling the user remembers still finds the surah.
   static String _nameKey(String text) => text
       .toLowerCase()
       .replaceAll(RegExp(r"[\s\-'’`ʼ.]"), '')
-      .replaceAll('\u09DF', '\u09AF\u09BC');
+      .replaceAll('\u09DF', '\u09AF\u09BC')
+      .replaceAll('\u09C0', '\u09BF')
+      .replaceAll('\u09C2', '\u09C1')
+      .replaceAll('\u0988', '\u0987')
+      .replaceAll('\u098A', '\u0989')
+      .replaceAll('ee', 'i')
+      .replaceAll('oo', 'u')
+      .replaceAllMapped(RegExp(r'([a-z])\1+'), (m) => m.group(1)!);
 
   static Iterable<String> _surahKeys(SurahInfo s) => [
     _nameKey(surahNameBn(s.number)),
@@ -257,7 +280,12 @@ class QuranSearch {
   static String _loose(String normalized) =>
       normalized.replaceAll('ا', '').replaceAll('ة', 'ه');
 
-  (List<int>, int) _searchArabic(String query) {
+  (List<int>, int) _searchArabic(
+    String query, {
+    int? first,
+    int? last,
+    bool exact = false,
+  }) {
     final q = _loose(DuaSearchHelper.normalizeArabic(query));
     if (q.length < 2) return (const [], 0);
     final normalized = _normalized ??= [
@@ -266,8 +294,12 @@ class QuranSearch {
     ];
     final found = <int>[];
     var total = 0;
-    for (var i = 0; i < normalized.length; i++) {
-      if (normalized[i].contains(q)) {
+    final from = (first ?? 0).clamp(0, normalized.length);
+    final to = (last ?? normalized.length - 1).clamp(-1, normalized.length - 1);
+    final spaced = ' $q ';
+    for (var i = from; i <= to; i++) {
+      final text = normalized[i];
+      if (exact ? ' $text '.contains(spaced) : text.contains(q)) {
         total++;
         if (found.length < maxAyahResults) found.add(i);
       }

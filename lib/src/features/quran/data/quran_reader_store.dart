@@ -18,6 +18,7 @@ const quranBookmarksKey = 'quran.bookmarks';
 const quranReaderPrefsKey = 'quran.reader_prefs';
 const quranRecentSearchesKey = 'quran.recent_searches';
 const quranDailyItemsKey = 'quran.daily_items';
+const quranRecentRangesKey = 'quran.recent_ranges';
 
 /// Where the user stopped reading.
 class QuranLastRead {
@@ -380,6 +381,45 @@ class QuranReaderStore {
   Future<void> clearRecentSearches() =>
       _settings.setSettingValue(quranRecentSearchesKey, jsonEncode(const []));
 
+  /// Takes [query] out of the recent searches.
+  Future<void> removeRecentSearch(String query) async {
+    final list = quranRecentSearchesFromJson(
+      await _settings.getSettingValue(quranRecentSearchesKey),
+    );
+    final next = [
+      for (final q in list)
+        if (q != query) q,
+    ];
+    if (next.length != list.length) {
+      await _settings.setSettingValue(quranRecentSearchesKey, jsonEncode(next));
+    }
+  }
+
+  /// Puts back a list taken away (the undo of "সব মুছুন").
+  Future<void> restoreRecentSearches(List<String> list) =>
+      _settings.setSettingValue(
+        quranRecentSearchesKey,
+        jsonEncode(list.take(quranRecentSearchLimit).toList()),
+      );
+
+  /// Ayahs opened from "আয়াত বাছুন", newest first ("2:255-257"); kept
+  /// apart from the word searches.
+  Stream<List<String>> watchRecentRanges() => _settings
+      .watchSettingValue(quranRecentRangesKey)
+      .map(quranRecentSearchesFromJson);
+
+  Future<void> addRecentRange(String key) async {
+    final list = quranRecentSearchesFromJson(
+      await _settings.getSettingValue(quranRecentRangesKey),
+    );
+    final next = [
+      key,
+      for (final k in list)
+        if (k != key) k,
+    ].take(quranRecentSearchLimit).toList();
+    await _settings.setSettingValue(quranRecentRangesKey, jsonEncode(next));
+  }
+
   /// The home's "প্রতিদিনের তিলাওয়াত", as the user arranged it (the
   /// default until then).
   Stream<List<QuranDailyItem>> watchDailyItems() => _settings
@@ -394,7 +434,7 @@ class QuranReaderStore {
 }
 
 /// How many recent searches are kept.
-const quranRecentSearchLimit = 8;
+const quranRecentSearchLimit = 12;
 
 List<String> quranRecentSearchesFromJson(String? raw) {
   if (raw == null || raw.isEmpty) return const [];
@@ -428,6 +468,10 @@ final quranReaderPrefsProvider = StreamProvider<QuranReaderPrefs>(
 
 final quranRecentSearchesProvider = StreamProvider<List<String>>(
   (ref) => ref.watch(quranReaderStoreProvider).watchRecentSearches(),
+);
+
+final quranRecentRangesProvider = StreamProvider<List<String>>(
+  (ref) => ref.watch(quranReaderStoreProvider).watchRecentRanges(),
 );
 
 final quranDailyItemsProvider = StreamProvider<List<QuranDailyItem>>(

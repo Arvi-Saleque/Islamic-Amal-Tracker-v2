@@ -9,36 +9,52 @@ import '../../domain/quran_models.dart';
 import '../../domain/quran_search.dart';
 import '../quran_l10n.dart';
 import 'quran_look.dart';
+import 'quran_star_badge.dart';
 
-/// Opens the surah list as a sheet: a search field, all / Makki / Madani,
-/// and the 114 surahs. Returns the surah picked, or null.
-Future<int?> showQuranSurahPicker(BuildContext context, {int? selected}) {
+/// What [showQuranSurahPicker] gives back for "সব সূরা".
+const quranAllSurahsPick = 0;
+
+/// The surah list as a sheet ("সূরা বাছুন"): a search field (Bangla,
+/// English or Arabic name, either digits) and the 114 surahs, the
+/// [selected] one tinted with a tick. A tap picks and closes. With
+/// [allowAll] the list starts with "সব সূরা", returned as
+/// [quranAllSurahsPick]. Null when closed without a pick.
+Future<int?> showQuranSurahPicker(
+  BuildContext context, {
+  int? selected,
+  bool allowAll = false,
+}) {
   return showAppBottomSheet<int>(
     context: context,
     isScrollControlled: true,
     useRootNavigator: true,
     backgroundColor: context.tokens.pageBackground,
-    builder: (_) => _QuranSurahPickerSheet(selected: selected),
+    builder: (_) =>
+        QuranSurahPickerSheet(selected: selected, allowAll: allowAll),
   );
 }
 
-enum _Revelation { all, makki, madani }
-
-class _QuranSurahPickerSheet extends ConsumerStatefulWidget {
-  const _QuranSurahPickerSheet({this.selected});
+class QuranSurahPickerSheet extends ConsumerStatefulWidget {
+  const QuranSurahPickerSheet({
+    this.selected,
+    this.allowAll = false,
+    super.key,
+  });
 
   final int? selected;
+  final bool allowAll;
 
   @override
-  ConsumerState<_QuranSurahPickerSheet> createState() =>
+  ConsumerState<QuranSurahPickerSheet> createState() =>
       _QuranSurahPickerSheetState();
 }
 
-class _QuranSurahPickerSheetState
-    extends ConsumerState<_QuranSurahPickerSheet> {
+class _QuranSurahPickerSheetState extends ConsumerState<QuranSurahPickerSheet> {
   final _query = TextEditingController();
-  _Revelation _filter = _Revelation.all;
+  ScrollController? _scroll;
   QuranSearch? _search;
+
+  static const _rowHeight = 76.0;
 
   @override
   void initState() {
@@ -49,7 +65,21 @@ class _QuranSurahPickerSheetState
   @override
   void dispose() {
     _query.dispose();
+    _scroll?.dispose();
     super.dispose();
+  }
+
+  /// Starts with the picked surah in view (a few rows from the top).
+  ScrollController _controller(double rowExtent) {
+    final existing = _scroll;
+    if (existing != null) return existing;
+    final selected = widget.selected;
+    var offset = 0.0;
+    if (selected != null && selected > 0) {
+      final row = selected - 1 + (widget.allowAll ? 1 : 0);
+      offset = ((row - 2) * rowExtent).clamp(0, double.infinity);
+    }
+    return _scroll = ScrollController(initialScrollOffset: offset);
   }
 
   @override
@@ -59,16 +89,18 @@ class _QuranSurahPickerSheetState
     final theme = Theme.of(context);
     final data = ref.watch(quranDataProvider).value;
     if (data != null && _search?.data != data) _search = QuranSearch(data);
-    final surahs = [
-      for (final s in _search?.surahsMatching(_query.text) ?? <SurahInfo>[])
-        if (_filter == _Revelation.all ||
-            (_filter == _Revelation.makki) == s.isMakki)
-          s,
-    ];
-    final height = MediaQuery.sizeOf(context).height * 0.88;
+    final typing = _query.text.trim().isNotEmpty;
+    final surahs = _search?.surahsMatching(_query.text) ?? const <SurahInfo>[];
+    final showAll = widget.allowAll && !typing;
+    final media = MediaQuery.of(context);
+    final rowExtent = _rowHeight * media.textScaler.scale(1).clamp(1.0, 1.8);
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: tokens.borderColor),
+    );
 
     return SizedBox(
-      height: height,
+      height: media.size.height * 0.88,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -83,7 +115,7 @@ class _QuranSurahPickerSheetState
               children: [
                 Expanded(
                   child: Text(
-                    l10n.quranPickSurah,
+                    l10n.quranFindPickSurah,
                     style: theme.textTheme.titleLarge?.copyWith(
                       color: tokens.textPrimary,
                       fontWeight: FontWeight.w700,
@@ -93,7 +125,7 @@ class _QuranSurahPickerSheetState
                 IconButton(
                   tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: Icon(Icons.close_rounded, color: tokens.textSecondary),
+                  icon: Icon(Icons.close_rounded, color: tokens.textPrimary),
                 ),
               ],
             ),
@@ -104,72 +136,97 @@ class _QuranSurahPickerSheetState
               controller: _query,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: l10n.quranSurahPickerSearch,
-                prefixIcon: const Icon(Icons.search_rounded),
+                hintText: l10n.quranFindPickerHint,
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: tokens.readableOn(
+                    tokens.quranAccent,
+                    tokens.cardBackground,
+                  ),
+                ),
+                suffixIcon: typing
+                    ? IconButton(
+                        tooltip: l10n.quranFindClear,
+                        onPressed: _query.clear,
+                        icon: const Icon(Icons.close_rounded),
+                      )
+                    : null,
                 filled: true,
                 fillColor: tokens.cardBackground,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: tokens.borderColor),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: tokens.borderColor),
+                border: border,
+                enabledBorder: border,
+                focusedBorder: border.copyWith(
+                  borderSide: BorderSide(color: tokens.quranAccent, width: 1.4),
                 ),
               ),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
-            child: Row(
-              children: [
-                for (final (value, label) in [
-                  (
-                    _Revelation.all,
-                    l10n.quranAllSurahs(context.qn(QuranData.surahCount)),
-                  ),
-                  (_Revelation.makki, l10n.quranMakki),
-                  (_Revelation.madani, l10n.quranMadani),
-                ])
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: AppSpacing.sm,
-                    ),
-                    child: ChoiceChip(
-                      label: Text(label),
-                      selected: _filter == value,
-                      onSelected: (_) => setState(() => _filter = value),
-                      selectedColor: tokens.quranSoft,
-                      labelStyle: TextStyle(
-                        color: _filter == value
-                            ? tokens.quranInk
-                            : tokens.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
           Expanded(
             child: data == null
                 ? const Center(child: CircularProgressIndicator())
+                : surahs.isEmpty && !showAll
+                ? Padding(
+                    padding: EdgeInsets.all(tokens.pagePadding),
+                    child: Text(
+                      l10n.quranFindNoResults,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: tokens.textSecondary,
+                      ),
+                    ),
+                  )
                 : ListView.builder(
+                    controller: typing ? null : _controller(rowExtent),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: EdgeInsets.fromLTRB(
-                      tokens.pagePadding,
+                      tokens.pagePadding / 2,
                       0,
-                      tokens.pagePadding,
-                      AppSpacing.xl,
+                      tokens.pagePadding / 2,
+                      AppSpacing.xl + media.viewInsets.bottom,
                     ),
-                    itemCount: surahs.length,
-                    itemBuilder: (context, i) => _SurahRow(
-                      surah: surahs[i],
-                      selected: surahs[i].number == widget.selected,
-                      onTap: () => Navigator.of(context).pop(surahs[i].number),
-                    ),
+                    itemExtent: rowExtent,
+                    itemCount: surahs.length + (showAll ? 1 : 0),
+                    itemBuilder: (context, i) {
+                      if (showAll && i == 0) {
+                        return _PickerRow(
+                          leading: Icon(
+                            Icons.menu_book_rounded,
+                            color: tokens.quranInk,
+                          ),
+                          title: l10n.quranFindAllSurahs,
+                          subtitle: l10n.quranAyahCount(
+                            context.qn(data.ayahCount),
+                          ),
+                          selected:
+                              widget.selected == null ||
+                              widget.selected == quranAllSurahsPick,
+                          onTap: () =>
+                              Navigator.of(context).pop(quranAllSurahsPick),
+                        );
+                      }
+                      final s = surahs[i - (showAll ? 1 : 0)];
+                      return _PickerRow(
+                        leading: QuranStarBadge(
+                          label: context.qn(s.number),
+                          color: tokens.quranInk,
+                          size: 42,
+                          textStyle: theme.textTheme.labelLarge?.copyWith(
+                            color: tokens.textPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        title: context.surahName(s.number),
+                        subtitle: [
+                          s.isMakki ? l10n.quranMakki : l10n.quranMadani,
+                          l10n.quranAyahCount(context.qn(s.ayahCount)),
+                        ].join(' · '),
+                        arabic: s.nameAr,
+                        selected: s.number == widget.selected,
+                        onTap: () => Navigator.of(context).pop(s.number),
+                      );
+                    },
                   ),
           ),
         ],
@@ -178,92 +235,110 @@ class _QuranSurahPickerSheetState
   }
 }
 
-class _SurahRow extends StatelessWidget {
-  const _SurahRow({
-    required this.surah,
+class _PickerRow extends StatelessWidget {
+  const _PickerRow({
+    required this.leading,
+    required this.title,
+    required this.subtitle,
     required this.selected,
     required this.onTap,
+    this.arabic,
   });
 
-  final SurahInfo surah;
+  final Widget leading;
+  final String title;
+  final String subtitle;
+  final String? arabic;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final theme = Theme.of(context);
-    return Material(
-      color: selected ? tokens.quranSoft : Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 60),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            border: selected
-                ? null
-                : Border(bottom: BorderSide(color: tokens.dividerColor)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: selected ? tokens.cardBackground : tokens.quranSoft,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  context.qn(surah.number),
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: tokens.quranInk,
-                    fontWeight: FontWeight.w700,
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      selected: selected,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Material(
+          color: selected ? tokens.quranSoft : tokens.pageBackground,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: onTap,
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding / 2),
+              decoration: BoxDecoration(
+                border: selected
+                    ? null
+                    : Border(bottom: BorderSide(color: tokens.dividerColor)),
+              ),
+              child: Row(
+                children: [
+                  SizedBox(width: 44, child: Center(child: leading)),
+                  Container(
+                    width: 1,
+                    height: 34,
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                    ),
+                    color: tokens.borderColor,
                   ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.surahName(surah.number),
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.w600,
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: tokens.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: tokens.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (arabic != null)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: AppSpacing.sm,
+                      ),
+                      child: Text(
+                        arabic!,
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(
+                          fontFamily: 'Hafs',
+                          fontFamilyFallback: const ['NotoNaskhArabic'],
+                          fontSize: 22,
+                          color: tokens.textPrimary,
+                        ),
                       ),
                     ),
-                    Text(
-                      [
-                        l10n.quranAyahCount(context.qn(surah.ayahCount)),
-                        surah.isMakki ? l10n.quranMakki : l10n.quranMadani,
-                      ].join(' · '),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: tokens.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
+                  SizedBox(
+                    width: 36,
+                    child: selected
+                        ? Icon(
+                            Icons.check_rounded,
+                            color: tokens.quranInk,
+                            semanticLabel: l10n.quranFindSelected,
+                          )
+                        : null,
+                  ),
+                ],
               ),
-              Text(
-                surah.nameAr,
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                  fontFamily: 'Hafs',
-                  fontFamilyFallback: const ['NotoNaskhArabic'],
-                  fontSize: 20,
-                  color: tokens.quranInk,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

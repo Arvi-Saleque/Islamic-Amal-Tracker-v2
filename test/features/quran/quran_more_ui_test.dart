@@ -34,6 +34,9 @@ Widget _app(
         (ref) => Stream.value(const <QuranBookmark>[]),
       ),
       quranRecentSearchesProvider.overrideWith((ref) => Stream.value(recent)),
+      quranRecentRangesProvider.overrideWith(
+        (ref) => Stream.value(const <String>[]),
+      ),
       quranTopicAyahsProvider.overrideWithValue(const [
         QuranTopicAyah(
           id: 'q1',
@@ -93,7 +96,7 @@ void _phone(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('search: examples first, then a card for an ayah', (
+  testWidgets('search: start page, then results grouped by where they match', (
     tester,
   ) async {
     _phone(tester);
@@ -101,36 +104,39 @@ void main() {
     await tester.pumpAndSettle();
     final bn = await AppLocalizations.delegate.load(const Locale('bn'));
 
-    expect(find.text(bn.quranPickRangeTitle), findsOneWidget);
-    expect(find.text(bn.quranTopicsTitle), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text(bn.quranSearchTryThese),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text(bn.quranSearchTryThese), findsOneWidget);
+    expect(find.text(bn.quranFindTitle), findsOneWidget);
+    expect(find.text(bn.quranFindByWord), findsOneWidget);
+    expect(find.text(bn.quranFindByAyah), findsOneWidget);
+    expect(find.text(bn.quranFindQuick), findsOneWidget);
+    // No history yet: the section is not there.
+    expect(find.text(bn.quranFindRecent), findsNothing);
 
-    await tester.enterText(find.byType(TextField), '২:২');
+    await tester.enterText(find.byType(TextField).first, '২:২');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    expect(find.text(bn.quranSearchGoTo), findsOneWidget);
+    expect(find.text(bn.quranFindDirect), findsOneWidget);
     expect(find.text(bn.quranReadIt), findsOneWidget);
-    expect(find.text(bn.quranSeeInStory), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'zzzz');
+    await tester.enterText(find.byType(TextField).first, 'zzzz');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    expect(find.text(bn.quranNoResults), findsOneWidget);
+    expect(find.text(bn.quranFindNoResults), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'Baqara');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.text(bn.quranFindSurahMatches), findsOneWidget);
 
     // Words of the meaning find the ayah through its translation.
-    await tester.enterText(find.byType(TextField), 'ধৈর্য সালাত');
+    await tester.enterText(find.byType(TextField).first, 'ধৈর্য সালাত');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    expect(find.text(bn.quranSearchMeaning('১')), findsOneWidget);
+    expect(find.text(bn.quranFindTranslationMatches), findsOneWidget);
     expect(
       find.textContaining('সাহায্য চাও', findRichText: true),
       findsOneWidget,
     );
+    expect(find.text(bn.quranFindReadWhole), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -178,25 +184,17 @@ void main() {
     await tester.pumpAndSettle();
     final bn = await AppLocalizations.delegate.load(const Locale('bn'));
 
-    await tester.scrollUntilVisible(
-      find.text(bn.quranRecentSearchesClear),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text(bn.quranRecentSearches), findsOneWidget);
-    expect(find.text(bn.quranRecentSearchesClear), findsOneWidget);
+    expect(find.text(bn.quranFindRecent), findsOneWidget);
+    expect(find.text(bn.quranFindClearAll), findsOneWidget);
     expect(find.byIcon(Icons.history_rounded), findsNWidgets(2));
 
-    await tester.ensureVisible(find.text('ধৈর্য সালাত'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('ধৈর্য সালাত'));
-    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      tester.widget<TextField>(find.byType(TextField).first).controller!.text,
       'ধৈর্য সালাত',
     );
-    expect(find.text(bn.quranSearchMeaning('১')), findsOneWidget);
+    expect(find.text(bn.quranFindTranslationMatches), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

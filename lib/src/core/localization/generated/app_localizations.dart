@@ -27515,6 +27515,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1 ayah'**
   String get quranOneAyah;
+
+  /// No description provided for @quranFindTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the Quran'**
+  String get quranFindTitle;
+
+  /// No description provided for @quranFindByWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by word'**
+  String get quranFindByWord;
+
+  /// No description provided for @quranFindByAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Select ayahs'**
+  String get quranFindByAyah;
+
+  /// No description provided for @quranFindHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah name or a word of the meaning'**
+  String get quranFindHint;
+
+  /// No description provided for @quranFindFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Search filter'**
+  String get quranFindFilter;
+
+  /// No description provided for @quranFindClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get quranFindClear;
+
+  /// No description provided for @quranFindRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get quranFindRecent;
+
+  /// No description provided for @quranFindClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get quranFindClearAll;
+
+  /// No description provided for @quranFindRemoveRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {query}'**
+  String quranFindRemoveRecent(String query);
+
+  /// No description provided for @quranFindHistoryCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches cleared'**
+  String get quranFindHistoryCleared;
+
+  /// No description provided for @quranFindUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get quranFindUndo;
+
+  /// No description provided for @quranFindShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get quranFindShowAll;
+
+  /// No description provided for @quranFindShowLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get quranFindShowLess;
+
+  /// No description provided for @quranFindQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick search'**
+  String get quranFindQuick;
+
+  /// No description provided for @quranFindQuickWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Patience|Repentance|Provision|Forgiveness|Prayer|Paradise|Mercy|Dua|Faith|Taqwa'**
+  String get quranFindQuickWords;
+
+  /// No description provided for @quranFindSurahMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah names'**
+  String get quranFindSurahMatches;
+
+  /// No description provided for @quranFindArabicMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'In the Arabic ayahs'**
+  String get quranFindArabicMatches;
+
+  /// No description provided for @quranFindTranslationMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'In the translation'**
+  String get quranFindTranslationMatches;
+
+  /// No description provided for @quranFindDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Go straight there'**
+  String get quranFindDirect;
+
+  /// No description provided for @quranFindCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}'**
+  String quranFindCount(String count);
+
+  /// No description provided for @quranFindCountOf.
+  ///
+  /// In en, this message translates to:
+  /// **'First {shown} of {count}'**
+  String quranFindCountOf(String shown, String count);
+
+  /// No description provided for @quranFindAyahTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah} · Ayah {ayah}'**
+  String quranFindAyahTitle(String surah, String ayah);
+
+  /// No description provided for @quranFindReadWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the whole ayah'**
+  String get quranFindReadWhole;
+
+  /// No description provided for @quranFindNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results found'**
+  String get quranFindNoResults;
+
+  /// No description provided for @quranFindNoResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try searching with another word.'**
+  String get quranFindNoResultsBody;
+
+  /// No description provided for @quranFindRemoveFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filters'**
+  String get quranFindRemoveFilters;
+
+  /// No description provided for @quranFindLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the translation ready…'**
+  String get quranFindLoading;
+
+  /// No description provided for @quranFindError.
+  ///
+  /// In en, this message translates to:
+  /// **'The search could not run. Please try again.'**
+  String get quranFindError;
+
+  /// No description provided for @quranFindRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get quranFindRetry;
+
+  /// No description provided for @quranFindMissingTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'This translation is not on the phone. Download it to search in it.'**
+  String get quranFindMissingTranslation;
+
+  /// No description provided for @quranFindOpenDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to downloads'**
+  String get quranFindOpenDownloads;
+
+  /// No description provided for @quranFindSurahField.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah'**
+  String get quranFindSurahField;
+
+  /// No description provided for @quranFindJuzField.
+  ///
+  /// In en, this message translates to:
+  /// **'Para'**
+  String get quranFindJuzField;
+
+  /// No description provided for @quranFindTranslatorField.
+  ///
+  /// In en, this message translates to:
+  /// **'Translator'**
+  String get quranFindTranslatorField;
+
+  /// No description provided for @quranFindAllSurahs.
+  ///
+  /// In en, this message translates to:
+  /// **'All surahs'**
+  String get quranFindAllSurahs;
+
+  /// No description provided for @quranFindAllJuz.
+  ///
+  /// In en, this message translates to:
+  /// **'All paras'**
+  String get quranFindAllJuz;
+
+  /// No description provided for @quranFindExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Match whole words only'**
+  String get quranFindExact;
+
+  /// No description provided for @quranFindExactChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact match'**
+  String get quranFindExactChip;
+
+  /// No description provided for @quranFindApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get quranFindApply;
+
+  /// No description provided for @quranFindReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get quranFindReset;
+
+  /// No description provided for @quranFindNoOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah} is not in para {juz}. Pick another surah or para.'**
+  String quranFindNoOverlap(String surah, String juz);
+
+  /// No description provided for @quranFindMoreTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'Download more translations'**
+  String get quranFindMoreTranslations;
+
+  /// No description provided for @quranFindRemoveFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filter {name}'**
+  String quranFindRemoveFilter(String name);
+
+  /// No description provided for @quranFindFiltersOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters are on'**
+  String get quranFindFiltersOn;
+
+  /// No description provided for @quranFindPickSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a surah'**
+  String get quranFindPickSurah;
+
+  /// No description provided for @quranFindPickerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a name or number'**
+  String get quranFindPickerHint;
+
+  /// No description provided for @quranFindSelectSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a surah'**
+  String get quranFindSelectSurah;
+
+  /// No description provided for @quranFindNoSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to choose a surah'**
+  String get quranFindNoSurah;
+
+  /// No description provided for @quranFindStartAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'First ayah'**
+  String get quranFindStartAyah;
+
+  /// No description provided for @quranFindEndAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Last ayah'**
+  String get quranFindEndAyah;
+
+  /// No description provided for @quranFindEndHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the last box empty to read one ayah.'**
+  String get quranFindEndHint;
+
+  /// No description provided for @quranFindNeedSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a surah first.'**
+  String get quranFindNeedSurah;
+
+  /// No description provided for @quranFindNeedStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the first ayah number.'**
+  String get quranFindNeedStart;
+
+  /// No description provided for @quranFindTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'This surah has {count} ayahs.'**
+  String quranFindTooBig(String count);
+
+  /// No description provided for @quranFindZero.
+  ///
+  /// In en, this message translates to:
+  /// **'The ayah number must be 1 or more.'**
+  String get quranFindZero;
+
+  /// No description provided for @quranFindEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The last ayah cannot be before the first.'**
+  String get quranFindEndBeforeStart;
+
+  /// No description provided for @quranFindPreviewOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {ayah}'**
+  String quranFindPreviewOne(String ayah);
+
+  /// No description provided for @quranFindPreviewRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayahs {from} to {to}'**
+  String quranFindPreviewRange(String from, String to);
+
+  /// No description provided for @quranFindPreviewTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ayahs in all'**
+  String quranFindPreviewTotal(String count);
+
+  /// No description provided for @quranFindReadOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this ayah'**
+  String get quranFindReadOne;
+
+  /// No description provided for @quranFindReadMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Read these ayahs'**
+  String get quranFindReadMany;
+
+  /// No description provided for @quranFindRecentRanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently viewed'**
+  String get quranFindRecentRanges;
+
+  /// No description provided for @quranFindRangeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {ayah}'**
+  String quranFindRangeShort(String ayah);
+
+  /// No description provided for @quranFindRangeShortMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayahs {from}–{to}'**
+  String quranFindRangeShortMany(String from, String to);
+
+  /// No description provided for @quranFindSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get quranFindSelected;
 }
 
 class _AppLocalizationsDelegate

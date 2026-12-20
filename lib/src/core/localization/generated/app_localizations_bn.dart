@@ -16256,4 +16256,226 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranOneAyah => '১টি আয়াত';
+
+  @override
+  String get quranFindTitle => 'কুরআনে অনুসন্ধান';
+
+  @override
+  String get quranFindByWord => 'শব্দ দিয়ে খুঁজুন';
+
+  @override
+  String get quranFindByAyah => 'আয়াত বাছুন';
+
+  @override
+  String get quranFindHint => 'সূরার নাম বা অর্থের শব্দ লিখুন';
+
+  @override
+  String get quranFindFilter => 'অনুসন্ধান ফিল্টার';
+
+  @override
+  String get quranFindClear => 'মুছে ফেলুন';
+
+  @override
+  String get quranFindRecent => 'সাম্প্রতিক অনুসন্ধান';
+
+  @override
+  String get quranFindClearAll => 'সব মুছুন';
+
+  @override
+  String quranFindRemoveRecent(String query) {
+    return '$query মুছুন';
+  }
+
+  @override
+  String get quranFindHistoryCleared => 'সাম্প্রতিক অনুসন্ধান মুছে ফেলা হয়েছে';
+
+  @override
+  String get quranFindUndo => 'ফিরিয়ে আনুন';
+
+  @override
+  String get quranFindShowAll => 'সব দেখুন';
+
+  @override
+  String get quranFindShowLess => 'কম দেখুন';
+
+  @override
+  String get quranFindQuick => 'দ্রুত খুঁজুন';
+
+  @override
+  String get quranFindQuickWords =>
+      'ধৈর্য|তাওবা|রিজিক|ক্ষমা|সালাত|জান্নাত|রহমত|দোয়া|ঈমান|তাকওয়া';
+
+  @override
+  String get quranFindSurahMatches => 'সূরার নামে মিল';
+
+  @override
+  String get quranFindArabicMatches => 'আরবি আয়াতে মিল';
+
+  @override
+  String get quranFindTranslationMatches => 'অনুবাদে মিল';
+
+  @override
+  String get quranFindDirect => 'সরাসরি যান';
+
+  @override
+  String quranFindCount(String count) {
+    return '$countটি';
+  }
+
+  @override
+  String quranFindCountOf(String shown, String count) {
+    return '$countটির মধ্যে প্রথম $shownটি';
+  }
+
+  @override
+  String quranFindAyahTitle(String surah, String ayah) {
+    return '$surah · আয়াত $ayah';
+  }
+
+  @override
+  String get quranFindReadWhole => 'পুরো আয়াত পড়ুন';
+
+  @override
+  String get quranFindNoResults => 'কোনো ফলাফল পাওয়া যায়নি';
+
+  @override
+  String get quranFindNoResultsBody => 'অন্য কোনো শব্দ দিয়ে অনুসন্ধান করুন।';
+
+  @override
+  String get quranFindRemoveFilters => 'ফিল্টার সরান';
+
+  @override
+  String get quranFindLoading => 'অনুবাদ তৈরি হচ্ছে…';
+
+  @override
+  String get quranFindError => 'অনুসন্ধান চালানো যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get quranFindRetry => 'আবার চেষ্টা করুন';
+
+  @override
+  String get quranFindMissingTranslation =>
+      'এই অনুবাদটি ফোনে নেই। এতে খুঁজতে আগে ডাউনলোড করুন।';
+
+  @override
+  String get quranFindOpenDownloads => 'ডাউনলোড পাতায় যান';
+
+  @override
+  String get quranFindSurahField => 'সূরা';
+
+  @override
+  String get quranFindJuzField => 'পারা';
+
+  @override
+  String get quranFindTranslatorField => 'অনুবাদক';
+
+  @override
+  String get quranFindAllSurahs => 'সব সূরা';
+
+  @override
+  String get quranFindAllJuz => 'সব পারা';
+
+  @override
+  String get quranFindExact => 'হুবহু শব্দ মিলিয়ে খুঁজুন';
+
+  @override
+  String get quranFindExactChip => 'হুবহু মিল';
+
+  @override
+  String get quranFindApply => 'প্রয়োগ করুন';
+
+  @override
+  String get quranFindReset => 'রিসেট';
+
+  @override
+  String quranFindNoOverlap(String surah, String juz) {
+    return '$surah পারা $juz-এ নেই। অন্য সূরা বা পারা বাছুন।';
+  }
+
+  @override
+  String get quranFindMoreTranslations => 'আরও অনুবাদ ডাউনলোড করুন';
+
+  @override
+  String quranFindRemoveFilter(String name) {
+    return '$name ফিল্টার সরান';
+  }
+
+  @override
+  String get quranFindFiltersOn => 'ফিল্টার চালু আছে';
+
+  @override
+  String get quranFindPickSurah => 'সূরা বাছুন';
+
+  @override
+  String get quranFindPickerHint => 'নাম বা নম্বর লিখুন';
+
+  @override
+  String get quranFindSelectSurah => 'সূরা নির্বাচন করুন';
+
+  @override
+  String get quranFindNoSurah => 'সূরা বাছতে চাপুন';
+
+  @override
+  String get quranFindStartAyah => 'শুরুর আয়াত';
+
+  @override
+  String get quranFindEndAyah => 'শেষ আয়াত';
+
+  @override
+  String get quranFindEndHint => 'একটি আয়াত পড়তে শেষ ঘরটি খালি রাখুন।';
+
+  @override
+  String get quranFindNeedSurah => 'প্রথমে একটি সূরা নির্বাচন করুন।';
+
+  @override
+  String get quranFindNeedStart => 'শুরুর আয়াত নম্বর লিখুন।';
+
+  @override
+  String quranFindTooBig(String count) {
+    return 'এই সূরায় মোট $countটি আয়াত রয়েছে।';
+  }
+
+  @override
+  String get quranFindZero => 'আয়াত নম্বর ১ বা তার বেশি হতে হবে।';
+
+  @override
+  String get quranFindEndBeforeStart =>
+      'শেষ আয়াত শুরুর আয়াতের চেয়ে ছোট হতে পারবে না।';
+
+  @override
+  String quranFindPreviewOne(String ayah) {
+    return 'আয়াত $ayah';
+  }
+
+  @override
+  String quranFindPreviewRange(String from, String to) {
+    return 'আয়াত $from থেকে $to';
+  }
+
+  @override
+  String quranFindPreviewTotal(String count) {
+    return 'মোট $countটি আয়াত';
+  }
+
+  @override
+  String get quranFindReadOne => 'আয়াতটি পড়ুন';
+
+  @override
+  String get quranFindReadMany => 'আয়াতগুলো পড়ুন';
+
+  @override
+  String get quranFindRecentRanges => 'সম্প্রতি দেখা';
+
+  @override
+  String quranFindRangeShort(String ayah) {
+    return 'আয়াত $ayah';
+  }
+
+  @override
+  String quranFindRangeShortMany(String from, String to) {
+    return 'আয়াত $from–$to';
+  }
+
+  @override
+  String get quranFindSelected => 'বাছাই করা';
 }

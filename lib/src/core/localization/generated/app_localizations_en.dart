@@ -16280,4 +16280,226 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranOneAyah => '1 ayah';
+
+  @override
+  String get quranFindTitle => 'Search the Quran';
+
+  @override
+  String get quranFindByWord => 'Search by word';
+
+  @override
+  String get quranFindByAyah => 'Select ayahs';
+
+  @override
+  String get quranFindHint => 'Surah name or a word of the meaning';
+
+  @override
+  String get quranFindFilter => 'Search filter';
+
+  @override
+  String get quranFindClear => 'Clear';
+
+  @override
+  String get quranFindRecent => 'Recent searches';
+
+  @override
+  String get quranFindClearAll => 'Clear all';
+
+  @override
+  String quranFindRemoveRecent(String query) {
+    return 'Remove $query';
+  }
+
+  @override
+  String get quranFindHistoryCleared => 'Recent searches cleared';
+
+  @override
+  String get quranFindUndo => 'Undo';
+
+  @override
+  String get quranFindShowAll => 'Show all';
+
+  @override
+  String get quranFindShowLess => 'Show less';
+
+  @override
+  String get quranFindQuick => 'Quick search';
+
+  @override
+  String get quranFindQuickWords =>
+      'Patience|Repentance|Provision|Forgiveness|Prayer|Paradise|Mercy|Dua|Faith|Taqwa';
+
+  @override
+  String get quranFindSurahMatches => 'Surah names';
+
+  @override
+  String get quranFindArabicMatches => 'In the Arabic ayahs';
+
+  @override
+  String get quranFindTranslationMatches => 'In the translation';
+
+  @override
+  String get quranFindDirect => 'Go straight there';
+
+  @override
+  String quranFindCount(String count) {
+    return '$count';
+  }
+
+  @override
+  String quranFindCountOf(String shown, String count) {
+    return 'First $shown of $count';
+  }
+
+  @override
+  String quranFindAyahTitle(String surah, String ayah) {
+    return '$surah · Ayah $ayah';
+  }
+
+  @override
+  String get quranFindReadWhole => 'Read the whole ayah';
+
+  @override
+  String get quranFindNoResults => 'No results found';
+
+  @override
+  String get quranFindNoResultsBody => 'Try searching with another word.';
+
+  @override
+  String get quranFindRemoveFilters => 'Remove filters';
+
+  @override
+  String get quranFindLoading => 'Getting the translation ready…';
+
+  @override
+  String get quranFindError => 'The search could not run. Please try again.';
+
+  @override
+  String get quranFindRetry => 'Try again';
+
+  @override
+  String get quranFindMissingTranslation =>
+      'This translation is not on the phone. Download it to search in it.';
+
+  @override
+  String get quranFindOpenDownloads => 'Go to downloads';
+
+  @override
+  String get quranFindSurahField => 'Surah';
+
+  @override
+  String get quranFindJuzField => 'Para';
+
+  @override
+  String get quranFindTranslatorField => 'Translator';
+
+  @override
+  String get quranFindAllSurahs => 'All surahs';
+
+  @override
+  String get quranFindAllJuz => 'All paras';
+
+  @override
+  String get quranFindExact => 'Match whole words only';
+
+  @override
+  String get quranFindExactChip => 'Exact match';
+
+  @override
+  String get quranFindApply => 'Apply';
+
+  @override
+  String get quranFindReset => 'Reset';
+
+  @override
+  String quranFindNoOverlap(String surah, String juz) {
+    return '$surah is not in para $juz. Pick another surah or para.';
+  }
+
+  @override
+  String get quranFindMoreTranslations => 'Download more translations';
+
+  @override
+  String quranFindRemoveFilter(String name) {
+    return 'Remove filter $name';
+  }
+
+  @override
+  String get quranFindFiltersOn => 'Filters are on';
+
+  @override
+  String get quranFindPickSurah => 'Choose a surah';
+
+  @override
+  String get quranFindPickerHint => 'Type a name or number';
+
+  @override
+  String get quranFindSelectSurah => 'Choose a surah';
+
+  @override
+  String get quranFindNoSurah => 'Tap to choose a surah';
+
+  @override
+  String get quranFindStartAyah => 'First ayah';
+
+  @override
+  String get quranFindEndAyah => 'Last ayah';
+
+  @override
+  String get quranFindEndHint => 'Leave the last box empty to read one ayah.';
+
+  @override
+  String get quranFindNeedSurah => 'Choose a surah first.';
+
+  @override
+  String get quranFindNeedStart => 'Enter the first ayah number.';
+
+  @override
+  String quranFindTooBig(String count) {
+    return 'This surah has $count ayahs.';
+  }
+
+  @override
+  String get quranFindZero => 'The ayah number must be 1 or more.';
+
+  @override
+  String get quranFindEndBeforeStart =>
+      'The last ayah cannot be before the first.';
+
+  @override
+  String quranFindPreviewOne(String ayah) {
+    return 'Ayah $ayah';
+  }
+
+  @override
+  String quranFindPreviewRange(String from, String to) {
+    return 'Ayahs $from to $to';
+  }
+
+  @override
+  String quranFindPreviewTotal(String count) {
+    return '$count ayahs in all';
+  }
+
+  @override
+  String get quranFindReadOne => 'Read this ayah';
+
+  @override
+  String get quranFindReadMany => 'Read these ayahs';
+
+  @override
+  String get quranFindRecentRanges => 'Recently viewed';
+
+  @override
+  String quranFindRangeShort(String ayah) {
+    return 'Ayah $ayah';
+  }
+
+  @override
+  String quranFindRangeShortMany(String from, String to) {
+    return 'Ayahs $from–$to';
+  }
+
+  @override
+  String get quranFindSelected => 'Selected';
 }
