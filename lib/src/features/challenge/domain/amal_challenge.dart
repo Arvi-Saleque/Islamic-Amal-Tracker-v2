@@ -120,6 +120,25 @@ const oldChallengeIds = ['niyamah_w1'];
 AmalChallenge? currentAmalChallenge(DateTime today) =>
     niyamahChallenge.showsOn(today) ? niyamahChallenge : null;
 
+/// The next challenge's start as the owner announced it (2026-12-20):
+/// 15 Rajab, 24 Dec 2026. Its rules come with the build that defines it;
+/// until then the Home card and the "what's new" popup only say when.
+final nextAmalChallengeStart = DateTime(2026, 12, 24);
+
+/// The Hijri day of [nextAmalChallengeStart] as announced (15 Rajab), kept
+/// fixed so a phone's Hijri adjustment never shows another day.
+const nextAmalChallengeHijriDay = 15;
+
+/// Rajab, 1-based like `AppDateFormatter.hijriMonthNamesBengali`.
+const nextAmalChallengeHijriMonth = 7;
+
+/// Whether the next challenge's start is still to be announced on [today]
+/// (up to and on its first day).
+bool nextAmalChallengeAnnounced(DateTime today) {
+  final day = DateTime(today.year, today.month, today.day);
+  return !day.isAfter(nextAmalChallengeStart);
+}
+
 /// Item title keys that count as a challenge dhikr besides its own key: the
 /// item Durood reminders make is called "Durood" / "দরুদ"
 /// (`onboardingItemDurood`).

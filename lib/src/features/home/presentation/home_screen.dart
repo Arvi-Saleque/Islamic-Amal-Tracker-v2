@@ -20,6 +20,8 @@ import 'widgets/home_header.dart';
 import 'widgets/home_hero_progress_card.dart';
 import 'widgets/home_alert_cards.dart';
 import '../../challenge/presentation/amal_challenge_card.dart';
+import '../../whats_new/whats_new.dart';
+import '../../whats_new/whats_new_dialog.dart';
 import 'widgets/home_prayer_focus_card.dart';
 import 'widgets/home_quick_actions_row.dart';
 
@@ -32,31 +34,83 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  /// This page holds [WhatsNewGate] while the "what's new" popup is due.
+  bool _holdingWhatsNew = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _handleHomeShowcaseStart();
-      _maybeShowReliabilityPrompt();
+      _startUpPrompts();
     });
   }
 
-  /// Once per installed version (and after a "Later" snooze runs out), asks
-  /// widget and prayer-reminder users for the settings that keep them on
-  /// time while the app is closed. Waits until the home tour is done so the
-  /// two never overlap.
-  Future<void> _maybeShowReliabilityPrompt() async {
+  @override
+  void dispose() {
+    _releaseWhatsNew();
+    super.dispose();
+  }
+
+  void _releaseWhatsNew() {
+    if (!_holdingWhatsNew) return;
+    _holdingWhatsNew = false;
+    WhatsNewGate.release();
+  }
+
+  /// One start-up popup at a time, after the home tour: a newer version on
+  /// Google Play first; then, once per release (after an update or a fresh
+  /// install), the "what's new" popup; otherwise the reliability prompt,
+  /// once per installed version (and after a "Later" snooze runs out), which
+  /// asks widget and prayer-reminder users for the settings that keep them
+  /// on time while the app is closed.
+  Future<void> _startUpPrompts() async {
+    final whatsNew = await whatsNewDue();
+    if (!mounted) return;
+    if (whatsNew) {
+      _holdingWhatsNew = true;
+      WhatsNewGate.hold();
+    }
+    try {
+      await _runStartUpPrompts(whatsNew);
+    } finally {
+      _releaseWhatsNew();
+    }
+  }
+
+  Future<void> _runStartUpPrompts(bool whatsNew) async {
     await Future<void>.delayed(const Duration(milliseconds: 1500));
     if (!mounted) return;
-    final tourDone = await ref
-        .read(showcaseTourControllerProvider)
-        .storage
-        .isTourCompleted(ShowcaseTourId.home);
-    if (!tourDone || !mounted) return;
+    final tours = ref.read(showcaseTourControllerProvider);
+    final tourDone = await tours.storage.isTourCompleted(ShowcaseTourId.home);
+    if (!mounted) return;
+    if (!tourDone) {
+      // A fresh install: the "what's new" popup comes right after the tour
+      // (it waits at most 10 minutes, then the next start shows it).
+      if (!whatsNew || !tours.enableAutoStart) return;
+      var finished = true;
+      await tours
+          .whenFinished(ShowcaseTourId.home)
+          .timeout(
+            const Duration(minutes: 10),
+            onTimeout: () {
+              finished = false;
+            },
+          );
+      if (!finished || !mounted) return;
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      if (!mounted) return;
+    }
     // A newer version on Google Play: asked first, and nothing else today.
     if (await maybePromptAppUpdate(context)) return;
     if (!mounted) return;
+    if (whatsNew) {
+      // Nothing else in the same start: the reliability prompt comes next
+      // time.
+      await showWhatsNewDialog(context);
+      return;
+    }
     final show = await ref
         .read(reliabilityPromptCoordinatorProvider)
         .shouldShow(ReliabilityPromptTrigger.appStart);

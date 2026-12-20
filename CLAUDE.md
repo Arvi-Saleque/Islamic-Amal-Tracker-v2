@@ -29,6 +29,9 @@ the channels, the approved video and image styles, and the scheduling
 gotchas.
 
 ### Where things stand (2026-12-20)
+- "What's new" popup on Home and the next challenge's start (section
+  139, branch `claude/project-thread-k1m4x8`): shown once per release
+  (`whatsNewRelease`, now 2.3.20) after an update or a fresh install.
 - Leaderboard pages redone from the owner's design (branch
   `claude/project-thread-51tyfp`): the leaderboard opens on one page
   (pseudonym with a pencil for who sees the member, this week's place on the
@@ -4760,6 +4763,34 @@ reverse, for strict alarm only; the content filter stays held back.
 - Risk: Play's accessibility policy is strict about apps that stop users
   from uninstalling or turning off apps; a rejection holds the whole
   release. Phone tests of section 128 are still not reported.
+
+### 139. "What's new" popup, next challenge's start (2026-12-20, branch claude/project-thread-k1m4x8)
+The owner: after an update or a fresh install, a Home popup lists what is
+new, Trusted Circle and above all the leaderboard with Rijalul Fajr; the
+challenge card says the next one starts 15 Rajab, 24 Dec.
+- `lib/src/features/whats_new/`: `whatsNewRelease` ('2.3.20') and the
+  phone-only SharedPreferences key `whats_new.seen_release`; the popup
+  shows once per release, on every phone (an update and a fresh install
+  alike). For a later release: change the popup's content and
+  `whatsNewRelease`; a fix-only build leaves both.
+- Content (`WhatsNewDialog`, theme tones only): the leaderboard (tint card,
+  "নতুন" badge) with Rijalul Fajr on the accent itself (hidden for a
+  sister: it is the brothers' board) and "লিডারবোর্ড দেখুন" (signed out:
+  sign in); Trusted Circle full access with "বিশ্বস্ত বৃত্ত খুলুন"; then
+  quick access / More page, Stats kaza + takbir-e-ula, strict alarm
+  (Android, flag on) and the next challenge's start. Each part shows only
+  while its feature flag is on.
+- Order at start (`HomeScreen._startUpPrompts`): the home tour first (a
+  fresh install waits for it via `ShowcaseTourController.whenFinished`, at
+  most 10 min), then Play's update question, then the popup; when the popup
+  shows, the reliability prompt waits for the next start. `WhatsNewGate`
+  keeps the nickname question back until the popup is closed.
+- Challenge: `nextAmalChallengeStart` (24 Dec 2026), the announced Hijri
+  day fixed at 15 Rajab (`nextAmalChallengeText`). The ended week 1 card
+  shows it on top; after week 1's card hides (23 Dec) a small card shows
+  only that line until 24 Dec. Challenge 2's rules come with its own build.
+- Test: `test/features/whats_new/whats_new_test.dart` (all 12 themes, 1.3x
+  text, bn and en).
 
 ## Open items (in priority order)
 

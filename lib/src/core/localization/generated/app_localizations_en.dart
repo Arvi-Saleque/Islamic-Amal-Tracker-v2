@@ -16201,4 +16201,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String friendStatsButton(String name) {
     return 'See $name\'s stats';
   }
+
+  @override
+  String get challengeNextTitle => 'Amal Challenge';
+
+  @override
+  String challengeNextStart(String hijri, String date) {
+    return 'The next Amal Challenge starts on $hijri ($date), in sha Allah.';
+  }
+
+  @override
+  String get whatsNewTitle => 'What\'s new';
+
+  @override
+  String get whatsNewSubtitle => 'New in this update';
+
+  @override
+  String get whatsNewBadge => 'New';
+
+  @override
+  String get whatsNewLeaderboardTitle => 'Points leaderboard';
+
+  @override
+  String get whatsNewLeaderboardBody =>
+      'Earn points every day for prayer, sunnah, amal, dhikr and Quran. Brothers have their own board, sisters theirs. Others see only your nickname, score and place.';
+
+  @override
+  String get whatsNewFajrTitle => 'Rijalul Fajr';
+
+  @override
+  String get whatsNewFajrBody =>
+      'A board of its own for brothers who catch the first takbir of Fajr in jamaat. Every such day moves you up.';
+
+  @override
+  String get whatsNewFajrHint =>
+      'Keep the jamaat split (takbir-e-ula / masbuq) on so the app can tell.';
+
+  @override
+  String get whatsNewLeaderboardOpen => 'Open the leaderboard';
+
+  @override
+  String get whatsNewCircleTitle =>
+      'Trusted Circle: a friend can see your whole day';
+
+  @override
+  String get whatsNewCircleBody =>
+      'If you like, a trusted friend can see your day in detail. You choose which parts, from which day and for how long, and you see when they looked. Gunah and muhasaba notes are never shown.';
+
+  @override
+  String get whatsNewCircleOpen => 'Open Trusted Circle';
+
+  @override
+  String get whatsNewAlsoTitle => 'Also new';
+
+  @override
+  String get whatsNewQuickAccess =>
+      'Arrange Today\'s quick access your way, and see your progress at a glance on the More page.';
+
+  @override
+  String get whatsNewStats =>
+      'Stats now show your kaza balance, and takbir-e-ula when the jamaat split is on.';
+
+  @override
+  String get whatsNewStrictAlarm =>
+      'Strict alarm: a ringing alarm with a mission can\'t be escaped until the mission is done. Turn it on in Settings.';
+
+  @override
+  String get whatsNewDone => 'Got it';
 }
