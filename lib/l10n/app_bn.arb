@@ -5977,5 +5977,9 @@
   "leaderboardDaysTitle": "দিন অনুযায়ী",
   "leaderboardUpdating": "পয়েন্ট কয়েক মিনিট পর পর হালনাগাদ হয়।",
   "leaderboardTabBrothers": "ভাইরা",
-  "leaderboardTabSisters": "বোনরা"
+  "leaderboardTabSisters": "বোনরা",
+  "friendStatsTitle": "{name}-এর পরিসংখ্যান",
+  "@friendStatsTitle": {"placeholders": {"name": {"type": "String"}}},
+  "friendStatsButton": "{name}-এর পরিসংখ্যান দেখুন",
+  "@friendStatsButton": {"placeholders": {"name": {"type": "String"}}}
 }

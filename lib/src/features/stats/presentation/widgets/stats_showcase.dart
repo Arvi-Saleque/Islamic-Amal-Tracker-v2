@@ -156,6 +156,12 @@ class StatsShowcase {
     double scrollAlignment = 0.5,
     required bool includeOwnerStep,
   }) {
+    // A second copy of these cards (a friend's stats) must not reuse the
+    // tour's GlobalKeys while the Stats page is still alive.
+    if (context.dependOnInheritedWidgetOfExactType<StatsShowcaseOff>() !=
+        null) {
+      return child;
+    }
     final tourConfig = config(
       context,
       tab: tab,
@@ -364,4 +370,13 @@ class StatsShowcase {
       borderRadius: BorderRadius.circular(24),
     );
   }
+}
+
+/// Turns the Stats guide's targets off below it: for [FriendStatsScreen],
+/// which shows the same cards next to a live Stats page.
+class StatsShowcaseOff extends InheritedWidget {
+  const StatsShowcaseOff({required super.child, super.key});
+
+  @override
+  bool updateShouldNotify(StatsShowcaseOff oldWidget) => false;
 }

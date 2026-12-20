@@ -4671,6 +4671,21 @@ still hold (exact tokens only, bottom navigation untouched).
   (they stub `leaderboardGenderProvider`; a test that builds MoreScreen with
   real drift providers must unmount and pump once at the end).
 
+### 136. Stats shows only one's own; a friend's stats on the friends page (2026-12-20, branch claude/more-progress-own-only)
+The owner: "আমার অগ্রগতি" (the More card's ring opens Stats) shows only
+the member's own stats; a friend's stats stay on the friends page.
+- Stats: the "আমার / বন্ধুর পরিসংখ্যান" switch, the friend picker and the
+  friend branch are gone; the leaderboard card always shows. Stats still
+  publishes the member's own summary for friends (`_publishMyStatsSnapshot`).
+  The tour has no owner step. `StatsOwnerSwitcher` and
+  `selectedStatsOwnerProvider` are left unused.
+- `FriendStatsScreen` (`stats/presentation/friend_stats_screen.dart`, part of
+  stats_screen.dart): today / week of one friend through
+  `statsPartnerSnapshotProvider`, opened by "{name}-এর পরিসংখ্যান দেখুন" on
+  each friend card (`friend_sharing_card.dart`). `StatsShowcaseOff` turns
+  the tour's static GlobalKeys off below it, since Stats may stay mounted.
+- Test: `test/features/stats/presentation/friend_stats_screen_test.dart`.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

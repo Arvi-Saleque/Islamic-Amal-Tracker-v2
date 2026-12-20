@@ -15793,4 +15793,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get leaderboardTabSisters => 'বোনরা';
+
+  @override
+  String friendStatsTitle(String name) {
+    return '$name-এর পরিসংখ্যান';
+  }
+
+  @override
+  String friendStatsButton(String name) {
+    return '$name-এর পরিসংখ্যান দেখুন';
+  }
 }

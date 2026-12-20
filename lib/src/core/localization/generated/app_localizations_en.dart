@@ -15829,4 +15829,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaderboardTabSisters => 'Sisters';
+
+  @override
+  String friendStatsTitle(String name) {
+    return '$name\'s stats';
+  }
+
+  @override
+  String friendStatsButton(String name) {
+    return 'See $name\'s stats';
+  }
 }

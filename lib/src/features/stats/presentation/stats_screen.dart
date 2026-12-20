@@ -41,6 +41,7 @@ import '../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../../core/onboarding/utils/showcase_route_guard.dart';
 import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 
+part 'friend_stats_screen.dart';
 part 'models/stats_section_type.dart';
 part 'models/stats_view_model.dart';
 part 'models/stats_view_mode.dart';
@@ -222,8 +223,9 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
       return;
     }
 
-    final includeOwnerStep =
-        partnerStatus.asData?.value.acceptedFriends.isNotEmpty ?? false;
+    // Friends' stats moved to the friends page (the owner, 2026-12-20), so
+    // the Stats guide has no "my / friend's stats" step any more.
+    const includeOwnerStep = false;
     _showcaseStartScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
@@ -248,7 +250,6 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final l10n = AppLocalizations.of(context);
     final mode = ref.watch(selectedStatsModeProvider);
     final showcaseTab = _showcaseTabFor(mode);
-    final selectedOwner = ref.watch(selectedStatsOwnerProvider);
     final selectedDate = ref.watch(selectedStatsDateProvider);
     final normalizedDate = AppDateUtils.dateOnly(selectedDate);
     final today = AppDateUtils.dateOnly(DateTime.now());
@@ -273,38 +274,11 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
       }
     });
 
-    final acceptedFriends =
-        partnerStatus.asData?.value.acceptedFriends ??
-        const <partner.PartnerConnection>[];
-    final selectedFriendConnectionId = ref.watch(
-      selectedStatsFriendConnectionIdProvider,
-    );
-
-    partner.PartnerConnection? selectedFriend;
-    if (acceptedFriends.isNotEmpty) {
-      if (selectedFriendConnectionId != null) {
-        selectedFriend = acceptedFriends
-            .where((f) => f.id == selectedFriendConnectionId)
-            .firstOrNull;
-      }
-      selectedFriend ??= acceptedFriends.first;
-    }
-
-    final hasAcceptedFriends = acceptedFriends.isNotEmpty;
-    final effectiveOwner = hasAcceptedFriends ? selectedOwner : StatsOwner.me;
-
-    final partnerRequest = selectedFriend == null
-        ? null
-        : StatsPartnerSnapshotRequest(
-            friendUserId: selectedFriend.partnerUserId,
-            mode: mode,
-            anchor: normalizedDate,
-          );
-
-    final partnerSnapshot =
-        effectiveOwner == StatsOwner.partner && partnerRequest != null
-        ? ref.watch(statsPartnerSnapshotProvider(partnerRequest))
-        : null;
+    // Only the member's own stats here (the owner, 2026-12-20); a friend's
+    // stats are on the friends page (FriendStatsScreen). Friends still
+    // decide whether this page publishes the member's own summary for them.
+    final hasAcceptedFriends =
+        partnerStatus.asData?.value.acceptedFriends.isNotEmpty ?? false;
 
     void selectDate(DateTime date) {
       ref.read(selectedStatsDateProvider.notifier).select(date);
@@ -327,19 +301,6 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     return PremiumPageScaffold(
       scrollController: _scrollController,
       onRefresh: () async {
-        if (effectiveOwner == StatsOwner.partner) {
-          if (partnerRequest != null) {
-            ref.invalidate(statsPartnerSnapshotProvider(partnerRequest));
-          }
-          try {
-            if (partnerRequest != null) {
-              await ref.read(
-                statsPartnerSnapshotProvider(partnerRequest).future,
-              );
-            }
-          } catch (_) {}
-          return;
-        }
         await ref.read(appSyncServiceProvider).requestSync();
         ref.invalidate(statsPeriodProvider);
       },
@@ -353,132 +314,45 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         },
       ),
       children: [
-        if (hasAcceptedFriends) ...[
-          StatsShowcase.buildOwnerSwitcherTarget(
-            context: context,
-            tab: showcaseTab,
-            includeOwnerStep: hasAcceptedFriends,
-            child: StatsOwnerSwitcher(
-              value: effectiveOwner,
-              onChanged: (value) {
-                ref.read(selectedStatsOwnerProvider.notifier).select(value);
-                if (value == StatsOwner.partner &&
-                    mode == StatsViewMode.month) {
-                  ref
-                      .read(selectedStatsModeProvider.notifier)
-                      .select(StatsViewMode.week);
-                }
-              },
-            ),
-          ),
-          if (effectiveOwner == StatsOwner.partner &&
-              acceptedFriends.length > 1) ...[
-            const SizedBox(height: AppSpacing.md),
-            Center(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: tokens.cardBackground,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  border: Border.all(color: tokens.borderColor),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: selectedFriend?.id,
-                    icon: const Icon(Icons.arrow_drop_down_rounded, size: 20),
-                    isDense: true,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    items: acceptedFriends.map((friend) {
-                      final name =
-                          friend.partnerDisplayName?.trim() ??
-                          friend.partnerEmail;
-                      return DropdownMenuItem(
-                        value: friend.id,
-                        child: Text(
-                          l10n.statsViewingPartnerNamed(
-                            name.isNotEmpty ? name : friend.partnerEmail,
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                    onChanged: (id) {
-                      if (id != null) {
-                        ref
-                            .read(
-                              selectedStatsFriendConnectionIdProvider.notifier,
-                            )
-                            .select(id);
-                      }
-                    },
-                  ),
-                ),
-              ),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.lg),
-        ],
         // The leaderboard in short, only on one's own stats (the owner,
         // 2026-12-19; FeatureFlags.pointsLeaderboard).
-        if (effectiveOwner == StatsOwner.me) const StatsLeaderboardCard(),
+        const StatsLeaderboardCard(),
         StatsShowcase.buildPeriodTarget(
           context: context,
           tab: showcaseTab,
-          includeOwnerStep: hasAcceptedFriends,
+          includeOwnerStep: false,
           child: StatsPeriodSwitcher(
             value: mode,
-            isPartnerView: effectiveOwner == StatsOwner.partner,
             onChanged: (value) {
               ref.read(selectedStatsModeProvider.notifier).select(value);
             },
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        if (effectiveOwner == StatsOwner.partner)
-          _buildPartnerStatsContent(
-            context: context,
-            ref: ref,
-            showcaseTab: showcaseTab,
-            includeOwnerStep: hasAcceptedFriends,
-            snapshot: partnerSnapshot,
-            mode: mode,
-            anchor: normalizedDate,
-            onSelectedDate: selectDate,
-            onPrevious: () => shiftDate(-1),
-            onNext: () => shiftDate(1),
-            onRefresh: () {
-              if (partnerRequest != null) {
-                ref.invalidate(statsPartnerSnapshotProvider(partnerRequest));
-              }
-            },
-          )
-        else
-          periodStats.when(
-            loading: () =>
-                PremiumLoadingCard(accentColor: tokens.reportsAccent),
-            error: (_, _) =>
-                PremiumErrorCard(message: l10n.statsSomethingWentWrong),
-            data: (report) {
-              final viewModel = StatsViewModel.local(
-                period: mode,
-                report: report,
-              );
-              if (hasAcceptedFriends) {
-                _publishMyStatsSnapshot(ref: ref, viewModel: viewModel);
-              }
-              return StatsViewContent(
-                viewModel: viewModel,
-                mode: mode,
-                showcaseTab: showcaseTab,
-                includeOwnerStep: hasAcceptedFriends,
-                anchor: normalizedDate,
-                onSelectedDate: selectDate,
-                onPrevious: () => shiftDate(-1),
-                onNext: () => shiftDate(1),
-              );
-            },
-          ),
+        periodStats.when(
+          loading: () => PremiumLoadingCard(accentColor: tokens.reportsAccent),
+          error: (_, _) =>
+              PremiumErrorCard(message: l10n.statsSomethingWentWrong),
+          data: (report) {
+            final viewModel = StatsViewModel.local(
+              period: mode,
+              report: report,
+            );
+            if (hasAcceptedFriends) {
+              _publishMyStatsSnapshot(ref: ref, viewModel: viewModel);
+            }
+            return StatsViewContent(
+              viewModel: viewModel,
+              mode: mode,
+              showcaseTab: showcaseTab,
+              includeOwnerStep: false,
+              anchor: normalizedDate,
+              onSelectedDate: selectDate,
+              onPrevious: () => shiftDate(-1),
+              onNext: () => shiftDate(1),
+            );
+          },
+        ),
       ],
     );
   }
