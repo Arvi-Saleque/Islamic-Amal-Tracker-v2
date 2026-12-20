@@ -16,6 +16,7 @@ import '../domain/leaderboard_period.dart';
 import 'points_breakdown_screen.dart';
 import 'leaderboard_rules_sheet.dart';
 import 'leaderboard_widgets.dart';
+import 'nickname_dialog.dart';
 
 /// Opens the full leaderboard.
 Future<void> openLeaderboard(BuildContext context) {
@@ -27,11 +28,45 @@ Future<void> openLeaderboard(BuildContext context) {
 /// The member's boards in detail (a brother: the brothers' board and
 /// Rijalul Fajr; a sister: the sisters' board), each with an "i" at the top
 /// right for its rules, and My progress. Every colour comes from the theme.
-class LeaderboardScreen extends ConsumerWidget {
+///
+/// The first time it opens without a nickname or ভাই / বোন it asks for
+/// them in turn (the owner, 2026-12-20): the nickname, then ভাই / বোন.
+class LeaderboardScreen extends ConsumerStatefulWidget {
   const LeaderboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LeaderboardScreen> createState() => _LeaderboardScreenState();
+}
+
+class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _askWhatIsMissing());
+  }
+
+  /// Nickname first, then ভাই / বোন; each only when missing. Closing one
+  /// leaves the page's own prompts in place.
+  Future<void> _askWhatIsMissing() async {
+    if (!mounted || !ref.read(leaderboardSignedInProvider)) return;
+    final String? handle;
+    try {
+      handle = await ref.read(challengeServerProvider).myHandle();
+    } catch (_) {
+      return;
+    }
+    if (!mounted) return;
+    if (handle == null) {
+      await showNicknameDialog(context, ref);
+      if (!mounted) return;
+    }
+    if (ref.read(leaderboardGenderProvider) == null) {
+      await askPrayerGender(context, ref);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final signedIn = ref.watch(leaderboardSignedInProvider);

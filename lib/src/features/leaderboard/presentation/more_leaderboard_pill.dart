@@ -1,88 +1,75 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/app_tones.dart';
-import '../../prayer/presentation/widgets/prayer_gender_choices.dart';
 import '../application/leaderboard_providers.dart';
 import '../domain/leaderboard_period.dart';
-import 'leaderboard_screen.dart';
 import 'leaderboard_widgets.dart';
 
-/// The leaderboard in one line for the More page's progress card
-/// (the owner, 2026-12-20): a trophy, "লিডারবোর্ড" and this week's score on
-/// the member's main board. Signed out, without ভাই / বোন or not joined yet
-/// it shows the step to take instead, and a tap does what the Stats card's
-/// tap does. Nothing shows while the leaderboard is turned off.
-class MoreLeaderboardPill extends ConsumerWidget {
-  const MoreLeaderboardPill({super.key});
+/// The leaderboard's line on the More page's own row (the owner,
+/// 2026-12-20: "আমার অগ্রগতি" shows only the member's own figures, so the
+/// leaderboard left that card): this week's score on the member's main
+/// board, or the step still to take. Null while the leaderboard is off.
+/// A tap always opens the leaderboard, which asks for what is missing.
+String? moreLeaderboardLine(WidgetRef ref, AppLocalizations l10n) {
+  if (!ref.watch(leaderboardEnabledProvider)) return null;
+  if (!ref.watch(leaderboardSignedInProvider)) return l10n.leaderboardSignIn;
+  final gender = ref.watch(leaderboardGenderProvider);
+  if (gender == null) return l10n.leaderboardGenderButton;
+  final status = ref.watch(leaderboardStatusProvider);
+  if (status.hasError && !status.hasValue) return l10n.leaderboardRetry;
+  final current = status.value;
+  if (current == null) return '…';
+  if (!current.joined) return l10n.leaderboardJoin;
+  final boards = boardsFor(current.gender ?? gender);
+  if (boards.isEmpty) return '…';
+  final board = boards.first;
+  final me = ref
+      .watch(
+        leaderboardSummaryProvider((
+          board: board,
+          period: LeaderboardPeriod.week,
+        )),
+      )
+      .value
+      ?.me;
+  if (me == null) return '…';
+  return leaderboardScoreText(l10n, board, me.score);
+}
+
+/// One tappable pill of the More page's progress card: an icon, a small
+/// title and a bold line under it.
+class MoreProgressPill extends StatelessWidget {
+  const MoreProgressPill({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final String value;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(leaderboardEnabledProvider)) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context);
-    final signedIn = ref.watch(leaderboardSignedInProvider);
-    final gender = ref.watch(leaderboardGenderProvider);
-
-    String value;
-    VoidCallback onTap;
-    if (!signedIn) {
-      value = l10n.leaderboardSignIn;
-      onTap = () => context.push('/auth/signin');
-    } else if (gender == null) {
-      value = l10n.leaderboardGenderButton;
-      onTap = () async {
-        final picked = await askPrayerGender(context, ref);
-        if (picked != null && context.mounted) {
-          await openLeaderboard(context);
-        }
-      };
-    } else {
-      final status = ref.watch(leaderboardStatusProvider);
-      if (status.hasError && !status.hasValue) {
-        value = l10n.leaderboardRetry;
-        onTap = () => ref.read(leaderboardActionsProvider).refresh();
-      } else {
-        onTap = () => openLeaderboard(context);
-        final current = status.value;
-        if (current == null) {
-          value = '…';
-        } else if (!current.joined) {
-          value = l10n.leaderboardJoin;
-        } else {
-          value = _score(ref, l10n, boardsFor(current.gender ?? gender));
-        }
-      }
-    }
-    return _Pill(value: value, onTap: onTap);
-  }
-
-  String _score(
-    WidgetRef ref,
-    AppLocalizations l10n,
-    List<LeaderboardBoard> boards,
-  ) {
-    if (boards.isEmpty) return '…';
-    final board = boards.first;
-    final me = ref
-        .watch(
-          leaderboardSummaryProvider((
-            board: board,
-            period: LeaderboardPeriod.week,
-          )),
-        )
-        .value
-        ?.me;
-    if (me == null) return '…';
-    return leaderboardScoreText(l10n, board, me.score);
-  }
+  Widget build(BuildContext context) =>
+      _Pill(icon: icon, title: title, value: value, onTap: onTap);
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.value, required this.onTap});
+  const _Pill({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.onTap,
+  });
 
+  final IconData icon;
+  final String title;
   final String value;
   final VoidCallback onTap;
 
@@ -90,15 +77,13 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final tone = tokens.tones.worship;
-    final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final radius = BorderRadius.circular(18);
     return Semantics(
       button: true,
-      label: '${l10n.leaderboardTitle}, $value',
+      label: '$title, $value',
       excludeSemantics: true,
       child: Material(
-        key: const ValueKey('more-leaderboard-pill'),
         color: tone.tint,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
@@ -113,7 +98,7 @@ class _Pill extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
               child: Row(
                 children: [
-                  Icon(Icons.emoji_events_rounded, color: tone.solid, size: 32),
+                  Icon(icon, color: tone.solid, size: 32),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -121,7 +106,7 @@ class _Pill extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          l10n.leaderboardTitle,
+                          title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: text.bodyMedium?.copyWith(

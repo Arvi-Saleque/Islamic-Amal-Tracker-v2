@@ -15655,6 +15655,25 @@ class AppLocalizationsBn extends AppLocalizations {
   String get leaderboardPseudonymSelf => 'শুধু আমি';
 
   @override
+  String get nicknameAskTitle => 'আপনার ছদ্মনাম দিন';
+
+  @override
+  String get nicknameEditTitle => 'ছদ্মনাম বদলান';
+
+  @override
+  String get nicknameAskBody =>
+      'লিডারবোর্ড আর আমল চ্যালেঞ্জে আপনার ইমেইলের বদলে এই নামটা ব্যবহার হবে। নামটা অন্য কারো সাথে মেলা যাবে না। পরে প্রোফাইল থেকে বদলাতে পারবেন।';
+
+  @override
+  String get nicknameLater => 'পরে';
+
+  @override
+  String get nicknameNone => 'এখনো দেওয়া হয়নি';
+
+  @override
+  String get moreStatsPillBody => 'দিন, সপ্তাহ ও মাসের হিসাব';
+
+  @override
   String get leaderboardThisWeekPlace => 'এই সপ্তাহে আপনার অবস্থান';
 
   @override

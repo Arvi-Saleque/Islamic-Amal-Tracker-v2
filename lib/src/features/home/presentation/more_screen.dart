@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/app_tones.dart';
 import '../../../core/utils/app_number_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import '../../leaderboard/presentation/leaderboard_screen.dart';
 import '../../leaderboard/presentation/more_leaderboard_pill.dart';
 import '../../partner_sharing/presentation/providers/partner_sharing_controller.dart';
 import '../../settings/presentation/help_contact_page.dart';
@@ -43,8 +44,8 @@ final moreGroups = <MoreGroup>[
 ];
 
 /// The bottom bar's "আরও" as a full page (the owner, 2026-12-15; laid out
-/// again 2026-12-20): the profile, "My progress" (today's amal and the
-/// leaderboard), the groups as square tiles, Durood & Istighfar and the
+/// again 2026-12-20): the profile, "My progress" (the member's own
+/// figures), the leaderboard as a row of its own, the groups as square tiles, Durood & Istighfar and the
 /// Trusted Circle as rows, and the guide. Every colour is a theme colour.
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
@@ -57,6 +58,7 @@ class MoreScreen extends ConsumerWidget {
         const _ProfileCard(),
         const SizedBox(height: AppSpacing.md),
         const _ProgressCard(),
+        const _LeaderboardRow(),
         for (final group in moreGroups) _GroupSection(group: group),
         const SizedBox(height: AppSpacing.md),
         const _DuroodRow(),
@@ -115,8 +117,8 @@ class _MoreHeader extends StatelessWidget {
   }
 }
 
-/// "My progress": today's amal as a ring (a tap opens Stats) and the
-/// leaderboard, with the app's mosque art faded in the top right corner,
+/// "My progress": the member's own figures only (the owner, 2026-12-20):
+/// today's amal as a ring and a pill, both opening Stats, with the app's mosque art faded in the top right corner,
 /// the way the page headers use it.
 class _ProgressCard extends ConsumerWidget {
   const _ProgressCard();
@@ -202,8 +204,16 @@ class _ProgressCard extends ConsumerWidget {
                             color: tokens.dividerColor,
                           ),
                         ),
-                        const Expanded(
-                          child: Center(child: MoreLeaderboardPill()),
+                        Expanded(
+                          child: Center(
+                            child: MoreProgressPill(
+                              key: const ValueKey('more-stats-pill'),
+                              icon: Icons.insights_rounded,
+                              title: l10n.homeStatsShortcut,
+                              value: l10n.moreStatsPillBody,
+                              onTap: () => context.go('/stats'),
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -373,6 +383,33 @@ class _RowCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The leaderboard as a row of its own under "My progress" (nothing while
+/// it is turned off); a tap opens it, and it asks for what is missing.
+class _LeaderboardRow extends ConsumerWidget {
+  const _LeaderboardRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final line = moreLeaderboardLine(ref, l10n);
+    if (line == null) return const SizedBox.shrink();
+    final title = l10n.leaderboardTitle;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: _RowCard(
+        rowKey: const ValueKey('more-leaderboard-row'),
+        icon: Icons.emoji_events_rounded,
+        title: title,
+        subtitle: line,
+        semanticsLabel: '$title, $line',
+        onTap: () => openLeaderboard(context),
+        trailing: Icon(Icons.chevron_right_rounded, color: tokens.textMuted),
       ),
     );
   }

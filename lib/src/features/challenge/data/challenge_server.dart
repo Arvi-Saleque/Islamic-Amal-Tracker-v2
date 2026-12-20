@@ -52,6 +52,28 @@ class ChallengeServer {
     }
   }
 
+  /// The account's name on the server (`challenge_handles`, readable by its
+  /// owner), or null when it has none yet. Keeps the synced setting in step,
+  /// so the name shows offline and on every device. Throws when the server
+  /// cannot be reached, so a missing name is never guessed.
+  Future<String?> myHandle() async {
+    final client = _client;
+    final user = client?.auth.currentUser;
+    if (client == null || user == null) throw StateError('no server');
+    final row = await client
+        .from('challenge_handles')
+        .select('handle')
+        .eq('user_id', user.id)
+        .maybeSingle();
+    final handle = (row?['handle'] as String?)?.trim();
+    if (handle == null || handle.isEmpty) return null;
+    final stored = await _settings.getSettingValue(challengeHandleSettingKey);
+    if (stored != handle) {
+      await _settings.setSettingValue(challengeHandleSettingKey, handle);
+    }
+    return handle;
+  }
+
   /// Joins the user on the server (needs a claimed name). Joining again is
   /// fine. Throws when the server cannot be reached.
   Future<void> join(AmalChallenge challenge) async {

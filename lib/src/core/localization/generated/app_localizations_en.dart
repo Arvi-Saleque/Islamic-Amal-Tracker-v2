@@ -15690,6 +15690,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leaderboardPseudonymSelf => 'Only me';
 
   @override
+  String get nicknameAskTitle => 'Choose your nickname';
+
+  @override
+  String get nicknameEditTitle => 'Change your nickname';
+
+  @override
+  String get nicknameAskBody =>
+      'The leaderboard and the Amal Challenge use this name instead of your email. It must be different from everyone else\'s. You can change it later from your profile.';
+
+  @override
+  String get nicknameLater => 'Later';
+
+  @override
+  String get nicknameNone => 'Not set yet';
+
+  @override
+  String get moreStatsPillBody => 'Your day, week and month';
+
+  @override
   String get leaderboardThisWeekPlace => 'Your place this week';
 
   @override

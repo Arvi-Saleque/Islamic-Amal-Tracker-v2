@@ -26508,6 +26508,42 @@ abstract class AppLocalizations {
   /// **'Only me'**
   String get leaderboardPseudonymSelf;
 
+  /// No description provided for @nicknameAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your nickname'**
+  String get nicknameAskTitle;
+
+  /// No description provided for @nicknameEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your nickname'**
+  String get nicknameEditTitle;
+
+  /// No description provided for @nicknameAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The leaderboard and the Amal Challenge use this name instead of your email. It must be different from everyone else\'s. You can change it later from your profile.'**
+  String get nicknameAskBody;
+
+  /// No description provided for @nicknameLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get nicknameLater;
+
+  /// No description provided for @nicknameNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set yet'**
+  String get nicknameNone;
+
+  /// No description provided for @moreStatsPillBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day, week and month'**
+  String get moreStatsPillBody;
+
   /// No description provided for @leaderboardThisWeekPlace.
   ///
   /// In en, this message translates to:

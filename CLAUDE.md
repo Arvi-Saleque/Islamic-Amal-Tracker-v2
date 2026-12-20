@@ -39,6 +39,8 @@ gotchas.
   part are this phone's, scored with the same rules, and show their points
   only when they add up to the server's number. No server change. Details:
   `docs/notes/points-leaderboard.md`, "Points Breakdown page".
+- Nickname for every account and the More page's progress card (section
+  137, branch `claude/nickname-flow`).
 
 ### Where things stand (2026-12-18)
 - Trusted Circle full access (section 131, `docs/notes/trusted-circle-full-access.md`)
@@ -4697,6 +4699,30 @@ the member's own stats; a friend's stats stay on the friends page.
   each friend card (`friend_sharing_card.dart`). `StatsShowcaseOff` turns
   the tour's static GlobalKeys off below it, since Stats may stay mounted.
 - Test: `test/features/stats/presentation/friend_stats_screen_test.dart`.
+
+### 137. One nickname per account; "My progress" shows only one's own (2026-12-20, branch claude/nickname-flow)
+The owner: the More page's "আমার অগ্রগতি" card keeps only the member's own
+figures; every account has a nickname (ছদ্মনাম), asked in a popup.
+- More page: the progress card is the today ring and a "পরিসংখ্যান" pill
+  (`MoreProgressPill`, both open Stats); the leaderboard is a row of its
+  own under it (`more-leaderboard-row`, `moreLeaderboardLine`: this week's
+  score or the step left; a tap always opens the leaderboard). Stats still
+  has its leaderboard card.
+- The nickname is the challenge's name (`challenge_handles`, one per
+  account, unique, case ignored; `claim_challenge_handle` also changes an
+  existing one). No server change. `ChallengeServer.myHandle()` reads it
+  from the server (own row, RLS) and keeps the synced `challenge.handle`
+  setting in step.
+- `leaderboard/presentation/nickname_dialog.dart`: `showNicknameDialog`
+  (ask or change; "পরে" closes it), `myNicknameProvider`,
+  `NicknamePromptListener` (in `AppShell`): a signed-in account with no
+  nickname is asked once per app run, 2 s after start-up or after any
+  sign-in; nothing when offline or the leaderboard is off.
+- The leaderboard's first open asks what is missing: the nickname, then
+  ভাই / বোন (`_askWhatIsMissing`). The join view's default mode stays
+  "only me".
+- Profile page: a "ছদ্মনাম" row to change it.
+- Test: `test/features/leaderboard/nickname_flow_test.dart`.
 
 ## Open items (in priority order)
 
