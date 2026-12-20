@@ -25068,6 +25068,24 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 place} other{{count} places}}'**
   String moreGroupCount(int count);
 
+  /// No description provided for @moreProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My progress'**
+  String get moreProgressTitle;
+
+  /// No description provided for @moreTodayAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s amal'**
+  String get moreTodayAmal;
+
+  /// No description provided for @moreFriendsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 friend} other{{count} friends}}'**
+  String moreFriendsCount(int count);
+
   /// No description provided for @quickStatusStart.
   ///
   /// In en, this message translates to:

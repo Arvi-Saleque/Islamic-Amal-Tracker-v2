@@ -320,3 +320,70 @@ class ShortcutGroupTile extends ConsumerWidget {
     );
   }
 }
+
+/// One place on the More page as a square card (the owner's design,
+/// 2026-12-20): the badge and the name, centred. The live status is read
+/// out to screen readers with the name.
+class ShortcutSquareTile extends ConsumerWidget {
+  const ShortcutSquareTile({
+    required this.shortcut,
+    required this.group,
+    super.key,
+  });
+
+  final AppShortcut shortcut;
+  final AppToneGroup group;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final tone = tokens.tones.of(group);
+    final status = watchShortcutStatus(ref, l10n, shortcut);
+    final label = shortcut.label(l10n);
+    final text = status.text;
+    final hasText = text != null && text.isNotEmpty;
+    return Semantics(
+      button: true,
+      label: hasText ? '$label, $text' : label,
+      excludeSemantics: true,
+      child: ToneSurfaceCard(
+        radius: 20,
+        padding: EdgeInsets.zero,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => openShortcut(context, ref, shortcut),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(6, 16, 6, 14),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ToneIconBadge(tone: tone, icon: shortcut.icon, size: 58),
+                    const SizedBox(height: 10),
+                    Text(
+                      label,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.titleSmall?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                        height: 1.25,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

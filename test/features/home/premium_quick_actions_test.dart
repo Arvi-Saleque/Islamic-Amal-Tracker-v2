@@ -11,6 +11,7 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_tones.dart';
 import 'package:islamic_amal_tracker_v2/src/features/focus/domain/focus_timer.dart';
 import 'package:islamic_amal_tracker_v2/src/features/focus/presentation/focus_timer_controller.dart';
+import 'package:islamic_amal_tracker_v2/src/features/leaderboard/application/leaderboard_providers.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/more_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/home_dashboard_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/home_date_provider.dart';
@@ -39,6 +40,7 @@ class _NoTimer extends FocusTimerController {
 
 final _overrides = [
   authNotifierProvider.overrideWith(_Guest.new),
+  leaderboardGenderProvider.overrideWithValue(null),
   todayDateProvider.overrideWithValue(DateTime(2026, 12, 19)),
   todayReflectionLogsProvider.overrideWith((ref) => Stream.value(const [])),
   routineProgressProvider.overrideWithValue(const AsyncValue.loading()),
