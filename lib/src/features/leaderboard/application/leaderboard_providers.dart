@@ -6,8 +6,10 @@ import '../../../core/feature_flags.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../../prayer/data/prayer_gender_service.dart';
 import '../../prayer/domain/prayer_gender.dart';
+import '../../stats/data/stats_repository_provider.dart';
 import '../data/leaderboard_repository.dart';
 import '../domain/leaderboard_period.dart';
+import '../domain/points_breakdown.dart';
 
 /// The leaderboard is shown (FeatureFlags.pointsLeaderboard; tests turn it
 /// on here).
@@ -57,7 +59,10 @@ typedef LeaderboardSummaryRequest = ({
 });
 
 final leaderboardSummaryProvider = FutureProvider.autoDispose
-    .family<LeaderboardSummary, LeaderboardSummaryRequest>((ref, request) async {
+    .family<LeaderboardSummary, LeaderboardSummaryRequest>((
+      ref,
+      request,
+    ) async {
       final status = await ref.watch(leaderboardStatusProvider.future);
       if (!status.joined) {
         throw const LeaderboardException(LeaderboardProblem.notJoined);
@@ -101,26 +106,6 @@ final leaderboardPageProvider = FutureProvider.autoDispose
           );
     });
 
-/// The member's own days of this week and the week before (My progress).
-final leaderboardMyWeeksProvider = FutureProvider.autoDispose<
-  ({List<LeaderboardDay> thisWeek, List<LeaderboardDay> lastWeek})
->((ref) async {
-  final status = await ref.watch(leaderboardStatusProvider.future);
-  if (!status.joined) {
-    throw const LeaderboardException(LeaderboardProblem.notJoined);
-  }
-  final today = ref.watch(todayDateProvider);
-  final start = leaderboardWeekStart(today);
-  final lastStart = start.subtract(const Duration(days: 7));
-  final days = await ref
-      .watch(leaderboardRepositoryProvider)
-      .myDays(lastStart, today);
-  return (
-    thisWeek: days.where((d) => !d.day.isBefore(start)).toList(),
-    lastWeek: days.where((d) => d.day.isBefore(start)).toList(),
-  );
-});
-
 /// Joining, leaving and who sees the member; each refreshes the boards.
 class LeaderboardActions {
   const LeaderboardActions(this._ref);
@@ -151,3 +136,42 @@ class LeaderboardActions {
 final leaderboardActionsProvider = Provider<LeaderboardActions>(
   LeaderboardActions.new,
 );
+
+/// The member's own days between two dates, as the server counted them
+/// (the Points Breakdown page; kept while the app runs, so going back and
+/// forth between periods asks the server once each).
+typedef LeaderboardDaysRequest = ({DateTime from, DateTime to});
+
+final leaderboardDaysProvider =
+    FutureProvider.family<List<LeaderboardDay>, LeaderboardDaysRequest>((
+      ref,
+      request,
+    ) async {
+      final status = await ref.watch(leaderboardStatusProvider.future);
+      if (!status.joined) {
+        throw const LeaderboardException(LeaderboardProblem.notJoined);
+      }
+      final days = await ref
+          .watch(leaderboardRepositoryProvider)
+          .myDays(request.from, request.to);
+      return days..sort((a, b) => a.day.compareTo(b.day));
+    });
+
+/// A day as this phone has it, scored with the board's rules (the lines
+/// behind each part on the Points Breakdown page).
+final leaderboardLocalDayProvider = StreamProvider.autoDispose
+    .family<PointsLocalDay, DateTime>((ref, day) {
+      final gender = ref.watch(leaderboardGenderProvider);
+      final split = jamaatSplitApplies(
+        gender,
+        ref.watch(prayerJamaatSplitProvider).value ?? false,
+      );
+      final female = gender == PrayerGender.female;
+      return ref
+          .watch(dayDetailRepositoryProvider)
+          .watchDay(day)
+          .map(
+            (report) =>
+                buildPointsLocalDay(report, female: female, split: split),
+          );
+    });

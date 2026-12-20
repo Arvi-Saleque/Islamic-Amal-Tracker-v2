@@ -49,7 +49,9 @@ Quran up to 8.
 - Data: `leaderboard_repository.dart` (RPCs only), providers in
   `application/leaderboard_providers.dart`.
 - UI: `StatsLeaderboardCard` (Stats, own stats only), `LeaderboardScreen`
-  (tabs per board + My progress, settings, (i) rules), theme tokens only.
+  (the first page: pseudonym, the boards' cards, the Points Breakdown row;
+  (i) rules), `LeaderboardBoardScreen` (one board's list), theme tokens
+  only.
 
 ## Known limits
 - The cut-off is a fixed 05:00, not the day's real Fajr time.
@@ -65,3 +67,27 @@ Quran up to 8.
 1. Owner says yes, runs 0087 in the SQL Editor, then the check file (all
    true). Optionally enable pg_cron.
 2. `FeatureFlags.pointsLeaderboard = true`, build 4113 for the beta.
+
+## Points Breakdown page (2026-12-20)
+The owner's design (two screenshots): leaderboard → "পয়েন্টের হিসাব".
+- Periods: today (‹ › for earlier days), week (Saturday to Friday), month,
+  all time (from `leaderboardStartDate`); never past today.
+- Totals, each part's points and the week's run bonus come from the server
+  (`points_my_days`: `points_days.parts` holds `parts` and `counts`;
+  `LeaderboardDay.counts` reads the second). Each part's maximum is split
+  from the day's maximum (`pointsMaxIn`). The week's bonus is worked out
+  from the days the same way the board query does (`pointsWeekBonuses`:
+  runs of counted days inside the week, an excused day neither counts nor
+  breaks a run), so a week's total = days + bonus = the brothers' board.
+- The lines inside a part (each prayer's mark, the amal, dhikr tiers, Quran
+  readings, Istighfar and Durood) come from the phone's day
+  (`DayDetailRepository.watchDay` → `buildPointsLocalDay`, the same rules as
+  `points_collect_day` + `points_score_day`, the 05:00 cutoff included).
+  A line shows its points only when the phone's part equals the server's;
+  otherwise the page says the marks will match after the next sync.
+- Code: `domain/points_breakdown.dart`, `presentation/points_breakdown_*.dart`,
+  tests `test/features/leaderboard/points_breakdown_test.dart` (the prayer
+  lines add up to `scorePointsDay` on every parity case).
+- Not done: an unmarked prayer whose time has not come yet still reads
+  "চিহ্নিত হয়নি" (the page does not read prayer times); a sunnah part has no
+  points of its own (the 10 are shared by share).

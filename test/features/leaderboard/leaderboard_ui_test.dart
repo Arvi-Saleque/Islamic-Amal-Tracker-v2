@@ -12,6 +12,8 @@ import 'package:islamic_amal_tracker_v2/src/features/leaderboard/presentation/le
 import 'package:islamic_amal_tracker_v2/src/features/leaderboard/presentation/stats_leaderboard_card.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/domain/prayer_gender.dart';
 
+import 'points_breakdown_fixtures.dart';
+
 /// A server that answers like 0087 for one member and records which boards
 /// the app asked for.
 class _FakeRepository implements LeaderboardRepository {
@@ -21,17 +23,21 @@ class _FakeRepository implements LeaderboardRepository {
   final bool joined;
   final asked = <LeaderboardBoard>{};
 
-  LeaderboardRow _row(int place, String code, double score, {bool me = false}) =>
-      LeaderboardRow(
-        place: place,
-        score: score,
-        points: score.round(),
-        provisional: false,
-        badge: me ? 7 : 0,
-        handle: code == 'H' ? 'Abdullah' : null,
-        code: code,
-        isMe: me,
-      );
+  LeaderboardRow _row(
+    int place,
+    String code,
+    double score, {
+    bool me = false,
+  }) => LeaderboardRow(
+    place: place,
+    score: score,
+    points: score.round(),
+    provisional: false,
+    badge: me ? 7 : 0,
+    handle: code == 'H' ? 'Abdullah' : null,
+    code: code,
+    isMe: me,
+  );
 
   void _check(LeaderboardBoard board) {
     asked.add(board);
@@ -65,7 +71,12 @@ class _FakeRepository implements LeaderboardRepository {
     _check(board);
     return LeaderboardSummary(
       people: 25,
-      me: _row(3, 'ME123', board == LeaderboardBoard.sisters ? 86.5 : 420, me: true),
+      me: _row(
+        3,
+        'ME123',
+        board == LeaderboardBoard.sisters ? 86.5 : 420,
+        me: true,
+      ),
       top: [_row(1, 'H', 500), _row(2, 'AB12C', 450)],
     );
   }
@@ -98,7 +109,14 @@ class _FakeRepository implements LeaderboardRepository {
       allSunnah: false,
       perfect: false,
       fajrTakbir: true,
-      parts: const {'fard': 60, 'sunnah': 8, 'amal': 4, 'dhikr': 5, 'quran': 3, 'target': 0},
+      parts: const {
+        'fard': 60,
+        'sunnah': 8,
+        'amal': 4,
+        'dhikr': 5,
+        'quran': 3,
+        'target': 0,
+      },
       isFinal: false,
     ),
   ];
@@ -128,6 +146,9 @@ Widget _app({
     todayDateProvider.overrideWithValue(DateTime(2026, 12, 19)),
     leaderboardRepositoryProvider.overrideWithValue(
       repository ?? _FakeRepository(gender: gender ?? PrayerGender.male),
+    ),
+    leaderboardLocalDayProvider.overrideWith(
+      (ref, day) => Stream.value(fixtureLocalDay()),
     ),
   ],
   child: MaterialApp(
@@ -168,7 +189,9 @@ void main() {
   });
 
   testWidgets('no ভাই / বোন yet: a tap asks which', (tester) async {
-    await tester.pumpWidget(_app(child: const StatsLeaderboardCard(), gender: null));
+    await tester.pumpWidget(
+      _app(child: const StatsLeaderboardCard(), gender: null),
+    );
     await tester.pump();
     final bn = await _bn();
     expect(find.text(bn.leaderboardGenderBody), findsOneWidget);
@@ -233,12 +256,18 @@ void main() {
     openLeaderboard(context);
     await tester.pumpAndSettle();
     final bn = await _bn();
+    expect(find.text(bn.leaderboardBoardSisters), findsNothing);
+
+    // The brothers' card opens the full board.
+    await tester.tap(find.byKey(const ValueKey('leaderboard-card-brothers')));
+    await tester.pumpAndSettle();
     // Two members on the same points share #২; the next is #৪.
     expect(find.text('#২'), findsNWidgets(2));
     expect(find.text('#৪'), findsOneWidget);
-    expect(find.text(bn.leaderboardBoardSisters), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('leaderboard-rules-info')));
+    await tester.tap(
+      find.byKey(const ValueKey('leaderboard-board-rules-info')),
+    );
     await tester.pumpAndSettle();
     expect(find.text(bn.leaderboardRulesTitle), findsOneWidget);
     expect(find.text(bn.leaderboardRuleFardBrother), findsOneWidget);
@@ -269,7 +298,7 @@ void main() {
   });
 
   for (final preset in AppThemePreset.values) {
-    testWidgets('${preset.name}: card, board and progress lay out', (
+    testWidgets('${preset.name}: card, page and points breakdown lay out', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(1170, 2532);
@@ -286,9 +315,9 @@ void main() {
       expect(tester.takeException(), isNull);
 
       final bn = await _bn();
-      await tester.tap(find.text(bn.leaderboardTabProgress));
+      await tester.tap(find.byKey(const ValueKey('leaderboard-breakdown-row')));
       await tester.pumpAndSettle();
-      expect(find.text(bn.leaderboardDaysTitle), findsOneWidget);
+      expect(find.text(bn.pointsByCategory), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

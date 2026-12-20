@@ -15681,7 +15681,350 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaderboardRuleAmalBody =>
-      '1 point for each of the app\'s own amal (miswak, azkar, Surah Mulk and the like). Amal you add yourself show in My progress, not on the board.';
+      '1 point for each of the app\'s own amal (miswak, azkar, Surah Mulk and the like). Amal you add yourself get no board points.';
+
+  @override
+  String get leaderboardPseudonym => 'Pseudonym';
+
+  @override
+  String get leaderboardPseudonymSelf => 'Only me';
+
+  @override
+  String get leaderboardThisWeekPlace => 'Your place this week';
+
+  @override
+  String get leaderboardGlobal => 'Global leaderboard';
+
+  @override
+  String leaderboardOfPeople(String people) {
+    return 'of $people';
+  }
+
+  @override
+  String get leaderboardNoPlace => 'No place yet';
+
+  @override
+  String leaderboardDaysOf(String days, String total) {
+    return '$days/$total days';
+  }
+
+  @override
+  String get leaderboardNiyyahShort => 'Amal is for Allah\'s pleasure.';
+
+  @override
+  String get pointsBreakdownTitle => 'Points Breakdown';
+
+  @override
+  String get pointsPeriodToday => 'Today';
+
+  @override
+  String get pointsPeriodWeek => 'Week';
+
+  @override
+  String get pointsPeriodMonth => 'Month';
+
+  @override
+  String get pointsPeriodAll => 'All time';
+
+  @override
+  String get pointsTodayPoints => 'Today\'s points';
+
+  @override
+  String get pointsDayPoints => 'Points this day';
+
+  @override
+  String get pointsByCategory => 'Points by category';
+
+  @override
+  String get pointsCatFard => 'Fard prayer';
+
+  @override
+  String get pointsCatSunnah => 'Sunnah & Witr';
+
+  @override
+  String get pointsCatAmal => 'Daily amal';
+
+  @override
+  String get pointsCatDhikr => 'Dhikr';
+
+  @override
+  String get pointsCatQuran => 'Quran';
+
+  @override
+  String get pointsCatTarget => 'Istighfar & Durood';
+
+  @override
+  String get pointsMarkTakbirUla => 'Takbir-e-ula';
+
+  @override
+  String get pointsMarkJamaat => 'In jamaat';
+
+  @override
+  String get pointsMarkMasbuq => 'Masbuq';
+
+  @override
+  String get pointsMarkAlone => 'Alone';
+
+  @override
+  String get pointsMarkAwal => 'Awal waqt';
+
+  @override
+  String get pointsMarkOnTime => 'On time';
+
+  @override
+  String get pointsMarkLateWaqt => 'Late in the waqt';
+
+  @override
+  String get pointsMarkJumuah => 'Jumu\'ah';
+
+  @override
+  String get pointsMarkDhuhrInstead => 'Dhuhr instead';
+
+  @override
+  String get pointsMarkKaza => 'Kaza';
+
+  @override
+  String get pointsMarkMissed => 'Missed';
+
+  @override
+  String get pointsMarkNotMarked => 'Not marked';
+
+  @override
+  String get pointsMarkMarkedLate => 'Marked late';
+
+  @override
+  String get pointsMarkExcused => 'Excused';
+
+  @override
+  String get pointsExcluded => 'Left out';
+
+  @override
+  String pointsPlus(String points) {
+    return '+$points';
+  }
+
+  @override
+  String pointsOfMax(String points, String max) {
+    return '$points/$max';
+  }
+
+  @override
+  String get pointsLocalMismatch =>
+      'Some marks on this phone are not in the count yet. They will match after the next sync.';
+
+  @override
+  String get pointsMarkedLateNote =>
+      'A mark made after 5 am the next morning gets no points, and never a minus.';
+
+  @override
+  String get pointsExcusedNote =>
+      'An excused prayer is left out of the day: no points, and the day\'s maximum gets smaller.';
+
+  @override
+  String get pointsWitr => 'Witr';
+
+  @override
+  String pointsSunnahSummary(String done, String total) {
+    return '$done of $total prayed';
+  }
+
+  @override
+  String get pointsSunnahNone => 'No sunnah to count this day.';
+
+  @override
+  String get pointsSunnahBasis => 'Points by share: all of them give 10.';
+
+  @override
+  String pointsAmalSummary(String count) {
+    return '$count eligible amal done';
+  }
+
+  @override
+  String get pointsAmalCap =>
+      'Today\'s amal points are full. Keep going: the reward is with Allah.';
+
+  @override
+  String get pointsAmalNotOnBoard => 'Not on the board';
+
+  @override
+  String get pointsAmalNone => 'No amal this day.';
+
+  @override
+  String pointsSeeAll(String count) {
+    return 'See all ($count)';
+  }
+
+  @override
+  String get pointsSeeLess => 'See less';
+
+  @override
+  String pointsDhikrTotal(String count) {
+    return 'Dhikr counted: $count';
+  }
+
+  @override
+  String pointsDhikrNext(String left, String points) {
+    return '$left more for $points points';
+  }
+
+  @override
+  String get pointsDhikrTop => 'The top tier is reached.';
+
+  @override
+  String get pointsQuranNone => 'No Quran reading counted this day.';
+
+  @override
+  String pointsUnitMinutes(String value) {
+    return '$value min';
+  }
+
+  @override
+  String pointsUnitPages(String value) {
+    return '$value pages';
+  }
+
+  @override
+  String pointsUnitAyah(String value) {
+    return '$value ayahs';
+  }
+
+  @override
+  String pointsUnitSurah(String value) {
+    return '$value surahs';
+  }
+
+  @override
+  String pointsUnitJuz(String value) {
+    return '$value juz';
+  }
+
+  @override
+  String get pointsIstighfar => 'Istighfar';
+
+  @override
+  String get pointsDurood => 'Durood';
+
+  @override
+  String get pointsTotal => 'Total';
+
+  @override
+  String pointsTimes(String count) {
+    return '$count times';
+  }
+
+  @override
+  String pointsTargetEarned(String points) {
+    return '+$points earned';
+  }
+
+  @override
+  String pointsTargetLeft(String left, String points) {
+    return '$left more for +$points';
+  }
+
+  @override
+  String get pointsWeekBonus => 'Weekly bonus';
+
+  @override
+  String get pointsBonusFull => 'All fard and sunnah';
+
+  @override
+  String get pointsBonusPerfect => 'Every fard at the top level';
+
+  @override
+  String pointsBonusHint(String days) {
+    return '$days days in a row within one week (Saturday to Friday). An excused day neither counts nor breaks the run.';
+  }
+
+  @override
+  String get pointsBonusEarned => 'Earned';
+
+  @override
+  String get pointsBonusPending => 'Not yet';
+
+  @override
+  String get pointsNotCounted =>
+      'Every prayer was excused, so this day is not counted.';
+
+  @override
+  String get pointsNotYet =>
+      'This day is not counted yet. Pull down to check again.';
+
+  @override
+  String get pointsMayChange => 'May still change';
+
+  @override
+  String get pointsFinalDay => 'Final';
+
+  @override
+  String get pointsDailyPoints => 'Daily points';
+
+  @override
+  String get pointsTotalPoints => 'Total points';
+
+  @override
+  String pointsCompareMore(String diff, String days) {
+    return '$diff more than the same $days days last week';
+  }
+
+  @override
+  String pointsCompareLess(String diff, String days) {
+    return '$diff less than the same $days days last week';
+  }
+
+  @override
+  String pointsCompareSame(String days) {
+    return 'The same as the same $days days last week';
+  }
+
+  @override
+  String get pointsCompareNone => 'Nothing from last week to compare yet.';
+
+  @override
+  String get pointsOpenDay => 'Open this day';
+
+  @override
+  String get pointsFutureDay => 'Still to come';
+
+  @override
+  String get pointsNoData => 'Not counted';
+
+  @override
+  String get pointsAverage => 'Daily average';
+
+  @override
+  String get pointsBestDay => 'Best day';
+
+  @override
+  String get pointsBestWeek => 'Best week';
+
+  @override
+  String get pointsCountedDays => 'Counted days';
+
+  @override
+  String get pointsStreakTitle => 'Streak and badges';
+
+  @override
+  String pointsStreakToNext(String done, String need) {
+    return 'Next badge: $done/$need days';
+  }
+
+  @override
+  String get pointsAllBadges => 'Every badge is earned.';
+
+  @override
+  String get pointsPeriodEmpty => 'Nothing counted in this period yet.';
+
+  @override
+  String pointsSelectedDay(String date, String score) {
+    return '$date: $score';
+  }
+
+  @override
+  String get pointsShowDetails => 'Show details';
+
+  @override
+  String get pointsHideDetails => 'Hide details';
 
   @override
   String get leaderboardRuleDhikrTitle => 'Dhikr: up to 7';
