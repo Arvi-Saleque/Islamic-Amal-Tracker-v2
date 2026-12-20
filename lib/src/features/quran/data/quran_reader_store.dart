@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../settings/data/settings_repository.dart';
 import '../../settings/data/text_reading_settings_repository.dart';
+import '../domain/quran_daily_items.dart';
 import '../domain/quran_models.dart';
 import '../domain/quran_download.dart';
 import '../domain/quran_translation.dart';
@@ -16,6 +17,7 @@ const quranLastReadKey = 'quran.last_read';
 const quranBookmarksKey = 'quran.bookmarks';
 const quranReaderPrefsKey = 'quran.reader_prefs';
 const quranRecentSearchesKey = 'quran.recent_searches';
+const quranDailyItemsKey = 'quran.daily_items';
 
 /// Where the user stopped reading.
 class QuranLastRead {
@@ -377,6 +379,18 @@ class QuranReaderStore {
 
   Future<void> clearRecentSearches() =>
       _settings.setSettingValue(quranRecentSearchesKey, jsonEncode(const []));
+
+  /// The home's "প্রতিদিনের তিলাওয়াত", as the user arranged it (the
+  /// default until then).
+  Stream<List<QuranDailyItem>> watchDailyItems() => _settings
+      .watchSettingValue(quranDailyItemsKey)
+      .map(quranDailyItemsFromJson);
+
+  Future<void> saveDailyItems(List<QuranDailyItem> items) => _settings
+      .setSettingValue(quranDailyItemsKey, quranDailyItemsToJson(items));
+
+  /// Back to the default list.
+  Future<void> resetDailyItems() => saveDailyItems(quranDefaultDailyItems);
 }
 
 /// How many recent searches are kept.
@@ -414,6 +428,10 @@ final quranReaderPrefsProvider = StreamProvider<QuranReaderPrefs>(
 
 final quranRecentSearchesProvider = StreamProvider<List<String>>(
   (ref) => ref.watch(quranReaderStoreProvider).watchRecentSearches(),
+);
+
+final quranDailyItemsProvider = StreamProvider<List<QuranDailyItem>>(
+  (ref) => ref.watch(quranReaderStoreProvider).watchDailyItems(),
 );
 
 Map<String, Object?>? _decodeMap(String? raw) {

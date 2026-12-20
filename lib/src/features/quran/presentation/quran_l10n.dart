@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/utils/app_number_formatter.dart';
+import '../domain/quran_daily_items.dart';
 import '../domain/quran_display.dart';
 import '../domain/quran_models.dart';
 import '../domain/surah_names.dart';
@@ -58,5 +59,30 @@ extension QuranL10n on BuildContext {
       _ => l10n.quranFractionThreeQuarters,
     };
     return l10n.quranHizbQuarter(qn(hizb), fraction);
+  }
+
+  /// A daily item's name: the surah's, or "আয়াতুল কুরসি", "বাকারার শেষ দুই
+  /// আয়াত", else the range.
+  String dailyItemName(QuranDailyItem item) {
+    final l10n = AppLocalizations.of(this);
+    if (item == quranAyatulKursi) return l10n.quranAyatulKursi;
+    if (item == quranBaqarahLastTwo) return l10n.quranBaqarahLastTwo;
+    final range = item.range;
+    return range == null ? surahName(item.surah) : rangeLabel(range);
+  }
+
+  /// The line under a daily item: when it is usually read, else its
+  /// surah number.
+  String dailyItemNote(QuranDailyItem item) {
+    final l10n = AppLocalizations.of(this);
+    return switch (quranDailyWhen(item)) {
+      QuranDailyWhen.friday => l10n.quranWhenFriday,
+      QuranDailyWhen.beforeSleep => l10n.quranWhenBeforeSleep,
+      QuranDailyWhen.afterPrayer => l10n.quranWhenAfterPrayer,
+      QuranDailyWhen.afterIsha => l10n.quranWhenAfterIsha,
+      QuranDailyWhen.night => l10n.quranWhenNight,
+      QuranDailyWhen.anyTime => l10n.quranWhenAnyTime,
+      null => l10n.quranSurahName(qn(item.surah)),
+    };
   }
 }

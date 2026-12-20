@@ -9,6 +9,7 @@ import '../../../shared/widgets/inputs/premium_search_field.dart';
 import '../data/quran_fonts.dart';
 import '../data/quran_reader_store.dart';
 import '../data/quran_repository.dart';
+import '../data/quran_topics_provider.dart';
 import '../domain/quran_models.dart';
 import '../data/quran_translation_repository.dart';
 import '../domain/quran_meaning_search.dart';
@@ -16,11 +17,14 @@ import '../domain/quran_search.dart';
 import '../domain/quran_translation.dart';
 import 'quran_l10n.dart';
 import 'quran_navigation.dart';
+import 'quran_open.dart';
 import 'quran_page_screen.dart';
 import 'quran_story_screen.dart';
 import 'widgets/quran_ayah_view.dart';
 import 'widgets/quran_index_tiles.dart';
 import 'widgets/quran_look.dart';
+import 'widgets/quran_range_picker.dart';
+import 'widgets/quran_topic_section.dart';
 import 'widgets/quran_state_views.dart';
 
 /// Opens the Quran search over the whole app.
@@ -47,6 +51,7 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
   final _meaningSearch = QuranMeaningSearch();
   String? _meaningKey;
   QuranMeaningResult? _meaningCache;
+  QuranRangeSelection _selection = const QuranRangeSelection();
 
   @override
   void initState() {
@@ -78,6 +83,27 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
     openQuranReader(context, at, highlight: highlight);
   }
 
+  /// Keeps the picked surah and ayahs among the recent searches.
+  void _rememberSelection(QuranData data) {
+    final query = _selection.query(context, data);
+    if (query.isEmpty) return;
+    ref.read(quranReaderStoreProvider).addRecentSearch(query);
+  }
+
+  void _readSelection(QuranData data, QuranRange range) {
+    _rememberSelection(data);
+    if (_selection.hasAyahs) {
+      openQuranRange(context, range);
+    } else {
+      openQuranAt(context, ref, range.start);
+    }
+  }
+
+  void _storySelection(QuranData data, QuranRange range) {
+    _rememberSelection(data);
+    openQuranStory(context, range, start: range.start);
+  }
+
   void _fill(String text) {
     _searchController.text = text;
     _searchController.selection = TextSelection.collapsed(offset: text.length);
@@ -92,49 +118,87 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
     return Scaffold(
       backgroundColor: tokens.pageBackground,
       body: SafeArea(
-        child: CustomScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
-            SliverPadding(
+        child: Column(
+          children: [
+            // The search field stays at the top while the page scrolls.
+            Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
                 AppSpacing.xs,
                 AppSpacing.sm,
                 tokens.pagePadding,
                 AppSpacing.md,
               ),
-              sliver: SliverToBoxAdapter(
-                child: Row(
-                  children: [
-                    IconButton(
-                      tooltip: l10n.quranBack,
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      icon: const BackButtonIcon(),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: l10n.quranBack,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const BackButtonIcon(),
+                  ),
+                  Expanded(
+                    child: PremiumSearchField(
+                      controller: _searchController,
+                      hintText: l10n.quranSearchHint,
                     ),
-                    Expanded(
-                      child: PremiumSearchField(
-                        controller: _searchController,
-                        hintText: l10n.quranSearchHint,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-            if (_query.isEmpty)
-              SliverToBoxAdapter(
-                child: _Examples(
-                  onPick: _fill,
-                  recent:
-                      ref.watch(quranRecentSearchesProvider).value ?? const [],
-                  onClearRecent: () =>
-                      ref.read(quranReaderStoreProvider).clearRecentSearches(),
-                ),
-              )
-            else if (data != null)
-              ..._searchResults(context, data, _search!.search(_query)),
-            if (_query.isNotEmpty && data != null)
-              ..._meaningResults(context, data),
-            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+            Expanded(
+              child: CustomScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                slivers: [
+                  if (_query.isEmpty && data != null) ...[
+                    SliverPadding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: tokens.pagePadding,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: QuranRangePickerCard(
+                          data: data,
+                          selection: _selection,
+                          onChanged: (s) => setState(() => _selection = s),
+                          onRead: (range) => _readSelection(data, range),
+                          onStory: (range) => _storySelection(data, range),
+                        ),
+                      ),
+                    ),
+                    if (ref.watch(quranTopicAyahsProvider) case final topics?
+                        when topics.isNotEmpty)
+                      SliverPadding(
+                        padding: const EdgeInsets.only(top: AppSpacing.lg),
+                        sliver: SliverToBoxAdapter(
+                          child: QuranTopicSection(
+                            ayahs: topics,
+                            selection: _selection,
+                            onOpen: (range) => openQuranRange(context, range),
+                          ),
+                        ),
+                      ),
+                  ],
+                  if (_query.isEmpty)
+                    SliverToBoxAdapter(
+                      child: _Examples(
+                        onPick: _fill,
+                        recent:
+                            ref.watch(quranRecentSearchesProvider).value ??
+                            const [],
+                        onClearRecent: () => ref
+                            .read(quranReaderStoreProvider)
+                            .clearRecentSearches(),
+                      ),
+                    )
+                  else if (data != null)
+                    ..._searchResults(context, data, _search!.search(_query)),
+                  if (_query.isNotEmpty && data != null)
+                    ..._meaningResults(context, data),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.xl),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

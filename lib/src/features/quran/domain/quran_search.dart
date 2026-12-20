@@ -158,6 +158,31 @@ class QuranSearch {
     );
   }
 
+  /// Surahs whose number or name (Bangla and its other spellings, English,
+  /// Arabic) matches [query], in the Quran's order; all of them for an
+  /// empty query. Used by the surah picker; reads no ayah text.
+  List<SurahInfo> surahsMatching(String query) {
+    final raw = AppNumberFormatter.normalizeDigits(query.trim()).toLowerCase();
+    if (raw.isEmpty) return data.surahs;
+    if (_arabicLetter.hasMatch(raw)) return _surahsByArabicName(raw);
+    final number = int.tryParse(raw);
+    if (number != null) {
+      return [
+        for (final s in data.surahs)
+          if ('${s.number}'.startsWith(raw)) s,
+      ];
+    }
+    final key = _nameKey(raw.replaceFirst(_surahWord, ''));
+    if (key.isEmpty) return data.surahs;
+    return [
+      for (final s in data.surahs)
+        if (_surahKeys(
+          s,
+        ).any((k) => k.contains(key) || _withoutAl(k).contains(key)))
+          s,
+    ];
+  }
+
   /// "বাকারা ২৫৫" → that ayah, "সূরা কাহফ আয়াত ১-১০" → that range; null
   /// when the words before the numbers name no single surah.
   Object? _byName(String raw) {

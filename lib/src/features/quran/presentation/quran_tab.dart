@@ -13,10 +13,11 @@ import 'quran_l10n.dart';
 import 'quran_open.dart';
 import 'quran_page_screen.dart';
 import 'quran_search_screen.dart';
-import 'widgets/quran_bookmark_list.dart';
 import 'widgets/quran_daily_surahs.dart';
 import 'widgets/quran_hero_card.dart';
 import 'widgets/quran_index_tiles.dart';
+import 'widgets/quran_page_picker.dart';
+import 'widgets/quran_saved_ayahs.dart';
 import 'widgets/quran_sheets.dart';
 import 'widgets/quran_state_views.dart';
 
@@ -48,6 +49,11 @@ class _QuranTabState extends ConsumerState<QuranTab> {
     final lastIndex = data == null || lastRead == null
         ? null
         : data.indexOf(data.clamp(lastRead.ref));
+    final lastPage = lastRead == null || data == null
+        ? null
+        : lastRead.page > 0
+        ? lastRead.page
+        : data.pageAt(lastIndex!);
 
     return CustomScrollView(
       slivers: [
@@ -135,42 +141,18 @@ class _QuranTabState extends ConsumerState<QuranTab> {
                       lastIndex != null && data.juzAt(lastIndex) == i + 1,
                   onTap: () => _open(data.juzStart(i + 1)),
                 ),
-                childCount: QuranData.juzCount,
+                childCount: data.metadata.juzStarts.length,
               ),
             ),
-            _QuranIndex.pages => SliverList(
-              delegate: SliverChildBuilderDelegate((context, i) {
-                if (i == 0) {
-                  return Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: tokens.pagePadding,
-                    ),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: TextButton.icon(
-                        onPressed: () async {
-                          final page = await showQuranGoToPageDialog(context);
-                          if (page != null && context.mounted) {
-                            openQuranPages(context, page);
-                          }
-                        },
-                        icon: const Icon(Icons.find_in_page_outlined),
-                        label: Text(l10n.quranGoToPage),
-                      ),
-                    ),
-                  );
-                }
-                return QuranPageTile(
-                  page: i,
-                  data: data,
-                  readingNow: lastIndex != null && data.pageAt(lastIndex) == i,
-                  onTap: () => openQuranPages(context, i),
-                );
-              }, childCount: data.pages + 1),
+            _QuranIndex.pages => SliverToBoxAdapter(
+              child: QuranPagePicker(
+                data: data,
+                lastPage: lastPage,
+                onOpen: (page) => openQuranPages(context, page),
+              ),
             ),
             _QuranIndex.bookmarks => SliverToBoxAdapter(
-              child: QuranBookmarkList(
-                shrinkWrap: true,
+              child: QuranSavedAyahs(
                 onOpen: (ref) => _open(ref, highlight: true),
               ),
             ),
