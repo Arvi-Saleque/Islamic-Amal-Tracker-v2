@@ -14780,6 +14780,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get moreProgressTitle => 'My progress';
+
+  @override
+  String get moreTodayAmal => 'Today\'s amal';
+
+  @override
+  String moreFriendsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString friends',
+      one: '1 friend',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get quickStatusStart => 'Start';
 
   @override

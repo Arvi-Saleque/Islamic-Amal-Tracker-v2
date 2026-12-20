@@ -14752,6 +14752,21 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String get moreProgressTitle => 'আমার অগ্রগতি';
+
+  @override
+  String get moreTodayAmal => 'আজকের আমল';
+
+  @override
+  String moreFriendsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString জন বন্ধু';
+  }
+
+  @override
   String get quickStatusStart => 'শুরু করুন';
 
   @override

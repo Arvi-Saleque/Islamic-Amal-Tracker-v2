@@ -4652,6 +4652,25 @@ dhikr_logs upserts). Working notes: project file
 - Not changed, noted: 9 indexes on the log; tracker_categories 16.7k rows for
   770 users (defaults likely duplicated); dhikr_logs index bloat.
 
+### 135. More page: progress card, 3-tile groups (2026-12-20, branch claude/project-thread-51tyfp)
+The owner's screenshots (2026-12-20) for the More page; theme rules of 132
+still hold (exact tokens only, bottom navigation untouched).
+- Header: badge, "আরও", Settings gear on the right (the Settings row is gone).
+- "আমার অগ্রগতি" card (`_ProgressCard`): today's amal ring (tap opens
+  Stats, so Stats is no longer a tile), a divider, `MoreLeaderboardPill`
+  (`leaderboard/presentation/more_leaderboard_pill.dart`: sign in / ভাই-বোন
+  / join / this week's score on the main board, the same taps as the Stats
+  card; hidden while the leaderboard is off). The mosque art at the top
+  right is the existing `assets/images/home/cover.webp`, faded.
+- Groups ইবাদত (reading, dua, muhasabah) and দিন সাজানো (routine,
+  reminders, focus) as three `ShortcutSquareTile`s a row; the progress group
+  is gone. Then rows: দরুদ ও ইস্তিগফার (count/target + small ring) and
+  বিশ্বস্ত বৃত্ত (friend count, `moreFriendsCount`), and "কীভাবে ব্যবহার
+  করবেন" as a link.
+- Tests: `quick_actions_more_test.dart`, `premium_quick_actions_test.dart`
+  (they stub `leaderboardGenderProvider`; a test that builds MoreScreen with
+  real drift providers must unmount and pump once at the end).
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

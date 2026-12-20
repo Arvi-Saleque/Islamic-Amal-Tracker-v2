@@ -10,6 +10,7 @@ import 'package:islamic_amal_tracker_v2/src/app/app_router.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
+import 'package:islamic_amal_tracker_v2/src/features/leaderboard/application/leaderboard_providers.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/more_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/home_dashboard_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/home_date_provider.dart';
@@ -17,6 +18,7 @@ import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/quick_actions/app_shortcuts.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/quick_actions/dhikr_reminder_home_card.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/section_page.dart';
+import 'package:islamic_amal_tracker_v2/src/features/partner_sharing/presentation/providers/partner_sharing_controller.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/presentation/providers/reminders_providers.dart';
 import 'package:islamic_amal_tracker_v2/src/features/routine_times/routine_times_providers.dart';
 import 'package:islamic_amal_tracker_v2/src/features/routines/presentation/providers/routine_progress_provider.dart';
@@ -26,6 +28,14 @@ class _SignedIn extends AuthNotifier {
   AuthState build() => const AuthAuthenticated(
     AuthUser(id: 'user-1', email: 'user@example.com', displayName: 'Salek'),
   );
+}
+
+class _NoFriends extends PartnerSharingController {
+  @override
+  PartnerSharingState build() => const PartnerSharingState();
+
+  @override
+  Future<void> loadStatus() async {}
 }
 
 void main() {
@@ -75,7 +85,7 @@ void main() {
     }
   });
 
-  testWidgets('More page: profile, three groups of tiles, two links', (
+  testWidgets('More page: profile, progress, two groups, rows and the guide', (
     tester,
   ) async {
     // Tall enough that the whole page is built at once.
@@ -87,6 +97,8 @@ void main() {
       ProviderScope(
         overrides: [
           authNotifierProvider.overrideWith(_SignedIn.new),
+          leaderboardGenderProvider.overrideWithValue(null),
+          partnerSharingControllerProvider.overrideWith(_NoFriends.new),
           todayDateProvider.overrideWithValue(today),
           todayReflectionLogsProvider.overrideWith(
             (ref) => Stream.value(const []),
@@ -121,15 +133,21 @@ void main() {
     expect(find.text('Salek'), findsOneWidget);
     expect(find.text(bn.moreGroupWorship), findsOneWidget);
     expect(find.text(bn.moreGroupDay), findsOneWidget);
-    expect(find.text(bn.moreGroupProgress), findsOneWidget);
+    expect(find.text(bn.moreGroupProgress), findsNothing);
+    expect(find.text(bn.moreProgressTitle), findsOneWidget);
+    expect(find.text(bn.moreTodayAmal), findsOneWidget);
+    expect(find.text('৫০%'), findsOneWidget);
     expect(find.text(bn.quickReadingLabel), findsOneWidget);
+    expect(find.text(bn.quickFocusLabel), findsOneWidget);
     expect(find.text(bn.dhikrCardTitle), findsOneWidget);
-    expect(find.text(bn.dhikrCardToday(22, 176)), findsOneWidget);
-    expect(find.text(bn.quickStatusOn(3)), findsOneWidget);
-    expect(find.text(bn.quickStatusToday(50)), findsOneWidget);
-    expect(find.text(bn.quickStatusNotWritten), findsOneWidget);
-    expect(find.text(bn.settings), findsOneWidget);
+    expect(find.text('২২/১৭৬'), findsOneWidget);
+    expect(find.text(bn.partnerTrustedCircleTitle), findsOneWidget);
+    expect(find.byTooltip(bn.settings), findsOneWidget);
     expect(find.text(bn.settingsHowToUseTitle), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    // Drift closes its streams on a zero timer once the tree is gone.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
   });
 }
