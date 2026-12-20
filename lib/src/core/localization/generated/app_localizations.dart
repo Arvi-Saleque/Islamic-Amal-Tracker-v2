@@ -27371,6 +27371,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See {name}\'s stats'**
   String friendStatsButton(String name);
+
+  /// No description provided for @challengeNextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal Challenge'**
+  String get challengeNextTitle;
+
+  /// No description provided for @challengeNextStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The next Amal Challenge starts on {hijri} ({date}), in sha Allah.'**
+  String challengeNextStart(String hijri, String date);
+
+  /// No description provided for @whatsNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNewTitle;
+
+  /// No description provided for @whatsNewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New in this update'**
+  String get whatsNewSubtitle;
+
+  /// No description provided for @whatsNewBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get whatsNewBadge;
+
+  /// No description provided for @whatsNewLeaderboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Points leaderboard'**
+  String get whatsNewLeaderboardTitle;
+
+  /// No description provided for @whatsNewLeaderboardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn points every day for prayer, sunnah, amal, dhikr and Quran. Brothers have their own board, sisters theirs. Others see only your nickname, score and place.'**
+  String get whatsNewLeaderboardBody;
+
+  /// No description provided for @whatsNewFajrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rijalul Fajr'**
+  String get whatsNewFajrTitle;
+
+  /// No description provided for @whatsNewFajrBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A board of its own for brothers who catch the first takbir of Fajr in jamaat. Every such day moves you up.'**
+  String get whatsNewFajrBody;
+
+  /// No description provided for @whatsNewFajrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the jamaat split (takbir-e-ula / masbuq) on so the app can tell.'**
+  String get whatsNewFajrHint;
+
+  /// No description provided for @whatsNewLeaderboardOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the leaderboard'**
+  String get whatsNewLeaderboardOpen;
+
+  /// No description provided for @whatsNewCircleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted Circle: a friend can see your whole day'**
+  String get whatsNewCircleTitle;
+
+  /// No description provided for @whatsNewCircleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you like, a trusted friend can see your day in detail. You choose which parts, from which day and for how long, and you see when they looked. Gunah and muhasaba notes are never shown.'**
+  String get whatsNewCircleBody;
+
+  /// No description provided for @whatsNewCircleOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Trusted Circle'**
+  String get whatsNewCircleOpen;
+
+  /// No description provided for @whatsNewAlsoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Also new'**
+  String get whatsNewAlsoTitle;
+
+  /// No description provided for @whatsNewQuickAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange Today\'s quick access your way, and see your progress at a glance on the More page.'**
+  String get whatsNewQuickAccess;
+
+  /// No description provided for @whatsNewStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats now show your kaza balance, and takbir-e-ula when the jamaat split is on.'**
+  String get whatsNewStats;
+
+  /// No description provided for @whatsNewStrictAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict alarm: a ringing alarm with a mission can\'t be escaped until the mission is done. Turn it on in Settings.'**
+  String get whatsNewStrictAlarm;
+
+  /// No description provided for @whatsNewDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get whatsNewDone;
 }
 
 class _AppLocalizationsDelegate

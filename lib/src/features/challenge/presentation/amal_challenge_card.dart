@@ -10,6 +10,7 @@ import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../core/utils/app_date_formatter.dart';
 import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../../reminders/data/dhikr_interval_service.dart';
@@ -33,7 +34,12 @@ class AmalChallengeCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(challengeTodayProvider);
     final challenge = currentAmalChallenge(today);
-    if (challenge == null) return const SizedBox.shrink();
+    if (challenge == null) {
+      // Between two challenges: only when the next one starts.
+      return nextAmalChallengeAnnounced(today)
+          ? const _NextChallengeCard()
+          : const SizedBox.shrink();
+    }
     final auth = ref.watch(authNotifierProvider);
     final user = auth is AuthAuthenticated ? auth.user : null;
     final joined = user == null
@@ -62,6 +68,13 @@ class AmalChallengeCard extends ConsumerWidget {
         ],
       ),
       const SizedBox(height: 6),
+      // The challenge is over: the next one's start first (the owner,
+      // 2026-12-20).
+      if (today.isAfter(challenge.lastDay) &&
+          nextAmalChallengeAnnounced(today)) ...[
+        const NextChallengeStartNote(),
+        const SizedBox(height: 8),
+      ],
     ];
 
     final startText = l10n.challengeStartsOn(
@@ -320,6 +333,100 @@ class _DayDot extends StatelessWidget {
                   color: textColor,
                 ),
               ),
+      ),
+    );
+  }
+}
+
+/// "পরের আমল চ্যালেঞ্জ শুরু ১৫ রজব, ২৪ ডিসেম্বর থেকে, ইনশাআল্লাহ।"
+String nextAmalChallengeText(AppLocalizations l10n) {
+  final bangla = l10n.localeName.startsWith('bn');
+  final month = (bangla
+      ? AppDateFormatter.hijriMonthNamesBengali
+      : AppDateFormatter
+            .hijriMonthNamesEnglish)[nextAmalChallengeHijriMonth - 1];
+  final hijri = '${_digits(l10n, nextAmalChallengeHijriDay)} $month';
+  final date = DateFormat(
+    'd MMMM',
+    l10n.localeName,
+  ).format(nextAmalChallengeStart);
+  return l10n.challengeNextStart(hijri, date);
+}
+
+/// The next challenge's start on a soft accent strip.
+class NextChallengeStartNote extends StatelessWidget {
+  const NextChallengeStartNote({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      key: const ValueKey('challenge-next-start'),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: tokens.selectedNavBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: tokens.primaryAccent),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.event_rounded, color: tokens.primaryAccent, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              nextAmalChallengeText(l10n),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Home card between two challenges: only the next one's start.
+class _NextChallengeCard extends StatelessWidget {
+  const _NextChallengeCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final accent = tokens.primaryAccent;
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: accent.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.emoji_events_outlined, color: accent, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.challengeNextTitle,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: tokens.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const NextChallengeStartNote(),
+        ],
       ),
     );
   }

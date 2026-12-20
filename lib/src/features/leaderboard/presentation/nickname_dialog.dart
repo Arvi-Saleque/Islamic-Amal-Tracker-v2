@@ -7,6 +7,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../challenge/data/challenge_handle.dart';
 import '../../challenge/data/challenge_server.dart';
+import '../../whats_new/whats_new.dart';
 import '../application/leaderboard_providers.dart';
 import '../data/leaderboard_repository.dart';
 import '../domain/leaderboard_period.dart';
@@ -237,6 +238,11 @@ class _NicknamePromptListenerState
     if (handle != null || still is! AuthAuthenticated || still.user.id != id) {
       return;
     }
+    // After the "what's new" popup, never on top of it.
+    await WhatsNewGate.idle();
+    if (!mounted) return;
+    final now = ref.read(authNotifierProvider);
+    if (now is! AuthAuthenticated || now.user.id != id) return;
     await showNicknameDialog(context, ref);
   }
 

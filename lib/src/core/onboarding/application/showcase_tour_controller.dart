@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:showcaseview/showcaseview.dart';
 
@@ -21,6 +23,19 @@ class ShowcaseTourController {
   final Set<ShowcaseTourId> _activeTours = {};
 
   bool _versionHandled = false;
+
+  /// Waiters of [whenFinished], completed when the tour ends either way.
+  final Map<ShowcaseTourId, Completer<void>> _finished = {};
+
+  /// Completes when tour [id] is completed or skipped in this app run (the
+  /// "what's new" popup waits for the home tour on a fresh install).
+  Future<void> whenFinished(ShowcaseTourId id) =>
+      _finished.putIfAbsent(id, Completer<void>.new).future;
+
+  void _markFinished(ShowcaseTourId id) {
+    final waiter = _finished.remove(id);
+    if (waiter != null && !waiter.isCompleted) waiter.complete();
+  }
 
   /// Ensures the stored onboarding version is up to date, resetting tours if needed.
   Future<void> handleOnboardingVersion() async {
@@ -111,6 +126,7 @@ class ShowcaseTourController {
   Future<void> completeTour(ShowcaseTourId id) async {
     _activeTours.remove(id);
     await storage.markTourCompleted(id);
+    _markFinished(id);
   }
 
   /// Handles when a user skips a tour.
@@ -122,6 +138,7 @@ class ShowcaseTourController {
     if (markCompleted) {
       await storage.markTourCompleted(id);
     }
+    _markFinished(id);
   }
 
   /// Resets a single tour's completion status.

@@ -16164,4 +16164,70 @@ class AppLocalizationsBn extends AppLocalizations {
   String friendStatsButton(String name) {
     return '$name-এর পরিসংখ্যান দেখুন';
   }
+
+  @override
+  String get challengeNextTitle => 'আমল চ্যালেঞ্জ';
+
+  @override
+  String challengeNextStart(String hijri, String date) {
+    return 'পরের আমল চ্যালেঞ্জ শুরু $hijri, $date থেকে, ইনশাআল্লাহ।';
+  }
+
+  @override
+  String get whatsNewTitle => 'নতুন কী এলো';
+
+  @override
+  String get whatsNewSubtitle => 'এই আপডেটে আপনার জন্য নতুন যা আছে';
+
+  @override
+  String get whatsNewBadge => 'নতুন';
+
+  @override
+  String get whatsNewLeaderboardTitle => 'পয়েন্ট লিডারবোর্ড';
+
+  @override
+  String get whatsNewLeaderboardBody =>
+      'নামাজ, সুন্নাত, আমল, জিকির আর কুরআনে প্রতিদিন পয়েন্ট পান। ভাইয়েরা ভাইদের বোর্ডে, বোনেরা বোনদের বোর্ডে। অন্যরা দেখে শুধু আপনার ছদ্মনাম, স্কোর আর অবস্থান।';
+
+  @override
+  String get whatsNewFajrTitle => 'রিজালুল ফজর';
+
+  @override
+  String get whatsNewFajrBody =>
+      'ফজরের জামাতে তাকবীরে উলা ধরা ভাইদের আলাদা বোর্ড। যত দিন প্রথম তাকবীর ধরবেন, তত এগিয়ে যাবেন।';
+
+  @override
+  String get whatsNewFajrHint =>
+      'জামাত ভাগ (তাকবীরে উলা / মাসবুক) চালু রাখুন, তাহলে অ্যাপ বুঝতে পারবে।';
+
+  @override
+  String get whatsNewLeaderboardOpen => 'লিডারবোর্ড দেখুন';
+
+  @override
+  String get whatsNewCircleTitle => 'বিশ্বস্ত বৃত্ত: বন্ধু দেখবে পুরো দিন';
+
+  @override
+  String get whatsNewCircleBody =>
+      'চাইলে বিশ্বস্ত বন্ধুকে আপনার দিনের বিস্তারিত দেখাতে পারেন। কোন অংশ, কোন দিন থেকে আর কত দিন, সব আপনি ঠিক করবেন; বন্ধু কখন দেখেছে তাও দেখবেন। গুনাহ আর মুহাসাবার নোট কখনো দেখানো হয় না।';
+
+  @override
+  String get whatsNewCircleOpen => 'বিশ্বস্ত বৃত্ত খুলুন';
+
+  @override
+  String get whatsNewAlsoTitle => 'আরও যা নতুন';
+
+  @override
+  String get whatsNewQuickAccess =>
+      'আজ পাতার দ্রুত প্রবেশ নিজের মতো সাজান, আর আরও পাতায় এক নজরে নিজের অগ্রগতি দেখুন।';
+
+  @override
+  String get whatsNewStats =>
+      'পরিসংখ্যানে এখন কাজার বাকি হিসাব, আর জামাত ভাগ চালু থাকলে তাকবীরে উলার হিসাব।';
+
+  @override
+  String get whatsNewStrictAlarm =>
+      'কড়া অ্যালার্ম: মিশন শেষ না করে বাজতে থাকা অ্যালার্ম থেকে পালানো যাবে না। সেটিংস থেকে চালু করুন।';
+
+  @override
+  String get whatsNewDone => 'ঠিক আছে';
 }
