@@ -33,17 +33,32 @@ class QuranMeaningSearch {
 
   final _prepared = <QuranTranslation, List<String>>{};
 
-  QuranMeaningResult search(String query, List<QuranTranslation> sources) {
+  /// [first]..[last] (ayah indexes) narrow the search to a surah or a
+  /// para; [exact] matches whole words only ("ধৈর্য" then does not find
+  /// "ধৈর্যশীল").
+  QuranMeaningResult search(
+    String query,
+    List<QuranTranslation> sources, {
+    int? first,
+    int? last,
+    bool exact = false,
+  }) {
     final words = queryWords(query);
     if (words.isEmpty || sources.isEmpty) return const QuranMeaningResult();
     final count = sources.first.texts.length;
     final hits = <QuranMeaningHit>[];
     var total = 0;
     final texts = [for (final t in sources) _textsOf(t)];
-    for (var i = 0; i < count; i++) {
+    final spaced = [for (final w in words) ' $w '];
+    final from = (first ?? 0).clamp(0, count);
+    final to = (last ?? count - 1).clamp(-1, count - 1);
+    for (var i = from; i <= to; i++) {
       for (var s = 0; s < sources.length; s++) {
         final text = texts[s][i];
-        if (words.every(text.contains)) {
+        final matched = exact
+            ? spaced.every(' $text '.contains)
+            : words.every(text.contains);
+        if (matched) {
           total++;
           if (hits.length < maxResults) {
             hits.add(QuranMeaningHit(index: i, translation: sources[s]));
