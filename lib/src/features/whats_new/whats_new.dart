@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// something worth telling: every phone then shows the popup once more,
 /// after an update and after a fresh install alike. A build that only fixes
 /// things keeps it as it is, so nobody is asked twice.
-const whatsNewRelease = '2.3.20';
+const whatsNewRelease = '2.3.21';
 
 /// Phone-only (SharedPreferences, never synced): the release whose popup
 /// this phone has already shown.

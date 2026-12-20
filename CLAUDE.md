@@ -31,7 +31,11 @@ gotchas.
 ### Where things stand (2026-12-20)
 - "What's new" popup on Home and the next challenge's start (section
   139, branch `claude/project-thread-k1m4x8`): shown once per release
-  (`whatsNewRelease`, now 2.3.20) after an update or a fresh install.
+  (`whatsNewRelease`, now 2.3.21) after an update or a fresh install.
+- **2.3.21+4113** (branch `claude/project-thread-k1m4x8`): 4112 went to
+  Play review without the big strict alarm card (#286), so the next upload
+  is 4113 with it; `whatsNewRelease` 2.3.21 shows the popup again to
+  phones that saw 4112's. Next upload needs **4114**.
 - Leaderboard pages redone from the owner's design (branch
   `claude/project-thread-51tyfp`): the leaderboard opens on one page
   (pseudonym with a pencil for who sees the member, this week's place on the
@@ -4772,7 +4776,7 @@ reverse, for strict alarm only; the content filter stays held back.
 The owner: after an update or a fresh install, a Home popup lists what is
 new, Trusted Circle and above all the leaderboard with Rijalul Fajr; the
 challenge card says the next one starts 15 Rajab, 24 Dec.
-- `lib/src/features/whats_new/`: `whatsNewRelease` ('2.3.20') and the
+- `lib/src/features/whats_new/`: `whatsNewRelease` ('2.3.21' since 4113; 4112 had '2.3.20') and the
   phone-only SharedPreferences key `whats_new.seen_release`; the popup
   shows once per release, on every phone (an update and a fresh install
   alike). For a later release: change the popup's content and

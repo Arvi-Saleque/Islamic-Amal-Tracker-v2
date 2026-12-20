@@ -30,7 +30,7 @@ Future<void> showWhatsNewDialog(BuildContext context) async {
   );
 }
 
-/// What 2.3.20 brings (the owner, 2026-12-20): the points leaderboard first,
+/// What 2.3.20 / 2.3.21 bring (the owner, 2026-12-20): the points leaderboard first,
 /// with Rijalul Fajr as the highlight, then Trusted Circle, then a short
 /// list. Only features that are on in this build are listed. Every colour
 /// is a theme token, so it reads the same in all 12 themes.
