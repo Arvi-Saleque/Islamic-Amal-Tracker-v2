@@ -27474,17 +27474,29 @@ abstract class AppLocalizations {
   /// **'Stats now show your kaza balance, and takbir-e-ula when the jamaat split is on.'**
   String get whatsNewStats;
 
-  /// No description provided for @whatsNewStrictAlarm.
-  ///
-  /// In en, this message translates to:
-  /// **'Strict alarm: a ringing alarm with a mission can\'t be escaped until the mission is done. Turn it on in Settings.'**
-  String get whatsNewStrictAlarm;
-
   /// No description provided for @whatsNewDone.
   ///
   /// In en, this message translates to:
   /// **'Got it'**
   String get whatsNewDone;
+
+  /// No description provided for @whatsNewStrictAlarmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict alarm: no escaping the alarm'**
+  String get whatsNewStrictAlarmTitle;
+
+  /// No description provided for @whatsNewStrictAlarmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When an alarm with a mission rings, it can\'t be stopped until the mission is done: the volume can\'t be turned down, the power menu closes, and after a restart it rings again. Turn it on in Settings.'**
+  String get whatsNewStrictAlarmBody;
+
+  /// No description provided for @whatsNewStrictAlarmOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up strict alarm'**
+  String get whatsNewStrictAlarmOpen;
 }
 
 class _AppLocalizationsDelegate

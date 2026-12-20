@@ -16225,9 +16225,16 @@ class AppLocalizationsBn extends AppLocalizations {
       'পরিসংখ্যানে এখন কাজার বাকি হিসাব, আর জামাত ভাগ চালু থাকলে তাকবীরে উলার হিসাব।';
 
   @override
-  String get whatsNewStrictAlarm =>
-      'কড়া অ্যালার্ম: মিশন শেষ না করে বাজতে থাকা অ্যালার্ম থেকে পালানো যাবে না। সেটিংস থেকে চালু করুন।';
+  String get whatsNewDone => 'ঠিক আছে';
 
   @override
-  String get whatsNewDone => 'ঠিক আছে';
+  String get whatsNewStrictAlarmTitle =>
+      'কড়া অ্যালার্ম: অ্যালার্ম থেকে পালানো যাবে না';
+
+  @override
+  String get whatsNewStrictAlarmBody =>
+      'মিশনসহ অ্যালার্ম বাজলে মিশন শেষ না করা পর্যন্ত বন্ধ হবে না: ভলিউম কমানো যাবে না, পাওয়ার মেনু খুললেই বন্ধ হয়ে যাবে, আর ফোন রিস্টার্ট করলেও আবার বাজবে। সেটিংস থেকে চালু করুন।';
+
+  @override
+  String get whatsNewStrictAlarmOpen => 'কড়া অ্যালার্ম চালু করুন';
 }
