@@ -37,6 +37,8 @@ import 'widgets/prayer_settings_summary_card.dart';
 import 'widgets/settings_detail_scaffold.dart';
 import 'widgets/sign_out_flow.dart';
 import 'widgets/time_picker_style_settings_card.dart';
+import '../../challenge/data/challenge_handle.dart';
+import '../../leaderboard/presentation/nickname_dialog.dart';
 
 class CloudBackupSyncPage extends ConsumerWidget {
   const CloudBackupSyncPage({super.key});
@@ -254,6 +256,29 @@ class _RemindersSettingsPageState extends ConsumerState<RemindersSettingsPage> {
   }
 }
 
+/// The account's nickname (ছদ্মনাম) on the leaderboard and the Amal
+/// Challenge, with a tap to change it.
+class _NicknameTile extends ConsumerWidget {
+  const _NicknameTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final server = ref.watch(myNicknameProvider);
+    final name = server.value ?? ref.watch(challengeHandleProvider).value;
+    final subtitle = name ?? (server.isLoading ? '…' : l10n.nicknameNone);
+    return SettingsActionTile(
+      key: const ValueKey('profile.nickname'),
+      icon: Icons.badge_rounded,
+      title: l10n.leaderboardPseudonym,
+      subtitle: subtitle,
+      accent: tokens.primaryAccent,
+      onTap: () => showNicknameDialog(context, ref, current: name),
+    );
+  }
+}
+
 class ProfileDetailPage extends ConsumerWidget {
   const ProfileDetailPage({super.key});
 
@@ -382,6 +407,8 @@ class ProfileDetailPage extends ConsumerWidget {
                     : _getSyncStatusString(authState.restoreStatus, l10n),
               ),
               const SizedBox(height: AppSpacing.lg),
+              const _NicknameTile(),
+              const SizedBox(height: AppSpacing.sm),
               SettingsActionTile(
                 key: const ValueKey('profile.sync-backup'),
                 icon: Icons.cloud_sync_rounded,

@@ -26229,7 +26229,7 @@ abstract class AppLocalizations {
   /// No description provided for @leaderboardJoinBody.
   ///
   /// In en, this message translates to:
-  /// **'See your points for the week. At first only you see them.'**
+  /// **'See your points for the week. Everyone on the board sees your nickname, score and place.'**
   String get leaderboardJoinBody;
 
   /// No description provided for @leaderboardJoin.
@@ -26507,6 +26507,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only me'**
   String get leaderboardPseudonymSelf;
+
+  /// No description provided for @nicknameAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your nickname'**
+  String get nicknameAskTitle;
+
+  /// No description provided for @nicknameEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your nickname'**
+  String get nicknameEditTitle;
+
+  /// No description provided for @nicknameAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The leaderboard and the Amal Challenge use this name instead of your email. It must be different from everyone else\'s. You can change it later from your profile.'**
+  String get nicknameAskBody;
+
+  /// No description provided for @nicknameLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get nicknameLater;
+
+  /// No description provided for @nicknameNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set yet'**
+  String get nicknameNone;
+
+  /// No description provided for @moreStatsPillBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day, week and month'**
+  String get moreStatsPillBody;
 
   /// No description provided for @leaderboardThisWeekPlace.
   ///
@@ -27195,7 +27231,7 @@ abstract class AppLocalizations {
   /// No description provided for @leaderboardRulePrivacyBody.
   ///
   /// In en, this message translates to:
-  /// **'Only your nickname or code, your score and your place. Never your prayers, dhikr or anything else. At first you are on \"only me\".'**
+  /// **'Only your nickname, your score and your place. Never your prayers, dhikr or anything else.'**
   String get leaderboardRulePrivacyBody;
 
   /// No description provided for @leaderboardThisWeek.

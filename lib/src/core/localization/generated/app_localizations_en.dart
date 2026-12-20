@@ -15521,7 +15521,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaderboardJoinBody =>
-      'See your points for the week. At first only you see them.';
+      'See your points for the week. Everyone on the board sees your nickname, score and place.';
 
   @override
   String get leaderboardJoin => 'Join';
@@ -15688,6 +15688,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaderboardPseudonymSelf => 'Only me';
+
+  @override
+  String get nicknameAskTitle => 'Choose your nickname';
+
+  @override
+  String get nicknameEditTitle => 'Change your nickname';
+
+  @override
+  String get nicknameAskBody =>
+      'The leaderboard and the Amal Challenge use this name instead of your email. It must be different from everyone else\'s. You can change it later from your profile.';
+
+  @override
+  String get nicknameLater => 'Later';
+
+  @override
+  String get nicknameNone => 'Not set yet';
+
+  @override
+  String get moreStatsPillBody => 'Your day, week and month';
 
   @override
   String get leaderboardThisWeekPlace => 'Your place this week';
@@ -16094,7 +16113,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaderboardRulePrivacyBody =>
-      'Only your nickname or code, your score and your place. Never your prayers, dhikr or anything else. At first you are on \"only me\".';
+      'Only your nickname, your score and your place. Never your prayers, dhikr or anything else.';
 
   @override
   String get leaderboardThisWeek => 'This week';

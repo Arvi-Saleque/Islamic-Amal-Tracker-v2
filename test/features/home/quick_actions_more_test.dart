@@ -97,6 +97,7 @@ void main() {
       ProviderScope(
         overrides: [
           authNotifierProvider.overrideWith(_SignedIn.new),
+          leaderboardEnabledProvider.overrideWithValue(true),
           leaderboardGenderProvider.overrideWithValue(null),
           partnerSharingControllerProvider.overrideWith(_NoFriends.new),
           todayDateProvider.overrideWithValue(today),
@@ -137,6 +138,12 @@ void main() {
     expect(find.text(bn.moreProgressTitle), findsOneWidget);
     expect(find.text(bn.moreTodayAmal), findsOneWidget);
     expect(find.text('৫০%'), findsOneWidget);
+    // "My progress" holds only the member's own figures; the leaderboard is
+    // a row of its own (the owner, 2026-12-20).
+    expect(find.byKey(const ValueKey('more-stats-pill')), findsOneWidget);
+    expect(find.text(bn.moreStatsPillBody), findsOneWidget);
+    expect(find.byKey(const ValueKey('more-leaderboard-row')), findsOneWidget);
+    expect(find.text(bn.leaderboardGenderButton), findsOneWidget);
     expect(find.text(bn.quickReadingLabel), findsOneWidget);
     expect(find.text(bn.quickFocusLabel), findsOneWidget);
     expect(find.text(bn.dhikrCardTitle), findsOneWidget);

@@ -39,6 +39,10 @@ gotchas.
   part are this phone's, scored with the same rules, and show their points
   only when they add up to the server's number. No server change. Details:
   `docs/notes/points-leaderboard.md`, "Points Breakdown page".
+- Nickname for every account and the More page's progress card (section
+  137, branch `claude/nickname-flow`). Everyone on the leaderboard is
+  shown by nickname; migration **0091** is for the owner to run, the next
+  new one is **0092**.
 - Quran feature: code lives on branch `feat/quran-reader` (not released;
   step PRs go into that branch, never main). What is built and every plan
   still left: `docs/notes/quran-backlog.md` (read it first for any Quran
@@ -4635,7 +4639,8 @@ notes, the 10 default rules and limits: `docs/notes/points-leaderboard.md`.
   migration: **0088**. Rules are one jsonb row (`points_config`).
 - A brother reads only the brothers' and Rijalul Fajr boards, a sister only
   the sisters' (`points_board_rows` refuses the other gender). Others see
-  place, name, score only; new members are "only me".
+  place, name, score only; since 0091 everyone is shown by nickname
+  (section 137).
 - Stats card (`StatsLeaderboardCard`), ভাই/বোন asked with the existing sheet
   (`askPrayerGender`), `LeaderboardScreen` with (i) rules per board.
 - Dart scoring (`points_rules.dart`) mirrors the SQL; parity cases in
@@ -4704,6 +4709,39 @@ the member's own stats; a friend's stats stay on the friends page.
   each friend card (`friend_sharing_card.dart`). `StatsShowcaseOff` turns
   the tour's static GlobalKeys off below it, since Stats may stay mounted.
 - Test: `test/features/stats/presentation/friend_stats_screen_test.dart`.
+
+### 137. One nickname per account; "My progress" shows only one's own (2026-12-20, branch claude/nickname-flow)
+The owner: the More page's "আমার অগ্রগতি" card keeps only the member's own
+figures; every account has a nickname (ছদ্মনাম), asked in a popup.
+- More page: the progress card is the today ring and a "পরিসংখ্যান" pill
+  (`MoreProgressPill`, both open Stats); the leaderboard is a row of its
+  own under it (`more-leaderboard-row`, `moreLeaderboardLine`: this week's
+  score or the step left; a tap always opens the leaderboard). Stats still
+  has its leaderboard card.
+- The nickname is the challenge's name (`challenge_handles`, one per
+  account, unique, case ignored; `claim_challenge_handle` also changes an
+  existing one). No server change. `ChallengeServer.myHandle()` reads it
+  from the server (own row, RLS) and keeps the synced `challenge.handle`
+  setting in step.
+- `leaderboard/presentation/nickname_dialog.dart`: `showNicknameDialog`
+  (ask or change; "পরে" closes it), `myNicknameProvider`,
+  `NicknamePromptListener` (in `AppShell`): a signed-in account with no
+  nickname is asked once per app run, 2 s after start-up or after any
+  sign-in; nothing when offline or the leaderboard is off.
+- The leaderboard's first open asks what is missing: the nickname, then
+  ভাই / বোন (`_askWhatIsMissing`).
+- Everyone on the boards is shown by their nickname (the owner,
+  2026-12-20: "no option, everyone sees everyone"). The "only me" /
+  "without a name" picker and its page are gone: joining asks the
+  nickname first if missing and joins with mode `handle`; the card's
+  pencil changes the nickname; leaving is in the leaderboard's ⋮ menu.
+  Saving a nickname (`showMemberByNickname`) and opening the board move
+  an older member onto `handle`. Server: migration
+  **0091_points_everyone_by_nickname.sql** (moves members with a
+  nickname to `handle`, `default_mode` to `handle`); not run live, the
+  owner runs it. The next new migration is **0092**.
+- Profile page: a "ছদ্মনাম" row to change it.
+- Test: `test/features/leaderboard/nickname_flow_test.dart`.
 
 ## Open items (in priority order)
 

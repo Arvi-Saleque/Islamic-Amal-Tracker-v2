@@ -25,8 +25,9 @@ The 10 recommended rules, kept as defaults until the owner decides:
 6. Only the app's own (shared) amal, dhikr and Quran items score
    (`points_title_keys`, generated from the l10n helpers by
    `scripts/gen_points_title_keys.py`).
-7. New members start as "only me" (ranked for themselves, shown to nobody);
-   they can show a random code or their challenge name.
+7. Everyone is shown by their nickname (the challenge name); there is no
+   "only me" or code choice (the owner, 2026-12-20; migration 0091). The
+   first draft started new members as "only me".
 8. Streak badges at 3/7/10/20/40/100/365 days.
 9. A scholar reviews the rules before release.
 10. Beta for 30-50 people the owner names.
