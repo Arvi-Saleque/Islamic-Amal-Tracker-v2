@@ -177,6 +177,7 @@ void main() {
       expect(find.byKey(const ValueKey('whats-new-leaderboard')), findsOne);
       expect(find.byKey(const ValueKey('whats-new-rijalul-fajr')), findsOne);
       expect(find.byKey(const ValueKey('whats-new-trusted-circle')), findsOne);
+      expect(find.byKey(const ValueKey('whats-new-strict-alarm')), findsOne);
       expect(find.textContaining('১৫ রজব'), findsOne);
       expect(await whatsNewDue(), isFalse);
 

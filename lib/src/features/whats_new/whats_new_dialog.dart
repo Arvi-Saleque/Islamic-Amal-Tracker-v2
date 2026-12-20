@@ -16,6 +16,7 @@ import '../home/presentation/quick_actions/shortcut_tiles.dart';
 import '../leaderboard/application/leaderboard_providers.dart';
 import '../leaderboard/presentation/leaderboard_screen.dart';
 import '../prayer/domain/prayer_gender.dart';
+import '../strict/presentation/alarm_guard_screen.dart';
 import 'whats_new.dart';
 
 /// Shows the "what's new" popup of [whatsNewRelease] and records it as seen
@@ -61,8 +62,6 @@ class WhatsNewDialog extends ConsumerWidget {
     final also = <(IconData, String)>[
       (Icons.dashboard_customize_rounded, l10n.whatsNewQuickAccess),
       (Icons.insights_rounded, l10n.whatsNewStats),
-      if (FeatureFlags.strictAlarm && hasAndroidNativeFeatures)
-        (Icons.alarm_on_rounded, l10n.whatsNewStrictAlarm),
       if (nextAmalChallengeAnnounced(today))
         (Icons.emoji_events_outlined, nextAmalChallengeText(l10n)),
     ];
@@ -134,8 +133,24 @@ class WhatsNewDialog extends ConsumerWidget {
                         onOpen: () =>
                             openFromHost((host) => host.go('/friend-sharing')),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                     ],
+                    // The owner (2026-12-20): strict alarm as big as
+                    // Trusted Circle, not a line in the list.
+                    if (FeatureFlags.strictAlarm &&
+                        hasAndroidNativeFeatures) ...[
+                      _StrictAlarmPart(
+                        onOpen: () => openFromHost(
+                          (host) => Navigator.of(host).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const AlarmGuardScreen(),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    const SizedBox(height: 4),
                     Text(
                       l10n.whatsNewAlsoTitle,
                       style: text.titleSmall?.copyWith(
@@ -350,6 +365,65 @@ class _CirclePart extends StatelessWidget {
               onPressed: onOpen,
               icon: const Icon(Icons.chevron_right_rounded, size: 18),
               label: Text(l10n.whatsNewCircleOpen),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Strict alarm: a card of its own, like Trusted Circle.
+class _StrictAlarmPart extends StatelessWidget {
+  const _StrictAlarmPart({required this.onOpen});
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final tone = tokens.tones.worship;
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Container(
+      key: const ValueKey('whats-new-strict-alarm'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: tokens.cardBackground,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: tone.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              ToneIconBadge(tone: tone, icon: Icons.alarm_on_rounded, size: 40),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l10n.whatsNewStrictAlarmTitle,
+                  style: text.titleSmall?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              _NewBadge(tone: tone),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.whatsNewStrictAlarmBody,
+            style: text.bodyMedium?.copyWith(color: tokens.textSecondary),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              key: const ValueKey('whats-new-open-strict-alarm'),
+              onPressed: onOpen,
+              icon: const Icon(Icons.chevron_right_rounded, size: 18),
+              label: Text(l10n.whatsNewStrictAlarmOpen),
             ),
           ),
         ],

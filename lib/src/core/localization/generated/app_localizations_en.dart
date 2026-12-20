@@ -16263,9 +16263,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Stats now show your kaza balance, and takbir-e-ula when the jamaat split is on.';
 
   @override
-  String get whatsNewStrictAlarm =>
-      'Strict alarm: a ringing alarm with a mission can\'t be escaped until the mission is done. Turn it on in Settings.';
+  String get whatsNewDone => 'Got it';
 
   @override
-  String get whatsNewDone => 'Got it';
+  String get whatsNewStrictAlarmTitle => 'Strict alarm: no escaping the alarm';
+
+  @override
+  String get whatsNewStrictAlarmBody =>
+      'When an alarm with a mission rings, it can\'t be stopped until the mission is done: the volume can\'t be turned down, the power menu closes, and after a restart it rings again. Turn it on in Settings.';
+
+  @override
+  String get whatsNewStrictAlarmOpen => 'Set up strict alarm';
 }

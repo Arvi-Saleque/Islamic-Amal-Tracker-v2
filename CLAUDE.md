@@ -4780,10 +4780,11 @@ challenge card says the next one starts 15 Rajab, 24 Dec.
 - Content (`WhatsNewDialog`, theme tones only): the leaderboard (tint card,
   "নতুন" badge) with Rijalul Fajr on the accent itself (hidden for a
   sister: it is the brothers' board) and "লিডারবোর্ড দেখুন" (signed out:
-  sign in); Trusted Circle full access with "বিশ্বস্ত বৃত্ত খুলুন"; then
-  quick access / More page, Stats kaza + takbir-e-ula, strict alarm
-  (Android, flag on) and the next challenge's start. Each part shows only
-  while its feature flag is on.
+  sign in); Trusted Circle full access with "বিশ্বস্ত বৃত্ত খুলুন"; strict
+  alarm as a card of its own (the owner asked for it bigger, Android,
+  flag on) with "কড়া অ্যালার্ম চালু করুন" (opens `AlarmGuardScreen`); then
+  quick access / More page, Stats kaza + takbir-e-ula and the next
+  challenge's start. Each part shows only while its feature flag is on.
 - Order at start (`HomeScreen._startUpPrompts`): the home tour first (a
   fresh install waits for it via `ShowcaseTourController.whenFinished`, at
   most 10 min), then Play's update question, then the popup; when the popup
