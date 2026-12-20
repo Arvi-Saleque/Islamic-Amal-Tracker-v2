@@ -39,6 +39,8 @@ gotchas.
   part are this phone's, scored with the same rules, and show their points
   only when they add up to the server's number. No server change. Details:
   `docs/notes/points-leaderboard.md`, "Points Breakdown page".
+- Strict alarm turned back on for 4112 (section 138, branch
+  `claude/strict-alarm-on`); content filter still held back.
 - Nickname for every account and the More page's progress card (section
   137, branch `claude/nickname-flow`). Everyone on the leaderboard is
   shown by nickname; migration **0091** is for the owner to run, the next
@@ -4742,6 +4744,22 @@ figures; every account has a nickname (ছদ্মনাম), asked in a popup.
   owner runs it. The next new migration is **0092**.
 - Profile page: a "ছদ্মনাম" row to change it.
 - Test: `test/features/leaderboard/nickname_flow_test.dart`.
+
+### 138. Strict alarm back on for 4112 (2026-12-20, branch claude/strict-alarm-on)
+The owner asked to ship strict alarm (123, 128) with 4112. Section 130 in
+reverse, for strict alarm only; the content filter stays held back.
+- `FeatureFlags.strictAlarm` and `NativeFeatureFlags.STRICT_ALARM` are
+  true; the manifest has `AlarmGuardAccessibilityService` and
+  `AlarmGuardDeviceAdminReceiver` again. `FilterVpnService` stays
+  commented out and `ContentGuard` / `ContentFilterStore` read all-off, so
+  the shared accessibility service does only the alarm guard.
+- Play: the Accessibility API declaration (isAccessibilityTool false: why,
+  no data collected or shared, a video of the in-app disclosure and turning
+  it on) and a privacy policy line. No new foreground service type
+  (mediaPlayback was already declared for the strong alarm).
+- Risk: Play's accessibility policy is strict about apps that stop users
+  from uninstalling or turning off apps; a rejection holds the whole
+  release. Phone tests of section 128 are still not reported.
 
 ## Open items (in priority order)
 
