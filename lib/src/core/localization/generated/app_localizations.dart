@@ -24519,7 +24519,7 @@ abstract class AppLocalizations {
   /// No description provided for @alarmGuardAccessibilityNeed.
   ///
   /// In en, this message translates to:
-  /// **'Turn on “Amal Tracker strict alarm and content filter” under Accessibility'**
+  /// **'Turn on “Amal Tracker strict alarm” under Accessibility'**
   String get alarmGuardAccessibilityNeed;
 
   /// No description provided for @alarmGuardAdminTitle.

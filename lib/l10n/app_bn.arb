@@ -5595,7 +5595,7 @@
   "alarmGuardWhatUninstall": "অ্যাপ uninstall বা force stop করা যাবে না, Settings-এ এই অ্যাপের পেজ খুললেই বন্ধ হবে (ডিভাইস অ্যাডমিন আর অ্যাক্সেসিবিলিটি লাগবে)।",
   "alarmGuardLimits": "শুধু মিশনসহ অ্যালার্ম সুরক্ষিত থাকে, আর বাজা শুরুর পর সর্বোচ্চ ৩০ মিনিট। জোর করে রিস্টার্ট (পাওয়ার আর ভলিউম চেপে ধরা) বা safe mode কোনো অ্যাপই আটকাতে পারে না; তখন ফোন চালু হলে অ্যালার্ম আবার বাজবে। লক স্ক্রিন থেকে জরুরি কল সবসময় করা যাবে।",
   "alarmGuardAccessibilityTitle": "পাওয়ার মেনু ও সেটিংস পাহারা",
-  "alarmGuardAccessibilityNeed": "Accessibility-তে “আমল ট্র্যাকার কড়া অ্যালার্ম ও কনটেন্ট ফিল্টার” চালু করুন",
+  "alarmGuardAccessibilityNeed": "Accessibility-তে “আমল ট্র্যাকার কড়া অ্যালার্ম” চালু করুন",
   "alarmGuardAdminTitle": "Uninstall আটকানো",
   "alarmGuardAdminNeed": "ঐচ্ছিক: ডিভাইস অ্যাডমিন চালু করুন",
   "alarmGuardAdminRemove": "বন্ধ করুন",

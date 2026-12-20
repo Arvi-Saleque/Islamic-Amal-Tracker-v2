@@ -4763,6 +4763,10 @@ reverse, for strict alarm only; the content filter stays held back.
 - Risk: Play's accessibility policy is strict about apps that stop users
   from uninstalling or turning off apps; a rejection holds the whole
   release. Phone tests of section 128 are still not reported.
+- The strict alarm page asks to turn on "Amal Tracker strict alarm" /
+  "আমল ট্র্যাকার কড়া অ্যালার্ম" under Accessibility
+  (`alarmGuardAccessibilityNeed`), the service's label while the content
+  filter is held back. When the filter comes back, change both together.
 
 ### 139. "What's new" popup, next challenge's start (2026-12-20, branch claude/project-thread-k1m4x8)
 The owner: after an update or a fresh install, a Home popup lists what is

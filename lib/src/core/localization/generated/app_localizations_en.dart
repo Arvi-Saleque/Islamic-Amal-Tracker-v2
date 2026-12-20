@@ -14428,7 +14428,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alarmGuardAccessibilityNeed =>
-      'Turn on “Amal Tracker strict alarm and content filter” under Accessibility';
+      'Turn on “Amal Tracker strict alarm” under Accessibility';
 
   @override
   String get alarmGuardAdminTitle => 'Block uninstall';
