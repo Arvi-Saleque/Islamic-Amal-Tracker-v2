@@ -79,6 +79,10 @@ const quranDownloads = <QuranDownloadItem>[
   quranDownloadAhsanulBayaanBn,
   quranDownloadZakariaTafsirBn,
   quranDownloadMukhtasarBn,
+  quranDownloadTaisirulQuranBn,
+  quranDownloadMujiburRahmanBn,
+  quranDownloadRawaiAlBayanBn,
+  quranDownloadZohurulHoqueBn,
   quranDownloadSaheehEn,
 ];
 
@@ -88,6 +92,76 @@ List<QuranDownloadItem> get quranDownloadTranslations => [
   for (final item in quranDownloads)
     if (item.kind == QuranDownloadKind.translation) item,
 ];
+
+/// Four more Bangla translations, taken from the deen-room-databases
+/// collection (gitlab.com/deen-room-databases), which gathers them from
+/// QUL and from fawazahmed0's quran-api. Its `quran_text` rows are copied
+/// as they are into QuranEnc's JSON form (`ayahs: [[sura, aya, text,
+/// footnotes]]`); none of the four has footnotes.
+const _qulTranslationsUrl = 'https://qul.tarteel.ai/resources/translation';
+
+/// Taisirul Quran in Bangla, QUL `bn-taisirul-quran-simple`.
+const quranDownloadTaisirulQuranBn = QuranDownloadItem(
+  id: 'bn-taisirul-quran-simple',
+  kind: QuranDownloadKind.translation,
+  path: 'translation/bn-taisirul-quran.json.gz',
+  sha256: '3dc147241932eab33c1d906977d95c40eb388850afb96d2ed212ca8d4d1fc8b3',
+  bytes: 410373,
+  version: '',
+  languageCode: 'bn',
+  nameBn: 'তাইসীরুল কুরআন',
+  nameEn: 'Taisirul Quran',
+  sourceName: 'QUL (Tarteel)',
+  sourceUrl: _qulTranslationsUrl,
+);
+
+/// Sheikh Mujibur Rahman's Bangla translation, QUL
+/// `bn-sheikh-mujibur-rahman-simple`.
+const quranDownloadMujiburRahmanBn = QuranDownloadItem(
+  id: 'bn-sheikh-mujibur-rahman-simple',
+  kind: QuranDownloadKind.translation,
+  path: 'translation/bn-sheikh-mujibur-rahman.json.gz',
+  sha256: '940e8a1b45a94a8b7d0d40fa20066afb03b377d7fd121853e67ecff2742cc3e0',
+  bytes: 381125,
+  version: '',
+  languageCode: 'bn',
+  nameBn: 'শাইখ মুজিবুর রহমান',
+  nameEn: 'Sheikh Mujibur Rahman',
+  sourceName: 'QUL (Tarteel)',
+  sourceUrl: _qulTranslationsUrl,
+);
+
+/// Rawai al-Bayan in Bangla, QUL `bn-rawai-al-bayan-simple`. Some of its
+/// notes are inside the ayah's text, after a `*`, as in the source.
+const quranDownloadRawaiAlBayanBn = QuranDownloadItem(
+  id: 'bn-rawai-al-bayan-simple',
+  kind: QuranDownloadKind.translation,
+  path: 'translation/bn-rawai-al-bayan.json.gz',
+  sha256: 'b24173fcfeea55ec221f532af6a90698350890890962cf1b71327bd94d520cc7',
+  bytes: 380647,
+  version: '',
+  languageCode: 'bn',
+  nameBn: 'রাওয়াইউল বায়ান',
+  nameEn: 'Rawai al-Bayan',
+  sourceName: 'QUL (Tarteel)',
+  sourceUrl: _qulTranslationsUrl,
+);
+
+/// Dr. Zohurul Hoque's Bangla translation, fawazahmed0's quran-api
+/// `ben-zohurulhoque`, which takes it from Tanzil.
+const quranDownloadZohurulHoqueBn = QuranDownloadItem(
+  id: 'ben_zohurulhoque',
+  kind: QuranDownloadKind.translation,
+  path: 'translation/bn-zohurul-hoque.json.gz',
+  sha256: 'c02034b5b22c61671e76df1dbecc2a228bc6dedadf05f76d18655c9e136a033a',
+  bytes: 394761,
+  version: '',
+  languageCode: 'bn',
+  nameBn: 'ড. জহুরুল হক',
+  nameEn: 'Dr. Zohurul Hoque',
+  sourceName: 'Tanzil (fawazahmed0)',
+  sourceUrl: 'https://github.com/fawazahmed0/quran-api',
+);
 
 /// Saheeh International's English translation from Tanzil (`en.sahih`,
 /// last updated 24 April 2011), the text file as downloaded with its

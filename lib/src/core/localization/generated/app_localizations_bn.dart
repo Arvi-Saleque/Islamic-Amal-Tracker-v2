@@ -16033,6 +16033,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'নামানোর পর পড়ার সেটিংসে অন্য অনুবাদের সাথে দেখাবে।';
 
   @override
+  String get quranAckTranslationMoreBn =>
+      'আরও চারটা বাংলা অনুবাদ (ডাউনলোড): তাইসীরুল কুরআন, শাইখ মুজিবুর রহমান আর রাওয়াইউল বায়ান Tarteel-এর QUL (qul.tarteel.ai) থেকে; ড. জহুরুল হকের অনুবাদ Tanzil থেকে, fawazahmed0-এর quran-api হয়ে। চারটাই deen-room-databases (gitlab.com/deen-room-databases) সংগ্রহ থেকে নেওয়া। লেখা যেভাবে দিয়েছে, হুবহু সেভাবেই নামানো হয়।';
+
+  @override
   String get quranAckTranslationSaheeh =>
       'ইংরেজি অনুবাদ (ডাউনলোড): সহীহ ইন্টারন্যাশনাল, Tanzil (tanzil.net/trans) থেকে, ২৪ এপ্রিল ২০১১-এর সংস্করণ, কোনো বদল ছাড়া, Tanzil-এর নোটিশসহ।';
 

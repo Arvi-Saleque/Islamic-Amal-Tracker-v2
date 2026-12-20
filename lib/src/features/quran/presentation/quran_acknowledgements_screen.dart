@@ -93,6 +93,8 @@ class QuranAcknowledgementsScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.sm),
             body(l10n.quranAckTranslationKhan),
             const SizedBox(height: AppSpacing.sm),
+            body(l10n.quranAckTranslationMoreBn),
+            const SizedBox(height: AppSpacing.sm),
             body(l10n.quranAckTranslationSaheeh),
             const SizedBox(height: AppSpacing.sm),
             body(l10n.quranAckWordMeanings),

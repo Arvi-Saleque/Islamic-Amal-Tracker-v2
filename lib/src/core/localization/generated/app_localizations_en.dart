@@ -16057,6 +16057,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Once downloaded, it shows up in the reader\'s settings with the other translations.';
 
   @override
+  String get quranAckTranslationMoreBn =>
+      'Four more Bangla translations (downloaded): Taisirul Quran, Sheikh Mujibur Rahman and Rawai al-Bayan from QUL by Tarteel (qul.tarteel.ai); Dr. Zohurul Hoque\'s translation from Tanzil, through fawazahmed0\'s quran-api. All four are taken from the deen-room-databases collection (gitlab.com/deen-room-databases) and downloaded unchanged.';
+
+  @override
   String get quranAckTranslationSaheeh =>
       'English translation (downloaded): Saheeh International, from Tanzil (tanzil.net/trans), version of 24 April 2011, unchanged and with its notice.';
 

@@ -120,7 +120,7 @@ void main() {
   });
 
   test('Saheeh International is a downloadable Tanzil translation', () {
-    expect(quranDownloadTranslations, [quranDownloadSaheehEn]);
+    expect(quranDownloadTranslations.last, quranDownloadSaheehEn);
     expect(
       quranDownloadSaheehEn.info.format,
       QuranTranslationFormat.tanzilText,
@@ -133,5 +133,53 @@ void main() {
       prefs.withTranslation('en.sahih', shown: false).shownTranslationIds,
       ['bn.bengali'],
     );
+  });
+
+  group('four more Bangla translations', () {
+    const items = [
+      quranDownloadTaisirulQuranBn,
+      quranDownloadMujiburRahmanBn,
+      quranDownloadRawaiAlBayanBn,
+      quranDownloadZohurulHoqueBn,
+    ];
+
+    test('are downloadable Bangla translations before Saheeh', () {
+      expect(quranDownloadTranslations, [...items, quranDownloadSaheehEn]);
+      for (final item in items) {
+        expect(item.languageCode, 'bn');
+        expect(item.info.format, QuranTranslationFormat.quranEncJson);
+        expect(item.sha256, hasLength(64));
+        expect(item.path, startsWith('translation/'));
+        expect(QuranDownloadItem.byId(item.id), same(item));
+      }
+      final ids = quranDownloads.map((i) => i.id).toList();
+      expect(ids.toSet(), hasLength(ids.length));
+    });
+
+    test('read their rows with no footnotes', () {
+      final raw = jsonEncode({
+        'translation_key': 'bn-taisirul-quran-simple',
+        'ayahs': [
+          for (final ref in _order) [ref.surah, ref.ayah, 'ক ${ref.ayah}', ''],
+        ],
+      });
+      final t = parseQuranTranslation(
+        quranDownloadTaisirulQuranBn.info,
+        raw,
+        _order,
+      );
+      expect(t.textAt(4), 'ক 1');
+      expect(t.footnoteAt(0), isNull);
+    });
+
+    test('are shown after the bundled ones', () {
+      const prefs = QuranReaderPrefs(
+        translationIds: ['ben_zohurulhoque', 'bengali_zakaria'],
+      );
+      expect(prefs.shownTranslationIds, [
+        'bengali_zakaria',
+        'ben_zohurulhoque',
+      ]);
+    });
   });
 }
