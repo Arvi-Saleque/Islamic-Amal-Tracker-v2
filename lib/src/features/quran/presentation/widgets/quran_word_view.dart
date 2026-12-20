@@ -16,18 +16,20 @@ class QuranWordCell extends StatelessWidget {
     required this.word,
     required this.look,
     required this.meaningSize,
+    this.onTap,
     super.key,
   });
 
   final QuranAyahWord word;
   final QuranTextLook look;
   final double meaningSize;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final theme = Theme.of(context);
-    return ConstrainedBox(
+    final cell = ConstrainedBox(
       constraints: BoxConstraints(maxWidth: look.fontSize * 6),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -50,7 +52,7 @@ class QuranWordCell extends StatelessWidget {
                 textAlign: TextAlign.center,
                 locale: const Locale('bn'),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: tokens.quranInk,
+                  color: tokens.textSecondary,
                   fontSize: meaningSize,
                   height: 1.35,
                 ),
@@ -58,6 +60,12 @@ class QuranWordCell extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (onTap == null) return cell;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: cell,
     );
   }
 }
@@ -69,12 +77,16 @@ class QuranWordByWordText extends ConsumerWidget {
     required this.words,
     required this.number,
     required this.look,
+    this.showNumber = true,
+    this.onWordTap,
     super.key,
   });
 
   final List<QuranAyahWord> words;
   final int number;
   final QuranTextLook look;
+  final bool showNumber;
+  final void Function(int word)? onWordTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -87,12 +99,18 @@ class QuranWordByWordText extends ConsumerWidget {
       crossAxisAlignment: WrapCrossAlignment.start,
       runSpacing: AppSpacing.sm,
       children: [
-        for (final word in words)
-          QuranWordCell(word: word, look: look, meaningSize: meaningSize),
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.xs),
-          child: AyahNumberBadge(number: number, size: look.fontSize),
-        ),
+        for (var i = 0; i < words.length; i++)
+          QuranWordCell(
+            word: words[i],
+            look: look,
+            meaningSize: meaningSize,
+            onTap: onWordTap == null ? null : () => onWordTap!(i),
+          ),
+        if (showNumber)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: AyahNumberBadge(number: number, size: look.fontSize),
+          ),
       ],
     );
   }
@@ -183,6 +201,89 @@ Future<void> showQuranWordMeanings({
               const SizedBox(height: AppSpacing.lg),
               Text(
                 l10n.quranWordMeaningsSource,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: tokens.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}
+
+/// One tapped word: the Arabic large, its Bangla meaning, the source.
+Future<void> showQuranWordSheet({
+  required BuildContext context,
+  required String body,
+  required int index,
+  required int word,
+  required QuranTextLook look,
+  required String title,
+}) {
+  return showAppBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    showDragHandle: true,
+    useSafeArea: true,
+    builder: (sheetContext) => Consumer(
+      builder: (sheetContext, ref, _) {
+        final tokens = sheetContext.tokens;
+        final theme = Theme.of(sheetContext);
+        final l10n = AppLocalizations.of(sheetContext);
+        final meanings = ref.watch(quranWordMeaningsProvider);
+        final words = quranAyahWords(body, meanings.value?.at(index));
+        final picked = word < words.length ? words[word] : null;
+        final big = QuranTextLook(
+          font: look.font,
+          fontSize: 40,
+          lineHeight: 1.9,
+        );
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                title,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: tokens.quranInk,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              if (picked != null)
+                Text(
+                  big.display(picked.arabic),
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.rtl,
+                  locale: const Locale('ar'),
+                  style: big.style(tokens.textPrimary),
+                ),
+              const SizedBox(height: AppSpacing.sm),
+              if (meanings.isLoading)
+                const Center(child: CircularProgressIndicator())
+              else
+                Text(
+                  picked?.meaning ?? '—',
+                  textAlign: TextAlign.center,
+                  locale: const Locale('bn'),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                l10n.quranWordMeaningsSource,
+                textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: tokens.textSecondary,
                 ),

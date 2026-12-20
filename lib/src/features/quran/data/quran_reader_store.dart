@@ -154,17 +154,25 @@ class QuranReaderPrefs {
   const QuranReaderPrefs({
     this.font,
     this.fontSize,
-    this.focusLine = true,
+    this.focusLine = false,
     this.keepScreenOn = true,
     this.translationIds,
     this.wordByWord = false,
     this.readingMode = QuranReadingMode.list,
+    this.translationsOff = false,
+    this.translationsOrdered = false,
+    this.translationSize,
+    this.lineHeight,
+    this.tafsirId,
+    this.tafsirSize,
+    this.tafsirLineHeight,
   });
 
   final QuranFont? font;
   final double? fontSize;
 
-  /// Tints the ayah being read (the one at the top of the screen).
+  /// Tints the ayah being read (the one at the top of the screen). Off
+  /// unless turned on: the reader keeps the page plain (Step 04 design).
   final bool focusLine;
 
   /// Keeps the phone's screen from turning off while a Quran page is open.
@@ -181,9 +189,41 @@ class QuranReaderPrefs {
   /// How a surah opens from the home and lists.
   final QuranReadingMode readingMode;
 
-  /// [translationIds] that the app has, in the settings' order.
-  List<String> get shownTranslationIds {
+  /// Arabic only for now; the picked translations are kept for later.
+  final bool translationsOff;
+
+  /// The reader has set the translations' order: [translationIds] is
+  /// shown as it is, its first the primary one. Before that they follow
+  /// the settings list.
+  final bool translationsOrdered;
+
+  /// The translations' text size; null = the app's Bangla reading size.
+  final double? translationSize;
+
+  /// The Arabic's line height; null = the app's, at least 2.
+  final double? lineHeight;
+
+  /// The tafsir opened last; the next ayah opens in it too.
+  final String? tafsirId;
+
+  /// The tafsir's text size and line height; null = the app's.
+  final double? tafsirSize;
+  final double? tafsirLineHeight;
+
+  /// The picked translations that the app has: in the reader's order once
+  /// set, else the settings' order. Ignores [translationsOff].
+  List<String> get pickedTranslationIds {
     final picked = translationIds ?? quranDefaultTranslationIds;
+    final known = {
+      for (final t in quranTranslations) t.id,
+      for (final t in quranDownloadTranslations) t.id,
+    };
+    if (translationsOrdered) {
+      return [
+        for (final id in picked)
+          if (known.contains(id)) id,
+      ];
+    }
     return [
       for (final t in quranTranslations)
         if (picked.contains(t.id)) t.id,
@@ -191,6 +231,25 @@ class QuranReaderPrefs {
         if (picked.contains(t.id)) t.id,
     ];
   }
+
+  /// The translations shown under each ayah, the primary one first.
+  List<String> get shownTranslationIds =>
+      translationsOff ? const [] : pickedTranslationIds;
+
+  static const minTranslationSize = 13.0;
+  static const maxTranslationSize = 28.0;
+  static const minLineHeight = 1.6;
+  static const maxLineHeight = 3.0;
+  static const minTafsirLineHeight = 1.3;
+  static const maxTafsirLineHeight = 2.4;
+
+  /// The Arabic's line height: the reader's own, else the app's (at
+  /// least 2, so the marks above and below never touch).
+  double lineHeightOr(ArabicFontSettings app) =>
+      (lineHeight ??
+              (app.effective.lineHeight < 2.0 ? 2.0 : app.effective.lineHeight))
+          .clamp(minLineHeight, maxLineHeight)
+          .toDouble();
 
   static const minFontSize = 22.0;
   static const maxFontSize = 60.0;
@@ -210,6 +269,13 @@ class QuranReaderPrefs {
     List<String>? translationIds,
     bool? wordByWord,
     QuranReadingMode? readingMode,
+    bool? translationsOff,
+    bool? translationsOrdered,
+    double? translationSize,
+    double? lineHeight,
+    String? tafsirId,
+    double? tafsirSize,
+    double? tafsirLineHeight,
   }) => QuranReaderPrefs(
     font: font ?? this.font,
     fontSize: fontSize ?? this.fontSize,
@@ -218,27 +284,57 @@ class QuranReaderPrefs {
     translationIds: translationIds ?? this.translationIds,
     wordByWord: wordByWord ?? this.wordByWord,
     readingMode: readingMode ?? this.readingMode,
+    translationsOff: translationsOff ?? this.translationsOff,
+    translationsOrdered: translationsOrdered ?? this.translationsOrdered,
+    translationSize: translationSize ?? this.translationSize,
+    lineHeight: lineHeight ?? this.lineHeight,
+    tafsirId: tafsirId ?? this.tafsirId,
+    tafsirSize: tafsirSize ?? this.tafsirSize,
+    tafsirLineHeight: tafsirLineHeight ?? this.tafsirLineHeight,
   );
 
-  /// Shows or hides translation [id], keeping the others.
+  /// Shows or hides translation [id], keeping the others in their order.
   QuranReaderPrefs withTranslation(String id, {required bool shown}) {
-    final next = [...shownTranslationIds]..remove(id);
+    final next = [...pickedTranslationIds]..remove(id);
     if (shown) next.add(id);
-    return copyWith(translationIds: next);
+    return copyWith(translationIds: next, translationsOff: false);
+  }
+
+  /// The picked translations in a new order; the first is the primary.
+  QuranReaderPrefs withTranslationOrder(List<String> ids) =>
+      copyWith(translationIds: ids, translationsOrdered: true);
+
+  /// [id] moved to the top: the primary translation.
+  QuranReaderPrefs withPrimaryTranslation(String id) {
+    final next = [...pickedTranslationIds]..remove(id);
+    return withTranslationOrder([id, ...next]);
   }
 
   Map<String, Object?> toJson() => {
     if (font != null) 'font': font!.id,
     if (fontSize != null) 'font_size': fontSize,
-    if (!focusLine) 'focus_line': false,
+    if (focusLine) 'focus_line': true,
     if (!keepScreenOn) 'keep_screen_on': false,
     if (translationIds != null) 'translations': translationIds,
     if (wordByWord) 'word_by_word': true,
     if (readingMode != QuranReadingMode.list) 'reading_mode': readingMode.id,
+    if (translationsOff) 'translations_off': true,
+    if (translationsOrdered) 'translations_ordered': true,
+    if (translationSize != null) 'translation_size': translationSize,
+    if (lineHeight != null) 'line_height': lineHeight,
+    if (tafsirId != null) 'tafsir': tafsirId,
+    if (tafsirSize != null) 'tafsir_size': tafsirSize,
+    if (tafsirLineHeight != null) 'tafsir_line_height': tafsirLineHeight,
   };
 
+  /// The same settings with the stored [keys] back to their defaults.
+  QuranReaderPrefs without(List<String> keys) {
+    final map = toJson()..removeWhere((k, _) => keys.contains(k));
+    return fromJson(jsonEncode(map));
+  }
+
   /// Reads 'font', or 'font_mode' as the first drafts wrote it. The two
-  /// switches are stored only when turned off.
+  /// switches are stored only when not at their default.
   static QuranReaderPrefs fromJson(String? raw) {
     final map = _decodeMap(raw);
     if (map == null) return const QuranReaderPrefs();
@@ -248,7 +344,7 @@ class QuranReaderPrefs {
     return QuranReaderPrefs(
       font: QuranFont.byId(id is String ? id : null),
       fontSize: size is num ? size.toDouble() : null,
-      focusLine: map['focus_line'] != false,
+      focusLine: map['focus_line'] == true,
       keepScreenOn: map['keep_screen_on'] != false,
       translationIds: translations is List
           ? [
@@ -258,6 +354,13 @@ class QuranReaderPrefs {
           : null,
       wordByWord: map['word_by_word'] == true,
       readingMode: QuranReadingMode.byId(map['reading_mode']),
+      translationsOff: map['translations_off'] == true,
+      translationsOrdered: map['translations_ordered'] == true,
+      translationSize: _double(map['translation_size']),
+      lineHeight: _double(map['line_height']),
+      tafsirId: map['tafsir'] is String ? map['tafsir'] as String : null,
+      tafsirSize: _double(map['tafsir_size']),
+      tafsirLineHeight: _double(map['tafsir_line_height']),
     );
   }
 }
@@ -490,3 +593,5 @@ Map<String, Object?>? _decodeMap(String? raw) {
 
 int? _int(Object? v) =>
     v is int ? v : (v is num ? v.toInt() : int.tryParse('$v'));
+
+double? _double(Object? v) => v is num ? v.toDouble() : null;

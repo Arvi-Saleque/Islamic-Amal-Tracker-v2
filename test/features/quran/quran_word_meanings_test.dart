@@ -136,13 +136,12 @@ void main() {
     final index = data.indexOf(const QuranRef(2, 1));
     expect(find.text('মানে$index'), findsWidgets);
 
-    // The tapped ayah's word button opens the meanings sheet.
+    // A tapped word opens its meaning in a small sheet.
     final bn = await AppLocalizations.delegate.load(const Locale('bn'));
     await tester.tap(find.text('মানে$index').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip(bn.quranWordMeanings));
-    await tester.pumpAndSettle();
     expect(find.text(bn.quranWordMeaningsSource), findsOneWidget);
+    expect(find.text('মানে$index'), findsWidgets);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 4));

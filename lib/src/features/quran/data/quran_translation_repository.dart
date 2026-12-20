@@ -22,6 +22,7 @@ QuranTranslation parseQuranTranslation(
   final List<String> texts;
   List<String>? footnotes;
   List<int>? groupStarts;
+  String? fileVersion;
   var notice = '';
   switch (info.format) {
     case QuranTranslationFormat.tanzilText:
@@ -33,6 +34,8 @@ QuranTranslation parseQuranTranslation(
       final decoded = jsonDecode(raw);
       final rows = decoded is Map ? decoded['ayahs'] : null;
       if (rows is! List) throw FormatException('${info.id}: no ayahs');
+      final version = (decoded as Map)['version'];
+      if (version is String) fileVersion = version;
       refs = [];
       texts = [];
       footnotes = [];
@@ -93,6 +96,7 @@ QuranTranslation parseQuranTranslation(
     notice: notice,
     footnotes: footnotes,
     groupStarts: groupStarts,
+    fileVersion: fileVersion,
   );
 }
 

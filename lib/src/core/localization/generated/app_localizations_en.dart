@@ -16502,4 +16502,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranFindSelected => 'Selected';
+
+  @override
+  String get quranPickSurahOrAyah => 'Change surah or ayah';
+
+  @override
+  String get quranPrevAyah => 'Previous ayah';
+
+  @override
+  String get quranNextAyah => 'Next ayah';
+
+  @override
+  String get quranGoToAyah => 'Go to an ayah';
+
+  @override
+  String get quranBookmark => 'Bookmark';
+
+  @override
+  String quranFootnotesShow(String count) {
+    return 'Notes ($count)';
+  }
+
+  @override
+  String quranSourceVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get quranSourceQuranEnc => 'Source: QuranEnc.com';
+
+  @override
+  String get quranMakeImage => 'Make image';
+
+  @override
+  String get quranCopyWhat => 'What to copy';
+
+  @override
+  String get quranCopyArabic => 'Arabic only';
+
+  @override
+  String get quranCopyMeaning => 'Meaning only';
+
+  @override
+  String get quranCopyBoth => 'Arabic and meaning';
+
+  @override
+  String get quranOtherTranslations => 'Other translations';
+
+  @override
+  String get quranOtherTranslationsHint =>
+      'Only for this ayah; your reading settings stay as they are.';
+
+  @override
+  String get quranReadTafsir => 'Read tafsir';
+
+  @override
+  String get quranTafsirPick => 'Choose tafsir';
+
+  @override
+  String get quranTafsirReadFull => 'Read full tafsir';
+
+  @override
+  String get quranAyahAndMeaning => 'Ayah and meaning';
+
+  @override
+  String get quranTafsirTextSettings => 'Tafsir text';
+
+  @override
+  String get quranLineSpacing => 'Line spacing';
+
+  @override
+  String get quranArabicLineSpacing => 'Arabic line spacing';
+
+  @override
+  String get quranTranslationSize => 'Translation text size';
+
+  @override
+  String get quranShowTranslations => 'Show translations';
+
+  @override
+  String get quranPrimaryTranslation => 'Primary';
+
+  @override
+  String get quranMakePrimary => 'Make primary';
+
+  @override
+  String get quranTranslationsOrderHint =>
+      'Drag to change the order. The first one is the primary translation.';
+
+  @override
+  String quranTafsirDownloadAndOpen(String size) {
+    return 'Download ($size)';
+  }
+
+  @override
+  String get quranTafsirNotDownloadedBody =>
+      'Download it once to read it here, even without internet.';
+
+  @override
+  String quranTafsirOf(String name) {
+    return 'Tafsir: $name';
+  }
+
+  @override
+  String get quranResetDefault => 'Reset';
+
+  @override
+  String get quranTapToShowControls =>
+      'Tap an empty space to show the controls';
 }

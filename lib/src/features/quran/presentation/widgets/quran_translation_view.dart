@@ -7,33 +7,40 @@ import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../../settings/data/text_reading_settings_repository.dart';
 import '../../../settings/presentation/widgets/reading_settings_cards.dart'
     show readingBanglaStyle;
+import '../../data/quran_reader_store.dart';
 import '../../domain/quran_translation.dart';
+import '../quran_l10n.dart';
 import 'quran_look.dart';
 
 /// The shown translations of the ayah at [index], under its Arabic. The
-/// translator's name sits above each text when more than one is shown.
-/// The text is drawn at the app's Bangla reading size ("লেখা ও পড়া").
+/// translator's name sits above each text when more than one is shown,
+/// and always for a QuranEnc text (its terms ask for its name, version and
+/// source wherever it shows). The text is drawn at the reader's
+/// translation size, else the app's Bangla reading size ("লেখা ও পড়া").
+///
+/// In the reader ([inlineNotes]) the name has a short accent line, and
+/// the notes open under the text ("পাদটীকা দেখুন (৩)"); elsewhere they
+/// open in a sheet.
 class QuranAyahTranslations extends ConsumerWidget {
   const QuranAyahTranslations({
     required this.index,
     required this.translations,
     this.textAlign = TextAlign.start,
+    this.inlineNotes = false,
     super.key,
   });
 
   final int index;
   final List<QuranTranslation> translations;
   final TextAlign textAlign;
+  final bool inlineNotes;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (translations.isEmpty) return const SizedBox.shrink();
     final tokens = context.tokens;
     final theme = Theme.of(context);
-    final reading =
-        ref.watch(arabicFontSettingsProvider).value ??
-        ArabicFontSettings.defaults;
-    final locale = Localizations.localeOf(context).languageCode;
+    final style = quranTranslationStyle(context, ref);
     final named = translations.length > 1;
     final crossAlign = textAlign == TextAlign.center
         ? CrossAxisAlignment.center
@@ -46,16 +53,13 @@ class QuranAyahTranslations extends ConsumerWidget {
         children: [
           for (var i = 0; i < translations.length; i++) ...[
             if (i > 0) const SizedBox(height: AppSpacing.md),
-            if (named)
+            if (named || isQuranEncSource(translations[i].info))
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                child: Text(
-                  translations[i].info.name(locale),
+                child: QuranTranslationLabel(
+                  translation: translations[i],
+                  accentLine: inlineNotes,
                   textAlign: textAlign,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: tokens.quranInk,
-                    fontWeight: FontWeight.w600,
-                  ),
                 ),
               ),
             SizedBox(
@@ -64,32 +68,212 @@ class QuranAyahTranslations extends ConsumerWidget {
                 quranRichText(translations[i].textAt(index)),
                 textAlign: textAlign,
                 locale: Locale(translations[i].info.languageCode),
-                style: readingBanglaStyle(
-                  theme.textTheme.bodyLarge,
-                  reading,
-                  color: tokens.textPrimary,
-                ),
+                style: style,
               ),
             ),
             if (translations[i].footnoteAt(index) case final note?)
-              TextButton.icon(
-                style: TextButton.styleFrom(
-                  foregroundColor: tokens.quranInk,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
+              if (inlineNotes)
+                _InlineNotes(
+                  key: ValueKey('notes-${translations[i].info.id}-$index'),
+                  translation: translations[i],
+                  index: index,
+                  note: note,
+                )
+              else
+                TextButton.icon(
+                  style: TextButton.styleFrom(
+                    foregroundColor: tokens.quranInk,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                    ),
+                  ),
+                  onPressed: () => showQuranFootnote(
+                    context: context,
+                    translation: translations[i],
+                    note: note,
+                  ),
+                  icon: const Icon(Icons.notes_rounded, size: 18),
+                  label: Text(
+                    AppLocalizations.of(context).quranFootnotes,
+                    style: theme.textTheme.labelLarge,
                   ),
                 ),
-                onPressed: () => showQuranFootnote(
-                  context: context,
-                  translation: translations[i],
-                  note: note,
-                ),
-                icon: const Icon(Icons.notes_rounded, size: 18),
-                label: Text(AppLocalizations.of(context).quranFootnotes),
-              ),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// The reader's translation text style: the reader's own size if set,
+/// else the app's Bangla reading size.
+TextStyle? quranTranslationStyle(BuildContext context, WidgetRef ref) {
+  final tokens = context.tokens;
+  final theme = Theme.of(context);
+  final reading =
+      ref.watch(arabicFontSettingsProvider).value ??
+      ArabicFontSettings.defaults;
+  final size = ref.watch(
+    quranReaderPrefsProvider.select((p) => p.value?.translationSize),
+  );
+  final base = readingBanglaStyle(
+    theme.textTheme.bodyLarge,
+    reading,
+    color: tokens.textPrimary,
+  );
+  return size == null ? base : base?.copyWith(fontSize: size);
+}
+
+/// "ড. আবু বকর মুহাম্মাদ যাকারিয়া · সংস্করণ ১.১.১ · Source: QuranEnc.com":
+/// the translator, and for a QuranEnc text its version and source.
+String quranTranslationCredit(
+  BuildContext context,
+  QuranTranslationInfo info, {
+  String? version,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final locale = Localizations.localeOf(context).languageCode;
+  final v = (version ?? info.version).trim();
+  return [
+    info.name(locale),
+    if (isQuranEncSource(info) && v.isNotEmpty)
+      l10n.quranSourceVersion(context.qn(v)),
+    if (isQuranEncSource(info)) l10n.quranSourceQuranEnc,
+  ].join(' · ');
+}
+
+/// A translation's name (with its QuranEnc credit), a short accent line
+/// before it in the reader.
+class QuranTranslationLabel extends StatelessWidget {
+  const QuranTranslationLabel({
+    required this.translation,
+    this.accentLine = true,
+    this.textAlign = TextAlign.start,
+    super.key,
+  });
+
+  final QuranTranslation translation;
+  final bool accentLine;
+  final TextAlign textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final text = Text(
+      quranTranslationCredit(
+        context,
+        translation.info,
+        version: translation.version,
+      ),
+      textAlign: textAlign,
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+        color: tokens.quranInk,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+    if (!accentLine) return text;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          width: 14,
+          height: 3,
+          margin: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+          decoration: BoxDecoration(
+            color: tokens.quranAccent,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        Flexible(child: text),
+      ],
+    );
+  }
+}
+
+/// "পাদটীকা দেখুন (৩) ⌄": the notes open under the translation and close
+/// again.
+class _InlineNotes extends ConsumerStatefulWidget {
+  const _InlineNotes({
+    required this.translation,
+    required this.index,
+    required this.note,
+    super.key,
+  });
+
+  final QuranTranslation translation;
+  final int index;
+  final String note;
+
+  @override
+  ConsumerState<_InlineNotes> createState() => _InlineNotesState();
+}
+
+class _InlineNotesState extends ConsumerState<_InlineNotes> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final count = widget.translation.footnoteCountAt(widget.index);
+    final style = quranTranslationStyle(context, ref);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextButton.icon(
+          style: TextButton.styleFrom(
+            foregroundColor: tokens.quranInk,
+            minimumSize: const Size(48, 40),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+          ),
+          onPressed: () => setState(() => _open = !_open),
+          icon: const Icon(Icons.subject_rounded, size: 18),
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  l10n.quranFootnotesShow(context.qn(count)),
+                  style: theme.textTheme.labelLarge,
+                ),
+              ),
+              AnimatedRotation(
+                turns: _open ? 0.5 : 0,
+                duration: const Duration(milliseconds: 200),
+                child: const Icon(Icons.expand_more_rounded, size: 18),
+              ),
+            ],
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          alignment: Alignment.topCenter,
+          child: _open
+              ? Container(
+                  width: double.infinity,
+                  padding: const EdgeInsetsDirectional.only(
+                    start: AppSpacing.md,
+                    bottom: AppSpacing.sm,
+                  ),
+                  decoration: BoxDecoration(
+                    border: BorderDirectional(
+                      start: BorderSide(color: tokens.borderColor, width: 2),
+                    ),
+                  ),
+                  child: Text.rich(
+                    quranRichText(widget.note),
+                    locale: Locale(widget.translation.info.languageCode),
+                    style: style?.copyWith(
+                      color: tokens.textSecondary,
+                      fontSize: (style.fontSize ?? 16) * 0.9,
+                    ),
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ],
     );
   }
 }
@@ -148,7 +332,6 @@ Future<void> showQuranFootnote({
         final reading =
             ref.watch(arabicFontSettingsProvider).value ??
             ArabicFontSettings.defaults;
-        final locale = Localizations.localeOf(sheetContext).languageCode;
         return DraggableScrollableSheet(
           expand: false,
           initialChildSize: 0.6,
@@ -171,7 +354,11 @@ Future<void> showQuranFootnote({
                 ),
               ),
               Text(
-                translation.info.name(locale),
+                quranTranslationCredit(
+                  sheetContext,
+                  translation.info,
+                  version: translation.version,
+                ),
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: tokens.quranInk,
                 ),

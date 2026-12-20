@@ -16478,4 +16478,112 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranFindSelected => 'বাছাই করা';
+
+  @override
+  String get quranPickSurahOrAyah => 'সূরা বা আয়াত বদলান';
+
+  @override
+  String get quranPrevAyah => 'আগের আয়াত';
+
+  @override
+  String get quranNextAyah => 'পরের আয়াত';
+
+  @override
+  String get quranGoToAyah => 'নির্দিষ্ট আয়াতে যান';
+
+  @override
+  String get quranBookmark => 'বুকমার্ক';
+
+  @override
+  String quranFootnotesShow(String count) {
+    return 'পাদটীকা দেখুন ($count)';
+  }
+
+  @override
+  String quranSourceVersion(String version) {
+    return 'সংস্করণ $version';
+  }
+
+  @override
+  String get quranSourceQuranEnc => 'Source: QuranEnc.com';
+
+  @override
+  String get quranMakeImage => 'ছবি তৈরি';
+
+  @override
+  String get quranCopyWhat => 'কী কপি করবেন';
+
+  @override
+  String get quranCopyArabic => 'শুধু আরবি';
+
+  @override
+  String get quranCopyMeaning => 'শুধু অর্থ';
+
+  @override
+  String get quranCopyBoth => 'আরবি ও অর্থ';
+
+  @override
+  String get quranOtherTranslations => 'অন্যান্য অনুবাদ';
+
+  @override
+  String get quranOtherTranslationsHint =>
+      'শুধু এই আয়াতের জন্য; পড়ার সেটিংস যেমন আছে তেমনই থাকবে।';
+
+  @override
+  String get quranReadTafsir => 'তাফসীর পড়ুন';
+
+  @override
+  String get quranTafsirPick => 'তাফসীর নির্বাচন';
+
+  @override
+  String get quranTafsirReadFull => 'সম্পূর্ণ তাফসীর পড়ুন';
+
+  @override
+  String get quranAyahAndMeaning => 'আয়াত ও অর্থ';
+
+  @override
+  String get quranTafsirTextSettings => 'তাফসীরের লেখা';
+
+  @override
+  String get quranLineSpacing => 'লাইনের ফাঁক';
+
+  @override
+  String get quranArabicLineSpacing => 'আরবির লাইনের ফাঁক';
+
+  @override
+  String get quranTranslationSize => 'অনুবাদের লেখার আকার';
+
+  @override
+  String get quranShowTranslations => 'অনুবাদ দেখান';
+
+  @override
+  String get quranPrimaryTranslation => 'প্রধান';
+
+  @override
+  String get quranMakePrimary => 'প্রধান করুন';
+
+  @override
+  String get quranTranslationsOrderHint =>
+      'টেনে ক্রম বদলান। প্রথমটি প্রধান অনুবাদ।';
+
+  @override
+  String quranTafsirDownloadAndOpen(String size) {
+    return 'নামান ($size)';
+  }
+
+  @override
+  String get quranTafsirNotDownloadedBody =>
+      'একবার নামিয়ে নিলে এখানেই পড়া যাবে, ইন্টারনেট ছাড়াও।';
+
+  @override
+  String quranTafsirOf(String name) {
+    return 'তাফসীর: $name';
+  }
+
+  @override
+  String get quranResetDefault => 'আগের মতো';
+
+  @override
+  String get quranTapToShowControls =>
+      'খালি জায়গায় চাপলে বোতামগুলো ফিরে আসবে';
 }

@@ -27905,6 +27905,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Selected'**
   String get quranFindSelected;
+
+  /// No description provided for @quranPickSurahOrAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Change surah or ayah'**
+  String get quranPickSurahOrAyah;
+
+  /// No description provided for @quranPrevAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous ayah'**
+  String get quranPrevAyah;
+
+  /// No description provided for @quranNextAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Next ayah'**
+  String get quranNextAyah;
+
+  /// No description provided for @quranGoToAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to an ayah'**
+  String get quranGoToAyah;
+
+  /// No description provided for @quranBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark'**
+  String get quranBookmark;
+
+  /// No description provided for @quranFootnotesShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes ({count})'**
+  String quranFootnotesShow(String count);
+
+  /// No description provided for @quranSourceVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String quranSourceVersion(String version);
+
+  /// No description provided for @quranSourceQuranEnc.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: QuranEnc.com'**
+  String get quranSourceQuranEnc;
+
+  /// No description provided for @quranMakeImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Make image'**
+  String get quranMakeImage;
+
+  /// No description provided for @quranCopyWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What to copy'**
+  String get quranCopyWhat;
+
+  /// No description provided for @quranCopyArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic only'**
+  String get quranCopyArabic;
+
+  /// No description provided for @quranCopyMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning only'**
+  String get quranCopyMeaning;
+
+  /// No description provided for @quranCopyBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic and meaning'**
+  String get quranCopyBoth;
+
+  /// No description provided for @quranOtherTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'Other translations'**
+  String get quranOtherTranslations;
+
+  /// No description provided for @quranOtherTranslationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for this ayah; your reading settings stay as they are.'**
+  String get quranOtherTranslationsHint;
+
+  /// No description provided for @quranReadTafsir.
+  ///
+  /// In en, this message translates to:
+  /// **'Read tafsir'**
+  String get quranReadTafsir;
+
+  /// No description provided for @quranTafsirPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose tafsir'**
+  String get quranTafsirPick;
+
+  /// No description provided for @quranTafsirReadFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Read full tafsir'**
+  String get quranTafsirReadFull;
+
+  /// No description provided for @quranAyahAndMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah and meaning'**
+  String get quranAyahAndMeaning;
+
+  /// No description provided for @quranTafsirTextSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir text'**
+  String get quranTafsirTextSettings;
+
+  /// No description provided for @quranLineSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Line spacing'**
+  String get quranLineSpacing;
+
+  /// No description provided for @quranArabicLineSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic line spacing'**
+  String get quranArabicLineSpacing;
+
+  /// No description provided for @quranTranslationSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation text size'**
+  String get quranTranslationSize;
+
+  /// No description provided for @quranShowTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'Show translations'**
+  String get quranShowTranslations;
+
+  /// No description provided for @quranPrimaryTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get quranPrimaryTranslation;
+
+  /// No description provided for @quranMakePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Make primary'**
+  String get quranMakePrimary;
+
+  /// No description provided for @quranTranslationsOrderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to change the order. The first one is the primary translation.'**
+  String get quranTranslationsOrderHint;
+
+  /// No description provided for @quranTafsirDownloadAndOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Download ({size})'**
+  String quranTafsirDownloadAndOpen(String size);
+
+  /// No description provided for @quranTafsirNotDownloadedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Download it once to read it here, even without internet.'**
+  String get quranTafsirNotDownloadedBody;
+
+  /// No description provided for @quranTafsirOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir: {name}'**
+  String quranTafsirOf(String name);
+
+  /// No description provided for @quranResetDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get quranResetDefault;
+
+  /// No description provided for @quranTapToShowControls.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an empty space to show the controls'**
+  String get quranTapToShowControls;
 }
 
 class _AppLocalizationsDelegate
