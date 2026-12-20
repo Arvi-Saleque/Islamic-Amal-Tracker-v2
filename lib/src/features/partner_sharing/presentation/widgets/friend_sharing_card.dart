@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/utils/app_number_formatter.dart';
 import '../../../../core/onboarding/domain/showcase_tour_config.dart';
+import '../../../stats/presentation/stats_screen.dart';
 import '../../data/partner_sharing_models.dart';
 import '../partner_access_flows.dart';
 import '../providers/partner_access_providers.dart';
@@ -686,6 +687,22 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               else
                 menuButton,
             ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          // A friend's stats live here, not on the Stats page (the owner,
+          // 2026-12-20).
+          FilledButton.tonalIcon(
+            key: ValueKey('friend-stats-${connection.id}'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => FriendStatsScreen(
+                  friendUserId: connection.partnerUserId,
+                  friendName: name,
+                ),
+              ),
+            ),
+            icon: const Icon(Icons.insights_rounded, size: 20),
+            label: Text(l10n.friendStatsButton(name)),
           ),
           if (fullAccessOn) PartnerFriendAccessLine(connection: connection),
         ],

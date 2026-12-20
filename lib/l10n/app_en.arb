@@ -7279,5 +7279,9 @@
   "leaderboardTabBrothers": "Brothers",
   "@leaderboardTabBrothers": {},
   "leaderboardTabSisters": "Sisters",
-  "@leaderboardTabSisters": {}
+  "@leaderboardTabSisters": {},
+  "friendStatsTitle": "{name}'s stats",
+  "@friendStatsTitle": {"placeholders": {"name": {"type": "String"}}},
+  "friendStatsButton": "See {name}'s stats",
+  "@friendStatsButton": {"placeholders": {"name": {"type": "String"}}}
 }

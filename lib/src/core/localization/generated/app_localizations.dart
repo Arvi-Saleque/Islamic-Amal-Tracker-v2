@@ -27323,6 +27323,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sisters'**
   String get leaderboardTabSisters;
+
+  /// No description provided for @friendStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s stats'**
+  String friendStatsTitle(String name);
+
+  /// No description provided for @friendStatsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'See {name}\'s stats'**
+  String friendStatsButton(String name);
 }
 
 class _AppLocalizationsDelegate
