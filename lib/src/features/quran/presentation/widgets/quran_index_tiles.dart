@@ -17,8 +17,16 @@ class QuranIndexRow extends StatelessWidget {
     required this.onTap,
     this.arabic,
     this.pill,
+    this.highlighted = false,
+    this.chevron = false,
     super.key,
   });
+
+  /// Tints the row (the para being read).
+  final bool highlighted;
+
+  /// A "›" at the end, with [pill] shown beside it instead of the title.
+  final bool chevron;
 
   final String number;
   final String title;
@@ -31,15 +39,27 @@ class QuranIndexRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final theme = Theme.of(context);
+    final pillAtEnd = chevron && pill != null;
     return InkWell(
       onTap: onTap,
       child: Container(
         constraints: const BoxConstraints(minHeight: 68),
-        margin: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: tokens.dividerColor)),
+        margin: EdgeInsets.symmetric(
+          horizontal: highlighted ? tokens.pagePadding / 2 : tokens.pagePadding,
+          vertical: highlighted ? AppSpacing.xs : 0,
         ),
+        padding: EdgeInsets.symmetric(
+          vertical: AppSpacing.sm,
+          horizontal: highlighted ? tokens.pagePadding / 2 : 0,
+        ),
+        decoration: highlighted
+            ? BoxDecoration(
+                color: tokens.quranSoft,
+                borderRadius: BorderRadius.circular(18),
+              )
+            : BoxDecoration(
+                border: Border(bottom: BorderSide(color: tokens.dividerColor)),
+              ),
         child: Row(
           children: [
             QuranStarBadge(
@@ -66,7 +86,7 @@ class QuranIndexRow extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      if (pill != null) QuranPill(label: pill!),
+                      if (pill != null && !pillAtEnd) QuranPill(label: pill!),
                     ],
                   ),
                   const SizedBox(height: 2),
@@ -92,6 +112,14 @@ class QuranIndexRow extends StatelessWidget {
                 ),
               ),
             ],
+            if (pillAtEnd) ...[
+              const SizedBox(width: AppSpacing.sm),
+              QuranPill(label: pill!, filled: true),
+            ],
+            if (chevron) ...[
+              const SizedBox(width: AppSpacing.xs),
+              Icon(Icons.chevron_right_rounded, color: tokens.textSecondary),
+            ],
           ],
         ),
       ),
@@ -101,9 +129,12 @@ class QuranIndexRow extends StatelessWidget {
 
 /// A small accent pill, like "পড়ছেন".
 class QuranPill extends StatelessWidget {
-  const QuranPill({required this.label, super.key});
+  const QuranPill({required this.label, this.filled = false, super.key});
 
   final String label;
+
+  /// The accent filled in (on a tinted row), not the soft tint.
+  final bool filled;
 
   @override
   Widget build(BuildContext context) {
@@ -114,13 +145,13 @@ class QuranPill extends StatelessWidget {
         vertical: 1,
       ),
       decoration: BoxDecoration(
-        color: tokens.quranSoft,
+        color: filled ? tokens.quranAccent : tokens.quranSoft,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: tokens.quranInk,
+          color: filled ? tokens.quranOnAccent : tokens.quranInk,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -174,21 +205,26 @@ class QuranJuzTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final start = data.juzStart(juz);
-    final page = data.pageAt(data.indexOf(start));
+    final (from, to) = quranJuzPages(data, juz);
     return QuranIndexRow(
       number: context.qn(juz),
       title: l10n.quranJuzNumber(context.qn(juz)),
-      subtitle: [
-        l10n.quranStartsFrom(
-          '${context.surahName(start.surah)} ${context.qn(start.ayah)}',
-        ),
-        l10n.quranPageNumber(context.qn(page)),
-      ].join(' · '),
+      subtitle: l10n.quranJuzPages(context.qn(from), context.qn(to)),
       pill: readingNow ? l10n.quranReadingNow : null,
+      highlighted: readingNow,
+      chevron: true,
       onTap: onTap,
     );
   }
+}
+
+/// The first and last page of [juz] (a page shared with the next para
+/// counts for this one too).
+(int, int) quranJuzPages(QuranData data, int juz) {
+  final from = data.pageAt(data.indexOf(data.juzStart(juz)));
+  if (juz >= data.metadata.juzStarts.length) return (from, data.pages);
+  final nextStart = data.indexOf(data.juzStart(juz + 1));
+  return (from, data.pageAt(nextStart - 1));
 }
 
 class QuranPageTile extends StatelessWidget {

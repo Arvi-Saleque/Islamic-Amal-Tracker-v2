@@ -27215,6 +27215,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear'**
   String get quranRecentSearchesClear;
+
+  /// No description provided for @quranDailyRecitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily recitation'**
+  String get quranDailyRecitation;
+
+  /// No description provided for @quranArrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange'**
+  String get quranArrange;
+
+  /// No description provided for @quranArrangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange daily recitation'**
+  String get quranArrangeTitle;
+
+  /// No description provided for @quranArrangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to change the order, ✕ to remove.'**
+  String get quranArrangeHint;
+
+  /// No description provided for @quranArrangeAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get quranArrangeAdd;
+
+  /// No description provided for @quranArrangeOtherSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Another surah…'**
+  String get quranArrangeOtherSurah;
+
+  /// No description provided for @quranArrangeReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to default'**
+  String get quranArrangeReset;
+
+  /// No description provided for @quranArrangeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing chosen yet. Add from below.'**
+  String get quranArrangeEmpty;
+
+  /// No description provided for @quranArrangeSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get quranArrangeSave;
+
+  /// No description provided for @quranRemoveItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String quranRemoveItem(String name);
+
+  /// No description provided for @quranBaqarahLastTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'End of Al-Baqarah'**
+  String get quranBaqarahLastTwo;
+
+  /// No description provided for @quranWhenAfterIsha.
+  ///
+  /// In en, this message translates to:
+  /// **'After Isha'**
+  String get quranWhenAfterIsha;
+
+  /// No description provided for @quranWhenNight.
+  ///
+  /// In en, this message translates to:
+  /// **'At night'**
+  String get quranWhenNight;
+
+  /// No description provided for @quranJuzPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages {from}–{to}'**
+  String quranJuzPages(String from, String to);
+
+  /// No description provided for @quranPageNumberField.
+  ///
+  /// In en, this message translates to:
+  /// **'Page number'**
+  String get quranPageNumberField;
+
+  /// No description provided for @quranGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go'**
+  String get quranGo;
+
+  /// No description provided for @quranJuzField.
+  ///
+  /// In en, this message translates to:
+  /// **'Para'**
+  String get quranJuzField;
+
+  /// No description provided for @quranLastPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Last page {page}'**
+  String quranLastPage(String page);
+
+  /// No description provided for @quranSavedAyahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved ayahs'**
+  String get quranSavedAyahs;
+
+  /// No description provided for @quranSavedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {date}'**
+  String quranSavedOn(String date);
+
+  /// No description provided for @quranPickRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick ayahs to read'**
+  String get quranPickRangeTitle;
+
+  /// No description provided for @quranFilterReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get quranFilterReset;
+
+  /// No description provided for @quranSurahLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah'**
+  String get quranSurahLabel;
+
+  /// No description provided for @quranPickSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a surah'**
+  String get quranPickSurah;
+
+  /// No description provided for @quranAyahFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From ayah'**
+  String get quranAyahFrom;
+
+  /// No description provided for @quranAyahTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To ayah'**
+  String get quranAyahTo;
+
+  /// No description provided for @quranWholeSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole surah'**
+  String get quranWholeSurah;
+
+  /// No description provided for @quranFirstN.
+  ///
+  /// In en, this message translates to:
+  /// **'First {count}'**
+  String quranFirstN(String count);
+
+  /// No description provided for @quranLastN.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {count}'**
+  String quranLastN(String count);
+
+  /// No description provided for @quranRangeIncludes.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic, your translation, word meanings and tafsir come together.'**
+  String get quranRangeIncludes;
+
+  /// No description provided for @quranTopicsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayahs by topic'**
+  String get quranTopicsTitle;
+
+  /// No description provided for @quranTopicsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From the {count} topic ayahs of Quranic duas'**
+  String quranTopicsSubtitle(String count);
+
+  /// No description provided for @quranAllTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'All topics'**
+  String get quranAllTopics;
+
+  /// No description provided for @quranKindAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get quranKindAll;
+
+  /// No description provided for @quranKindDua.
+  ///
+  /// In en, this message translates to:
+  /// **'Duas'**
+  String get quranKindDua;
+
+  /// No description provided for @quranKindMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get quranKindMessage;
+
+  /// No description provided for @quranTopicCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ayahs by topic'**
+  String quranTopicCount(String count);
+
+  /// No description provided for @quranTopicCountIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} topic ayahs in {place}'**
+  String quranTopicCountIn(String place, String count);
+
+  /// No description provided for @quranTopicNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No ayah on this topic here'**
+  String get quranTopicNone;
+
+  /// No description provided for @quranShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {count} more'**
+  String quranShowMore(String count);
+
+  /// No description provided for @quranSurahPickerSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Name or number'**
+  String get quranSurahPickerSearch;
+
+  /// No description provided for @quranAllSurahs.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count}'**
+  String quranAllSurahs(String count);
+
+  /// No description provided for @quranAyahPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah}: pick ayahs'**
+  String quranAyahPickerTitle(String surah);
+
+  /// No description provided for @quranAyahPickStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the first ayah'**
+  String get quranAyahPickStart;
+
+  /// No description provided for @quranAyahPickEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Now tap the last ayah'**
+  String get quranAyahPickEnd;
+
+  /// No description provided for @quranAyahPickDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked. Tap again to start over.'**
+  String get quranAyahPickDone;
+
+  /// No description provided for @quranAyahPickConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Done · {count} ayahs'**
+  String quranAyahPickConfirm(String count);
+
+  /// No description provided for @quranAyahPickClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get quranAyahPickClear;
+
+  /// No description provided for @quranAyahN.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {number}'**
+  String quranAyahN(String number);
+
+  /// No description provided for @quranOneAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'1 ayah'**
+  String get quranOneAyah;
 }
 
 class _AppLocalizationsDelegate

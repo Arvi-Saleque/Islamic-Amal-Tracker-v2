@@ -6,10 +6,12 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_reader_store.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_daily_items.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_home_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_index_tiles.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_look.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_page_picker.dart';
 
 import 'quran_fixture.dart';
 
@@ -27,6 +29,9 @@ Widget _app(AppThemePreset preset, {QuranLastRead? lastRead}) {
       quranLastReadProvider.overrideWith((ref) => Stream.value(lastRead)),
       quranBookmarksProvider.overrideWith(
         (ref) => Stream.value(const <QuranBookmark>[]),
+      ),
+      quranDailyItemsProvider.overrideWith(
+        (ref) => Stream.value(quranDefaultDailyItems),
       ),
     ],
     child: MaterialApp(
@@ -69,13 +74,14 @@ void main() {
     expect(find.text(bn.quranHomeTitle), findsOneWidget);
     expect(find.text(bn.quranStartHere), findsOneWidget);
     expect(find.text(bn.quranStartNow), findsOneWidget);
-    expect(find.text(bn.quranDailySurahs), findsOneWidget);
+    expect(find.text(bn.quranDailyRecitation), findsOneWidget);
+    expect(find.text(bn.quranArrange), findsOneWidget);
     expect(find.byType(QuranSurahTile), findsWidgets);
 
     await tester.tap(find.text(bn.quranPagesTab).last);
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.byType(QuranPageTile).first,
+      find.byType(QuranPagePicker),
       300,
       scrollable: find
           .descendant(
@@ -84,7 +90,7 @@ void main() {
           )
           .first,
     );
-    expect(find.byType(QuranPageTile), findsWidgets);
+    expect(find.text(bn.quranGo), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

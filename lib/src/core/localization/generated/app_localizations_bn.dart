@@ -16077,4 +16077,183 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranRecentSearchesClear => 'মুছে দিন';
+
+  @override
+  String get quranDailyRecitation => 'প্রতিদিনের তিলাওয়াত';
+
+  @override
+  String get quranArrange => 'সাজান';
+
+  @override
+  String get quranArrangeTitle => 'প্রতিদিনের তিলাওয়াত সাজান';
+
+  @override
+  String get quranArrangeHint => 'টেনে ক্রম বদলান, ✕ দিয়ে সরান।';
+
+  @override
+  String get quranArrangeAdd => 'যোগ করুন';
+
+  @override
+  String get quranArrangeOtherSurah => 'অন্য সূরা…';
+
+  @override
+  String get quranArrangeReset => 'আগের মতো করুন';
+
+  @override
+  String get quranArrangeEmpty => 'কিছু বাছাই করা নেই। নিচ থেকে যোগ করুন।';
+
+  @override
+  String get quranArrangeSave => 'সংরক্ষণ করুন';
+
+  @override
+  String quranRemoveItem(String name) {
+    return '$name সরান';
+  }
+
+  @override
+  String get quranBaqarahLastTwo => 'বাকারার শেষ দুই আয়াত';
+
+  @override
+  String get quranWhenAfterIsha => 'এশার পর';
+
+  @override
+  String get quranWhenNight => 'রাতে';
+
+  @override
+  String quranJuzPages(String from, String to) {
+    return 'পৃষ্ঠা $from–$to';
+  }
+
+  @override
+  String get quranPageNumberField => 'পৃষ্ঠা নম্বর';
+
+  @override
+  String get quranGo => 'যান';
+
+  @override
+  String get quranJuzField => 'পারা';
+
+  @override
+  String quranLastPage(String page) {
+    return 'সর্বশেষ পৃষ্ঠা $page';
+  }
+
+  @override
+  String get quranSavedAyahs => 'সংরক্ষিত আয়াত';
+
+  @override
+  String quranSavedOn(String date) {
+    return 'সংরক্ষিত: $date';
+  }
+
+  @override
+  String get quranPickRangeTitle => 'আয়াত বাছাই করে পড়ুন';
+
+  @override
+  String get quranFilterReset => 'রিসেট';
+
+  @override
+  String get quranSurahLabel => 'সূরা';
+
+  @override
+  String get quranPickSurah => 'সূরা বাছাই করুন';
+
+  @override
+  String get quranAyahFrom => 'আয়াত থেকে';
+
+  @override
+  String get quranAyahTo => 'আয়াত পর্যন্ত';
+
+  @override
+  String get quranWholeSurah => 'পুরো সূরা';
+
+  @override
+  String quranFirstN(String count) {
+    return 'প্রথম $count';
+  }
+
+  @override
+  String quranLastN(String count) {
+    return 'শেষ $count';
+  }
+
+  @override
+  String get quranRangeIncludes =>
+      'আরবি, আপনার বাছাই করা অনুবাদ, শব্দার্থ আর তাফসির একসাথে আসবে।';
+
+  @override
+  String get quranTopicsTitle => 'বিষয় অনুযায়ী আয়াত';
+
+  @override
+  String quranTopicsSubtitle(String count) {
+    return 'কুরআনিক দোয়ার $countটি বিষয়ভিত্তিক আয়াত থেকে';
+  }
+
+  @override
+  String get quranAllTopics => 'সব বিষয়';
+
+  @override
+  String get quranKindAll => 'সব';
+
+  @override
+  String get quranKindDua => 'দোয়া';
+
+  @override
+  String get quranKindMessage => 'বার্তা';
+
+  @override
+  String quranTopicCount(String count) {
+    return '$countটি বিষয়ভিত্তিক আয়াত';
+  }
+
+  @override
+  String quranTopicCountIn(String place, String count) {
+    return '$place-এর মধ্যে $countটি বিষয়ভিত্তিক আয়াত';
+  }
+
+  @override
+  String get quranTopicNone => 'এখানে এই বিষয়ে কোনো আয়াত নেই';
+
+  @override
+  String quranShowMore(String count) {
+    return 'আরও $countটি দেখুন';
+  }
+
+  @override
+  String get quranSurahPickerSearch => 'নাম বা নম্বর: বাকারা, ২, البقرة';
+
+  @override
+  String quranAllSurahs(String count) {
+    return 'সব $count';
+  }
+
+  @override
+  String quranAyahPickerTitle(String surah) {
+    return '$surah: আয়াত বাছাই';
+  }
+
+  @override
+  String get quranAyahPickStart => 'প্রথমে শুরুর আয়াতে চাপুন';
+
+  @override
+  String get quranAyahPickEnd => 'এবার শেষের আয়াতে চাপুন';
+
+  @override
+  String get quranAyahPickDone => 'বাছাই হয়েছে। আবার চাপলে নতুন করে বাছাই।';
+
+  @override
+  String quranAyahPickConfirm(String count) {
+    return 'ঠিক আছে · $countটি আয়াত';
+  }
+
+  @override
+  String get quranAyahPickClear => 'মুছুন';
+
+  @override
+  String quranAyahN(String number) {
+    return 'আয়াত $number';
+  }
+
+  @override
+  String get quranOneAyah => '১টি আয়াত';
 }

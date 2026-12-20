@@ -16101,4 +16101,183 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranRecentSearchesClear => 'Clear';
+
+  @override
+  String get quranDailyRecitation => 'Daily recitation';
+
+  @override
+  String get quranArrange => 'Arrange';
+
+  @override
+  String get quranArrangeTitle => 'Arrange daily recitation';
+
+  @override
+  String get quranArrangeHint => 'Drag to change the order, ✕ to remove.';
+
+  @override
+  String get quranArrangeAdd => 'Add';
+
+  @override
+  String get quranArrangeOtherSurah => 'Another surah…';
+
+  @override
+  String get quranArrangeReset => 'Back to default';
+
+  @override
+  String get quranArrangeEmpty => 'Nothing chosen yet. Add from below.';
+
+  @override
+  String get quranArrangeSave => 'Save';
+
+  @override
+  String quranRemoveItem(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get quranBaqarahLastTwo => 'End of Al-Baqarah';
+
+  @override
+  String get quranWhenAfterIsha => 'After Isha';
+
+  @override
+  String get quranWhenNight => 'At night';
+
+  @override
+  String quranJuzPages(String from, String to) {
+    return 'Pages $from–$to';
+  }
+
+  @override
+  String get quranPageNumberField => 'Page number';
+
+  @override
+  String get quranGo => 'Go';
+
+  @override
+  String get quranJuzField => 'Para';
+
+  @override
+  String quranLastPage(String page) {
+    return 'Last page $page';
+  }
+
+  @override
+  String get quranSavedAyahs => 'Saved ayahs';
+
+  @override
+  String quranSavedOn(String date) {
+    return 'Saved: $date';
+  }
+
+  @override
+  String get quranPickRangeTitle => 'Pick ayahs to read';
+
+  @override
+  String get quranFilterReset => 'Reset';
+
+  @override
+  String get quranSurahLabel => 'Surah';
+
+  @override
+  String get quranPickSurah => 'Pick a surah';
+
+  @override
+  String get quranAyahFrom => 'From ayah';
+
+  @override
+  String get quranAyahTo => 'To ayah';
+
+  @override
+  String get quranWholeSurah => 'Whole surah';
+
+  @override
+  String quranFirstN(String count) {
+    return 'First $count';
+  }
+
+  @override
+  String quranLastN(String count) {
+    return 'Last $count';
+  }
+
+  @override
+  String get quranRangeIncludes =>
+      'Arabic, your translation, word meanings and tafsir come together.';
+
+  @override
+  String get quranTopicsTitle => 'Ayahs by topic';
+
+  @override
+  String quranTopicsSubtitle(String count) {
+    return 'From the $count topic ayahs of Quranic duas';
+  }
+
+  @override
+  String get quranAllTopics => 'All topics';
+
+  @override
+  String get quranKindAll => 'All';
+
+  @override
+  String get quranKindDua => 'Duas';
+
+  @override
+  String get quranKindMessage => 'Messages';
+
+  @override
+  String quranTopicCount(String count) {
+    return '$count ayahs by topic';
+  }
+
+  @override
+  String quranTopicCountIn(String place, String count) {
+    return '$count topic ayahs in $place';
+  }
+
+  @override
+  String get quranTopicNone => 'No ayah on this topic here';
+
+  @override
+  String quranShowMore(String count) {
+    return 'Show $count more';
+  }
+
+  @override
+  String get quranSurahPickerSearch => 'Name or number';
+
+  @override
+  String quranAllSurahs(String count) {
+    return 'All $count';
+  }
+
+  @override
+  String quranAyahPickerTitle(String surah) {
+    return '$surah: pick ayahs';
+  }
+
+  @override
+  String get quranAyahPickStart => 'Tap the first ayah';
+
+  @override
+  String get quranAyahPickEnd => 'Now tap the last ayah';
+
+  @override
+  String get quranAyahPickDone => 'Picked. Tap again to start over.';
+
+  @override
+  String quranAyahPickConfirm(String count) {
+    return 'Done · $count ayahs';
+  }
+
+  @override
+  String get quranAyahPickClear => 'Clear';
+
+  @override
+  String quranAyahN(String number) {
+    return 'Ayah $number';
+  }
+
+  @override
+  String get quranOneAyah => '1 ayah';
 }

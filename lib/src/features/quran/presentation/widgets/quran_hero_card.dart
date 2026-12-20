@@ -10,7 +10,6 @@ import '../../domain/quran_reading_time.dart';
 import '../quran_l10n.dart';
 import '../quran_open.dart';
 import 'quran_look.dart';
-import 'quran_star_badge.dart';
 
 /// The top card of the Quran's page: where the user stopped, how much of
 /// that surah is read and about how long the rest takes, and one button
@@ -54,16 +53,29 @@ class QuranHeroCard extends ConsumerWidget {
       ),
       child: Stack(
         children: [
+          // The app's mosque picture (as on the Dhikr and Reading pages),
+          // faded in from the left so the words stay clear.
           PositionedDirectional(
-            end: -46,
-            top: -46,
+            end: 0,
+            top: 0,
+            width: 200,
+            height: 150,
             child: ExcludeSemantics(
-              child: SizedBox.square(
-                dimension: 170,
-                child: CustomPaint(
-                  painter: QuranStarPainter(
-                    color: tokens.quranInk.withValues(alpha: 0.2),
-                    strokeWidth: 2.2,
+              child: Opacity(
+                opacity: 0.35,
+                child: ShaderMask(
+                  shaderCallback: (rect) => const LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [Colors.transparent, Colors.black],
+                    stops: [0.0, 0.6],
+                  ).createShader(rect),
+                  blendMode: BlendMode.dstIn,
+                  child: Image.asset(
+                    'assets/images/home/cover.webp',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.centerRight,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
                 ),
               ),
@@ -74,57 +86,49 @@ class QuranHeroCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  lastRead == null
-                      ? l10n.quranStartHere
-                      : l10n.quranWhereYouStopped,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: tokens.quranInk,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.surahName(at.surah),
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              color: tokens.textPrimary,
-                              fontWeight: FontWeight.w700,
-                              height: 1.2,
-                              letterSpacing: -0.4,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            meta ?? l10n.quranStartReadingHint,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: tokens.textSecondary,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        lastRead == null
+                            ? l10n.quranStartHere
+                            : l10n.quranWhereYouStopped,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: tokens.quranInk,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                    if (surah != null) ...[
-                      const SizedBox(width: AppSpacing.md),
+                    if (surah != null)
                       Text(
                         surah.nameAr,
                         textDirection: TextDirection.rtl,
                         style: TextStyle(
                           fontFamily: 'Hafs',
                           fontFamilyFallback: const ['NotoNaskhArabic'],
-                          fontSize: 30,
-                          height: 1.2,
+                          fontSize: 28,
+                          height: 1.1,
                           color: tokens.quranInk,
                         ),
                       ),
-                    ],
                   ],
+                ),
+                Text(
+                  context.surahName(at.surah),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w700,
+                    height: 1.2,
+                    letterSpacing: -0.4,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  meta ?? l10n.quranStartReadingHint,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: tokens.textSecondary,
+                  ),
                 ),
                 if (progress != null) ...[
                   const SizedBox(height: AppSpacing.md),
