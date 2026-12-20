@@ -6042,6 +6042,7 @@
   "quranAckTafsirZakaria": "ড. আবু বকর মুহাম্মাদ যাকারিয়ার বাংলা তাফসীর, Tarteel-এর QUL (qul.tarteel.ai) থেকে। QUL যেভাবে দিয়েছে, হুবহু সেভাবেই নামানো হয়।",
   "quranDownloadsTranslations": "অনুবাদ",
   "quranDownloadsHintTranslation": "নামানোর পর পড়ার সেটিংসে অন্য অনুবাদের সাথে দেখাবে।",
+  "quranAckTranslationMoreBn": "আরও চারটা বাংলা অনুবাদ (ডাউনলোড): তাইসীরুল কুরআন, শাইখ মুজিবুর রহমান আর রাওয়াইউল বায়ান Tarteel-এর QUL (qul.tarteel.ai) থেকে; ড. জহুরুল হকের অনুবাদ Tanzil থেকে, fawazahmed0-এর quran-api হয়ে। চারটাই deen-room-databases (gitlab.com/deen-room-databases) সংগ্রহ থেকে নেওয়া। লেখা যেভাবে দিয়েছে, হুবহু সেভাবেই নামানো হয়।",
   "quranAckTranslationSaheeh": "ইংরেজি অনুবাদ (ডাউনলোড): সহীহ ইন্টারন্যাশনাল, Tanzil (tanzil.net/trans) থেকে, ২৪ এপ্রিল ২০১১-এর সংস্করণ, কোনো বদল ছাড়া, Tanzil-এর নোটিশসহ।",
   "quranSearchMeaning": "অনুবাদে পাওয়া গেছে ({count})",
   "quranShareTranslation": "ছবিতে অনুবাদ",

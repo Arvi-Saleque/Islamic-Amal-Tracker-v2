@@ -27138,6 +27138,12 @@ abstract class AppLocalizations {
   /// **'Once downloaded, it shows up in the reader\'s settings with the other translations.'**
   String get quranDownloadsHintTranslation;
 
+  /// No description provided for @quranAckTranslationMoreBn.
+  ///
+  /// In en, this message translates to:
+  /// **'Four more Bangla translations (downloaded): Taisirul Quran, Sheikh Mujibur Rahman and Rawai al-Bayan from QUL by Tarteel (qul.tarteel.ai); Dr. Zohurul Hoque\'s translation from Tanzil, through fawazahmed0\'s quran-api. All four are taken from the deen-room-databases collection (gitlab.com/deen-room-databases) and downloaded unchanged.'**
+  String get quranAckTranslationMoreBn;
+
   /// No description provided for @quranAckTranslationSaheeh.
   ///
   /// In en, this message translates to:
