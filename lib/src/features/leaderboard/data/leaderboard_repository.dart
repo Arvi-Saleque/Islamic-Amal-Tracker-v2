@@ -137,11 +137,13 @@ class LeaderboardDay {
     required this.fajrTakbir,
     required this.parts,
     required this.isFinal,
+    this.counts = const {},
   });
 
   factory LeaderboardDay.fromJson(Map<String, Object?> json) {
     final raw = json['parts'];
     final parts = raw is Map ? (raw['parts'] as Map?) ?? const {} : const {};
+    final counts = raw is Map ? (raw['counts'] as Map?) ?? const {} : const {};
     return LeaderboardDay(
       day: DateTime.parse(json['day'] as String),
       points: (json['points'] as num?)?.toInt() ?? 0,
@@ -156,6 +158,10 @@ class LeaderboardDay {
           '${entry.key}': (entry.value as num?)?.toInt() ?? 0,
       },
       isFinal: json['final'] == true,
+      counts: {
+        for (final entry in counts.entries)
+          '${entry.key}': (entry.value as num?)?.toInt() ?? 0,
+      },
     );
   }
 
@@ -171,6 +177,10 @@ class LeaderboardDay {
   /// fard, sunnah, amal, dhikr, quran, target.
   final Map<String, int> parts;
   final bool isFinal;
+
+  /// prayers (counted), prayed, top, sunnah, sunnah_total (`points_days`
+  /// keeps them beside the parts).
+  final Map<String, int> counts;
 }
 
 /// Why a board call failed.
@@ -238,16 +248,14 @@ class LeaderboardRepository {
     return LeaderboardStatus.fromJson((result as Map).cast());
   });
 
-  Future<LeaderboardStatus> join(
-    PrayerGender gender,
-    LeaderboardMode mode,
-  ) => _call(() async {
-    final result = await _c.rpc(
-      'points_join',
-      params: {'p_gender': gender.value, 'p_mode': mode.value},
-    );
-    return LeaderboardStatus.fromJson((result as Map).cast());
-  });
+  Future<LeaderboardStatus> join(PrayerGender gender, LeaderboardMode mode) =>
+      _call(() async {
+        final result = await _c.rpc(
+          'points_join',
+          params: {'p_gender': gender.value, 'p_mode': mode.value},
+        );
+        return LeaderboardStatus.fromJson((result as Map).cast());
+      });
 
   Future<LeaderboardStatus> setMode(LeaderboardMode mode) => _call(() async {
     final result = await _c.rpc(
@@ -270,7 +278,11 @@ class LeaderboardRepository {
   ) => _call(() async {
     final result = await _c.rpc(
       'points_board_summary',
-      params: {'p_board': board.value, 'p_from': _date(from), 'p_to': _date(to)},
+      params: {
+        'p_board': board.value,
+        'p_from': _date(from),
+        'p_to': _date(to),
+      },
     );
     return LeaderboardSummary.fromJson((result as Map).cast());
   });

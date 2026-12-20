@@ -26493,8 +26493,590 @@ abstract class AppLocalizations {
   /// No description provided for @leaderboardRuleAmalBody.
   ///
   /// In en, this message translates to:
-  /// **'1 point for each of the app\'s own amal (miswak, azkar, Surah Mulk and the like). Amal you add yourself show in My progress, not on the board.'**
+  /// **'1 point for each of the app\'s own amal (miswak, azkar, Surah Mulk and the like). Amal you add yourself get no board points.'**
   String get leaderboardRuleAmalBody;
+
+  /// No description provided for @leaderboardPseudonym.
+  ///
+  /// In en, this message translates to:
+  /// **'Pseudonym'**
+  String get leaderboardPseudonym;
+
+  /// No description provided for @leaderboardPseudonymSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Only me'**
+  String get leaderboardPseudonymSelf;
+
+  /// No description provided for @leaderboardThisWeekPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place this week'**
+  String get leaderboardThisWeekPlace;
+
+  /// No description provided for @leaderboardGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'Global leaderboard'**
+  String get leaderboardGlobal;
+
+  /// No description provided for @leaderboardOfPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'of {people}'**
+  String leaderboardOfPeople(String people);
+
+  /// No description provided for @leaderboardNoPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'No place yet'**
+  String get leaderboardNoPlace;
+
+  /// No description provided for @leaderboardDaysOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}/{total} days'**
+  String leaderboardDaysOf(String days, String total);
+
+  /// No description provided for @leaderboardNiyyahShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal is for Allah\'s pleasure.'**
+  String get leaderboardNiyyahShort;
+
+  /// No description provided for @pointsBreakdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Points Breakdown'**
+  String get pointsBreakdownTitle;
+
+  /// No description provided for @pointsPeriodToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get pointsPeriodToday;
+
+  /// No description provided for @pointsPeriodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get pointsPeriodWeek;
+
+  /// No description provided for @pointsPeriodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get pointsPeriodMonth;
+
+  /// No description provided for @pointsPeriodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get pointsPeriodAll;
+
+  /// No description provided for @pointsTodayPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s points'**
+  String get pointsTodayPoints;
+
+  /// No description provided for @pointsDayPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Points this day'**
+  String get pointsDayPoints;
+
+  /// No description provided for @pointsByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Points by category'**
+  String get pointsByCategory;
+
+  /// No description provided for @pointsCatFard.
+  ///
+  /// In en, this message translates to:
+  /// **'Fard prayer'**
+  String get pointsCatFard;
+
+  /// No description provided for @pointsCatSunnah.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunnah & Witr'**
+  String get pointsCatSunnah;
+
+  /// No description provided for @pointsCatAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily amal'**
+  String get pointsCatAmal;
+
+  /// No description provided for @pointsCatDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr'**
+  String get pointsCatDhikr;
+
+  /// No description provided for @pointsCatQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get pointsCatQuran;
+
+  /// No description provided for @pointsCatTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar & Durood'**
+  String get pointsCatTarget;
+
+  /// No description provided for @pointsMarkTakbirUla.
+  ///
+  /// In en, this message translates to:
+  /// **'Takbir-e-ula'**
+  String get pointsMarkTakbirUla;
+
+  /// No description provided for @pointsMarkJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'In jamaat'**
+  String get pointsMarkJamaat;
+
+  /// No description provided for @pointsMarkMasbuq.
+  ///
+  /// In en, this message translates to:
+  /// **'Masbuq'**
+  String get pointsMarkMasbuq;
+
+  /// No description provided for @pointsMarkAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'Alone'**
+  String get pointsMarkAlone;
+
+  /// No description provided for @pointsMarkAwal.
+  ///
+  /// In en, this message translates to:
+  /// **'Awal waqt'**
+  String get pointsMarkAwal;
+
+  /// No description provided for @pointsMarkOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get pointsMarkOnTime;
+
+  /// No description provided for @pointsMarkLateWaqt.
+  ///
+  /// In en, this message translates to:
+  /// **'Late in the waqt'**
+  String get pointsMarkLateWaqt;
+
+  /// No description provided for @pointsMarkJumuah.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu\'ah'**
+  String get pointsMarkJumuah;
+
+  /// No description provided for @pointsMarkDhuhrInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhuhr instead'**
+  String get pointsMarkDhuhrInstead;
+
+  /// No description provided for @pointsMarkKaza.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza'**
+  String get pointsMarkKaza;
+
+  /// No description provided for @pointsMarkMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get pointsMarkMissed;
+
+  /// No description provided for @pointsMarkNotMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked'**
+  String get pointsMarkNotMarked;
+
+  /// No description provided for @pointsMarkMarkedLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked late'**
+  String get pointsMarkMarkedLate;
+
+  /// No description provided for @pointsMarkExcused.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused'**
+  String get pointsMarkExcused;
+
+  /// No description provided for @pointsExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out'**
+  String get pointsExcluded;
+
+  /// No description provided for @pointsPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'+{points}'**
+  String pointsPlus(String points);
+
+  /// No description provided for @pointsOfMax.
+  ///
+  /// In en, this message translates to:
+  /// **'{points}/{max}'**
+  String pointsOfMax(String points, String max);
+
+  /// No description provided for @pointsLocalMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Some marks on this phone are not in the count yet. They will match after the next sync.'**
+  String get pointsLocalMismatch;
+
+  /// No description provided for @pointsMarkedLateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A mark made after 5 am the next morning gets no points, and never a minus.'**
+  String get pointsMarkedLateNote;
+
+  /// No description provided for @pointsExcusedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An excused prayer is left out of the day: no points, and the day\'s maximum gets smaller.'**
+  String get pointsExcusedNote;
+
+  /// No description provided for @pointsWitr.
+  ///
+  /// In en, this message translates to:
+  /// **'Witr'**
+  String get pointsWitr;
+
+  /// No description provided for @pointsSunnahSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} prayed'**
+  String pointsSunnahSummary(String done, String total);
+
+  /// No description provided for @pointsSunnahNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No sunnah to count this day.'**
+  String get pointsSunnahNone;
+
+  /// No description provided for @pointsSunnahBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Points by share: all of them give 10.'**
+  String get pointsSunnahBasis;
+
+  /// No description provided for @pointsAmalSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} eligible amal done'**
+  String pointsAmalSummary(String count);
+
+  /// No description provided for @pointsAmalCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s amal points are full. Keep going: the reward is with Allah.'**
+  String get pointsAmalCap;
+
+  /// No description provided for @pointsAmalNotOnBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on the board'**
+  String get pointsAmalNotOnBoard;
+
+  /// No description provided for @pointsAmalNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No amal this day.'**
+  String get pointsAmalNone;
+
+  /// No description provided for @pointsSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all ({count})'**
+  String pointsSeeAll(String count);
+
+  /// No description provided for @pointsSeeLess.
+  ///
+  /// In en, this message translates to:
+  /// **'See less'**
+  String get pointsSeeLess;
+
+  /// No description provided for @pointsDhikrTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr counted: {count}'**
+  String pointsDhikrTotal(String count);
+
+  /// No description provided for @pointsDhikrNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} more for {points} points'**
+  String pointsDhikrNext(String left, String points);
+
+  /// No description provided for @pointsDhikrTop.
+  ///
+  /// In en, this message translates to:
+  /// **'The top tier is reached.'**
+  String get pointsDhikrTop;
+
+  /// No description provided for @pointsQuranNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No Quran reading counted this day.'**
+  String get pointsQuranNone;
+
+  /// No description provided for @pointsUnitMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} min'**
+  String pointsUnitMinutes(String value);
+
+  /// No description provided for @pointsUnitPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} pages'**
+  String pointsUnitPages(String value);
+
+  /// No description provided for @pointsUnitAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} ayahs'**
+  String pointsUnitAyah(String value);
+
+  /// No description provided for @pointsUnitSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} surahs'**
+  String pointsUnitSurah(String value);
+
+  /// No description provided for @pointsUnitJuz.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} juz'**
+  String pointsUnitJuz(String value);
+
+  /// No description provided for @pointsIstighfar.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar'**
+  String get pointsIstighfar;
+
+  /// No description provided for @pointsDurood.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood'**
+  String get pointsDurood;
+
+  /// No description provided for @pointsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get pointsTotal;
+
+  /// No description provided for @pointsTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} times'**
+  String pointsTimes(String count);
+
+  /// No description provided for @pointsTargetEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'+{points} earned'**
+  String pointsTargetEarned(String points);
+
+  /// No description provided for @pointsTargetLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} more for +{points}'**
+  String pointsTargetLeft(String left, String points);
+
+  /// No description provided for @pointsWeekBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly bonus'**
+  String get pointsWeekBonus;
+
+  /// No description provided for @pointsBonusFull.
+  ///
+  /// In en, this message translates to:
+  /// **'All fard and sunnah'**
+  String get pointsBonusFull;
+
+  /// No description provided for @pointsBonusPerfect.
+  ///
+  /// In en, this message translates to:
+  /// **'Every fard at the top level'**
+  String get pointsBonusPerfect;
+
+  /// No description provided for @pointsBonusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days in a row within one week (Saturday to Friday). An excused day neither counts nor breaks the run.'**
+  String pointsBonusHint(String days);
+
+  /// No description provided for @pointsBonusEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get pointsBonusEarned;
+
+  /// No description provided for @pointsBonusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get pointsBonusPending;
+
+  /// No description provided for @pointsNotCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Every prayer was excused, so this day is not counted.'**
+  String get pointsNotCounted;
+
+  /// No description provided for @pointsNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'This day is not counted yet. Pull down to check again.'**
+  String get pointsNotYet;
+
+  /// No description provided for @pointsMayChange.
+  ///
+  /// In en, this message translates to:
+  /// **'May still change'**
+  String get pointsMayChange;
+
+  /// No description provided for @pointsFinalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Final'**
+  String get pointsFinalDay;
+
+  /// No description provided for @pointsDailyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily points'**
+  String get pointsDailyPoints;
+
+  /// No description provided for @pointsTotalPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Total points'**
+  String get pointsTotalPoints;
+
+  /// No description provided for @pointsCompareMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{diff} more than the same {days} days last week'**
+  String pointsCompareMore(String diff, String days);
+
+  /// No description provided for @pointsCompareLess.
+  ///
+  /// In en, this message translates to:
+  /// **'{diff} less than the same {days} days last week'**
+  String pointsCompareLess(String diff, String days);
+
+  /// No description provided for @pointsCompareSame.
+  ///
+  /// In en, this message translates to:
+  /// **'The same as the same {days} days last week'**
+  String pointsCompareSame(String days);
+
+  /// No description provided for @pointsCompareNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing from last week to compare yet.'**
+  String get pointsCompareNone;
+
+  /// No description provided for @pointsOpenDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this day'**
+  String get pointsOpenDay;
+
+  /// No description provided for @pointsFutureDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to come'**
+  String get pointsFutureDay;
+
+  /// No description provided for @pointsNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted'**
+  String get pointsNoData;
+
+  /// No description provided for @pointsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily average'**
+  String get pointsAverage;
+
+  /// No description provided for @pointsBestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Best day'**
+  String get pointsBestDay;
+
+  /// No description provided for @pointsBestWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Best week'**
+  String get pointsBestWeek;
+
+  /// No description provided for @pointsCountedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted days'**
+  String get pointsCountedDays;
+
+  /// No description provided for @pointsStreakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak and badges'**
+  String get pointsStreakTitle;
+
+  /// No description provided for @pointsStreakToNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next badge: {done}/{need} days'**
+  String pointsStreakToNext(String done, String need);
+
+  /// No description provided for @pointsAllBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'Every badge is earned.'**
+  String get pointsAllBadges;
+
+  /// No description provided for @pointsPeriodEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing counted in this period yet.'**
+  String get pointsPeriodEmpty;
+
+  /// No description provided for @pointsSelectedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}: {score}'**
+  String pointsSelectedDay(String date, String score);
+
+  /// No description provided for @pointsShowDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Show details'**
+  String get pointsShowDetails;
+
+  /// No description provided for @pointsHideDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide details'**
+  String get pointsHideDetails;
 
   /// No description provided for @leaderboardRuleDhikrTitle.
   ///

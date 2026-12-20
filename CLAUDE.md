@@ -28,6 +28,18 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
+### Where things stand (2026-12-20)
+- Leaderboard pages redone from the owner's design (branch
+  `claude/project-thread-51tyfp`): the leaderboard opens on one page
+  (pseudonym with a pencil for who sees the member, this week's place on the
+  main board and on Rijalul Fajr, a "পয়েন্টের হিসাব" row); each board card
+  opens the full list; the old "My progress" tab is gone, replaced by the
+  Points Breakdown page (today / week / month / all time, each part opens in
+  place). Totals are the server's (`points_my_days`); the lines inside a
+  part are this phone's, scored with the same rules, and show their points
+  only when they add up to the server's number. No server change. Details:
+  `docs/notes/points-leaderboard.md`, "Points Breakdown page".
+
 ### Where things stand (2026-12-18)
 - Trusted Circle full access (section 131, `docs/notes/trusted-circle-full-access.md`)
   is a PR from branch `feat/trusted-circle-full-access`, behind

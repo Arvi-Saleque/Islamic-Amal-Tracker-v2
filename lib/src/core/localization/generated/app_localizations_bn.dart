@@ -15646,7 +15646,349 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get leaderboardRuleAmalBody =>
-      'অ্যাপের নিজের প্রতিটা আমলে ১ পয়েন্ট (মিসওয়াক, আজকার, সূরা মুলক ইত্যাদি)। নিজের বানানো আমল \"আমার অগ্রগতি\"-তে থাকে, বোর্ডে নয়।';
+      'অ্যাপের নিজের প্রতিটা আমলে ১ পয়েন্ট (মিসওয়াক, আজকার, সূরা মুলক ইত্যাদি)। নিজের বানানো আমলে বোর্ডের পয়েন্ট নেই।';
+
+  @override
+  String get leaderboardPseudonym => 'ছদ্মনাম';
+
+  @override
+  String get leaderboardPseudonymSelf => 'শুধু আমি';
+
+  @override
+  String get leaderboardThisWeekPlace => 'এই সপ্তাহে আপনার অবস্থান';
+
+  @override
+  String get leaderboardGlobal => 'গ্লোবাল লিডারবোর্ড';
+
+  @override
+  String leaderboardOfPeople(String people) {
+    return '$people জনের মধ্যে';
+  }
+
+  @override
+  String get leaderboardNoPlace => 'এখনো অবস্থান নেই';
+
+  @override
+  String leaderboardDaysOf(String days, String total) {
+    return '$days/$total দিন';
+  }
+
+  @override
+  String get leaderboardNiyyahShort => 'আমল আল্লাহর সন্তুষ্টির জন্য।';
+
+  @override
+  String get pointsBreakdownTitle => 'পয়েন্টের হিসাব';
+
+  @override
+  String get pointsPeriodToday => 'আজ';
+
+  @override
+  String get pointsPeriodWeek => 'সপ্তাহ';
+
+  @override
+  String get pointsPeriodMonth => 'মাস';
+
+  @override
+  String get pointsPeriodAll => 'সর্বকাল';
+
+  @override
+  String get pointsTodayPoints => 'আজকের পয়েন্ট';
+
+  @override
+  String get pointsDayPoints => 'এই দিনের পয়েন্ট';
+
+  @override
+  String get pointsByCategory => 'আমল অনুযায়ী পয়েন্ট';
+
+  @override
+  String get pointsCatFard => 'ফরজ নামাজ';
+
+  @override
+  String get pointsCatSunnah => 'সুন্নাত ও বিতর';
+
+  @override
+  String get pointsCatAmal => 'দৈনিক আমল';
+
+  @override
+  String get pointsCatDhikr => 'জিকির';
+
+  @override
+  String get pointsCatQuran => 'কুরআন';
+
+  @override
+  String get pointsCatTarget => 'ইস্তিগফার ও দরুদ';
+
+  @override
+  String get pointsMarkTakbirUla => 'তাকবীরে উলা';
+
+  @override
+  String get pointsMarkJamaat => 'জামাতে';
+
+  @override
+  String get pointsMarkMasbuq => 'মাসবুক';
+
+  @override
+  String get pointsMarkAlone => 'একা';
+
+  @override
+  String get pointsMarkAwal => 'আউয়াল ওয়াক্তে';
+
+  @override
+  String get pointsMarkOnTime => 'সময়ের মধ্যে';
+
+  @override
+  String get pointsMarkLateWaqt => 'ওয়াক্তের শেষ দিকে';
+
+  @override
+  String get pointsMarkJumuah => 'জুমুআ';
+
+  @override
+  String get pointsMarkDhuhrInstead => 'জুমুআর বদলে যোহর';
+
+  @override
+  String get pointsMarkKaza => 'কাযা';
+
+  @override
+  String get pointsMarkMissed => 'মিস';
+
+  @override
+  String get pointsMarkNotMarked => 'চিহ্নিত হয়নি';
+
+  @override
+  String get pointsMarkMarkedLate => 'দেরিতে চিহ্ন';
+
+  @override
+  String get pointsMarkExcused => 'ছাড়';
+
+  @override
+  String get pointsExcluded => 'বাদ';
+
+  @override
+  String pointsPlus(String points) {
+    return '+$points';
+  }
+
+  @override
+  String pointsOfMax(String points, String max) {
+    return '$points/$max';
+  }
+
+  @override
+  String get pointsLocalMismatch =>
+      'এই ফোনের কিছু চিহ্ন এখনো হিসাবে আসেনি। পরের সিঙ্কের পর মিলে যাবে।';
+
+  @override
+  String get pointsMarkedLateNote =>
+      'পরদিন ভোর ৫টার পরে চিহ্ন দিলে সেটার পয়েন্ট আসে না, মাইনাসও হয় না।';
+
+  @override
+  String get pointsExcusedNote =>
+      'ছাড়ের ওয়াক্ত হিসাবের বাইরে থাকে: পয়েন্ট নেই, দিনের সর্বোচ্চ পয়েন্টও কমে যায়।';
+
+  @override
+  String get pointsWitr => 'বিতর';
+
+  @override
+  String pointsSunnahSummary(String done, String total) {
+    return '$totalটির মধ্যে $doneটি পড়া হয়েছে';
+  }
+
+  @override
+  String get pointsSunnahNone => 'এই দিনে গোনার মতো সুন্নাত নেই।';
+
+  @override
+  String get pointsSunnahBasis => 'যতটুকু পড়লেন ততটুকু: সবগুলো হলে ১০।';
+
+  @override
+  String pointsAmalSummary(String count) {
+    return '$countটি যোগ্য আমল সম্পন্ন';
+  }
+
+  @override
+  String get pointsAmalCap =>
+      'আজকের আমলের পয়েন্ট পূর্ণ হয়েছে। আমল চালিয়ে যান, প্রতিদান আল্লাহর কাছে।';
+
+  @override
+  String get pointsAmalNotOnBoard => 'বোর্ডে নয়';
+
+  @override
+  String get pointsAmalNone => 'এই দিনে কোনো আমল নেই।';
+
+  @override
+  String pointsSeeAll(String count) {
+    return 'সব দেখুন ($count)';
+  }
+
+  @override
+  String get pointsSeeLess => 'কম দেখুন';
+
+  @override
+  String pointsDhikrTotal(String count) {
+    return 'গোনা জিকির: $count বার';
+  }
+
+  @override
+  String pointsDhikrNext(String left, String points) {
+    return 'আর $left বার হলে $points পয়েন্ট';
+  }
+
+  @override
+  String get pointsDhikrTop => 'সর্বোচ্চ ধাপে পৌঁছেছেন।';
+
+  @override
+  String get pointsQuranNone => 'এই দিনে গোনার মতো কুরআন পড়া নেই।';
+
+  @override
+  String pointsUnitMinutes(String value) {
+    return '$value মিনিট';
+  }
+
+  @override
+  String pointsUnitPages(String value) {
+    return '$value পৃষ্ঠা';
+  }
+
+  @override
+  String pointsUnitAyah(String value) {
+    return '$value আয়াত';
+  }
+
+  @override
+  String pointsUnitSurah(String value) {
+    return '$value সূরা';
+  }
+
+  @override
+  String pointsUnitJuz(String value) {
+    return '$value পারা';
+  }
+
+  @override
+  String get pointsIstighfar => 'ইস্তিগফার';
+
+  @override
+  String get pointsDurood => 'দরুদ';
+
+  @override
+  String get pointsTotal => 'মোট';
+
+  @override
+  String pointsTimes(String count) {
+    return '$count বার';
+  }
+
+  @override
+  String pointsTargetEarned(String points) {
+    return '+$points পাওয়া গেছে';
+  }
+
+  @override
+  String pointsTargetLeft(String left, String points) {
+    return 'আর $left বার হলে +$points';
+  }
+
+  @override
+  String get pointsWeekBonus => 'সাপ্তাহিক বোনাস';
+
+  @override
+  String get pointsBonusFull => 'সব ফরজ ও সুন্নাত';
+
+  @override
+  String get pointsBonusPerfect => 'সর্বোচ্চ পর্যায়ে ফরজ';
+
+  @override
+  String pointsBonusHint(String days) {
+    return 'এক সপ্তাহের (শনি থেকে শুক্র) মধ্যে টানা $days দিন হলে। ছাড়ের দিন গোনাও হয় না, ধারাও ভাঙে না।';
+  }
+
+  @override
+  String get pointsBonusEarned => 'পাওয়া গেছে';
+
+  @override
+  String get pointsBonusPending => 'এখনো হয়নি';
+
+  @override
+  String get pointsNotCounted => 'সব নামাজ ছাড় থাকায় এই দিন গোনা হয়নি।';
+
+  @override
+  String get pointsNotYet => 'এই দিনের হিসাব এখনো হয়নি। নিচে টেনে আবার দেখুন।';
+
+  @override
+  String get pointsMayChange => 'এখনো বদলাতে পারে';
+
+  @override
+  String get pointsFinalDay => 'চূড়ান্ত';
+
+  @override
+  String get pointsDailyPoints => 'দৈনিক পয়েন্ট';
+
+  @override
+  String get pointsTotalPoints => 'মোট পয়েন্ট';
+
+  @override
+  String pointsCompareMore(String diff, String days) {
+    return 'গত সপ্তাহের একই $days দিনের চেয়ে $diff বেশি';
+  }
+
+  @override
+  String pointsCompareLess(String diff, String days) {
+    return 'গত সপ্তাহের একই $days দিনের চেয়ে $diff কম';
+  }
+
+  @override
+  String pointsCompareSame(String days) {
+    return 'গত সপ্তাহের একই $days দিনের সমান';
+  }
+
+  @override
+  String get pointsCompareNone =>
+      'গত সপ্তাহের সাথে মেলানোর মতো হিসাব এখনো নেই।';
+
+  @override
+  String get pointsOpenDay => 'দিনটা দেখুন';
+
+  @override
+  String get pointsFutureDay => 'এখনো আসেনি';
+
+  @override
+  String get pointsNoData => 'হিসাব নেই';
+
+  @override
+  String get pointsAverage => 'দিনে গড়';
+
+  @override
+  String get pointsBestDay => 'সেরা দিন';
+
+  @override
+  String get pointsBestWeek => 'সেরা সপ্তাহ';
+
+  @override
+  String get pointsCountedDays => 'গোনা দিন';
+
+  @override
+  String get pointsStreakTitle => 'টানা দিন ও ব্যাজ';
+
+  @override
+  String pointsStreakToNext(String done, String need) {
+    return 'পরের ব্যাজ: $done/$need দিন';
+  }
+
+  @override
+  String get pointsAllBadges => 'সব ব্যাজ পাওয়া হয়ে গেছে।';
+
+  @override
+  String get pointsPeriodEmpty => 'এই সময়ে এখনো কোনো হিসাব নেই।';
+
+  @override
+  String pointsSelectedDay(String date, String score) {
+    return '$date: $score';
+  }
+
+  @override
+  String get pointsShowDetails => 'বিস্তারিত দেখুন';
+
+  @override
+  String get pointsHideDetails => 'বিস্তারিত লুকান';
 
   @override
   String get leaderboardRuleDhikrTitle => 'জিকির: সর্বোচ্চ ৭';

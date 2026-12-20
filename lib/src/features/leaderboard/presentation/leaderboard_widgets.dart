@@ -140,11 +140,7 @@ class LeaderboardBadge extends StatelessWidget {
 /// One board row: place, name (with badge), score. The member's own row sits
 /// on the theme's soft accent background with an accent border.
 class LeaderboardRowTile extends StatelessWidget {
-  const LeaderboardRowTile({
-    required this.row,
-    required this.board,
-    super.key,
-  });
+  const LeaderboardRowTile({required this.row, required this.board, super.key});
 
   final LeaderboardRow row;
   final LeaderboardBoard board;
@@ -165,9 +161,7 @@ class LeaderboardRowTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: row.isMe ? tone.tint : tokens.cardBackground,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(
-          color: row.isMe ? tone.solid : tokens.borderColor,
-        ),
+        border: Border.all(color: row.isMe ? tone.solid : tokens.borderColor),
       ),
       child: Row(
         children: [
@@ -215,6 +209,153 @@ class LeaderboardRowTile extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The app's mosque art, faded into a card's top right corner the way the
+/// More page's progress card and the page headers use it (decoration only:
+/// it never takes taps and sits under the text).
+class LeaderboardCoverArt extends StatelessWidget {
+  const LeaderboardCoverArt({super.key, this.width = 190, this.height = 120});
+
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Positioned(
+      top: 0,
+      right: 0,
+      width: width,
+      height: height,
+      child: IgnorePointer(
+        child: ExcludeSemantics(
+          child: Opacity(
+            opacity: dark ? 0.14 : 0.5,
+            child: ShaderMask(
+              shaderCallback: (rect) => const LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [Colors.transparent, Colors.black],
+                stops: [0.0, 0.5],
+              ).createShader(rect),
+              blendMode: BlendMode.dstIn,
+              child: ShaderMask(
+                shaderCallback: (rect) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.black, Colors.transparent],
+                  stops: [0.55, 1.0],
+                ).createShader(rect),
+                blendMode: BlendMode.dstIn,
+                child: Image.asset(
+                  'assets/images/home/cover.webp',
+                  fit: BoxFit.cover,
+                  alignment: const Alignment(1, -0.1),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The leaderboard pages' card: the theme's raised surface, its card
+/// border (the accent when [highlighted]) and the soft light-theme shadow
+/// the More page uses; the whole card takes [onTap].
+class ToneCard extends StatelessWidget {
+  const ToneCard({
+    required this.child,
+    super.key,
+    this.onTap,
+    this.highlighted = false,
+    this.radius = 22,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final bool highlighted;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final shape = BorderRadius.circular(radius);
+    return AnimatedContainer(
+      duration: _motion(context, const Duration(milliseconds: 200)),
+      decoration: BoxDecoration(
+        color: tokens.elevatedCardBackground,
+        borderRadius: shape,
+        border: Border.all(
+          color: highlighted ? tokens.tones.progress.solid : tokens.borderColor,
+          width: highlighted ? 1.5 : 1,
+        ),
+        boxShadow: context.lightShadows([
+          BoxShadow(
+            color: tokens.shadowColor.withValues(alpha: 0.05),
+            blurRadius: 2,
+            offset: const Offset(0, 1),
+          ),
+          BoxShadow(
+            color: tokens.shadowColor.withValues(alpha: 0.06),
+            blurRadius: 24,
+            offset: const Offset(0, 6),
+          ),
+        ]),
+      ),
+      child: ClipRRect(
+        borderRadius: shape,
+        child: Material(
+          type: MaterialType.transparency,
+          child: onTap == null
+              ? child
+              : InkWell(onTap: onTap, borderRadius: shape, child: child),
+        ),
+      ),
+    );
+  }
+}
+
+/// [normal], or no time at all when the phone asks for less motion.
+Duration _motion(BuildContext context, Duration normal) =>
+    MediaQuery.maybeDisableAnimationsOf(context) ?? false
+    ? Duration.zero
+    : normal;
+
+/// [normal], or no time when the phone asks for less motion (the pages'
+/// animations use it).
+Duration leaderboardMotion(BuildContext context, Duration normal) =>
+    _motion(context, normal);
+
+/// A day's circle: filled with the accent and a tick when [done], else an
+/// empty ring in the card border.
+class DayCircle extends StatelessWidget {
+  const DayCircle({required this.done, super.key, this.size = 26});
+
+  final bool done;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final tone = tokens.tones.progress;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: done ? tone.solid : null,
+        border: done
+            ? null
+            : Border.all(color: tokens.borderStrongColor, width: 1.5),
+      ),
+      child: done
+          ? Icon(Icons.check_rounded, size: size * 0.66, color: tone.onSolid)
+          : null,
     );
   }
 }
