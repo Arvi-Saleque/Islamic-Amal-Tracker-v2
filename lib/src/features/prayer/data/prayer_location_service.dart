@@ -40,7 +40,9 @@ class PrayerLocationService {
     try {
       position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
+          // City-level is enough for prayer times; the app holds only
+          // approximate location permission on Android.
+          accuracy: LocationAccuracy.low,
         ),
       ).timeout(const Duration(seconds: 30));
     } on TimeoutException {
