@@ -6547,7 +6547,7 @@
   "alarmGuardWhatUninstall": "The app can't be uninstalled or force stopped, and its pages in Settings close (needs device admin and accessibility).",
   "alarmGuardLimits": "Only alarms with a mission are protected, and at most for 30 minutes after one starts. No app can stop a forced restart (holding power and volume) or safe mode; the alarm then rings again when the phone is back on. Emergency calls always work from the lock screen.",
   "alarmGuardAccessibilityTitle": "Power menu and settings guard",
-  "alarmGuardAccessibilityNeed": "Turn on “Amal Tracker strict alarm and content filter” under Accessibility",
+  "alarmGuardAccessibilityNeed": "Turn on “Amal Tracker strict alarm” under Accessibility",
   "alarmGuardAdminTitle": "Block uninstall",
   "alarmGuardAdminNeed": "Optional: turn on device admin",
   "alarmGuardAdminRemove": "Turn off",

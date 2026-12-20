@@ -14407,7 +14407,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get alarmGuardAccessibilityNeed =>
-      'Accessibility-তে “আমল ট্র্যাকার কড়া অ্যালার্ম ও কনটেন্ট ফিল্টার” চালু করুন';
+      'Accessibility-তে “আমল ট্র্যাকার কড়া অ্যালার্ম” চালু করুন';
 
   @override
   String get alarmGuardAdminTitle => 'Uninstall আটকানো';
