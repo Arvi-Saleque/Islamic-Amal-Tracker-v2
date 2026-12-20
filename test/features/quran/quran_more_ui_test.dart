@@ -165,7 +165,10 @@ void main() {
 
     expect(find.text(bn.quranArabicFont), findsOneWidget);
     expect(find.text(bn.quranTextSize), findsOneWidget);
-    expect(find.byType(Slider), findsOneWidget);
+    expect(find.byType(Slider), findsNWidgets(3));
+    expect(find.text(bn.quranArabicLineSpacing), findsOneWidget);
+    expect(find.text(bn.quranShowTranslations), findsOneWidget);
+    expect(find.text(bn.quranTranslationSize), findsOneWidget);
     expect(find.text(bn.quranFocusLine), findsOneWidget);
     expect(find.text(bn.quranReadingMode), findsOneWidget);
     expect(find.text(bn.quranReadingModeList), findsOneWidget);

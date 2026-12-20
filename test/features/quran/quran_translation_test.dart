@@ -198,8 +198,12 @@ void main() {
     // 2:1 is index 3: its note opens from the button.
     expect(index, 3);
     final bn = await AppLocalizations.delegate.load(const Locale('bn'));
-    expect(find.text(bn.quranFootnotes), findsOneWidget);
-    await tester.tap(find.text(bn.quranFootnotes));
+    // Folded under the translation until tapped.
+    final notes = find.textContaining(
+      bn.quranFootnotesShow('').split('(').first,
+    );
+    expect(notes, findsOneWidget);
+    await tester.tap(notes);
     await tester.pumpAndSettle();
     expect(find.textContaining('এক'), findsWidgets);
     expect(tester.takeException(), isNull);

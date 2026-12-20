@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
@@ -6,6 +7,7 @@ import '../../../dua/presentation/widgets/quran_arabic_text.dart';
 import '../../data/quran_fonts.dart';
 import '../../domain/quran_display.dart';
 import '../../domain/quran_models.dart';
+import '../../domain/quran_word_meanings.dart';
 import '../quran_l10n.dart';
 import 'quran_look.dart';
 import 'quran_star_badge.dart';
@@ -95,35 +97,89 @@ class AyahNumberBadge extends StatelessWidget {
   }
 }
 
-/// One ayah's text with its number at the end.
-class QuranAyahText extends StatelessWidget {
+/// One ayah's text with its number at the end ([showNumber]). With
+/// [onWordTap] each word can be tapped (its index among the ayah's words,
+/// pause marks kept with the word before them).
+class QuranAyahText extends StatefulWidget {
   const QuranAyahText({
     required this.text,
     required this.number,
     required this.look,
+    this.showNumber = true,
+    this.onWordTap,
+    this.textAlign = TextAlign.start,
     super.key,
   });
 
   final String text;
   final int number;
   final QuranTextLook look;
+  final bool showNumber;
+  final void Function(int word)? onWordTap;
+  final TextAlign textAlign;
+
+  @override
+  State<QuranAyahText> createState() => _QuranAyahTextState();
+}
+
+class _QuranAyahTextState extends State<QuranAyahText> {
+  final _recognizers = <TapGestureRecognizer>[];
+
+  @override
+  void dispose() {
+    _disposeRecognizers();
+    super.dispose();
+  }
+
+  void _disposeRecognizers() {
+    for (final r in _recognizers) {
+      r.dispose();
+    }
+    _recognizers.clear();
+  }
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final look = widget.look;
+    final onWordTap = widget.onWordTap;
+    _disposeRecognizers();
+    final List<InlineSpan> body;
+    if (onWordTap == null) {
+      body = [TextSpan(text: look.display(widget.text))];
+    } else {
+      final words = quranAyahWords(widget.text, null);
+      for (var i = 0; i < words.length; i++) {
+        _recognizers.add(TapGestureRecognizer()..onTap = () => onWordTap(i));
+      }
+      body = [
+        for (var i = 0; i < words.length; i++) ...[
+          if (i > 0) const TextSpan(text: ' '),
+          TextSpan(
+            text: look.display(words[i].arabic),
+            recognizer: _recognizers[i],
+          ),
+        ],
+      ];
+    }
     return Text.rich(
       TextSpan(
         children: [
-          TextSpan(text: look.display(text)),
-          const TextSpan(text: ' '),
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: AyahNumberBadge(number: number, size: look.fontSize),
-          ),
+          ...body,
+          if (widget.showNumber) ...[
+            const TextSpan(text: ' '),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: AyahNumberBadge(
+                number: widget.number,
+                size: look.fontSize,
+              ),
+            ),
+          ],
         ],
       ),
       textDirection: TextDirection.rtl,
-      textAlign: TextAlign.start,
+      textAlign: widget.textAlign,
       locale: const Locale('ar'),
       style: look.style(tokens.textPrimary),
     );

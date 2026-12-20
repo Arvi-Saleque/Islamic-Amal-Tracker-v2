@@ -255,7 +255,7 @@ class QuranAyahImageCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 l10n.quranShareTranslator(
-                  t.info.name(Localizations.localeOf(context).languageCode),
+                  quranTranslationCredit(context, t.info, version: t.version),
                 ),
                 style: textTheme.bodySmall?.copyWith(color: tokens.textMuted),
               ),

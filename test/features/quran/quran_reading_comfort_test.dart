@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -62,17 +64,53 @@ void main() {
   });
 
   group('reader prefs', () {
-    test('focus tint and screen-on are on unless turned off', () {
+    test('focus tint is off and screen-on is on unless changed', () {
       const prefs = QuranReaderPrefs();
-      expect(prefs.focusLine, isTrue);
+      expect(prefs.focusLine, isFalse);
       expect(prefs.keepScreenOn, isTrue);
       expect(prefs.toJson().containsKey('focus_line'), isFalse);
 
-      final off = prefs.copyWith(focusLine: false, keepScreenOn: false);
-      final back = QuranReaderPrefs.fromJson(_json(off.toJson()));
-      expect(back.focusLine, isFalse);
+      final changed = prefs.copyWith(focusLine: true, keepScreenOn: false);
+      final back = QuranReaderPrefs.fromJson(_json(changed.toJson()));
+      expect(back.focusLine, isTrue);
       expect(back.keepScreenOn, isFalse);
-      expect(QuranReaderPrefs.fromJson('{"font":"kitab"}').focusLine, isTrue);
+      expect(QuranReaderPrefs.fromJson('{"font":"kitab"}').focusLine, isFalse);
+      // Turned off before Step 04: stays off.
+      expect(
+        QuranReaderPrefs.fromJson('{"focus_line":false}').focusLine,
+        isFalse,
+      );
+    });
+
+    test('reader text sizes, order and tafsir are kept', () {
+      const prefs = QuranReaderPrefs(
+        translationIds: ['bn.bengali', 'bengali_zakaria'],
+      );
+      // Before the reader sets an order, the settings list's order.
+      expect(prefs.shownTranslationIds, ['bengali_zakaria', 'bn.bengali']);
+      final ordered = prefs
+          .withPrimaryTranslation('bn.bengali')
+          .copyWith(
+            translationSize: 20,
+            lineHeight: 2.4,
+            tafsirId: 'bengali_mokhtasar',
+            tafsirSize: 18,
+            tafsirLineHeight: 1.8,
+          );
+      final back = QuranReaderPrefs.fromJson(jsonEncode(ordered.toJson()));
+      expect(back.shownTranslationIds, ['bn.bengali', 'bengali_zakaria']);
+      expect(back.translationSize, 20);
+      expect(back.lineHeight, 2.4);
+      expect(back.tafsirId, 'bengali_mokhtasar');
+      expect(back.tafsirSize, 18);
+      expect(back.tafsirLineHeight, 1.8);
+
+      final off = back.copyWith(translationsOff: true);
+      expect(off.shownTranslationIds, isEmpty);
+      expect(off.pickedTranslationIds, ['bn.bengali', 'bengali_zakaria']);
+      final reset = back.without(const ['tafsir_size', 'tafsir_line_height']);
+      expect(reset.tafsirSize, isNull);
+      expect(reset.tafsirId, 'bengali_mokhtasar');
     });
   });
 
@@ -135,7 +173,12 @@ void main() {
     final index = data.indexOf(const QuranRef(2, 1));
     expect(find.text('অনুবাদ $index', findRichText: true), findsOneWidget);
     expect(
-      find.text(bn.quranShareTranslator(quranTranslationBnZakaria.nameBn)),
+      find.text(
+        bn.quranShareTranslator(
+          '${quranTranslationBnZakaria.nameBn} · '
+          '${bn.quranSourceVersion('১.১.১')} · ${bn.quranSourceQuranEnc}',
+        ),
+      ),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

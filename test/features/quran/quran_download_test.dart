@@ -5,6 +5,7 @@ import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_loca
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_download_store.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_reader_store.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_download.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_translation.dart';
@@ -45,6 +46,9 @@ void main() {
         (ref) => Stream.value(ArabicFontSettings.defaults),
       ),
       quranDataProvider.overrideWith((ref) async => fixtureQuran()),
+      quranReaderPrefsProvider.overrideWith(
+        (ref) => Stream.value(const QuranReaderPrefs()),
+      ),
       ...overrides.cast(),
     ],
     child: MaterialApp(
@@ -87,7 +91,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tafsir sheet with none downloaded points to downloads', (
+  testWidgets('tafsir sheet with none downloaded offers to download one', (
     tester,
   ) async {
     final bn = await AppLocalizations.delegate.load(const Locale('bn'));
@@ -98,7 +102,12 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    expect(find.text(bn.quranTafsirNoneTitle), findsOneWidget);
+    // The first tafsir, with its size, can be downloaded right here.
+    expect(find.text(bn.quranTafsirPick), findsOneWidget);
+    expect(
+      find.textContaining(bn.quranTafsirDownloadAndOpen('').split('(').first),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

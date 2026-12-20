@@ -111,9 +111,29 @@ class QuranTranslation {
     required this.notice,
     this.footnotes,
     this.groupStarts,
+    this.fileVersion,
   });
 
   final QuranTranslationInfo info;
+
+  /// The version the file itself names (QuranEnc writes one), if any.
+  final String? fileVersion;
+
+  /// The source's version: the file's own, else the registered one; ''
+  /// when neither says.
+  String get version {
+    final own = fileVersion?.trim() ?? '';
+    return own.isNotEmpty ? own : info.version;
+  }
+
+  /// How many notes the ayah's translation marks ("[১]", "[2]"); 1 when
+  /// it has notes but no marks, 0 when it has none.
+  int footnoteCountAt(int index) {
+    if (footnoteAt(index) == null) return 0;
+    final marks = RegExp(r'\[[০-৯0-9]+\]').allMatches(texts[index]).length;
+    return marks == 0 ? 1 : marks;
+  }
+
   final List<String> texts;
   final String notice;
 
@@ -146,3 +166,8 @@ class QuranTranslation {
     return note == null || note.isEmpty ? null : note;
   }
 }
+
+/// Whether [info] comes from QuranEnc, whose terms ask that its name, the
+/// version and "Source: QuranEnc.com" go wherever its text is shown.
+bool isQuranEncSource(QuranTranslationInfo info) =>
+    info.sourceName.toLowerCase().contains('quranenc');

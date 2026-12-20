@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
@@ -19,10 +18,8 @@ import '../../domain/quran_models.dart';
 import '../../domain/quran_translation.dart';
 import '../quran_downloads_screen.dart';
 import '../quran_l10n.dart';
-import '../quran_share_image.dart';
 import 'quran_ayah_view.dart';
 import 'quran_look.dart';
-import 'quran_tafsir_view.dart';
 
 /// The colour of a bookmark on screen.
 Color quranBookmarkColor(AppThemeTokens tokens, QuranBookmarkColor color) =>
@@ -40,147 +37,6 @@ String quranCopyText(BuildContext context, QuranRef ref, String text) {
   final l10n = AppLocalizations.of(context);
   return '$text\n\n${context.surahAyahLabel(ref)} (${ref.surah}:${ref.ayah})\n'
       '${l10n.quranCopySource}';
-}
-
-void _snack(BuildContext context, String message) {
-  ScaffoldMessenger.maybeOf(context)
-    ?..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
-}
-
-/// Long-press on an ayah: copy, bookmark, the bookmark's name and colour.
-Future<void> showQuranAyahActions({
-  required BuildContext context,
-  required WidgetRef ref,
-  required QuranRef ayah,
-  required String text,
-  int? index,
-}) {
-  return showAppBottomSheet<void>(
-    context: context,
-    useRootNavigator: true,
-    showDragHandle: true,
-    useSafeArea: true,
-    builder: (sheetContext) => Consumer(
-      builder: (sheetContext, sheetRef, _) {
-        final l10n = AppLocalizations.of(sheetContext);
-        final tokens = sheetContext.tokens;
-        final bookmarks =
-            sheetRef.watch(quranBookmarksProvider).value ?? const [];
-        final bookmark = bookmarks.where((b) => b.ref == ayah).firstOrNull;
-        final store = sheetRef.read(quranReaderStoreProvider);
-        return Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  0,
-                  AppSpacing.lg,
-                  AppSpacing.sm,
-                ),
-                child: Text(
-                  sheetContext.surahAyahLabel(ayah),
-                  style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
-                    color: tokens.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              ListTile(
-                leading: Icon(Icons.copy_rounded, color: tokens.textSecondary),
-                title: Text(l10n.quranCopyAyah),
-                onTap: () async {
-                  await Clipboard.setData(
-                    ClipboardData(
-                      text: quranCopyText(sheetContext, ayah, text),
-                    ),
-                  );
-                  if (!sheetContext.mounted) return;
-                  Navigator.of(sheetContext).pop();
-                  _snack(context, l10n.quranCopied);
-                },
-              ),
-              ListTile(
-                leading: Icon(
-                  Icons.image_outlined,
-                  color: tokens.textSecondary,
-                ),
-                title: Text(l10n.quranShareImage),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  openQuranAyahImage(context, ayah);
-                },
-              ),
-              if (index != null)
-                ListTile(
-                  leading: Icon(
-                    Icons.menu_book_rounded,
-                    color: tokens.textSecondary,
-                  ),
-                  title: Text(l10n.quranTafsir),
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    showQuranTafsir(
-                      context: context,
-                      index: index,
-                      title: context.surahAyahLabel(ayah),
-                    );
-                  },
-                ),
-              ListTile(
-                leading: Icon(
-                  bookmark == null
-                      ? Icons.bookmark_add_outlined
-                      : Icons.bookmark_remove_outlined,
-                  color: tokens.dua,
-                ),
-                title: Text(
-                  bookmark == null
-                      ? l10n.quranBookmarkAdd
-                      : l10n.quranBookmarkRemove,
-                ),
-                onTap: () async {
-                  HapticFeedback.lightImpact();
-                  if (bookmark == null) {
-                    await store.addBookmark(ayah);
-                  } else {
-                    await store.removeBookmark(ayah);
-                  }
-                  if (!sheetContext.mounted) return;
-                  Navigator.of(sheetContext).pop();
-                  _snack(
-                    context,
-                    bookmark == null
-                        ? l10n.quranBookmarkAdded
-                        : l10n.quranBookmarkRemoved,
-                  );
-                },
-              ),
-              if (bookmark != null)
-                ListTile(
-                  leading: Icon(
-                    Icons.edit_outlined,
-                    color: tokens.textSecondary,
-                  ),
-                  title: Text(l10n.quranBookmarkEdit),
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    showQuranBookmarkEditor(
-                      context: context,
-                      bookmark: bookmark,
-                    );
-                  },
-                ),
-            ],
-          ),
-        );
-      },
-    ),
-  );
 }
 
 /// A bookmark's name and colour.
@@ -406,7 +262,17 @@ class _ReaderSettingsSheet extends ConsumerWidget {
         .split(' ')
         .take(2)
         .join(' ');
-    final look = QuranTextLook(font: current, fontSize: size, lineHeight: 2);
+    final look = QuranTextLook(
+      font: current,
+      fontSize: size,
+      lineHeight: prefs.lineHeightOr(app),
+    );
+    final translationSize = (prefs.translationSize ?? app.effective.banglaSize)
+        .clamp(
+          QuranReaderPrefs.minTranslationSize,
+          QuranReaderPrefs.maxTranslationSize,
+        )
+        .toDouble();
     final labelStyle = theme.textTheme.titleSmall?.copyWith(
       color: tokens.textSecondary,
       fontWeight: FontWeight.w600,
@@ -602,6 +468,15 @@ class _ReaderSettingsSheet extends ConsumerWidget {
               ),
             ],
           ),
+          _SizeRow(
+            label: l10n.quranArabicLineSpacing,
+            value: prefs.lineHeightOr(app),
+            min: QuranReaderPrefs.minLineHeight,
+            max: QuranReaderPrefs.maxLineHeight,
+            step: 0.1,
+            digits: 1,
+            onChanged: (v) => store.savePrefs(prefs.copyWith(lineHeight: v)),
+          ),
           const SizedBox(height: AppSpacing.sm),
           Divider(color: tokens.borderColor, height: 1),
           const SizedBox(height: AppSpacing.md),
@@ -614,20 +489,28 @@ class _ReaderSettingsSheet extends ConsumerWidget {
               height: 1.5,
             ),
           ),
-          for (final t in [
-            ...quranTranslations,
-            for (final item in quranDownloadTranslations)
-              if (downloads[item.id] is QuranDownloaded) item.info,
-          ])
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              activeThumbColor: tokens.quranAccent,
-              title: Text(t.name(Localizations.localeOf(context).languageCode)),
-              subtitle: Text(l10n.quranTranslationFrom(t.sourceName)),
-              value: prefs.shownTranslationIds.contains(t.id),
-              onChanged: (value) =>
-                  store.savePrefs(prefs.withTranslation(t.id, shown: value)),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            activeThumbColor: tokens.quranAccent,
+            title: Text(l10n.quranShowTranslations),
+            value: !prefs.translationsOff,
+            onChanged: (value) =>
+                store.savePrefs(prefs.copyWith(translationsOff: !value)),
+          ),
+          if (!prefs.translationsOff) ...[
+            _TranslationOrderList(prefs: prefs, downloads: downloads),
+            const SizedBox(height: AppSpacing.sm),
+            _SizeRow(
+              label: l10n.quranTranslationSize,
+              value: translationSize,
+              min: QuranReaderPrefs.minTranslationSize,
+              max: QuranReaderPrefs.maxTranslationSize,
+              step: 1,
+              digits: 0,
+              onChanged: (v) =>
+                  store.savePrefs(prefs.copyWith(translationSize: v)),
             ),
+          ],
           Divider(color: tokens.borderColor, height: 1),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
@@ -682,6 +565,192 @@ class _ReaderSettingsSheet extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A labelled slider with its value.
+class _SizeRow extends StatelessWidget {
+  const _SizeRow({
+    required this.label,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.step,
+    required this.digits,
+    required this.onChanged,
+  });
+
+  final String label;
+  final double value;
+  final double min;
+  final double max;
+  final double step;
+  final int digits;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+    final style = theme.textTheme.titleSmall?.copyWith(
+      color: tokens.textSecondary,
+      fontWeight: FontWeight.w600,
+    );
+    final v = value.clamp(min, max).toDouble();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(label, style: style)),
+            Text(
+              AppNumberFormatter.localizeDigits(
+                v.toStringAsFixed(digits),
+                Localizations.localeOf(context).languageCode,
+              ),
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        Slider(
+          value: v,
+          min: min,
+          max: max,
+          divisions: ((max - min) / step).round(),
+          activeColor: tokens.quranAccent,
+          inactiveColor: tokens.borderColor,
+          onChanged: onChanged,
+        ),
+      ],
+    );
+  }
+}
+
+/// The translations the app has: a switch for each, the shown ones first
+/// in their order (drag to change it; the first is the primary).
+class _TranslationOrderList extends ConsumerWidget {
+  const _TranslationOrderList({required this.prefs, required this.downloads});
+
+  final QuranReaderPrefs prefs;
+  final Map<String, QuranDownloadStatus> downloads;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final store = ref.read(quranReaderStoreProvider);
+    final available = <QuranTranslationInfo>[
+      ...quranTranslations,
+      for (final item in quranDownloadTranslations)
+        if (downloads[item.id] is QuranDownloaded) item.info,
+    ];
+    final byId = {for (final t in available) t.id: t};
+    final picked = [
+      for (final id in prefs.pickedTranslationIds)
+        if (byId[id] != null) byId[id]!,
+    ];
+    final rest = available.where((t) => !picked.contains(t)).toList();
+
+    Widget tile(QuranTranslationInfo t, {required bool shown, int? at}) {
+      final primary = shown && at == 0;
+      return Material(
+        key: ValueKey('tr-${t.id}'),
+        type: MaterialType.transparency,
+        child: ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Switch(
+            value: shown,
+            activeThumbColor: tokens.quranAccent,
+            onChanged: (value) =>
+                store.savePrefs(prefs.withTranslation(t.id, shown: value)),
+          ),
+          title: Text(t.name(locale)),
+          subtitle: Text(l10n.quranTranslationFrom(t.sourceName)),
+          trailing: !shown
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (primary)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tokens.quranSoft,
+                          borderRadius: BorderRadius.circular(
+                            tokens.pillRadius,
+                          ),
+                        ),
+                        child: Text(
+                          l10n.quranPrimaryTranslation,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: tokens.quranInk,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      )
+                    else if (picked.length > 1)
+                      IconButton(
+                        tooltip: l10n.quranMakePrimary,
+                        onPressed: () =>
+                            store.savePrefs(prefs.withPrimaryTranslation(t.id)),
+                        icon: Icon(
+                          Icons.star_outline_rounded,
+                          color: tokens.textSecondary,
+                        ),
+                      ),
+                    if (picked.length > 1 && at != null)
+                      ReorderableDragStartListener(
+                        index: at,
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.sm),
+                          child: Icon(
+                            Icons.drag_handle_rounded,
+                            color: tokens.textSecondary,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (picked.length > 1)
+          Text(
+            l10n.quranTranslationsOrderHint,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: tokens.textSecondary,
+            ),
+          ),
+        ReorderableListView(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          buildDefaultDragHandles: false,
+          onReorder: (from, to) {
+            final ids = [for (final t in picked) t.id];
+            final moved = ids.removeAt(from);
+            ids.insert(to > from ? to - 1 : to, moved);
+            store.savePrefs(prefs.withTranslationOrder(ids));
+          },
+          children: [
+            for (var i = 0; i < picked.length; i++)
+              tile(picked[i], shown: true, at: i),
+          ],
+        ),
+        for (final t in rest) tile(t, shown: false),
+      ],
     );
   }
 }
