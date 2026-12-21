@@ -28541,6 +28541,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open surahs as'**
   String get quranOpenSurahAs;
+
+  /// No description provided for @quranPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get quranPreview;
+
+  /// No description provided for @quranPreviewExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen preview'**
+  String get quranPreviewExpand;
+
+  /// No description provided for @quranPreviewCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse preview'**
+  String get quranPreviewCollapse;
+
+  /// No description provided for @quranBackToSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to settings'**
+  String get quranBackToSettings;
 }
 
 class _AppLocalizationsDelegate

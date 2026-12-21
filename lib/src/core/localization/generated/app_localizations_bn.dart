@@ -16823,4 +16823,16 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranOpenSurahAs => 'সূরা খুলবে যেভাবে';
+
+  @override
+  String get quranPreview => 'প্রিভিউ';
+
+  @override
+  String get quranPreviewExpand => 'পুরো পর্দায় প্রিভিউ';
+
+  @override
+  String get quranPreviewCollapse => 'প্রিভিউ ছোট করুন';
+
+  @override
+  String get quranBackToSettings => 'সেটিংসে ফিরুন';
 }

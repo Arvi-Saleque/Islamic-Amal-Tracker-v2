@@ -251,7 +251,7 @@ class _Header extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           _HeaderButton(
             tooltip: l10n.quranReaderSettings,
-            onPressed: () => showQuranReaderSettings(context, preview: true),
+            onPressed: () => showQuranReaderSettings(context),
             child: Text(
               'Aa',
               style: theme.textTheme.titleMedium?.copyWith(

@@ -7354,5 +7354,9 @@
   "quranKeepScreenAwake": "Keep screen awake",
   "quranKeepScreenAwakeHint": "The screen won't turn off while you recite. It goes back to normal when you leave the reader.",
   "quranOtherSection": "Other",
-  "quranOpenSurahAs": "Open surahs as"
+  "quranOpenSurahAs": "Open surahs as",
+  "quranPreview": "Preview",
+  "quranPreviewExpand": "Full screen preview",
+  "quranPreviewCollapse": "Collapse preview",
+  "quranBackToSettings": "Back to settings"
 }
