@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../data/quran_reader_store.dart';
 import '../../domain/quran_models.dart';
 import '../quran_l10n.dart';
+import 'quran_bookmark_actions.dart';
 import 'quran_sheets.dart';
 import 'quran_state_views.dart';
 
@@ -45,7 +46,7 @@ class QuranBookmarkList extends ConsumerWidget {
       itemCount: bookmarks.length,
       itemBuilder: (context, i) {
         final b = bookmarks[i];
-        final color = quranBookmarkColor(tokens, b.color);
+        final color = quranBookmarkMark(tokens, b);
         return ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           leading: Icon(Icons.bookmark_rounded, color: color),
@@ -63,7 +64,7 @@ class QuranBookmarkList extends ConsumerWidget {
               if (action == 'edit') {
                 showQuranBookmarkEditor(context: context, bookmark: b);
               } else {
-                ref.read(quranReaderStoreProvider).removeBookmark(b.ref);
+                quranConfirmRemoveBookmark(context, ref, b.ref);
               }
             },
             itemBuilder: (_) => [

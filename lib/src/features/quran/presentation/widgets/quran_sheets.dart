@@ -10,6 +10,7 @@ import '../../data/quran_fonts.dart';
 import '../../data/quran_reader_store.dart';
 import '../../domain/quran_models.dart';
 import '../quran_l10n.dart';
+import 'quran_look.dart';
 
 export 'quran_reading_settings.dart' show showQuranReaderSettings;
 
@@ -22,6 +23,14 @@ Color quranBookmarkColor(AppThemeTokens tokens, QuranBookmarkColor color) =>
       QuranBookmarkColor.rose => tokens.dangerColor,
       QuranBookmarkColor.purple => tokens.reflectionAccent,
     };
+
+/// A bookmark's mark in the reader and lists: the Quran's accent for the
+/// default colour (screen 01's filled icon), else the colour the user
+/// picked in an earlier version's "নাম আর রঙ".
+Color quranBookmarkMark(AppThemeTokens tokens, QuranBookmark bookmark) =>
+    bookmark.color == QuranBookmarkColor.green
+    ? tokens.quranAccent
+    : quranBookmarkColor(tokens, bookmark.color);
 
 /// What the clipboard gets: the ayah as stored, its reference and the
 /// source (Tanzil's terms ask for the source).

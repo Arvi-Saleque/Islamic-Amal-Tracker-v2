@@ -24,6 +24,7 @@ import 'quran_page_screen.dart';
 import 'quran_story_screen.dart';
 import 'widgets/quran_ayah_select.dart';
 import 'widgets/quran_ayah_view.dart';
+import 'widgets/quran_bookmark_actions.dart';
 import 'widgets/quran_find_filter.dart';
 import 'widgets/quran_find_results.dart';
 import 'widgets/quran_index_tiles.dart';
@@ -38,13 +39,27 @@ Future<void> openQuranSearch(BuildContext context) => Navigator.of(
   rootNavigator: true,
 ).push(MaterialPageRoute<void>(builder: (_) => const QuranSearchScreen()));
 
+/// The word search, picking ayahs for collection [collectionId].
+Future<void> openQuranSearchToCollect(
+  BuildContext context,
+  String collectionId,
+) => Navigator.of(context, rootNavigator: true).push(
+  MaterialPageRoute<void>(
+    builder: (_) => QuranSearchScreen(collectId: collectionId),
+  ),
+);
+
 /// "কুরআনে অনুসন্ধান": two tabs. "শব্দ দিয়ে খুঁজুন" finds surah names,
 /// Arabic words and words of the translation as the user types, with a
 /// filter (surah, para, translator, whole words). "আয়াত বাছুন" opens a
 /// surah's ayahs by number. Each tab keeps its own state, and both stay as
 /// they were when the user comes back from the reader.
 class QuranSearchScreen extends ConsumerStatefulWidget {
-  const QuranSearchScreen({super.key});
+  const QuranSearchScreen({this.collectId, super.key});
+
+  /// Screen 08's "কুরআন সার্চ থেকে": the word search only, and each found
+  /// ayah's button adds it to (or takes it out of) this collection.
+  final String? collectId;
 
   @override
   ConsumerState<QuranSearchScreen> createState() => _QuranSearchScreenState();
@@ -159,13 +174,20 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
     if (_wordScroll.hasClients) _wordScroll.jumpTo(0);
   }
 
-  Future<void> _toggleBookmark(QuranRef at, bool bookmarked) async {
+  /// The bookmark button (screen 01's rules); while picking for a
+  /// collection, adds the ayah to it or takes it out.
+  Future<void> _toggleBookmark(QuranRef at, bool marked) async {
+    final collect = widget.collectId;
+    if (collect == null) {
+      await quranBookmarkTap(context, ref, at);
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final store = ref.read(quranReaderStoreProvider);
-    if (bookmarked) {
-      await store.removeBookmark(at);
+    if (marked) {
+      await store.removeFromCollection(collect, at);
     } else {
-      await store.addBookmark(at);
+      await store.addToCollection(collect, [at]);
     }
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -173,7 +195,9 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
       ..showSnackBar(
         SnackBar(
           content: Text(
-            bookmarked ? l10n.quranBookmarkRemoved : l10n.quranBookmarkAdded,
+            marked
+                ? l10n.quranRemovedFromCollection
+                : l10n.quranAddedToCollection(context.qn(1)),
           ),
         ),
       );
@@ -208,6 +232,12 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
       _search = QuranSearch(data);
       _resultKey = null;
     }
+    final collecting = widget.collectId == null
+        ? null
+        : (ref.watch(quranCollectionsProvider).value ?? const [])
+              .where((c) => c.id == widget.collectId)
+              .firstOrNull;
+    final tab = widget.collectId == null ? _tab : 0;
     return Scaffold(
       backgroundColor: tokens.pageBackground,
       body: SafeArea(
@@ -231,7 +261,11 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
-                      l10n.quranFindTitle,
+                      collecting == null
+                          ? l10n.quranFindTitle
+                          : l10n.quranAddToNamed(collecting.name),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: FontWeight.w800,
@@ -241,14 +275,15 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
                 ],
               ),
             ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
-              child: _ModeTabs(
-                selected: _tab,
-                labels: [l10n.quranFindByWord, l10n.quranFindByAyah],
-                onSelect: _setTab,
+            if (widget.collectId == null)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
+                child: _ModeTabs(
+                  selected: _tab,
+                  labels: [l10n.quranFindByWord, l10n.quranFindByAyah],
+                  onSelect: _setTab,
+                ),
               ),
-            ),
             const SizedBox(height: AppSpacing.md),
             Expanded(
               child: data == null
@@ -264,7 +299,7 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
                           : const Center(child: CircularProgressIndicator()),
                     )
                   : IndexedStack(
-                      index: _tab,
+                      index: tab,
                       sizing: StackFit.expand,
                       children: [
                         _wordTab(context, data),
@@ -621,10 +656,17 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
       fontSize: 24,
       lineHeight: 1.9,
     );
-    final bookmarks = {
-      for (final b in ref.watch(quranBookmarksProvider).value ?? const [])
-        b.ref,
-    };
+    final collectId = widget.collectId;
+    final bookmarks = collectId == null
+        ? {
+            for (final b in ref.watch(quranBookmarksProvider).value ?? const [])
+              b.ref,
+          }
+        : {
+            for (final c
+                in ref.watch(quranCollectionsProvider).value ?? const [])
+              if (c.id == collectId) ...[for (final i in c.items) i.ref],
+          };
     final words = QuranMeaningSearch.queryWords(_query);
     final several = sources.list.length > 1;
     final locale = Localizations.localeOf(context).languageCode;
@@ -672,6 +714,7 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
             ? null
             : Locale(source.info.languageCode),
         bookmarked: marked,
+        collecting: collectId != null,
         onOpen: () => _open(ayah),
         onBookmark: () => _toggleBookmark(ayah, marked),
       );

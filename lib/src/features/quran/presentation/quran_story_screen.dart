@@ -14,6 +14,7 @@ import '../domain/quran_display.dart';
 import '../domain/quran_models.dart';
 import 'quran_l10n.dart';
 import 'quran_share_image.dart';
+import 'widgets/quran_bookmark_actions.dart';
 import 'widgets/quran_ayah_view.dart';
 import 'widgets/quran_look.dart';
 import 'widgets/quran_star_badge.dart';
@@ -190,15 +191,7 @@ class _StoryAyahPage extends ConsumerWidget {
     final kept = bookmarks.any((b) => b.ref == ayahRef);
     final translations = ref.watch(quranShownTranslationsProvider);
 
-    Future<void> toggleKeep() async {
-      final store = ref.read(quranReaderStoreProvider);
-      HapticFeedback.lightImpact();
-      if (kept) {
-        await store.removeBookmark(ayahRef);
-      } else {
-        await store.addBookmark(ayahRef);
-      }
-    }
+    Future<void> toggleKeep() => quranBookmarkTap(context, ref, ayahRef);
 
     Future<void> copy() async {
       await Clipboard.setData(

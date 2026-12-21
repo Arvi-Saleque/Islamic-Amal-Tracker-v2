@@ -16854,4 +16854,346 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranBackToSettings => 'Back to settings';
+
+  @override
+  String get quranAddToCollection => 'Add to collection';
+
+  @override
+  String get quranChangeCollections => 'Change collections';
+
+  @override
+  String get quranBookmarkRemoveTitle => 'Remove the bookmark?';
+
+  @override
+  String quranBookmarkRemoveBody(String ayah) {
+    return '$ayah will leave your bookmarks.';
+  }
+
+  @override
+  String quranBookmarkRemoveCollections(String count) {
+    return 'It will also leave $count collection(s).';
+  }
+
+  @override
+  String get quranRemove => 'Remove';
+
+  @override
+  String get quranNewCollection => 'New collection';
+
+  @override
+  String get quranMyCollections => 'My collections';
+
+  @override
+  String quranCollectionAyahCount(String count) {
+    return '$count ayahs';
+  }
+
+  @override
+  String quranCollectionsSelected(String count) {
+    return '$count selected';
+  }
+
+  @override
+  String get quranSaveChoice => 'Save';
+
+  @override
+  String quranSavedToCollections(String count) {
+    return 'Saved to $count collection(s)';
+  }
+
+  @override
+  String get quranSavedInBookmarksOnly => 'Kept in bookmarks, in no collection';
+
+  @override
+  String get quranSuggestedCollectionsHint =>
+      'Pick a few to start with. Only the ones you tick are made.';
+
+  @override
+  String get quranSuggestFavourite => 'Favourite ayahs';
+
+  @override
+  String get quranSuggestMemorize => 'To memorize';
+
+  @override
+  String get quranSuggestDuas => 'Ayahs of dua';
+
+  @override
+  String get quranSuggestReadAgain => 'Read again';
+
+  @override
+  String get quranSuggestInspiration => 'Inspiration';
+
+  @override
+  String get quranSearchCollections => 'Search collections';
+
+  @override
+  String get quranNoCollectionMatch => 'No collection by that name';
+
+  @override
+  String get quranEditCollection => 'Edit collection';
+
+  @override
+  String get quranCollectionName => 'Collection name';
+
+  @override
+  String get quranCollectionNameHint => 'For example: Favourite ayahs';
+
+  @override
+  String get quranCollectionNameTaken =>
+      'A collection with this name already exists';
+
+  @override
+  String get quranCollectionIcon => 'Icon';
+
+  @override
+  String get quranCollectionColor => 'Colour';
+
+  @override
+  String get quranCreate => 'Create';
+
+  @override
+  String get quranClearText => 'Clear';
+
+  @override
+  String get quranIconFolder => 'Folder';
+
+  @override
+  String get quranIconHeart => 'Heart';
+
+  @override
+  String get quranIconStar => 'Star';
+
+  @override
+  String get quranIconQuran => 'Quran';
+
+  @override
+  String get quranIconCrescent => 'Crescent';
+
+  @override
+  String get quranIconLeaf => 'Leaf';
+
+  @override
+  String get quranIconBookmark => 'Bookmark';
+
+  @override
+  String get quranColorGold => 'Gold';
+
+  @override
+  String get quranColorTeal => 'Teal';
+
+  @override
+  String get quranColorBlue => 'Blue';
+
+  @override
+  String get quranColorPurple => 'Purple';
+
+  @override
+  String get quranColorPink => 'Pink';
+
+  @override
+  String get quranColorOrange => 'Orange';
+
+  @override
+  String get quranSavedSearchHint => 'Search saved ayahs';
+
+  @override
+  String get quranSavedFilter => 'Filter';
+
+  @override
+  String get quranSavedFilterTitle => 'Show only';
+
+  @override
+  String get quranSavedFilterCollection => 'Collection';
+
+  @override
+  String get quranSavedFilterAll => 'All';
+
+  @override
+  String get quranSavedFilterClear => 'Clear filter';
+
+  @override
+  String get quranCollectionsCard => 'Collections';
+
+  @override
+  String quranCountShort(String count) {
+    return '$count';
+  }
+
+  @override
+  String get quranBookmarkedAyahs => 'Bookmarked ayahs';
+
+  @override
+  String get quranSortLabel => 'Sort';
+
+  @override
+  String get quranSortNewest => 'Recently saved';
+
+  @override
+  String get quranSortOldest => 'Oldest first';
+
+  @override
+  String get quranSortMushaf => 'In surah order';
+
+  @override
+  String get quranSortRecentlyAdded => 'Recently added';
+
+  @override
+  String get quranSortUpdated => 'Recently updated';
+
+  @override
+  String get quranSortName => 'By name';
+
+  @override
+  String get quranSortMostAyahs => 'Most ayahs';
+
+  @override
+  String get quranSortCustom => 'My own order';
+
+  @override
+  String get quranSavedNoMatch => 'No saved ayah matches';
+
+  @override
+  String quranMoreCount(String count) {
+    return '+$count';
+  }
+
+  @override
+  String quranCollectionsCount(String count) {
+    return '$count collections';
+  }
+
+  @override
+  String quranLastAdded(String ayah) {
+    return 'Last added • $ayah';
+  }
+
+  @override
+  String get quranCollectionEmpty => 'No ayah added yet';
+
+  @override
+  String get quranPinTop => 'Pin to top';
+
+  @override
+  String get quranUnpin => 'Unpin';
+
+  @override
+  String get quranEditAction => 'Edit';
+
+  @override
+  String get quranReorderAction => 'Change order';
+
+  @override
+  String get quranDeleteAction => 'Delete';
+
+  @override
+  String quranDeleteCollectionTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get quranDeleteCollectionBody =>
+      'Only the collection goes. Its ayahs stay in your bookmarks.';
+
+  @override
+  String get quranCollectionDeleted => 'Collection deleted';
+
+  @override
+  String get quranReorderHint => 'Drag to change the order';
+
+  @override
+  String get quranNoCollectionsTitle => 'No collection yet';
+
+  @override
+  String get quranNoCollectionsBody =>
+      'Make a collection to keep ayahs together.';
+
+  @override
+  String get quranPinned => 'Pinned';
+
+  @override
+  String get quranSearchInCollection => 'Search in this collection';
+
+  @override
+  String get quranAddAyahs => 'Add ayahs';
+
+  @override
+  String get quranReadAyah => 'Read';
+
+  @override
+  String get quranAddFromBookmarks => 'From your bookmarks';
+
+  @override
+  String get quranAddFromSurah => 'Pick a surah and ayahs';
+
+  @override
+  String get quranAddFromSearch => 'From Quran search';
+
+  @override
+  String quranAddedToCollection(String count) {
+    return '$count ayah(s) added';
+  }
+
+  @override
+  String get quranAlreadyInCollection => 'Already in this collection';
+
+  @override
+  String quranAddSelected(String count) {
+    return 'Add $count';
+  }
+
+  @override
+  String get quranAllBookmarksIn =>
+      'All your bookmarks are already in this collection';
+
+  @override
+  String get quranCopyToCollection => 'Add to another collection';
+
+  @override
+  String get quranMoveToCollection => 'Move to another collection';
+
+  @override
+  String get quranRemoveFromCollection => 'Remove from this collection';
+
+  @override
+  String get quranRemovedFromCollection => 'Removed from the collection';
+
+  @override
+  String quranMovedTo(String name) {
+    return 'Moved to “$name”';
+  }
+
+  @override
+  String quranAddedTo(String name) {
+    return 'Added to “$name”';
+  }
+
+  @override
+  String get quranPickCollection => 'Pick a collection';
+
+  @override
+  String get quranNoOtherCollection => 'There is no other collection yet';
+
+  @override
+  String get quranCollectionGone => 'This collection is no longer here';
+
+  @override
+  String quranAddToNamed(String name) {
+    return 'Add to “$name”';
+  }
+
+  @override
+  String get quranInCollection => 'In the collection';
+
+  @override
+  String quranCollectionCreated(String name) {
+    return 'Collection “$name” created';
+  }
+
+  @override
+  String quranPickedAyahs(String count) {
+    return '$count ayahs picked';
+  }
+
+  @override
+  String get quranCollectionManage => 'Manage collection';
 }

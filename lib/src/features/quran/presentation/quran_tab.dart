@@ -17,7 +17,7 @@ import 'widgets/quran_daily_surahs.dart';
 import 'widgets/quran_hero_card.dart';
 import 'widgets/quran_index_tiles.dart';
 import 'widgets/quran_page_picker.dart';
-import 'widgets/quran_saved_ayahs.dart';
+import 'widgets/quran_saved_home.dart';
 import 'widgets/quran_sheets.dart';
 import 'widgets/quran_state_views.dart';
 
@@ -152,7 +152,7 @@ class _QuranTabState extends ConsumerState<QuranTab> {
               ),
             ),
             _QuranIndex.bookmarks => SliverToBoxAdapter(
-              child: QuranSavedAyahs(
+              child: QuranSavedHome(
                 onOpen: (ref) => _open(ref, highlight: true),
               ),
             ),

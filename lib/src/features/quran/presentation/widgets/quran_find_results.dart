@@ -135,8 +135,13 @@ class QuranAyahResultCard extends StatelessWidget {
     this.exact = false,
     this.translator,
     this.translationLocale,
+    this.collecting = false,
     super.key,
   });
+
+  /// Picking for a collection: the button adds (+) or shows a tick, and
+  /// [bookmarked] means "in the collection".
+  final bool collecting;
 
   final QuranRef ref;
   final String arabic;
@@ -213,12 +218,20 @@ class QuranAyahResultCard extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: bookmarked
+                      tooltip: collecting
+                          ? (bookmarked
+                                ? l10n.quranInCollection
+                                : l10n.quranAddToCollection)
+                          : bookmarked
                           ? l10n.quranBookmarkRemove
                           : l10n.quranBookmarkAdd,
                       onPressed: onBookmark,
                       icon: Icon(
-                        bookmarked
+                        collecting
+                            ? (bookmarked
+                                  ? Icons.check_circle_rounded
+                                  : Icons.add_circle_outline_rounded)
+                            : bookmarked
                             ? Icons.bookmark_rounded
                             : Icons.bookmark_border_rounded,
                         color: bookmarked
