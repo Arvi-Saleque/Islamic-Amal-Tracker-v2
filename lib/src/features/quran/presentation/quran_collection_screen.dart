@@ -15,6 +15,7 @@ import 'quran_collections_screen.dart';
 import 'quran_l10n.dart';
 import 'quran_open.dart';
 import 'quran_search_screen.dart';
+import 'widgets/quran_ayah_marks.dart';
 import 'widgets/quran_collection_look.dart';
 import 'widgets/quran_collection_sheet.dart';
 import 'widgets/quran_look.dart';
@@ -558,6 +559,7 @@ class _QuranCollectionScreenState extends ConsumerState<QuranCollectionScreen> {
               )
             : null,
         actions: [
+          ...quranMarkActions(context, ref, i.ref),
           QuranCardAction(
             Icons.library_add_outlined,
             l10n.quranCopyToCollection,
@@ -580,25 +582,29 @@ class _QuranCollectionScreenState extends ConsumerState<QuranCollectionScreen> {
             danger: true,
           ),
         ],
-        footer: Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: TextButton(
-            onPressed: () => openQuranAt(context, ref, i.ref, highlight: true),
-            style: TextButton.styleFrom(
-              foregroundColor: tokens.textPrimary,
-              minimumSize: const Size(48, 44),
-              textStyle: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+        footer: Row(
+          children: [
+            QuranAyahMarks(ayah: i.ref, leadingLine: false),
+            const Spacer(),
+            TextButton(
+              onPressed: () =>
+                  openQuranAt(context, ref, i.ref, highlight: true),
+              style: TextButton.styleFrom(
+                foregroundColor: tokens.textPrimary,
+                minimumSize: const Size(48, 44),
+                textStyle: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.quranReadAyah),
+                  Icon(Icons.chevron_right_rounded, color: tokens.quranInk),
+                ],
               ),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(l10n.quranReadAyah),
-                Icon(Icons.chevron_right_rounded, color: tokens.quranInk),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
     );

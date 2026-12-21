@@ -91,3 +91,82 @@ double _markContrast(Color a, Color b) {
   final lo = la > lb ? lb : la;
   return (hi + 0.05) / (lo + 0.05);
 }
+
+/// The five soft colours an ayah can be highlighted in (Quran screen
+/// 04). What each means is the user's own choice. Stored by [id].
+enum AppHighlightColor {
+  yellow('yellow'),
+  green('green'),
+  blue('blue'),
+  purple('purple'),
+  pink('pink');
+
+  const AppHighlightColor(this.id);
+
+  /// Stored with the highlight; never change one.
+  final String id;
+
+  static AppHighlightColor? byId(Object? id) {
+    for (final c in AppHighlightColor.values) {
+      if (c.id == id) return c;
+    }
+    return null;
+  }
+}
+
+/// The highlight colours' accents, defined once: a light-theme and a
+/// dark-theme shade. The soft tint behind a highlighted ayah and its
+/// swatch are worked out from these and the theme's card colour, so the
+/// ayah's own text colours never change.
+class AppHighlightPalette {
+  const AppHighlightPalette._();
+
+  static const Map<AppHighlightColor, Color> _light = {
+    AppHighlightColor.yellow: Color(0xFFE2B714),
+    AppHighlightColor.green: Color(0xFF2E9E62),
+    AppHighlightColor.blue: Color(0xFF3A86D4),
+    AppHighlightColor.purple: Color(0xFF9466D6),
+    AppHighlightColor.pink: Color(0xFFE0688A),
+  };
+
+  static const Map<AppHighlightColor, Color> _dark = {
+    AppHighlightColor.yellow: Color(0xFFF0CF4E),
+    AppHighlightColor.green: Color(0xFF6BCF96),
+    AppHighlightColor.blue: Color(0xFF7DB4F0),
+    AppHighlightColor.purple: Color(0xFFBC9BF0),
+    AppHighlightColor.pink: Color(0xFFF29AB2),
+  };
+}
+
+extension AppHighlightColors on AppThemeTokens {
+  /// The thin accent line beside a highlighted ayah, and a picked
+  /// swatch's ring.
+  Color highlightAccent(AppHighlightColor color) => (_darkSurface
+      ? AppHighlightPalette._dark
+      : AppHighlightPalette._light)[color]!;
+
+  /// The soft tint behind a highlighted ayah (text keeps its colour).
+  Color highlightTint(AppHighlightColor color) => Color.lerp(
+    cardBackground,
+    highlightAccent(color),
+    _darkSurface ? 0.16 : 0.14,
+  )!;
+
+  /// The swatch the user taps: a little stronger than the tint.
+  Color highlightSwatch(AppHighlightColor color) => Color.lerp(
+    cardBackground,
+    highlightAccent(color),
+    _darkSurface ? 0.45 : 0.38,
+  )!;
+
+  /// A tick drawn on a picked swatch.
+  Color highlightInk(AppHighlightColor color) {
+    final base = highlightAccent(color);
+    final surface = highlightSwatch(color);
+    var c = base;
+    for (var t = 0.1; _markContrast(c, surface) < 3.0 && t <= 1.0; t += 0.1) {
+      c = Color.lerp(base, textPrimary, t)!;
+    }
+    return c;
+  }
+}

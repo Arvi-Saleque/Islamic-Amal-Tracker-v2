@@ -17168,4 +17168,220 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranCollectionManage => 'কালেকশন পরিচালনা';
+
+  @override
+  String get quranHighlight => 'হাইলাইট';
+
+  @override
+  String get quranHighlightPickColor => 'রং বেছে নিন';
+
+  @override
+  String get quranHighlightRemove => 'হাইলাইট সরান';
+
+  @override
+  String get quranHighlightSaved => 'হাইলাইট করা হয়েছে';
+
+  @override
+  String get quranHighlightRemoved => 'হাইলাইট সরানো হয়েছে';
+
+  @override
+  String get quranHighlightAction => 'হাইলাইট করুন';
+
+  @override
+  String get quranChangeHighlightColor => 'রং পরিবর্তন করুন';
+
+  @override
+  String get quranColorYellow => 'হলুদ';
+
+  @override
+  String get quranColorGreen => 'সবুজ';
+
+  @override
+  String get quranNoteTitle => 'ব্যক্তিগত নোট';
+
+  @override
+  String get quranMyNote => 'আমার নোট';
+
+  @override
+  String get quranNoteHint =>
+      'এই আয়াত থেকে আপনার উপলব্ধি, শিক্ষা বা জীবনে প্রয়োগের বিষয়গুলো লিখুন…';
+
+  @override
+  String get quranNotePrivate => 'এই নোট শুধু আপনিই দেখতে পাবেন।';
+
+  @override
+  String get quranNoteSaved => 'নোট সংরক্ষণ হয়েছে';
+
+  @override
+  String get quranNoteDeleted => 'নোট মুছে ফেলা হয়েছে';
+
+  @override
+  String get quranWriteNote => 'নোট লিখুন';
+
+  @override
+  String get quranEditNote => 'নোট সম্পাদনা করুন';
+
+  @override
+  String get quranDeleteNoteTitle => 'নোট মুছে ফেলবেন?';
+
+  @override
+  String get quranDeleteNoteBody => 'এই আয়াতের ব্যক্তিগত নোট মুছে যাবে।';
+
+  @override
+  String get quranDraftRestored => 'সংরক্ষণ না করা খসড়া ফিরিয়ে আনা হয়েছে';
+
+  @override
+  String get quranShowAyahText => 'আয়াত দেখান';
+
+  @override
+  String get quranHideAyahText => 'আয়াত লুকান';
+
+  @override
+  String get quranNoteCopy => 'নোট কপি করুন';
+
+  @override
+  String get quranNoteCopied => 'নোট কপি হয়েছে';
+
+  @override
+  String get quranMyNotes => 'আমার নোট';
+
+  @override
+  String quranNotesCount(String count) {
+    return '$countটি ব্যক্তিগত নোট';
+  }
+
+  @override
+  String get quranNotesSearchHint => 'নোট বা সূরার নাম খুঁজুন';
+
+  @override
+  String get quranSeeAyah => 'আয়াত দেখুন';
+
+  @override
+  String get quranToday => 'আজ';
+
+  @override
+  String get quranYesterday => 'গতকাল';
+
+  @override
+  String get quranNotesEmptyTitle => 'এখনও কোনো নোট নেই';
+
+  @override
+  String get quranNotesEmptyBody =>
+      'পড়ার সময় আয়াতের ⋯ থেকে \"নোট লিখুন\" চাপুন।';
+
+  @override
+  String get quranSortRecentlyEdited => 'সম্প্রতি সম্পাদিত';
+
+  @override
+  String get quranMyHighlights => 'আমার হাইলাইট';
+
+  @override
+  String get quranHighlightsSearchHint => 'সূরা বা আয়াত খুঁজুন';
+
+  @override
+  String get quranSortRecentlyHighlighted => 'সম্প্রতি হাইলাইট করা';
+
+  @override
+  String get quranHighlightsEmptyTitle => 'এখনও কোনো হাইলাইট নেই';
+
+  @override
+  String get quranHighlightsEmptyBody =>
+      'পড়ার সময় আয়াতের ⋯ থেকে \"হাইলাইট করুন\" চাপুন।';
+
+  @override
+  String get quranHighlightsNoMatch => 'মেলে এমন কোনো হাইলাইট করা আয়াত নেই';
+
+  @override
+  String get quranNotesCard => 'নোট';
+
+  @override
+  String get quranHighlightsCard => 'হাইলাইট';
+
+  @override
+  String get quranSavedFilterHighlight => 'হাইলাইটের রং';
+
+  @override
+  String get quranSetReminder => 'রিমাইন্ডার দিন';
+
+  @override
+  String get quranReminderWhen => 'কবে মনে করাব?';
+
+  @override
+  String get quranReminderTomorrow => 'আগামীকাল';
+
+  @override
+  String quranReminderInDays(String count) {
+    return '$count দিন পর';
+  }
+
+  @override
+  String get quranReminderPickDate => 'তারিখ বাছুন';
+
+  @override
+  String get quranReminderTime => 'কখন?';
+
+  @override
+  String get quranReminderOnce => 'শুধু একবার';
+
+  @override
+  String get quranReminderSet => 'রিমাইন্ডার সেট করুন';
+
+  @override
+  String get quranReminderUpdate => 'রিমাইন্ডার বদলান';
+
+  @override
+  String get quranReminderCancel => 'রিমাইন্ডার বাতিল করুন';
+
+  @override
+  String quranReminderSetDone(String when) {
+    return 'রিমাইন্ডার সেট হয়েছে: $when';
+  }
+
+  @override
+  String get quranReminderCancelled => 'রিমাইন্ডার বাতিল হয়েছে';
+
+  @override
+  String quranReminderActive(String when) {
+    return 'রিমাইন্ডার চালু: $when';
+  }
+
+  @override
+  String get quranReminderPast => 'এই সময় পেরিয়ে গেছে। পরের কোনো সময় বাছুন।';
+
+  @override
+  String get quranReminderNoPermission =>
+      'অ্যাপের নোটিফিকেশন বন্ধ, তাই রিমাইন্ডার আসবে না। ফোনের সেটিংসে নোটিফিকেশন চালু করুন।';
+
+  @override
+  String get quranReminderFailed =>
+      'রিমাইন্ডার সেট করা গেল না। আবার চেষ্টা করুন।';
+
+  @override
+  String get quranReminderNotificationTitle =>
+      '📖 আয়াতটি আবার পড়ার সময় হয়েছে';
+
+  @override
+  String quranReminderNotificationRef(String surah, String ayah) {
+    return '$surah · আয়াত $ayah';
+  }
+
+  @override
+  String get quranReminderNotificationBody =>
+      'কয়েক মুহূর্ত সময় নিয়ে আয়াতটি আবার পড়ুন।';
+
+  @override
+  String get quranAyahReminders => 'কুরআনের আয়াতের রিমাইন্ডার';
+
+  @override
+  String get quranReminderEdit => 'বদলান';
+
+  @override
+  String get quranOpenAyah => 'আয়াত খুলুন';
+
+  @override
+  String get quranSaveFailed =>
+      'সংরক্ষণ করা যায়নি। আপনার লেখা এই ফোনে রাখা আছে।';
+
+  @override
+  String get quranHighlightChangeColor => 'রং পরিবর্তন করুন';
 }

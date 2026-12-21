@@ -12,10 +12,14 @@ import '../../domain/quran_collections.dart';
 import '../../domain/quran_models.dart';
 import '../../domain/quran_saved_search.dart';
 import '../quran_collections_screen.dart';
+import '../quran_highlights_screen.dart';
 import '../quran_l10n.dart';
+import '../quran_notes_screen.dart';
+import 'quran_ayah_marks.dart';
 import 'quran_bookmark_actions.dart';
 import 'quran_collection_look.dart';
 import 'quran_collection_sheet.dart';
+import 'quran_highlight_sheet.dart';
 import 'quran_look.dart';
 import 'quran_saved_ayah_card.dart';
 import 'quran_state_views.dart';
@@ -37,6 +41,7 @@ class _QuranSavedHomeState extends ConsumerState<QuranSavedHome> {
   final _search = TextEditingController();
   QuranSavedSort _sort = QuranSavedSort.newest;
   String? _collectionFilter;
+  AppHighlightColor? _highlightFilter;
 
   @override
   void initState() {
@@ -62,6 +67,36 @@ class _QuranSavedHomeState extends ConsumerState<QuranSavedHome> {
       builder: (sheetContext) {
         final tokens = sheetContext.tokens;
         final theme = Theme.of(sheetContext);
+        Widget colorChip(AppHighlightColor? c) {
+          final selected = _highlightFilter == c;
+          return ChoiceChip(
+            selected: selected,
+            showCheckmark: false,
+            avatar: c == null
+                ? null
+                : Container(
+                    width: 18,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      color: tokens.highlightSwatch(c),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: tokens.highlightAccent(c)),
+                    ),
+                  ),
+            label: Text(
+              c == null
+                  ? l10n.quranSavedFilterAll
+                  : quranHighlightColorLabel(l10n, c),
+            ),
+            selectedColor: tokens.quranSoft,
+            side: BorderSide(
+              color: selected ? tokens.quranAccent : tokens.borderColor,
+            ),
+            onSelected: (_) =>
+                Navigator.of(sheetContext).pop('h:${c?.id ?? ''}'),
+          );
+        }
+
         Widget chip(String label, String value, {QuranCollection? c}) {
           final selected = (_collectionFilter ?? '') == value;
           return ChoiceChip(
@@ -122,13 +157,36 @@ class _QuranSavedHomeState extends ConsumerState<QuranSavedHome> {
                     chip(c.name, c.id, c: c),
                 ],
               ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                l10n.quranSavedFilterHighlight,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: tokens.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  colorChip(null),
+                  for (final c in AppHighlightColor.values) colorChip(c),
+                ],
+              ),
             ],
           ),
         );
       },
     );
     if (picked == null || !mounted) return;
-    setState(() => _collectionFilter = picked.isEmpty ? null : picked);
+    setState(() {
+      if (picked.startsWith('h:')) {
+        _highlightFilter = AppHighlightColor.byId(picked.substring(2));
+      } else {
+        _collectionFilter = picked.isEmpty ? null : picked;
+      }
+    });
   }
 
   @override
@@ -138,6 +196,9 @@ class _QuranSavedHomeState extends ConsumerState<QuranSavedHome> {
     final theme = Theme.of(context);
     final bookmarks = ref.watch(quranBookmarksProvider).value ?? const [];
     final collections = ref.watch(quranCollectionsProvider).value ?? const [];
+    final highlightColors = ref.watch(quranHighlightColorsProvider);
+    final notes = ref.watch(quranNotesProvider).value ?? const [];
+    final highlights = ref.watch(quranHighlightsProvider).value ?? const [];
     final data = ref.watch(quranDataProvider).value;
     final translations = ref.watch(quranShownTranslationsProvider);
     final query = QuranSavedQuery(_search.text);
@@ -160,6 +221,8 @@ class _QuranSavedHomeState extends ConsumerState<QuranSavedHome> {
         savedAt: (b) => b.createdAt,
       ))
         if ((filter == null || filter.contains(b.ref)) &&
+            (_highlightFilter == null ||
+                highlightColors[b.ref] == _highlightFilter) &&
             query.matches(
               b.ref,
               arabic: data != null && data.isValid(b.ref)
@@ -245,13 +308,59 @@ class _QuranSavedHomeState extends ConsumerState<QuranSavedHome> {
               ),
             ),
           ],
+          if (_highlightFilter case final c?) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: InputChip(
+                avatar: Container(
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: tokens.highlightSwatch(c),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: tokens.highlightAccent(c)),
+                  ),
+                ),
+                label: Text(quranHighlightColorLabel(l10n, c)),
+                onDeleted: () => setState(() => _highlightFilter = null),
+                deleteButtonTooltipMessage: l10n.quranSavedFilterClear,
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           // Quick access.
-          _QuickCard(
-            icon: Icons.folder_outlined,
-            title: l10n.quranCollectionsCard,
-            count: l10n.quranCountShort(context.qn(collections.length)),
-            onTap: () => openQuranCollections(context),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _QuickCard(
+                  icon: Icons.folder_outlined,
+                  title: l10n.quranCollectionsCard,
+                  count: l10n.quranCountShort(context.qn(collections.length)),
+                  onTap: () => openQuranCollections(context),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _QuickCard(
+                  icon: Icons.edit_outlined,
+                  title: l10n.quranNotesCard,
+                  count: l10n.quranCountShort(context.qn(notes.length)),
+                  onTap: () => openQuranNotes(context),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _QuickCard(
+                  icon: Icons.border_color_outlined,
+                  title: l10n.quranHighlightsCard,
+                  count: l10n.quranCountShort(context.qn(highlights.length)),
+                  onTap: () =>
+                      openQuranHighlights(context, colors: {?_highlightFilter}),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.lg),
           Row(
@@ -299,6 +408,7 @@ class _QuranSavedHomeState extends ConsumerState<QuranSavedHome> {
                       l10n.quranChangeCollections,
                       () => showQuranCollectionPicker(context, b.ref),
                     ),
+                    ...quranMarkActions(context, ref, b.ref),
                     QuranCardAction(
                       Icons.share_outlined,
                       l10n.quranShare,
@@ -311,12 +421,20 @@ class _QuranSavedHomeState extends ConsumerState<QuranSavedHome> {
                       danger: true,
                     ),
                   ],
-                  footer: _CollectionTags(
-                    collections: [
-                      for (final c in ordered.values)
-                        if (c.contains(b.ref)) c,
+                  footer: Row(
+                    children: [
+                      Expanded(
+                        child: _CollectionTags(
+                          collections: [
+                            for (final c in ordered.values)
+                              if (c.contains(b.ref)) c,
+                          ],
+                          onAdd: () =>
+                              showQuranCollectionPicker(context, b.ref),
+                        ),
+                      ),
+                      QuranAyahMarks(ayah: b.ref),
                     ],
-                    onAdd: () => showQuranCollectionPicker(context, b.ref),
                   ),
                 ),
               ),
@@ -354,8 +472,11 @@ class _QuickCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.xl),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xs,
+            vertical: AppSpacing.md,
+          ),
+          child: Column(
             children: [
               Container(
                 width: 52,
@@ -366,28 +487,22 @@ class _QuickCard extends StatelessWidget {
                 ),
                 child: Icon(icon, color: tokens.quranInk, size: 26),
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      count,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: tokens.textSecondary,
-                      ),
-                    ),
-                  ],
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: tokens.quranInk),
+              Text(
+                count,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: tokens.textSecondary,
+                ),
+              ),
             ],
           ),
         ),
@@ -418,7 +533,11 @@ class _CollectionTags extends StatelessWidget {
             minimumSize: const Size(48, 44),
           ),
           icon: const Icon(Icons.create_new_folder_outlined, size: 20),
-          label: Text(l10n.quranAddToCollection),
+          label: Text(
+            l10n.quranAddToCollection,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       );
     }

@@ -16,12 +16,15 @@ import '../../domain/quran_models.dart';
 import '../../domain/quran_translation.dart';
 import '../quran_downloads_screen.dart';
 import '../quran_l10n.dart';
+import '../quran_note_editor_screen.dart';
 import '../quran_share_image.dart';
 import 'quran_ayah_view.dart';
 import 'quran_bookmark_actions.dart';
 import 'quran_footnote_view.dart';
+import 'quran_highlight_sheet.dart';
 import 'quran_look.dart';
 import 'quran_reader_parts.dart';
+import 'quran_reminder_sheet.dart';
 import 'quran_sheets.dart';
 import 'quran_star_badge.dart';
 import 'quran_tafsir_view.dart';
@@ -125,6 +128,8 @@ class _AyahMenu extends ConsumerWidget {
     final data = ref.watch(quranDataProvider).value;
     final bookmarks = ref.watch(quranBookmarksProvider).value ?? const [];
     final bookmark = bookmarks.where((b) => b.ref == ayah).firstOrNull;
+    final hasNote =
+        ref.watch(quranNotesProvider).value?.any((n) => n.ref == ayah) ?? false;
     final translation = quranPrimaryTranslation(ref);
     final arabic = data?.textAt(index) ?? '';
     final title =
@@ -302,6 +307,25 @@ class _AyahMenu extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
+          Divider(color: tokens.borderColor, height: 1),
+          row(Icons.border_color_outlined, l10n.quranHighlightAction, () {
+            close();
+            showQuranHighlightSheet(parentContext, ayah);
+          }),
+          Divider(color: tokens.borderColor, height: 1, indent: AppSpacing.lg),
+          row(
+            hasNote ? Icons.sticky_note_2_outlined : Icons.edit_note_rounded,
+            hasNote ? l10n.quranEditNote : l10n.quranWriteNote,
+            () {
+              close();
+              openQuranNoteEditor(parentContext, ayah);
+            },
+          ),
+          Divider(color: tokens.borderColor, height: 1, indent: AppSpacing.lg),
+          row(Icons.notifications_none_rounded, l10n.quranSetReminder, () {
+            close();
+            showQuranReminderSheet(parentContext, ayah);
+          }),
           Divider(color: tokens.borderColor, height: 1),
           row(Icons.translate_rounded, l10n.quranWordByWordMode, () {
             close();

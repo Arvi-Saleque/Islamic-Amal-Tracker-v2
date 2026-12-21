@@ -17196,4 +17196,220 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranCollectionManage => 'Manage collection';
+
+  @override
+  String get quranHighlight => 'Highlight';
+
+  @override
+  String get quranHighlightPickColor => 'Pick a colour';
+
+  @override
+  String get quranHighlightRemove => 'Remove highlight';
+
+  @override
+  String get quranHighlightSaved => 'Highlighted';
+
+  @override
+  String get quranHighlightRemoved => 'Highlight removed';
+
+  @override
+  String get quranHighlightAction => 'Highlight';
+
+  @override
+  String get quranChangeHighlightColor => 'Change colour';
+
+  @override
+  String get quranColorYellow => 'Yellow';
+
+  @override
+  String get quranColorGreen => 'Green';
+
+  @override
+  String get quranNoteTitle => 'Personal note';
+
+  @override
+  String get quranMyNote => 'My note';
+
+  @override
+  String get quranNoteHint =>
+      'Write what this ayah teaches you, what you understood or how you will live by it…';
+
+  @override
+  String get quranNotePrivate => 'Only you can see this note.';
+
+  @override
+  String get quranNoteSaved => 'Note saved';
+
+  @override
+  String get quranNoteDeleted => 'Note deleted';
+
+  @override
+  String get quranWriteNote => 'Write a note';
+
+  @override
+  String get quranEditNote => 'Edit note';
+
+  @override
+  String get quranDeleteNoteTitle => 'Delete the note?';
+
+  @override
+  String get quranDeleteNoteBody =>
+      'Your private note on this ayah will be deleted.';
+
+  @override
+  String get quranDraftRestored => 'Your unsaved draft is back';
+
+  @override
+  String get quranShowAyahText => 'Show the ayah';
+
+  @override
+  String get quranHideAyahText => 'Hide the ayah';
+
+  @override
+  String get quranNoteCopy => 'Copy note';
+
+  @override
+  String get quranNoteCopied => 'Note copied';
+
+  @override
+  String get quranMyNotes => 'My notes';
+
+  @override
+  String quranNotesCount(String count) {
+    return '$count private notes';
+  }
+
+  @override
+  String get quranNotesSearchHint => 'Search notes or surah names';
+
+  @override
+  String get quranSeeAyah => 'See ayah';
+
+  @override
+  String get quranToday => 'Today';
+
+  @override
+  String get quranYesterday => 'Yesterday';
+
+  @override
+  String get quranNotesEmptyTitle => 'No note yet';
+
+  @override
+  String get quranNotesEmptyBody =>
+      'While reading, tap an ayah\'s ⋯ and pick \"Write a note\".';
+
+  @override
+  String get quranSortRecentlyEdited => 'Recently edited';
+
+  @override
+  String get quranMyHighlights => 'My highlights';
+
+  @override
+  String get quranHighlightsSearchHint => 'Search surahs or ayahs';
+
+  @override
+  String get quranSortRecentlyHighlighted => 'Recently highlighted';
+
+  @override
+  String get quranHighlightsEmptyTitle => 'No highlight yet';
+
+  @override
+  String get quranHighlightsEmptyBody =>
+      'While reading, tap an ayah\'s ⋯ and pick \"Highlight\".';
+
+  @override
+  String get quranHighlightsNoMatch => 'No highlighted ayah matches';
+
+  @override
+  String get quranNotesCard => 'Notes';
+
+  @override
+  String get quranHighlightsCard => 'Highlights';
+
+  @override
+  String get quranSavedFilterHighlight => 'Highlight colour';
+
+  @override
+  String get quranSetReminder => 'Set a reminder';
+
+  @override
+  String get quranReminderWhen => 'When should I remind you?';
+
+  @override
+  String get quranReminderTomorrow => 'Tomorrow';
+
+  @override
+  String quranReminderInDays(String count) {
+    return 'In $count days';
+  }
+
+  @override
+  String get quranReminderPickDate => 'Pick a date';
+
+  @override
+  String get quranReminderTime => 'At what time?';
+
+  @override
+  String get quranReminderOnce => 'Only once';
+
+  @override
+  String get quranReminderSet => 'Set reminder';
+
+  @override
+  String get quranReminderUpdate => 'Change reminder';
+
+  @override
+  String get quranReminderCancel => 'Cancel reminder';
+
+  @override
+  String quranReminderSetDone(String when) {
+    return 'Reminder set for $when';
+  }
+
+  @override
+  String get quranReminderCancelled => 'Reminder cancelled';
+
+  @override
+  String quranReminderActive(String when) {
+    return 'Reminder on: $when';
+  }
+
+  @override
+  String get quranReminderPast => 'This time has passed. Pick a later time.';
+
+  @override
+  String get quranReminderNoPermission =>
+      'Notifications are off for the app, so the reminder can\'t ring. Turn them on in the phone\'s settings.';
+
+  @override
+  String get quranReminderFailed =>
+      'The reminder couldn\'t be set. Please try again.';
+
+  @override
+  String get quranReminderNotificationTitle => '📖 Time to read the ayah again';
+
+  @override
+  String quranReminderNotificationRef(String surah, String ayah) {
+    return '$surah · Ayah $ayah';
+  }
+
+  @override
+  String get quranReminderNotificationBody =>
+      'Take a few moments to read the ayah again.';
+
+  @override
+  String get quranAyahReminders => 'Quran ayah reminders';
+
+  @override
+  String get quranReminderEdit => 'Change';
+
+  @override
+  String get quranOpenAyah => 'Open ayah';
+
+  @override
+  String get quranSaveFailed =>
+      'Couldn\'t save. What you wrote is kept on this phone.';
+
+  @override
+  String get quranHighlightChangeColor => 'Change colour';
 }

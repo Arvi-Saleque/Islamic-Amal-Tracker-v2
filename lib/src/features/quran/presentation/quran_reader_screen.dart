@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
+import '../../../core/theme/app_mark_palette.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/feedback/premium_error_card.dart';
 import '../../../shared/widgets/feedback/premium_loading_card.dart';
@@ -23,6 +24,7 @@ import '../domain/quran_translation.dart';
 import '../domain/quran_word_meanings.dart';
 import 'quran_downloads_screen.dart';
 import 'quran_l10n.dart';
+import 'quran_note_editor_screen.dart';
 import 'quran_page_screen.dart';
 import 'quran_story_screen.dart';
 import 'widgets/quran_ayah_menu.dart';
@@ -31,6 +33,7 @@ import 'widgets/quran_bookmark_actions.dart';
 import 'widgets/quran_bookmark_list.dart';
 import 'widgets/quran_keep_awake.dart';
 import 'widgets/quran_footnote_view.dart';
+import 'widgets/quran_highlight_sheet.dart';
 import 'widgets/quran_look.dart';
 import 'widgets/quran_reader_parts.dart';
 import 'widgets/quran_sheets.dart';
@@ -397,6 +400,10 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
         ref.watch(quranReaderPrefsProvider).value ?? const QuranReaderPrefs();
     final bookmarks = ref.watch(quranBookmarksProvider).value ?? const [];
     final bookmarked = {for (final b in bookmarks) data.indexOf(b.ref): b};
+    final highlightColors = ref.watch(quranHighlightColorsProvider);
+    final noted = {
+      for (final n in ref.watch(quranNotesProvider).value ?? const []) n.ref,
+    };
     final translations = ref.watch(quranShownTranslationsProvider);
     final wordMeanings = prefs.wordByWord
         ? ref.watch(quranWordMeaningsProvider).value
@@ -442,6 +449,11 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
       showJuzPage: prefs.showJuzPage,
       divider: prefs.ayahDividers,
       bookmark: bookmarked[index],
+      marks: true,
+      highlightColor: highlightColors[data.refAt(index)],
+      onNote: noted.contains(data.refAt(index))
+          ? () => showQuranNoteSheet(context, data.refAt(index))
+          : null,
       highlighted: index == _highlighted,
       current: prefs.focusLine ? _current : null,
       onRegister: _register,
@@ -769,8 +781,21 @@ class QuranReaderAyahItem extends StatefulWidget {
     this.current,
     this.arabicKey,
     this.translationsKey,
+    this.marks = false,
+    this.highlightColor,
+    this.onNote,
     super.key,
   });
+
+  /// Room for the reader's own marks (the highlight's tint and line):
+  /// on in the reader, off in the settings' preview.
+  final bool marks;
+
+  /// The ayah's highlight colour (screen 04).
+  final AppHighlightColor? highlightColor;
+
+  /// Opens the ayah's note; null when it has none ("আমার নোট" hidden).
+  final VoidCallback? onNote;
 
   /// Mark the Arabic and the translations, so the settings' preview can
   /// bring the part being changed into view.
@@ -836,6 +861,19 @@ class _AyahItemState extends State<QuranReaderAyahItem> {
     widget.onUnregister(widget.index, context);
     super.dispose();
   }
+
+  Widget _marked(Widget child) => !widget.marks
+      ? child
+      : QuranHighlightFrame(
+          color: widget.highlightColor,
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.xs,
+            AppSpacing.xs,
+            AppSpacing.xs,
+            AppSpacing.sm,
+          ),
+          child: child,
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -911,29 +949,38 @@ class _AyahItemState extends State<QuranReaderAyahItem> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (widget.showNumber)
-                    Row(
-                      key: widget.arabicKey,
-                      textDirection: TextDirection.ltr,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  _marked(
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        QuranAyahNumberColumn(
-                          number: ref.ayah,
-                          look: widget.look,
+                        if (widget.showNumber)
+                          Row(
+                            key: widget.arabicKey,
+                            textDirection: TextDirection.ltr,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              QuranAyahNumberColumn(
+                                number: ref.ayah,
+                                look: widget.look,
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(child: arabic),
+                            ],
+                          )
+                        else
+                          KeyedSubtree(key: widget.arabicKey, child: arabic),
+                        QuranAyahTranslations(
+                          key: widget.translationsKey,
+                          index: index,
+                          translations: widget.translations,
+                          inReader: true,
                         ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(child: arabic),
                       ],
-                    )
-                  else
-                    KeyedSubtree(key: widget.arabicKey, child: arabic),
-                  QuranAyahTranslations(
-                    key: widget.translationsKey,
-                    index: index,
-                    translations: widget.translations,
-                    inReader: true,
+                    ),
                   ),
-                  if (data.isSajdaAt(index) || (bookmark?.label ?? '') != '')
+                  if (data.isSajdaAt(index) ||
+                      (bookmark?.label ?? '') != '' ||
+                      widget.onNote != null)
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.sm),
                       child: Wrap(
@@ -945,6 +992,8 @@ class _AyahItemState extends State<QuranReaderAyahItem> {
                               text: l10n.quranSajdaHint,
                               color: tokens.quranInk,
                             ),
+                          if (widget.onNote != null)
+                            QuranNoteTag(onTap: widget.onNote!),
                           if (bookmark != null && bookmark.label.isNotEmpty)
                             _Tag(
                               icon: Icons.bookmark_rounded,

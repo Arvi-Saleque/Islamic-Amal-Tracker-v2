@@ -9,6 +9,7 @@ import '../../settings/data/settings_repository.dart';
 import '../../settings/data/text_reading_settings_repository.dart';
 import '../domain/quran_collections.dart';
 import '../domain/quran_daily_items.dart';
+import '../domain/quran_personal.dart';
 import '../domain/quran_models.dart';
 import '../domain/quran_download.dart';
 import '../domain/quran_translation.dart';
@@ -23,6 +24,9 @@ const quranRecentSearchesKey = 'quran.recent_searches';
 const quranDailyItemsKey = 'quran.daily_items';
 const quranRecentRangesKey = 'quran.recent_ranges';
 const quranCollectionsKey = 'quran.collections';
+const quranHighlightsKey = 'quran.highlights';
+const quranNotesKey = 'quran.notes';
+const quranAyahRemindersKey = 'quran.ayah_reminders';
 
 /// Where the user stopped reading.
 class QuranLastRead {
@@ -995,6 +999,162 @@ class QuranReaderStore {
     return made;
   }
 
+  // ---- Highlights (screens 04, 10) ----
+
+  Stream<List<QuranHighlight>> watchHighlights() => _settings
+      .watchSettingValue(quranHighlightsKey)
+      .map(quranHighlightsFromJson);
+
+  Future<List<QuranHighlight>> getHighlights() async => quranHighlightsFromJson(
+    await _settings.getSettingValue(quranHighlightsKey),
+  );
+
+  Future<void> _saveHighlights(List<QuranHighlight> list) => _settings
+      .setSettingValue(quranHighlightsKey, quranHighlightsToJson(list));
+
+  /// Highlights [ref] in [color] (a new colour replaces the old one).
+  Future<void> setHighlight(
+    QuranRef ref,
+    AppHighlightColor color, {
+    DateTime? now,
+  }) async {
+    final list = await getHighlights();
+    final old = list.where((h) => h.ref == ref).firstOrNull;
+    if (old?.color == color) return;
+    await _saveHighlights([
+      QuranHighlight(ref: ref, color: color, at: now ?? DateTime.now()),
+      for (final h in list)
+        if (h.ref != ref) h,
+    ]);
+  }
+
+  /// Takes the highlight off [ref] only; returns it for undo.
+  Future<QuranHighlight?> removeHighlight(QuranRef ref) async {
+    final list = await getHighlights();
+    final old = list.where((h) => h.ref == ref).firstOrNull;
+    if (old == null) return null;
+    await _saveHighlights([
+      for (final h in list)
+        if (h.ref != ref) h,
+    ]);
+    return old;
+  }
+
+  Future<void> restoreHighlight(QuranHighlight h) async {
+    final list = await getHighlights();
+    if (list.any((x) => x.ref == h.ref)) return;
+    await _saveHighlights([h, ...list]);
+  }
+
+  // ---- Notes (screens 05, 09) ----
+
+  Stream<List<QuranNote>> watchNotes() =>
+      _settings.watchSettingValue(quranNotesKey).map(quranNotesFromJson);
+
+  Future<List<QuranNote>> getNotes() async =>
+      quranNotesFromJson(await _settings.getSettingValue(quranNotesKey));
+
+  Future<void> _saveNotes(List<QuranNote> list) =>
+      _settings.setSettingValue(quranNotesKey, quranNotesToJson(list));
+
+  /// Saves the note on [ref]; empty text deletes it. Nothing is written
+  /// when the text did not change.
+  Future<void> saveNote(QuranRef ref, String text, {DateTime? now}) async {
+    final clean = text.trim();
+    final list = await getNotes();
+    final old = list.where((n) => n.ref == ref).firstOrNull;
+    if (clean.isEmpty) {
+      if (old != null) await deleteNote(ref);
+      return;
+    }
+    if (old?.text == clean) return;
+    final at = now ?? DateTime.now();
+    await _saveNotes([
+      old?.copyWith(text: clean, updatedAt: at) ??
+          QuranNote(ref: ref, text: clean, createdAt: at, updatedAt: at),
+      for (final n in list)
+        if (n.ref != ref) n,
+    ]);
+  }
+
+  /// Deletes the note on [ref] only; returns it for undo.
+  Future<QuranNote?> deleteNote(QuranRef ref) async {
+    final list = await getNotes();
+    final old = list.where((n) => n.ref == ref).firstOrNull;
+    if (old == null) return null;
+    await _saveNotes([
+      for (final n in list)
+        if (n.ref != ref) n,
+    ]);
+    return old;
+  }
+
+  Future<void> restoreNote(QuranNote note) async {
+    final list = await getNotes();
+    if (list.any((n) => n.ref == note.ref)) return;
+    await _saveNotes([note, ...list]);
+  }
+
+  Future<void> setNotePinned(QuranRef ref, {required bool pinned}) async {
+    final list = await getNotes();
+    await _saveNotes([
+      for (final n in list) n.ref == ref ? n.copyWith(pinned: pinned) : n,
+    ]);
+  }
+
+  // ---- Ayah reminders (screen 11) ----
+
+  Stream<List<QuranAyahReminder>> watchAyahReminders() => _settings
+      .watchSettingValue(quranAyahRemindersKey)
+      .map(quranAyahRemindersFromJson);
+
+  Future<List<QuranAyahReminder>> getAyahReminders() async =>
+      quranAyahRemindersFromJson(
+        await _settings.getSettingValue(quranAyahRemindersKey),
+      );
+
+  /// One reminder per ayah: sets (or moves) the one on [ref] to [at].
+  /// Reminders already past are dropped at the same time.
+  Future<QuranAyahReminder> setAyahReminder(
+    QuranRef ref,
+    DateTime at, {
+    DateTime? now,
+  }) async {
+    final time = now ?? DateTime.now();
+    final list = await getAyahReminders();
+    final old = list.where((r) => r.ref == ref).firstOrNull;
+    final reminder = QuranAyahReminder(
+      id: old?.id ?? _uuid.v4(),
+      ref: ref,
+      at: at,
+      createdAt: time,
+    );
+    await _settings.setSettingValue(
+      quranAyahRemindersKey,
+      quranAyahRemindersToJson([
+        reminder,
+        for (final r in list)
+          if (r.ref != ref && r.isActive(time)) r,
+      ]),
+    );
+    return reminder;
+  }
+
+  /// Cancels the reminder on [ref]; returns it.
+  Future<QuranAyahReminder?> cancelAyahReminder(QuranRef ref) async {
+    final list = await getAyahReminders();
+    final old = list.where((r) => r.ref == ref).firstOrNull;
+    if (old == null) return null;
+    await _settings.setSettingValue(
+      quranAyahRemindersKey,
+      quranAyahRemindersToJson([
+        for (final r in list)
+          if (r.ref != ref) r,
+      ]),
+    );
+    return old;
+  }
+
   QuranBookmark _newBookmark(QuranRef ref, DateTime at) =>
       QuranBookmark(id: _uuid.v4(), ref: ref, createdAt: at);
 
@@ -1178,6 +1338,62 @@ final quranReaderPrefsProvider = StreamProvider<QuranReaderPrefs>((ref) {
 /// The user's collections, in their own order.
 final quranCollectionsProvider = StreamProvider<List<QuranCollection>>(
   (ref) => ref.watch(quranReaderStoreProvider).watchCollections(),
+);
+
+/// The highlighted ayahs.
+final quranHighlightsProvider = StreamProvider<List<QuranHighlight>>(
+  (ref) => ref.watch(quranReaderStoreProvider).watchHighlights(),
+);
+
+/// The colour picked in the highlight sheet before it is saved (screen
+/// 04's live preview); the reader draws it at once.
+class QuranHighlightDraft extends Notifier<(QuranRef, AppHighlightColor?)?> {
+  @override
+  (QuranRef, AppHighlightColor?)? build() => null;
+
+  void set((QuranRef, AppHighlightColor?)? draft) => state = draft;
+
+  /// Drops the preview, unless the app is already closing.
+  void clear() {
+    if (ref.mounted) state = null;
+  }
+}
+
+final quranHighlightDraftProvider =
+    NotifierProvider<QuranHighlightDraft, (QuranRef, AppHighlightColor?)?>(
+      QuranHighlightDraft.new,
+    );
+
+/// Each highlighted ayah's colour, with the sheet's unsaved pick.
+final quranHighlightColorsProvider = Provider<Map<QuranRef, AppHighlightColor>>(
+  (ref) {
+    final map = <QuranRef, AppHighlightColor>{
+      for (final h
+          in ref.watch(quranHighlightsProvider).value ??
+              const <QuranHighlight>[])
+        h.ref: h.color,
+    };
+    final draft = ref.watch(quranHighlightDraftProvider);
+    if (draft != null) {
+      final (at, color) = draft;
+      if (color == null) {
+        map.remove(at);
+      } else {
+        map[at] = color;
+      }
+    }
+    return map;
+  },
+);
+
+/// The user's private notes.
+final quranNotesProvider = StreamProvider<List<QuranNote>>(
+  (ref) => ref.watch(quranReaderStoreProvider).watchNotes(),
+);
+
+/// The one-time ayah reminders (past ones included until the next save).
+final quranAyahRemindersProvider = StreamProvider<List<QuranAyahReminder>>(
+  (ref) => ref.watch(quranReaderStoreProvider).watchAyahReminders(),
 );
 
 final quranRecentSearchesProvider = StreamProvider<List<String>>(
