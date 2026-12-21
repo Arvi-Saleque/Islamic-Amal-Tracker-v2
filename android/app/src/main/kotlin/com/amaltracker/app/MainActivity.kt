@@ -20,6 +20,7 @@ import android.view.WindowManager
 
 import androidx.core.app.NotificationManagerCompat
 import com.amaltracker.app.widgets.PrayerWidgetRefreshScheduler
+import com.ryanheise.audioservice.AudioServicePlugin
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -47,6 +48,13 @@ class MainActivity : FlutterActivity() {
         if (contentFilterChannel?.onActivityResult(requestCode, resultCode) == true) return
         super.onActivityResult(requestCode, resultCode, data)
     }
+
+    // Quran recitation (audio_service): the activity and the media service
+    // share one Flutter engine, so recitation goes on with the screen off or
+    // the app in the background. The plugin destroys this engine when its
+    // service ends with no activity open (nothing playing), as before.
+    override fun provideFlutterEngine(context: Context): FlutterEngine? =
+        AudioServicePlugin.getFlutterEngine(context)
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
