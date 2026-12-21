@@ -6,6 +6,8 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_number_formatter.dart';
 import '../data/quran_download_store.dart';
 import '../domain/quran_download.dart';
+import 'quran_audio_test_screen.dart';
+import 'quran_l10n.dart';
 import 'widgets/quran_look.dart';
 
 /// Opens the downloads page over the whole app.
@@ -86,6 +88,17 @@ class QuranDownloadsScreen extends ConsumerWidget {
                 status: states[item.id] ?? const QuranNotDownloaded(),
               ),
             ),
+          // Phase 0 recitation test (quran-audio-phase0.md); its words move
+          // into the ARB files with the real player in Phase 1.
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            key: const Key('quran-audio-test'),
+            onPressed: () => openQuranAudioTest(context),
+            icon: const Icon(Icons.headphones_rounded),
+            label: Text(
+              context.isBangla ? 'তিলাওয়াত (পরীক্ষা)' : 'Recitation (test)',
+            ),
+          ),
         ],
       ),
     );
