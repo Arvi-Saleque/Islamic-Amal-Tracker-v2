@@ -16667,4 +16667,160 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranAyahAndTranslationShow => 'আয়াত ও অনুবাদ দেখুন';
+
+  @override
+  String get quranStyleArabic => 'শুধু আরবি';
+
+  @override
+  String get quranStyleTranslation => 'অর্থসহ';
+
+  @override
+  String get quranStyleWordByWord => 'শব্দে শব্দে';
+
+  @override
+  String get quranSizeArabic => 'আরবি';
+
+  @override
+  String get quranSizeTranslation => 'অনুবাদ';
+
+  @override
+  String get quranSizeWordMeaning => 'শব্দার্থ';
+
+  @override
+  String get quranTranslationPick => 'অনুবাদ নির্বাচন';
+
+  @override
+  String quranTranslationCount(Object count) {
+    return '$countটি';
+  }
+
+  @override
+  String get quranWordSettings => 'শব্দার্থ সেটিংস';
+
+  @override
+  String get quranMoreSettings => 'আরও সেটিংস';
+
+  @override
+  String get quranResetDefaults => 'ডিফল্টে ফিরুন';
+
+  @override
+  String get quranResetTitle => 'পড়ার সেটিংস শুরুর মতো করবেন?';
+
+  @override
+  String get quranResetBody =>
+      'ফন্ট, লেখার আকার, পড়ার ধরন, শব্দার্থ আর আরও সেটিংস শুরুর মতো হবে। বাছাই করা অনুবাদ, তাদের ক্রম আর ডাউনলোড যেমন আছে থাকবে। সম্পন্ন চাপলে তবেই সংরক্ষণ হবে।';
+
+  @override
+  String get quranSettingsDone => 'সম্পন্ন';
+
+  @override
+  String get quranSettingsApply => 'নির্বাচন করুন';
+
+  @override
+  String get quranArabicTextSize => 'আরবি লেখার আকার';
+
+  @override
+  String quranSelectedTranslations(Object count) {
+    return 'নির্বাচিত অনুবাদ ($count)';
+  }
+
+  @override
+  String get quranDragToReorder => 'টেনে ক্রম বদলান';
+
+  @override
+  String get quranFilterAll => 'সব';
+
+  @override
+  String get quranTranslationDownloaded => 'ডাউনলোড করা';
+
+  @override
+  String get quranTranslationInApp => 'অ্যাপে আছে';
+
+  @override
+  String get quranKeepOneTranslation => 'অন্তত একটি অনুবাদ রাখতে হবে।';
+
+  @override
+  String get quranNoOtherTranslations => 'এই ভাষায় আর কোনো অনুবাদ নেই।';
+
+  @override
+  String get quranDownloadFailedShort => 'ডাউনলোড হয়নি';
+
+  @override
+  String get quranWordShowHow => 'শব্দার্থ দেখাবেন কীভাবে?';
+
+  @override
+  String get quranWordAlways => 'সবসময়';
+
+  @override
+  String get quranWordOnTap => 'শব্দে চাপলে';
+
+  @override
+  String get quranWordOnTapHint =>
+      'আরবি শব্দে চাপলে সেই শব্দের অর্থ দেখাবে, আবার চাপলে লুকাবে।';
+
+  @override
+  String get quranWordLanguage => 'শব্দার্থের ভাষা';
+
+  @override
+  String get quranWordLanguageOnly => 'এখন শুধু বাংলা শব্দার্থ আছে।';
+
+  @override
+  String get quranWordSize => 'শব্দার্থের আকার';
+
+  @override
+  String get quranWordSpacing => 'শব্দের ফাঁক';
+
+  @override
+  String get quranSpacingCompact => 'কম';
+
+  @override
+  String get quranSpacingMedium => 'মাঝারি';
+
+  @override
+  String get quranSpacingRelaxed => 'বেশি';
+
+  @override
+  String get quranWordFullTranslation => 'পূর্ণ অনুবাদ দেখান';
+
+  @override
+  String get quranWordStyleHint =>
+      'এগুলো \"শব্দে শব্দে\" পড়ার ধরনে দেখা যায়।';
+
+  @override
+  String get quranWordStyleTurnOn => 'শব্দে শব্দে চালু করুন';
+
+  @override
+  String get quranAyahInfoSection => 'আয়াতের তথ্য';
+
+  @override
+  String get quranShowAyahNumbers => 'আয়াত নম্বর';
+
+  @override
+  String get quranShowJuzPage => 'পারা ও পৃষ্ঠা নম্বর';
+
+  @override
+  String get quranAyahDividers => 'আয়াতের মাঝে বিভাজক';
+
+  @override
+  String get quranWhileReadingSection => 'পড়ার সময়';
+
+  @override
+  String get quranHideBarsOnScroll => 'স্ক্রল করলে হেডার লুকান';
+
+  @override
+  String get quranHideBarsOnScrollHint =>
+      'নিচে গেলে হেডার লুকাবে, ওপরে গেলে ফিরে আসবে।';
+
+  @override
+  String get quranKeepScreenAwake => 'স্ক্রিন জাগিয়ে রাখুন';
+
+  @override
+  String get quranKeepScreenAwakeHint =>
+      'তিলাওয়াতের সময় স্ক্রিন নিজে থেকে বন্ধ হবে না। রিডার থেকে বের হলে স্বাভাবিক নিয়মে ফিরবে।';
+
+  @override
+  String get quranOtherSection => 'অন্যান্য';
+
+  @override
+  String get quranOpenSurahAs => 'সূরা খুলবে যেভাবে';
 }

@@ -355,11 +355,16 @@ TextStyle? quranTranslationStyle(BuildContext context, WidgetRef ref) {
   final size = ref.watch(
     quranReaderPrefsProvider.select((p) => p.value?.translationSize),
   );
+  final height = ref.watch(
+    quranReaderPrefsProvider.select(
+      (p) => (p.value ?? const QuranReaderPrefs()).translationLineHeight,
+    ),
+  );
   final base = readingBanglaStyle(
     theme.textTheme.bodyLarge,
     reading,
     color: tokens.textPrimary,
-  );
+  )?.copyWith(height: height);
   return size == null ? base : base?.copyWith(fontSize: size);
 }
 

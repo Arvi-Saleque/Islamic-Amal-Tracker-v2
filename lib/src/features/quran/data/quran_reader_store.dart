@@ -148,6 +148,29 @@ enum QuranReadingMode {
       .firstWhere((m) => m.id == id, orElse: () => QuranReadingMode.list);
 }
 
+/// What the reader shows of each ayah ("পড়ার ধরন"): the Arabic alone,
+/// with its translations, or word by word.
+enum QuranReadingStyle { arabic, translation, wordByWord }
+
+/// কম / মাঝারি / বেশি: the room between lines or between words.
+enum QuranSpacing {
+  compact('compact'),
+  medium('medium'),
+  relaxed('relaxed');
+
+  const QuranSpacing(this.id);
+
+  /// Stored in the reader's settings; never change one.
+  final String id;
+
+  static QuranSpacing? byId(Object? id) {
+    for (final s in QuranSpacing.values) {
+      if (s.id == id) return s;
+    }
+    return null;
+  }
+}
+
 /// The reader's own look. Null font or size: the defaults (Hafs, and the
 /// app's Arabic size from "লেখা ও পড়া").
 class QuranReaderPrefs {
@@ -166,6 +189,15 @@ class QuranReaderPrefs {
     this.tafsirId,
     this.tafsirSize,
     this.tafsirLineHeight,
+    this.lineSpacing,
+    this.wordMeaningsOnTap = false,
+    this.wordMeaningSize,
+    this.wordSpacing,
+    this.wordByWordTranslation = true,
+    this.showAyahNumbers = true,
+    this.showJuzPage = true,
+    this.ayahDividers = false,
+    this.hideBarsOnScroll = true,
   });
 
   final QuranFont? font;
@@ -210,6 +242,95 @@ class QuranReaderPrefs {
   final double? tafsirSize;
   final double? tafsirLineHeight;
 
+  /// "লাইনের ফাঁক"; null = মাঝারি, or [lineHeight] if an older version
+  /// set one.
+  final QuranSpacing? lineSpacing;
+
+  /// Word by word: each word's meaning shows only once that word is
+  /// tapped ("শব্দে চাপলে"), else always under it.
+  final bool wordMeaningsOnTap;
+
+  /// The words' meanings' size; null = 80 % of the app's Bangla size.
+  final double? wordMeaningSize;
+
+  /// The room between words in word by word; null = মাঝারি.
+  final QuranSpacing? wordSpacing;
+
+  /// Word by word: the whole ayah's translations under the words too.
+  final bool wordByWordTranslation;
+
+  /// The ayah's number beside it.
+  final bool showAyahNumbers;
+
+  /// The lines where a juz, hizb quarter or printed page begins.
+  final bool showJuzPage;
+
+  /// A thin line between ayahs (else only space).
+  final bool ayahDividers;
+
+  /// Reading down hides the top and bottom bars; up brings them back.
+  final bool hideBarsOnScroll;
+
+  /// "পড়ার ধরন" as the settings show it.
+  QuranReadingStyle get readingStyle {
+    if (wordByWord) return QuranReadingStyle.wordByWord;
+    if (translationsOff || pickedTranslationIds.isEmpty) {
+      return QuranReadingStyle.arabic;
+    }
+    return QuranReadingStyle.translation;
+  }
+
+  /// [style] chosen; the picked translations are kept for the next time
+  /// they show. "অর্থসহ" with none picked brings the default one back.
+  QuranReaderPrefs withReadingStyle(QuranReadingStyle style) => switch (style) {
+    QuranReadingStyle.arabic => copyWith(
+      wordByWord: false,
+      translationsOff: true,
+    ),
+    QuranReadingStyle.translation => copyWith(
+      wordByWord: false,
+      translationsOff: false,
+      translationIds: pickedTranslationIds.isEmpty
+          ? quranDefaultTranslationIds
+          : null,
+    ),
+    QuranReadingStyle.wordByWord => copyWith(
+      wordByWord: true,
+      translationIds: pickedTranslationIds.isEmpty
+          ? quranDefaultTranslationIds
+          : null,
+    ),
+  };
+
+  /// The line spacing the settings show: the chosen one, else the nearest
+  /// to an older version's [lineHeight], else মাঝারি.
+  QuranSpacing lineSpacingOr(ArabicFontSettings app) {
+    if (lineSpacing != null) return lineSpacing!;
+    final own = lineHeight;
+    if (own == null) return QuranSpacing.medium;
+    final medium = _baseLineHeight(app);
+    if (own < medium - 0.15) return QuranSpacing.compact;
+    if (own > medium + 0.2) return QuranSpacing.relaxed;
+    return QuranSpacing.medium;
+  }
+
+  /// The words' meanings' size.
+  double wordMeaningSizeOr(ArabicFontSettings app) =>
+      (wordMeaningSize ?? app.effective.banglaSize * 0.8)
+          .clamp(minWordMeaningSize, maxWordMeaningSize)
+          .toDouble();
+
+  /// The translations' line height: never below 1.45, so Bangla marks
+  /// above and below the line are never cut.
+  double get translationLineHeight => switch (lineSpacing) {
+    QuranSpacing.compact => 1.45,
+    QuranSpacing.relaxed => 1.95,
+    _ => 1.6,
+  };
+
+  static const minWordMeaningSize = 11.0;
+  static const maxWordMeaningSize = 24.0;
+
   /// The picked translations that the app has: in the reader's order once
   /// set, else the settings' order. Ignores [translationsOff].
   List<String> get pickedTranslationIds {
@@ -233,8 +354,10 @@ class QuranReaderPrefs {
   }
 
   /// The translations shown under each ayah, the primary one first.
-  List<String> get shownTranslationIds =>
-      translationsOff ? const [] : pickedTranslationIds;
+  List<String> get shownTranslationIds => switch (wordByWord) {
+    true => wordByWordTranslation ? pickedTranslationIds : const [],
+    false => translationsOff ? const [] : pickedTranslationIds,
+  };
 
   static const minTranslationSize = 13.0;
   static const maxTranslationSize = 28.0;
@@ -245,11 +368,22 @@ class QuranReaderPrefs {
 
   /// The Arabic's line height: the reader's own, else the app's (at
   /// least 2, so the marks above and below never touch).
-  double lineHeightOr(ArabicFontSettings app) =>
-      (lineHeight ??
-              (app.effective.lineHeight < 2.0 ? 2.0 : app.effective.lineHeight))
-          .clamp(minLineHeight, maxLineHeight)
-          .toDouble();
+  double lineHeightOr(ArabicFontSettings app) {
+    final base = _baseLineHeight(app);
+    final value = switch (lineSpacing) {
+      QuranSpacing.compact => base - 0.25,
+      QuranSpacing.medium => base,
+      QuranSpacing.relaxed => base + 0.45,
+      null => lineHeight ?? base,
+    };
+    // At least 1.8 from the three steps: harakat and madd marks need it.
+    final floor = lineSpacing == null ? minLineHeight : 1.8;
+    return value.clamp(floor, maxLineHeight).toDouble();
+  }
+
+  /// মাঝারি: the app's Arabic line height, at least 2.
+  static double _baseLineHeight(ArabicFontSettings app) =>
+      app.effective.lineHeight < 2.0 ? 2.0 : app.effective.lineHeight;
 
   static const minFontSize = 22.0;
   static const maxFontSize = 60.0;
@@ -276,6 +410,15 @@ class QuranReaderPrefs {
     String? tafsirId,
     double? tafsirSize,
     double? tafsirLineHeight,
+    QuranSpacing? lineSpacing,
+    bool? wordMeaningsOnTap,
+    double? wordMeaningSize,
+    QuranSpacing? wordSpacing,
+    bool? wordByWordTranslation,
+    bool? showAyahNumbers,
+    bool? showJuzPage,
+    bool? ayahDividers,
+    bool? hideBarsOnScroll,
   }) => QuranReaderPrefs(
     font: font ?? this.font,
     fontSize: fontSize ?? this.fontSize,
@@ -291,6 +434,26 @@ class QuranReaderPrefs {
     tafsirId: tafsirId ?? this.tafsirId,
     tafsirSize: tafsirSize ?? this.tafsirSize,
     tafsirLineHeight: tafsirLineHeight ?? this.tafsirLineHeight,
+    lineSpacing: lineSpacing ?? this.lineSpacing,
+    wordMeaningsOnTap: wordMeaningsOnTap ?? this.wordMeaningsOnTap,
+    wordMeaningSize: wordMeaningSize ?? this.wordMeaningSize,
+    wordSpacing: wordSpacing ?? this.wordSpacing,
+    wordByWordTranslation: wordByWordTranslation ?? this.wordByWordTranslation,
+    showAyahNumbers: showAyahNumbers ?? this.showAyahNumbers,
+    showJuzPage: showJuzPage ?? this.showJuzPage,
+    ayahDividers: ayahDividers ?? this.ayahDividers,
+    hideBarsOnScroll: hideBarsOnScroll ?? this.hideBarsOnScroll,
+  );
+
+  /// "ডিফল্টে ফিরুন": the reading settings back to the start. The picked
+  /// translations and their order stay (the downloads are the user's
+  /// choice), and so does the tafsir.
+  QuranReaderPrefs resetReading() => QuranReaderPrefs(
+    translationIds: translationIds,
+    translationsOrdered: translationsOrdered,
+    tafsirId: tafsirId,
+    tafsirSize: tafsirSize,
+    tafsirLineHeight: tafsirLineHeight,
   );
 
   /// Shows or hides translation [id], keeping the others in their order.
@@ -325,6 +488,17 @@ class QuranReaderPrefs {
     if (tafsirId != null) 'tafsir': tafsirId,
     if (tafsirSize != null) 'tafsir_size': tafsirSize,
     if (tafsirLineHeight != null) 'tafsir_line_height': tafsirLineHeight,
+    if (lineSpacing != null) 'line_spacing': lineSpacing!.id,
+    if (wordMeaningsOnTap) 'wbw_on_tap': true,
+    if (wordMeaningSize != null) 'wbw_size': wordMeaningSize,
+    if (wordSpacing != null) 'wbw_spacing': wordSpacing!.id,
+    // Written whenever reading it back would guess wrong (see fromJson).
+    if (!wordByWordTranslation || translationsOff)
+      'wbw_translation': wordByWordTranslation,
+    if (!showAyahNumbers) 'ayah_numbers': false,
+    if (!showJuzPage) 'juz_page': false,
+    if (ayahDividers) 'ayah_dividers': true,
+    if (!hideBarsOnScroll) 'hide_bars': false,
   };
 
   /// The same settings with the stored [keys] back to their defaults.
@@ -361,6 +535,19 @@ class QuranReaderPrefs {
       tafsirId: map['tafsir'] is String ? map['tafsir'] as String : null,
       tafsirSize: _double(map['tafsir_size']),
       tafsirLineHeight: _double(map['tafsir_line_height']),
+      lineSpacing: QuranSpacing.byId(map['line_spacing']),
+      wordMeaningsOnTap: map['wbw_on_tap'] == true,
+      wordMeaningSize: _double(map['wbw_size']),
+      wordSpacing: QuranSpacing.byId(map['wbw_spacing']),
+      // Before this setting, word by word showed the translations unless
+      // they were turned off.
+      wordByWordTranslation: map['wbw_translation'] is bool
+          ? map['wbw_translation'] as bool
+          : map['translations_off'] != true,
+      showAyahNumbers: map['ayah_numbers'] != false,
+      showJuzPage: map['juz_page'] != false,
+      ayahDividers: map['ayah_dividers'] == true,
+      hideBarsOnScroll: map['hide_bars'] != false,
     );
   }
 }
@@ -565,9 +752,28 @@ final quranBookmarksProvider = StreamProvider<List<QuranBookmark>>(
   (ref) => ref.watch(quranReaderStoreProvider).watchBookmarks(),
 );
 
-final quranReaderPrefsProvider = StreamProvider<QuranReaderPrefs>(
-  (ref) => ref.watch(quranReaderStoreProvider).watchPrefs(),
-);
+/// The reading settings while the Aa sheet is open and not yet saved;
+/// null otherwise. The reader draws with them, so every change shows at
+/// once; "সম্পন্ন" saves them, closing the sheet any other way drops them.
+class QuranReaderPrefsDraft extends Notifier<QuranReaderPrefs?> {
+  @override
+  QuranReaderPrefs? build() => null;
+
+  void set(QuranReaderPrefs? prefs) => state = prefs;
+}
+
+final quranReaderPrefsDraftProvider =
+    NotifierProvider<QuranReaderPrefsDraft, QuranReaderPrefs?>(
+      QuranReaderPrefsDraft.new,
+    );
+
+/// The reader's settings: the sheet's draft while it is open, else the
+/// saved ones.
+final quranReaderPrefsProvider = StreamProvider<QuranReaderPrefs>((ref) {
+  final draft = ref.watch(quranReaderPrefsDraftProvider);
+  if (draft != null) return Stream.value(draft);
+  return ref.watch(quranReaderStoreProvider).watchPrefs();
+});
 
 final quranRecentSearchesProvider = StreamProvider<List<String>>(
   (ref) => ref.watch(quranReaderStoreProvider).watchRecentSearches(),

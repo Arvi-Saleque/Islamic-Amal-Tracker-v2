@@ -7,6 +7,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../../settings/data/text_reading_settings_repository.dart';
+import '../../data/quran_reader_store.dart';
 import '../../data/quran_word_meanings_repository.dart';
 import '../../domain/quran_word_meanings.dart';
 import 'quran_ayah_view.dart';
@@ -20,8 +21,12 @@ class QuranWordCell extends StatelessWidget {
     required this.meaningSize,
     this.onTap,
     this.selected = false,
+    this.showMeaning = true,
     super.key,
   });
+
+  /// False while a "শব্দে চাপলে" word is not yet tapped.
+  final bool showMeaning;
 
   final QuranAyahWord word;
   final QuranTextLook look;
@@ -52,7 +57,7 @@ class QuranWordCell extends StatelessWidget {
               locale: const Locale('ar'),
               style: look.style(tokens.textPrimary).copyWith(height: 1.7),
             ),
-            if (word.meaning case final meaning?)
+            if (word.meaning case final meaning? when showMeaning)
               Text(
                 meaning,
                 textAlign: TextAlign.center,
@@ -98,8 +103,22 @@ class QuranWordByWordText extends ConsumerStatefulWidget {
     required this.look,
     this.showNumber = true,
     this.onWordTap,
+    this.meaningsOnTap = false,
+    this.meaningSize,
+    this.spacing = QuranSpacing.medium,
     super.key,
   });
+
+  /// Meanings stay hidden until their word is tapped; a tap shows that
+  /// word's meaning in place (and a second tap hides it) instead of
+  /// calling [onWordTap].
+  final bool meaningsOnTap;
+
+  /// The meanings' size; null = 80 % of the app's Bangla size.
+  final double? meaningSize;
+
+  /// The room between words.
+  final QuranSpacing spacing;
 
   final List<QuranAyahWord> words;
   final int number;
@@ -117,6 +136,12 @@ class QuranWordByWordText extends ConsumerStatefulWidget {
 class _QuranWordByWordTextState extends ConsumerState<QuranWordByWordText> {
   int? _selected;
 
+  /// "শব্দে চাপলে": the words whose meaning is shown.
+  final _shown = <int>{};
+
+  void _toggle(int i) =>
+      setState(() => _shown.contains(i) ? _shown.remove(i) : _shown.add(i));
+
   Future<void> _tap(int i) async {
     setState(() => _selected = i);
     try {
@@ -131,21 +156,34 @@ class _QuranWordByWordTextState extends ConsumerState<QuranWordByWordText> {
     final reading =
         ref.watch(arabicFontSettingsProvider).value ??
         ArabicFontSettings.defaults;
-    final meaningSize = (reading.effective.banglaSize * 0.8).clamp(12.0, 22.0);
+    final meaningSize =
+        widget.meaningSize ??
+        (reading.effective.banglaSize * 0.8).clamp(12.0, 22.0);
     final words = widget.words;
+    final onTap = widget.meaningsOnTap;
+    final gap = switch (widget.spacing) {
+      QuranSpacing.compact => AppSpacing.xs,
+      QuranSpacing.medium => AppSpacing.sm,
+      QuranSpacing.relaxed => AppSpacing.lg,
+    };
     return Wrap(
       textDirection: TextDirection.rtl,
       crossAxisAlignment: WrapCrossAlignment.start,
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
+      spacing: gap,
+      runSpacing: gap,
       children: [
         for (var i = 0; i < words.length; i++)
           QuranWordCell(
             word: words[i],
             look: widget.look,
             meaningSize: meaningSize,
-            selected: _selected == i,
-            onTap: widget.onWordTap == null ? null : () => _tap(i),
+            showMeaning: !onTap || _shown.contains(i),
+            selected: onTap ? _shown.contains(i) : _selected == i,
+            onTap: onTap
+                ? () => _toggle(i)
+                : widget.onWordTap == null
+                ? null
+                : () => _tap(i),
           ),
         if (widget.showNumber)
           Padding(

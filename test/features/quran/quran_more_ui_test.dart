@@ -140,7 +140,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the reading settings sheet shows fonts, size and switches', (
+  testWidgets('the reading settings sheet shows its quick settings', (
     tester,
   ) async {
     _phone(tester);
@@ -163,17 +163,19 @@ void main() {
     await tester.pumpAndSettle();
     final bn = await AppLocalizations.delegate.load(const Locale('bn'));
 
-    expect(find.text(bn.quranArabicFont), findsOneWidget);
-    expect(find.text(bn.quranTextSize), findsOneWidget);
-    expect(find.byType(Slider), findsNWidgets(3));
-    expect(find.text(bn.quranArabicLineSpacing), findsOneWidget);
-    expect(find.text(bn.quranShowTranslations), findsOneWidget);
-    expect(find.text(bn.quranTranslationSize), findsOneWidget);
-    expect(find.text(bn.quranFocusLine), findsOneWidget);
+    expect(find.text(bn.quranReaderSettings), findsOneWidget);
     expect(find.text(bn.quranReadingMode), findsOneWidget);
-    expect(find.text(bn.quranReadingModeList), findsOneWidget);
-    expect(find.text(bn.quranReadingModePage), findsOneWidget);
-    expect(find.text(bn.quranReadingModeStory), findsOneWidget);
+    expect(find.text(bn.quranStyleArabic), findsOneWidget);
+    expect(find.text(bn.quranStyleTranslation), findsOneWidget);
+    expect(find.text(bn.quranStyleWordByWord), findsOneWidget);
+    // Arabic and translation sizes (the default reads with a translation).
+    expect(find.byType(Slider), findsNWidgets(2));
+    expect(find.text(bn.quranArabicFont), findsOneWidget);
+    expect(find.text(bn.quranTranslationPick), findsOneWidget);
+    expect(find.text(bn.quranWordSettings), findsOneWidget);
+    expect(find.text(bn.quranMoreSettings), findsOneWidget);
+    expect(find.text(bn.quranResetDefaults), findsOneWidget);
+    expect(find.text(bn.quranSettingsDone), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

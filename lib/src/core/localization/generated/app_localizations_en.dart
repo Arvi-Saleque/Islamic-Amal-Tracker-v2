@@ -16691,4 +16691,162 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranAyahAndTranslationShow => 'Show ayah and translation';
+
+  @override
+  String get quranStyleArabic => 'Arabic only';
+
+  @override
+  String get quranStyleTranslation => 'With meaning';
+
+  @override
+  String get quranStyleWordByWord => 'Word by word';
+
+  @override
+  String get quranSizeArabic => 'Arabic';
+
+  @override
+  String get quranSizeTranslation => 'Translation';
+
+  @override
+  String get quranSizeWordMeaning => 'Word meaning';
+
+  @override
+  String get quranTranslationPick => 'Translations';
+
+  @override
+  String quranTranslationCount(Object count) {
+    return '$count';
+  }
+
+  @override
+  String get quranWordSettings => 'Word meaning settings';
+
+  @override
+  String get quranMoreSettings => 'More settings';
+
+  @override
+  String get quranResetDefaults => 'Reset to default';
+
+  @override
+  String get quranResetTitle => 'Reset reading settings?';
+
+  @override
+  String get quranResetBody =>
+      'Font, text sizes, reading style, word meanings and more settings go back to the start. Your picked translations, their order and downloads stay. Nothing is saved until you tap Done.';
+
+  @override
+  String get quranSettingsDone => 'Done';
+
+  @override
+  String get quranSettingsApply => 'Apply';
+
+  @override
+  String get quranArabicTextSize => 'Arabic text size';
+
+  @override
+  String quranSelectedTranslations(Object count) {
+    return 'Selected translations ($count)';
+  }
+
+  @override
+  String get quranDragToReorder => 'Drag to reorder';
+
+  @override
+  String get quranFilterAll => 'All';
+
+  @override
+  String get quranTranslationDownloaded => 'Downloaded';
+
+  @override
+  String get quranTranslationInApp => 'In the app';
+
+  @override
+  String get quranKeepOneTranslation => 'Keep at least one translation.';
+
+  @override
+  String get quranNoOtherTranslations =>
+      'No more translations in this language.';
+
+  @override
+  String get quranDownloadFailedShort => 'Download failed';
+
+  @override
+  String get quranWordShowHow => 'How to show word meanings?';
+
+  @override
+  String get quranWordAlways => 'Always';
+
+  @override
+  String get quranWordOnTap => 'On tap';
+
+  @override
+  String get quranWordOnTapHint =>
+      'Tap an Arabic word to show its meaning; tap again to hide it.';
+
+  @override
+  String get quranWordLanguage => 'Word meaning language';
+
+  @override
+  String get quranWordLanguageOnly =>
+      'Only Bangla word meanings are available for now.';
+
+  @override
+  String get quranWordSize => 'Word meaning size';
+
+  @override
+  String get quranWordSpacing => 'Word spacing';
+
+  @override
+  String get quranSpacingCompact => 'Less';
+
+  @override
+  String get quranSpacingMedium => 'Medium';
+
+  @override
+  String get quranSpacingRelaxed => 'More';
+
+  @override
+  String get quranWordFullTranslation => 'Show full translation';
+
+  @override
+  String get quranWordStyleHint =>
+      'These show in the \"Word by word\" reading style.';
+
+  @override
+  String get quranWordStyleTurnOn => 'Turn on word by word';
+
+  @override
+  String get quranAyahInfoSection => 'Ayah info';
+
+  @override
+  String get quranShowAyahNumbers => 'Ayah numbers';
+
+  @override
+  String get quranShowJuzPage => 'Juz and page numbers';
+
+  @override
+  String get quranAyahDividers => 'Dividers between ayahs';
+
+  @override
+  String get quranWhileReadingSection => 'While reading';
+
+  @override
+  String get quranHideBarsOnScroll => 'Hide header while scrolling';
+
+  @override
+  String get quranHideBarsOnScrollHint =>
+      'Scrolling down hides it; scrolling up brings it back.';
+
+  @override
+  String get quranKeepScreenAwake => 'Keep screen awake';
+
+  @override
+  String get quranKeepScreenAwakeHint =>
+      'The screen won\'t turn off while you recite. It goes back to normal when you leave the reader.';
+
+  @override
+  String get quranOtherSection => 'Other';
+
+  @override
+  String get quranOpenSurahAs => 'Open surahs as';
 }
