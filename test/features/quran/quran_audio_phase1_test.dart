@@ -250,6 +250,65 @@ void main() {
       expect(saved.finished, isFalse);
     });
 
+    test('position ticks are not sent; a jump or a new ayah is', () async {
+      await c.start(plan(2, 30, 2, 40));
+      final sent = <PlaybackState>[];
+      final sub = h.playbackState.listen(sent.add);
+      await pumpEventQueue();
+      sent.clear();
+      for (var ms = 200; ms <= 1000; ms += 200) {
+        engine.positions.add(Duration(milliseconds: ms));
+      }
+      await pumpEventQueue();
+      expect(sent, isEmpty);
+      engine.positions.add(const Duration(seconds: 20)); // a seek
+      await pumpEventQueue();
+      expect(sent, hasLength(1));
+      engine.index.add(1);
+      await pumpEventQueue();
+      expect(sent.length, greaterThan(1));
+      expect(sent.last.queueIndex, 1);
+      await sub.cancel();
+    });
+
+    test('system buttons are written to the log', () async {
+      await c.start(plan(2, 30, 2, 40));
+      await h.skipToNext();
+      await h.pause();
+      await h.play();
+      final lines = c.value.log.map((e) => e.message).toList();
+      expect(
+        lines,
+        containsAllInOrder(['system: next', 'system: pause', 'system: play']),
+      );
+    });
+
+    test('a long pause ends the service', () async {
+      final e = FakeEngine();
+      final ctl = QuranAudioController(e);
+      final handler = QuranAudioHandler(
+        ctl,
+        labels: const QuranAudioLabels(bangla: true),
+        store: store,
+        idleTimeout: const Duration(milliseconds: 50),
+      );
+      await ctl.start(plan(2, 30, 2, 40));
+      await handler.pause();
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(ctl.value.status, QuranAudioStatus.idle);
+      expect(
+        handler.playbackState.value.processingState,
+        AudioProcessingState.idle,
+      );
+      // Playing again in time keeps it.
+      await ctl.start(plan(2, 30, 2, 40));
+      await handler.pause();
+      await handler.play();
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(ctl.value.status, QuranAudioStatus.playing);
+      ctl.dispose();
+    });
+
     test('swiping the app away keeps playing, but ends a paused one', () async {
       await c.start(plan(2, 30, 2, 40));
       await h.onTaskRemoved();
