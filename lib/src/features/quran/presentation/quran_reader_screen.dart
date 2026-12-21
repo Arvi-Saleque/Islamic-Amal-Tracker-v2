@@ -38,6 +38,29 @@ import 'widgets/quran_tafsir_view.dart';
 import 'widgets/quran_translation_view.dart';
 import 'widgets/quran_word_view.dart';
 
+/// The Arabic's look in the reader (and in the settings' preview).
+QuranTextLook quranReaderTextLook(
+  QuranReaderPrefs prefs,
+  ArabicFontSettings app,
+) => QuranTextLook(
+  font: prefs.effectiveFont,
+  fontSize: prefs.fontSizeOr(app),
+  lineHeight: prefs.lineHeightOr(app),
+);
+
+/// How word by word shows: meanings on tap or always, their size, the
+/// room between words.
+typedef QuranWordLook = ({bool onTap, double size, QuranSpacing spacing});
+
+QuranWordLook quranReaderWordLook(
+  QuranReaderPrefs prefs,
+  ArabicFontSettings app,
+) => (
+  onTap: prefs.wordMeaningsOnTap,
+  size: prefs.wordMeaningSizeOr(app),
+  spacing: prefs.wordSpacing ?? QuranSpacing.medium,
+);
+
 /// The top bar's height under the status bar, taller with larger text.
 double _topBarHeight(BuildContext context) {
   final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
@@ -378,16 +401,8 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
         ? ref.watch(quranWordMeaningsProvider).value
         : null;
     _hideBarsOnScroll = prefs.hideBarsOnScroll;
-    final wordLook = (
-      onTap: prefs.wordMeaningsOnTap,
-      size: prefs.wordMeaningSizeOr(app),
-      spacing: prefs.wordSpacing ?? QuranSpacing.medium,
-    );
-    final look = QuranTextLook(
-      font: prefs.effectiveFont,
-      fontSize: prefs.fontSizeOr(app),
-      lineHeight: prefs.lineHeightOr(app),
-    );
+    final wordLook = quranReaderWordLook(prefs, app);
+    final look = quranReaderTextLook(prefs, app);
     _keepPlace(
       [
         look.font.id,
@@ -414,7 +429,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
     final media = MediaQuery.of(context);
     final topBar = media.padding.top + _topBarHeight(context);
 
-    Widget item(int index) => _AyahItem(
+    Widget item(int index) => QuranReaderAyahItem(
       key: ValueKey(index),
       index: index,
       data: data,
@@ -753,8 +768,8 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
 /// ayah, a line where a juz, hizb quarter or page begins. No card: the
 /// number on the left, the Arabic, the translations, a light row of
 /// tafsir, bookmark and menu, and a thin line under it.
-class _AyahItem extends StatefulWidget {
-  const _AyahItem({
+class QuranReaderAyahItem extends StatefulWidget {
+  const QuranReaderAyahItem({
     required this.index,
     required this.data,
     required this.look,
@@ -773,8 +788,15 @@ class _AyahItem extends StatefulWidget {
     required this.onTafsir,
     required this.onWord,
     this.current,
+    this.arabicKey,
+    this.translationsKey,
     super.key,
   });
+
+  /// Mark the Arabic and the translations, so the settings' preview can
+  /// bring the part being changed into view.
+  final Key? arabicKey;
+  final Key? translationsKey;
 
   final int index;
   final QuranData data;
@@ -788,7 +810,7 @@ class _AyahItem extends StatefulWidget {
   final List<String?>? wordMeanings;
 
   /// How the words show in word-by-word mode.
-  final ({bool onTap, double size, QuranSpacing spacing}) wordLook;
+  final QuranWordLook wordLook;
 
   /// The ayah's number beside it ("আয়াত নম্বর").
   final bool showNumber;
@@ -811,10 +833,10 @@ class _AyahItem extends StatefulWidget {
   final Future<void> Function(int word) onWord;
 
   @override
-  State<_AyahItem> createState() => _AyahItemState();
+  State<QuranReaderAyahItem> createState() => _AyahItemState();
 }
 
-class _AyahItemState extends State<_AyahItem> {
+class _AyahItemState extends State<QuranReaderAyahItem> {
   @override
   void initState() {
     super.initState();
@@ -822,7 +844,7 @@ class _AyahItemState extends State<_AyahItem> {
   }
 
   @override
-  void didUpdateWidget(_AyahItem old) {
+  void didUpdateWidget(QuranReaderAyahItem old) {
     super.didUpdateWidget(old);
     if (old.index != widget.index) {
       old.onUnregister(old.index, context);
@@ -912,6 +934,7 @@ class _AyahItemState extends State<_AyahItem> {
                 children: [
                   if (widget.showNumber)
                     Row(
+                      key: widget.arabicKey,
                       textDirection: TextDirection.ltr,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -924,8 +947,9 @@ class _AyahItemState extends State<_AyahItem> {
                       ],
                     )
                   else
-                    arabic,
+                    KeyedSubtree(key: widget.arabicKey, child: arabic),
                   QuranAyahTranslations(
+                    key: widget.translationsKey,
                     index: index,
                     translations: widget.translations,
                     inReader: true,

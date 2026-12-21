@@ -5,47 +5,44 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/platform/app_platform.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../../settings/data/text_reading_settings_repository.dart';
 import '../../data/quran_download_store.dart';
 import '../../data/quran_fonts.dart';
 import '../../data/quran_reader_store.dart';
 import '../../data/quran_repository.dart';
-import '../../data/quran_translation_repository.dart';
-import '../../data/quran_word_meanings_repository.dart';
 import '../../domain/quran_download.dart';
 import '../../domain/quran_models.dart';
 import '../../domain/quran_translation.dart';
-import '../../domain/quran_word_meanings.dart';
 import '../quran_downloads_screen.dart';
 import '../quran_l10n.dart';
 import 'quran_ayah_view.dart';
 import 'quran_footnote_view.dart';
+import 'quran_settings_preview.dart';
 import 'quran_look.dart';
 import 'quran_sheets.dart' show quranFontLabel;
 import 'quran_tafsir_view.dart' show quranTafsirSize;
-import 'quran_translation_view.dart';
-import 'quran_word_view.dart';
 
-/// The reader's "Aa" settings (Step 04C): one sheet with five views, the
-/// quick settings first and, inside the same sheet, the Arabic font, the
-/// translations, word by word and more settings.
+/// The reader's "Aa" settings (Steps 04C and 04D): a screen of its own.
+/// The top part is a live preview of the ayah being read and the next
+/// ones, drawn by the reader's own ayah widget with the settings as they
+/// stand now; the part being changed (the Arabic, the translations, the
+/// line between ayahs...) is brought into view by itself. Under it, the
+/// settings in five views: the quick settings first and, inside the same
+/// panel, the Arabic font, the translations, word by word and more
+/// settings. The preview can open full screen and come back to the same
+/// view, scrolled where it was.
 ///
-/// Every change shows at once in the reader behind the sheet (the
-/// sheet's draft, [quranReaderPrefsDraftProvider]); the sheet stays low
-/// enough that the ayah being read stays in view. "সম্পন্ন" saves; ✕, a
-/// drag down or the phone's back on the first view drops the changes. In
-/// a second view "নির্বাচন করুন" keeps its changes for the first view,
-/// and ← drops only that view's changes. Downloads run on their own,
-/// whatever happens to the draft.
+/// Changes are a draft ([quranReaderPrefsDraftProvider]) until
+/// "সম্পন্ন" saves them; ✕ or the phone's back on the first view drop
+/// them. In a second view "নির্বাচন করুন" keeps its changes for the
+/// first view, and ← drops only that view's changes. Downloads run on
+/// their own, whatever happens to the draft. The preview never saves the
+/// place read or anything else.
 ///
-/// [ayah] is the ayah being read, for the font samples. With [preview]
-/// (no reader behind, as on the Quran's home) the sheet shows the ayah
-/// itself at the top.
+/// [ayah] is the ayah being read; the preview starts there.
 Future<void> showQuranReaderSettings(
   BuildContext context, {
   QuranRef? ayah,
-  bool preview = false,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final draft = container.read(quranReaderPrefsDraftProvider.notifier);
@@ -53,20 +50,31 @@ Future<void> showQuranReaderSettings(
   final base =
       container.read(quranReaderPrefsProvider).value ??
       const QuranReaderPrefs();
-  final tokens = context.tokens;
   try {
-    await showAppBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      showDragHandle: true,
-      useSafeArea: true,
-      // Light, so the ayah behind stays readable as the live preview.
-      barrierColor: tokens.textPrimary.withValues(alpha: 0.12),
-      builder: (_) => QuranReadingSettingsSheet(
-        base: base,
-        ayah: ayah ?? const QuranRef(1, 2),
-        preview: preview,
+    await Navigator.of(context, rootNavigator: true).push(
+      PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 280),
+        reverseTransitionDuration: const Duration(milliseconds: 220),
+        pageBuilder: (_, _, _) => QuranReadingSettingsSheet(
+          base: base,
+          ayah: ayah ?? const QuranRef(1, 2),
+        ),
+        transitionsBuilder: (_, animation, _, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween(
+                begin: const Offset(0, 0.06),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          );
+        },
       ),
     );
   } finally {
@@ -76,19 +84,17 @@ Future<void> showQuranReaderSettings(
 
 enum _View { main, font, translations, words, more }
 
-/// The sheet's body (public for tests).
+/// The settings screen (public for tests).
 class QuranReadingSettingsSheet extends ConsumerStatefulWidget {
   const QuranReadingSettingsSheet({
     required this.base,
     required this.ayah,
-    this.preview = false,
     super.key,
   });
 
-  /// The saved settings the sheet starts from.
+  /// The saved settings the screen starts from.
   final QuranReaderPrefs base;
   final QuranRef ayah;
-  final bool preview;
 
   @override
   ConsumerState<QuranReadingSettingsSheet> createState() =>
@@ -106,14 +112,33 @@ class _QuranReadingSettingsSheetState
   /// A try to untick the last translation.
   bool _keepOneNote = false;
 
-  void _set(QuranReaderPrefs prefs) {
+  /// The preview full screen (the settings stay as they were under it).
+  bool _full = false;
+
+  /// What the preview should bring into view after the last change.
+  final _focus = ValueNotifier<QuranPreviewFocus?>(null);
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _set(QuranReaderPrefs prefs, [QuranPreviewFocus? focus]) {
     setState(() => _draft = prefs);
     ref.read(quranReaderPrefsDraftProvider.notifier).set(prefs);
+    if (focus != null) {
+      // A new value each time, so a slider dragged on keeps it in view.
+      _focus.value = null;
+      _focus.value = focus;
+    }
   }
 
   /// [change] applied to the newest draft (two quick taps both count).
-  void _update(QuranReaderPrefs Function(QuranReaderPrefs) change) =>
-      _set(change(_draft));
+  void _update(
+    QuranReaderPrefs Function(QuranReaderPrefs) change, [
+    QuranPreviewFocus? focus,
+  ]) => _set(change(_draft), focus);
 
   void _open(_View view) => setState(() {
     _viewStart = _draft;
@@ -134,7 +159,7 @@ class _QuranReadingSettingsSheetState
       _view = _View.main;
       _viewStart = null;
     });
-    if (start != null) _set(start);
+    if (start != null) _set(start, QuranPreviewFocus.arabic);
   }
 
   Future<void> _done() async {
@@ -166,7 +191,9 @@ class _QuranReadingSettingsSheetState
         ],
       ),
     );
-    if (yes == true && mounted) _set(_draft.resetReading());
+    if (yes == true && mounted) {
+      _set(_draft.resetReading(), QuranPreviewFocus.arabic);
+    }
   }
 
   @override
@@ -181,18 +208,95 @@ class _QuranReadingSettingsSheetState
       _View.words => _wordsView(context, app),
       _View.more => _moreView(context, app),
     };
+    final tokens = context.tokens;
+    final media = MediaQuery.of(context);
+    final previewHeight =
+        media.padding.top +
+        ((media.size.height - media.padding.top) * 0.35).clamp(170.0, 400.0);
+    final settings = Column(
+      children: [
+        SizedBox(
+          height: previewHeight,
+          child: SafeArea(
+            bottom: false,
+            child: QuranSettingsPreview(
+              ayah: widget.ayah,
+              focus: _focus,
+              onExpand: () => setState(() => _full = true),
+            ),
+          ),
+        ),
+        Expanded(
+          child: Material(
+            color: tokens.cardBackground,
+            elevation: 2,
+            shadowColor: tokens.textPrimary.withValues(alpha: 0.18),
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      top: AppSpacing.md,
+                      bottom: AppSpacing.sm,
+                    ),
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: tokens.quranAccent.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 180),
+                      child: KeyedSubtree(key: ValueKey(_view), child: view),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
     return PopScope(
-      canPop: _view == _View.main,
+      canPop: !_full && _view == _View.main,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _back();
+        if (didPop) return;
+        if (_full) {
+          setState(() => _full = false);
+        } else {
+          _back();
+        }
       },
-      child: AnimatedSize(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        alignment: Alignment.topCenter,
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 180),
-          child: KeyedSubtree(key: ValueKey(_view), child: view),
+      child: Scaffold(
+        backgroundColor: tokens.pageBackground,
+        body: Stack(
+          children: [
+            // Kept built under the full preview: the view, its scroll and
+            // the draft are all there when it closes.
+            Positioned.fill(
+              child: Offstage(
+                offstage: _full,
+                child: TickerMode(enabled: !_full, child: settings),
+              ),
+            ),
+            if (_full)
+              Positioned.fill(
+                child: QuranSettingsPreview(
+                  ayah: widget.ayah,
+                  full: true,
+                  onCollapse: () => setState(() => _full = false),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -210,8 +314,7 @@ class _QuranReadingSettingsSheetState
       QuranReadingStyle.translation => true,
       QuranReadingStyle.wordByWord => prefs.wordByWordTranslation,
     };
-    return QuranSheetFrame(
-      maxFraction: widget.preview ? 0.88 : 0.72,
+    return _Frame(
       header: [
         _Header(
           title: l10n.quranReaderSettings,
@@ -220,10 +323,6 @@ class _QuranReadingSettingsSheetState
         ),
       ],
       body: [
-        if (widget.preview) ...[
-          _InlinePreview(ayah: widget.ayah, prefs: prefs),
-          const SizedBox(height: AppSpacing.lg),
-        ],
         _Label(l10n.quranReadingMode),
         const SizedBox(height: AppSpacing.sm),
         _ChoiceBar<QuranReadingStyle>(
@@ -233,7 +332,11 @@ class _QuranReadingSettingsSheetState
             (QuranReadingStyle.translation, l10n.quranStyleTranslation),
             (QuranReadingStyle.wordByWord, l10n.quranStyleWordByWord),
           ],
-          onChanged: (s) => _update((p) => p.withReadingStyle(s)),
+          onChanged: (s) => _update((p) => p.withReadingStyle(s), switch (s) {
+            QuranReadingStyle.arabic => QuranPreviewFocus.arabic,
+            QuranReadingStyle.translation => QuranPreviewFocus.translation,
+            QuranReadingStyle.wordByWord => QuranPreviewFocus.words,
+          }),
         ),
         const SizedBox(height: AppSpacing.lg),
         _SliderRow(
@@ -241,7 +344,8 @@ class _QuranReadingSettingsSheetState
           value: prefs.fontSizeOr(app),
           min: QuranReaderPrefs.minFontSize,
           max: QuranReaderPrefs.maxFontSize,
-          onChanged: (v) => _update((p) => p.copyWith(fontSize: v)),
+          onChanged: (v) =>
+              _update((p) => p.copyWith(fontSize: v), QuranPreviewFocus.arabic),
         ),
         if (translationShown)
           _SliderRow(
@@ -249,7 +353,10 @@ class _QuranReadingSettingsSheetState
             value: _translationSize(prefs, app),
             min: QuranReaderPrefs.minTranslationSize,
             max: QuranReaderPrefs.maxTranslationSize,
-            onChanged: (v) => _update((p) => p.copyWith(translationSize: v)),
+            onChanged: (v) => _update(
+              (p) => p.copyWith(translationSize: v),
+              QuranPreviewFocus.translation,
+            ),
           ),
         if (style == QuranReadingStyle.wordByWord)
           _SliderRow(
@@ -257,7 +364,10 @@ class _QuranReadingSettingsSheetState
             value: prefs.wordMeaningSizeOr(app),
             min: QuranReaderPrefs.minWordMeaningSize,
             max: QuranReaderPrefs.maxWordMeaningSize,
-            onChanged: (v) => _update((p) => p.copyWith(wordMeaningSize: v)),
+            onChanged: (v) => _update(
+              (p) => p.copyWith(wordMeaningSize: v),
+              QuranPreviewFocus.words,
+            ),
           ),
         const SizedBox(height: AppSpacing.sm),
         Divider(color: tokens.dividerColor, height: 1),
@@ -342,8 +452,7 @@ class _QuranReadingSettingsSheetState
     List<Widget> header = const [],
   }) {
     final l10n = AppLocalizations.of(context);
-    return QuranSheetFrame(
-      maxFraction: widget.preview ? 0.88 : 0.72,
+    return _Frame(
       header: [
         _Header(title: title, onBack: _back, onClose: _close),
         ...header,
@@ -376,7 +485,10 @@ class _QuranReadingSettingsSheetState
             label: quranFontLabel(l10n, font),
             sample: sample,
             selected: font == current,
-            onTap: () => _update((p) => p.copyWith(font: font)),
+            onTap: () => _update(
+              (p) => p.copyWith(font: font),
+              QuranPreviewFocus.arabic,
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
@@ -386,7 +498,8 @@ class _QuranReadingSettingsSheetState
           value: prefs.fontSizeOr(app),
           min: QuranReaderPrefs.minFontSize,
           max: QuranReaderPrefs.maxFontSize,
-          onChanged: (v) => _update((p) => p.copyWith(fontSize: v)),
+          onChanged: (v) =>
+              _update((p) => p.copyWith(fontSize: v), QuranPreviewFocus.arabic),
         ),
       ],
     );
@@ -404,7 +517,7 @@ class _QuranReadingSettingsSheetState
           keepOneNote: _keepOneNote,
           onChanged: (prefs) {
             setState(() => _keepOneNote = false);
-            _set(prefs);
+            _set(prefs, QuranPreviewFocus.translation);
           },
           onKeepOne: () => setState(() => _keepOneNote = true),
         ),
@@ -432,6 +545,7 @@ class _QuranReadingSettingsSheetState
             action: l10n.quranWordStyleTurnOn,
             onAction: () => _update(
               (p) => p.withReadingStyle(QuranReadingStyle.wordByWord),
+              QuranPreviewFocus.words,
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -441,7 +555,10 @@ class _QuranReadingSettingsSheetState
         _ChoiceBar<bool>(
           value: prefs.wordMeaningsOnTap,
           options: [(false, l10n.quranWordAlways), (true, l10n.quranWordOnTap)],
-          onChanged: (v) => _update((p) => p.copyWith(wordMeaningsOnTap: v)),
+          onChanged: (v) => _update(
+            (p) => p.copyWith(wordMeaningsOnTap: v),
+            QuranPreviewFocus.words,
+          ),
         ),
         if (prefs.wordMeaningsOnTap) ...[
           const SizedBox(height: AppSpacing.xs),
@@ -463,7 +580,10 @@ class _QuranReadingSettingsSheetState
           value: prefs.wordMeaningSizeOr(app),
           min: QuranReaderPrefs.minWordMeaningSize,
           max: QuranReaderPrefs.maxWordMeaningSize,
-          onChanged: (v) => _update((p) => p.copyWith(wordMeaningSize: v)),
+          onChanged: (v) => _update(
+            (p) => p.copyWith(wordMeaningSize: v),
+            QuranPreviewFocus.words,
+          ),
         ),
         Divider(color: tokens.dividerColor, height: AppSpacing.xl),
         _Label(l10n.quranWordSpacing),
@@ -471,14 +591,19 @@ class _QuranReadingSettingsSheetState
         _ChoiceBar<QuranSpacing>(
           value: prefs.wordSpacing ?? QuranSpacing.medium,
           options: _spacingOptions(l10n),
-          onChanged: (v) => _update((p) => p.copyWith(wordSpacing: v)),
+          onChanged: (v) => _update(
+            (p) => p.copyWith(wordSpacing: v),
+            QuranPreviewFocus.words,
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         _SwitchRow(
           title: l10n.quranWordFullTranslation,
           value: prefs.wordByWordTranslation,
-          onChanged: (v) =>
-              _update((p) => p.copyWith(wordByWordTranslation: v)),
+          onChanged: (v) => _update(
+            (p) => p.copyWith(wordByWordTranslation: v),
+            QuranPreviewFocus.translation,
+          ),
         ),
       ],
     );
@@ -499,25 +624,35 @@ class _QuranReadingSettingsSheetState
         _ChoiceBar<QuranSpacing>(
           value: prefs.lineSpacingOr(app),
           options: _spacingOptions(l10n),
-          onChanged: (v) => _set(
-            prefs.without(const ['line_height']).copyWith(lineSpacing: v),
+          onChanged: (v) => _update(
+            (p) => p.without(const ['line_height']).copyWith(lineSpacing: v),
+            QuranPreviewFocus.divider,
           ),
         ),
         _Section(l10n.quranAyahInfoSection),
         _SwitchRow(
           title: l10n.quranShowAyahNumbers,
           value: prefs.showAyahNumbers,
-          onChanged: (v) => _update((p) => p.copyWith(showAyahNumbers: v)),
+          onChanged: (v) => _update(
+            (p) => p.copyWith(showAyahNumbers: v),
+            QuranPreviewFocus.arabic,
+          ),
         ),
         _SwitchRow(
           title: l10n.quranShowJuzPage,
           value: prefs.showJuzPage,
-          onChanged: (v) => _update((p) => p.copyWith(showJuzPage: v)),
+          onChanged: (v) => _update(
+            (p) => p.copyWith(showJuzPage: v),
+            QuranPreviewFocus.meta,
+          ),
         ),
         _SwitchRow(
           title: l10n.quranAyahDividers,
           value: prefs.ayahDividers,
-          onChanged: (v) => _update((p) => p.copyWith(ayahDividers: v)),
+          onChanged: (v) => _update(
+            (p) => p.copyWith(ayahDividers: v),
+            QuranPreviewFocus.divider,
+          ),
         ),
         _Section(l10n.quranWhileReadingSection),
         _SwitchRow(
@@ -537,7 +672,10 @@ class _QuranReadingSettingsSheetState
           title: l10n.quranFocusLine,
           subtitle: l10n.quranFocusLineHint,
           value: prefs.focusLine,
-          onChanged: (v) => _update((p) => p.copyWith(focusLine: v)),
+          onChanged: (v) => _update(
+            (p) => p.copyWith(focusLine: v),
+            QuranPreviewFocus.arabic,
+          ),
         ),
         _Section(l10n.quranOtherSection),
         _Label(l10n.quranOpenSurahAs),
@@ -1035,6 +1173,57 @@ class _OtherTile extends ConsumerWidget {
 }
 
 // ── pieces ───────────────────────────────────────────────────────────────
+
+/// A view of the settings panel: its head and foot stay, the middle
+/// scrolls.
+class _Frame extends StatelessWidget {
+  const _Frame({required this.header, required this.body, this.footer});
+
+  final List<Widget> header;
+  final List<Widget> body;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: header,
+          ),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              20,
+              AppSpacing.xs,
+              20,
+              AppSpacing.md,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: body,
+            ),
+          ),
+        ),
+        if (footer != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              20,
+              AppSpacing.xs,
+              20,
+              AppSpacing.md,
+            ),
+            child: footer,
+          ),
+      ],
+    );
+  }
+}
 
 class _AaBadge extends StatelessWidget {
   @override
@@ -1672,74 +1861,6 @@ class _Note extends StatelessWidget {
     );
   }
 }
-
-/// With no reader behind the sheet: the ayah as the reader would show it
-/// now (its Arabic, or its words with meanings, and the first translation).
-class _InlinePreview extends ConsumerWidget {
-  const _InlinePreview({required this.ayah, required this.prefs});
-
-  final QuranRef ayah;
-  final QuranReaderPrefs prefs;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final app =
-        ref.watch(arabicFontSettingsProvider).value ??
-        ArabicFontSettings.defaults;
-    final data = ref.watch(quranDataProvider).value;
-    final translations = ref.watch(quranShownTranslationsProvider);
-    final text = data?.text(data.clamp(ayah)) ?? _fallbackSample;
-    final index = data?.indexOf(data.clamp(ayah));
-    final look = QuranTextLook(
-      font: prefs.effectiveFont,
-      fontSize: prefs.fontSizeOr(app),
-      lineHeight: prefs.lineHeightOr(app),
-    );
-    final meanings = prefs.wordByWord && index != null
-        ? ref.watch(quranWordMeaningsProvider).value?.at(index)
-        : null;
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: tokens.pageBackground,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: tokens.borderColor),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (meanings != null)
-            QuranWordByWordText(
-              words: quranAyahWords(text, meanings),
-              number: ayah.ayah,
-              look: look,
-              showNumber: false,
-              meaningsOnTap: prefs.wordMeaningsOnTap,
-              meaningSize: prefs.wordMeaningSizeOr(app),
-              spacing: prefs.wordSpacing ?? QuranSpacing.medium,
-            )
-          else
-            Text(
-              look.display(text),
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              locale: const Locale('ar'),
-              style: look.style(tokens.textPrimary),
-            ),
-          if (index != null && translations.isNotEmpty)
-            Text(
-              translations.first.textAt(index).replaceAll(_tags, ''),
-              textAlign: TextAlign.center,
-              style: quranTranslationStyle(context, ref),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-final _tags = RegExp(r'<[^>]+>');
 
 /// Al-Fatihah 1:2 for a sample before the Quran's text has loaded.
 const _fallbackSample = 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ';

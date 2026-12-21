@@ -16849,4 +16849,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranOpenSurahAs => 'Open surahs as';
+
+  @override
+  String get quranPreview => 'Preview';
+
+  @override
+  String get quranPreviewExpand => 'Full screen preview';
+
+  @override
+  String get quranPreviewCollapse => 'Collapse preview';
+
+  @override
+  String get quranBackToSettings => 'Back to settings';
 }

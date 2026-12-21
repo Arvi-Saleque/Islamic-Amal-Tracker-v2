@@ -6275,5 +6275,9 @@
   "quranKeepScreenAwake": "স্ক্রিন জাগিয়ে রাখুন",
   "quranKeepScreenAwakeHint": "তিলাওয়াতের সময় স্ক্রিন নিজে থেকে বন্ধ হবে না। রিডার থেকে বের হলে স্বাভাবিক নিয়মে ফিরবে।",
   "quranOtherSection": "অন্যান্য",
-  "quranOpenSurahAs": "সূরা খুলবে যেভাবে"
+  "quranOpenSurahAs": "সূরা খুলবে যেভাবে",
+  "quranPreview": "প্রিভিউ",
+  "quranPreviewExpand": "পুরো পর্দায় প্রিভিউ",
+  "quranPreviewCollapse": "প্রিভিউ ছোট করুন",
+  "quranBackToSettings": "সেটিংসে ফিরুন"
 }

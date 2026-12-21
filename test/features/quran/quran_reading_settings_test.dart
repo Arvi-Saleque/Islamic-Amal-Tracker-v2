@@ -11,8 +11,12 @@ import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_download_s
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_fonts.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_reader_store.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_translation_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_word_meanings_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_download.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_translation.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_word_meanings.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_reader_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_sheets.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/text_reading_settings_repository.dart';
 
@@ -78,6 +82,27 @@ Widget _app(_Store store, {Set<String> downloaded = const {}}) {
         _Downloads(downloaded: downloaded),
       ),
       quranOnlineProvider.overrideWith((ref) => Stream.value(true)),
+      quranShownTranslationsProvider.overrideWith((ref) {
+        final prefs =
+            ref.watch(quranReaderPrefsProvider).value ??
+            const QuranReaderPrefs();
+        return [
+          for (final id in prefs.shownTranslationIds)
+            if (QuranTranslationInfo.byId(id) case final info?)
+              QuranTranslation(
+                info: info,
+                texts: [
+                  for (var i = 0; i < data.ayahCount; i++) '${info.id} $i',
+                ],
+                notice: '',
+              ),
+        ];
+      }),
+      quranWordMeaningsProvider.overrideWith(
+        (ref) async => QuranWordMeanings([
+          for (var i = 0; i < data.ayahCount; i++) List.filled(20, 'অর্থ'),
+        ]),
+      ),
       arabicFontSettingsProvider.overrideWith(
         (ref) => Stream.value(ArabicFontSettings.defaults),
       ),
@@ -116,6 +141,13 @@ Future<AppLocalizations> _open(WidgetTester tester) async {
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
   return AppLocalizations.delegate.load(const Locale('bn'));
+}
+
+/// Scrolls [text] into view, then taps it.
+Future<void> _tapText(WidgetTester tester, String text) async {
+  await tester.ensureVisible(find.text(text).last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(text).last);
 }
 
 QuranReaderPrefs _shown() =>
@@ -281,7 +313,7 @@ void main() {
       final l10n = await _open(tester);
       final kitab = quranFontLabel(l10n, QuranFont.kitab);
 
-      await tester.tap(find.text(l10n.quranArabicFont));
+      await _tapText(tester, l10n.quranArabicFont);
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text(kitab));
       await tester.pumpAndSettle();
@@ -294,7 +326,7 @@ void main() {
       expect(_shown().effectiveFont, QuranFont.defaultFont);
       expect(find.text(l10n.quranStyleArabic), findsOneWidget);
 
-      await tester.tap(find.text(l10n.quranArabicFont));
+      await _tapText(tester, l10n.quranArabicFont);
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text(kitab));
       await tester.pumpAndSettle();
@@ -319,7 +351,7 @@ void main() {
       await tester.pumpWidget(_app(store));
       final l10n = await _open(tester);
 
-      await tester.tap(find.text(l10n.quranTranslationPick));
+      await _tapText(tester, l10n.quranTranslationPick);
       await tester.pumpAndSettle();
       expect(find.text(l10n.quranSelectedTranslations('১')), findsOneWidget);
 
@@ -361,7 +393,7 @@ void main() {
       await tester.pumpWidget(_app(store));
       final l10n = await _open(tester);
 
-      await tester.tap(find.text(l10n.quranResetDefaults));
+      await _tapText(tester, l10n.quranResetDefaults);
       await tester.pumpAndSettle();
       expect(find.text(l10n.quranResetTitle), findsOneWidget);
       await tester.tap(find.text(l10n.quranResetDefaults).last);
@@ -379,23 +411,23 @@ void main() {
       await tester.pumpWidget(_app(store));
       final l10n = await _open(tester);
 
-      await tester.tap(find.text(l10n.quranMoreSettings));
+      await _tapText(tester, l10n.quranMoreSettings);
       await tester.pumpAndSettle();
       expect(find.text(l10n.quranLineSpacing), findsOneWidget);
-      await tester.tap(find.text(l10n.quranSpacingRelaxed));
-      await tester.tap(find.text(l10n.quranAyahDividers));
+      await _tapText(tester, l10n.quranSpacingRelaxed);
+      await _tapText(tester, l10n.quranAyahDividers);
       await tester.pumpAndSettle();
       expect(_shown().lineSpacing, QuranSpacing.relaxed);
       expect(_shown().ayahDividers, isTrue);
       await tester.tap(find.text(l10n.quranSettingsApply));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(l10n.quranWordSettings));
+      await _tapText(tester, l10n.quranWordSettings);
       await tester.pumpAndSettle();
       // Not in word by word yet: a note offers it.
-      await tester.tap(find.text(l10n.quranWordStyleTurnOn));
+      await _tapText(tester, l10n.quranWordStyleTurnOn);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(l10n.quranWordOnTap));
+      await _tapText(tester, l10n.quranWordOnTap);
       await tester.pumpAndSettle();
       expect(_shown().wordByWord, isTrue);
       expect(_shown().wordMeaningsOnTap, isTrue);
@@ -408,6 +440,54 @@ void main() {
       expect(saved.lineSpacing, QuranSpacing.relaxed);
       expect(saved.ayahDividers, isTrue);
       expect(saved.wordMeaningsOnTap, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+    testWidgets('the preview draws the draft and opens full screen', (
+      tester,
+    ) async {
+      _phone(tester);
+      final store = _Store(const QuranReaderPrefs());
+      await tester.pumpWidget(_app(store));
+      final l10n = await _open(tester);
+
+      // The preview: the reader's own ayah widget, with the translation.
+      expect(find.text(l10n.quranPreview), findsOneWidget);
+      expect(find.byType(QuranReaderAyahItem), findsWidgets);
+      expect(find.textContaining('bengali_zakaria'), findsWidgets);
+
+      // Arabic only: the translation goes from the preview at once.
+      await tester.tap(find.text(l10n.quranStyleArabic));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('bengali_zakaria'), findsNothing);
+
+      // Into a second view, then full screen and back: the same view,
+      // the change still there.
+      await _tapText(tester, l10n.quranMoreSettings);
+      await tester.pumpAndSettle();
+      await _tapText(tester, l10n.quranAyahDividers);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(l10n.quranPreviewExpand));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.quranBackToSettings), findsOneWidget);
+      expect(find.text(l10n.quranAyahDividers), findsNothing);
+      // Several ayahs, with the line between them.
+      expect(find.byType(QuranReaderAyahItem), findsAtLeastNWidgets(3));
+      expect(find.byType(Divider), findsWidgets);
+
+      await tester.tap(find.text(l10n.quranBackToSettings));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.quranAyahDividers), findsOneWidget);
+      expect(_shown().ayahDividers, isTrue);
+      expect(_shown().readingStyle, QuranReadingStyle.arabic);
+
+      // The phone's back closes the full preview first.
+      await tester.tap(find.byTooltip(l10n.quranPreviewExpand));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.quranAyahDividers), findsOneWidget);
+      // Nothing saved, no place read written (the store would throw).
+      expect(store.saves, isEmpty);
       expect(tester.takeException(), isNull);
     });
   });
