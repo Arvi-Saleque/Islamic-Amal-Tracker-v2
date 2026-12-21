@@ -165,7 +165,105 @@ class QuranTranslation {
     final note = footnotes?[index].trim();
     return note == null || note.isEmpty ? null : note;
   }
+
+  /// The ayah's notes, one for each mark in its translation (see
+  /// [splitQuranFootnotes]); empty when it has none.
+  List<QuranFootnote> footnoteListAt(int index) {
+    final note = footnoteAt(index);
+    if (note == null) return const [];
+    return splitQuranFootnotes(texts[index], note);
+  }
 }
+
+/// One translator's note: the number its mark carries in the translation
+/// ("[২]" is 2; 0 when the text has no mark for it) and its text, exactly
+/// as the source gives it.
+class QuranFootnote {
+  const QuranFootnote({required this.number, required this.text});
+
+  final int number;
+  final String text;
+
+  @override
+  bool operator ==(Object other) =>
+      other is QuranFootnote && other.number == number && other.text == text;
+
+  @override
+  int get hashCode => Object.hash(number, text);
+
+  @override
+  String toString() => 'QuranFootnote($number, $text)';
+}
+
+/// "[১]" or "[12]" in a translation: a mark that points to a note.
+final quranFootnoteMark = RegExp(r'\[([০-৯0-9]+)\]');
+
+/// The number written with Bangla or Latin digits ("১২" is 12).
+int quranMarkNumber(String digits) {
+  var n = 0;
+  for (final c in digits.runes) {
+    final d = c >= 0x09E6 && c <= 0x09EF ? c - 0x09E6 : c - 0x30;
+    n = n * 10 + d;
+  }
+  return n;
+}
+
+/// The numbers of the marks in [translation], in their order.
+List<int> quranFootnoteMarks(String translation) => [
+  for (final m in quranFootnoteMark.allMatches(translation))
+    quranMarkNumber(m.group(1)!),
+];
+
+/// [note] split into one note per mark of [translation]. QuranEnc writes
+/// an ayah's notes as one text in which each note starts a line with its
+/// mark ("[২] …", sometimes inside `<b>`). Nothing is changed or dropped:
+/// what comes before the first mark (a heading) stays with the first note.
+/// When the marks and the notes don't line up one to one (a mark twice, a
+/// note missing, a list inside a note numbered the same way), the whole
+/// text is kept as one note, so a note is never cut in the wrong place.
+List<QuranFootnote> splitQuranFootnotes(String translation, String note) {
+  final text = note.trim();
+  if (text.isEmpty) return const [];
+  final marks = quranFootnoteMarks(translation);
+  final whole = [
+    QuranFootnote(number: marks.length == 1 ? marks.first : 0, text: text),
+  ];
+  if (marks.length < 2 || marks.toSet().length != marks.length) return whole;
+  final starts = <int>[];
+  var from = 0;
+  for (final number in marks) {
+    final digits = '$number|${_banglaDigits(number)}';
+    final start = RegExp(
+      '(?:^|\\n)[ \\t]*(?:<b>\\s*)?\\[0*(?:$digits)\\]',
+    ).firstMatch(text.substring(from));
+    if (start == null) return whole;
+    var at = from + start.start;
+    if (text[at] == '\n') at++;
+    starts.add(at);
+    from = from + start.end;
+  }
+  // Any other mark at a line's start would be a note with no mark in the
+  // translation: the split could not be trusted.
+  final allStarts = RegExp(
+    r'(?:^|\n)[ \t]*(?:<b>\s*)?\[[০-৯0-9]+\]',
+  ).allMatches(text).length;
+  if (allStarts != marks.length) return whole;
+  return [
+    for (var i = 0; i < marks.length; i++)
+      QuranFootnote(
+        number: marks[i],
+        text: text
+            .substring(
+              i == 0 ? 0 : starts[i],
+              i + 1 < starts.length ? starts[i + 1] : text.length,
+            )
+            .trim(),
+      ),
+  ];
+}
+
+String _banglaDigits(int n) =>
+    String.fromCharCodes([for (final c in '$n'.runes) 0x09E6 + c - 0x30]);
 
 /// Whether [info] comes from QuranEnc, whose terms ask that its name, the
 /// version and "Source: QuranEnc.com" go wherever its text is shown.

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,6 +19,7 @@ class QuranWordCell extends StatelessWidget {
     required this.look,
     required this.meaningSize,
     this.onTap,
+    this.selected = false,
     super.key,
   });
 
@@ -24,6 +27,9 @@ class QuranWordCell extends StatelessWidget {
   final QuranTextLook look;
   final double meaningSize;
   final VoidCallback? onTap;
+
+  /// The word whose meaning is open: a soft tint of the theme behind it.
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -54,25 +60,38 @@ class QuranWordCell extends StatelessWidget {
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: tokens.textSecondary,
                   fontSize: meaningSize,
-                  height: 1.35,
+                  fontWeight: FontWeight.w400,
+                  height: 1.4,
                 ),
               ),
           ],
         ),
       ),
     );
-    if (onTap == null) return cell;
+    final shown = AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      decoration: BoxDecoration(
+        color: selected
+            ? tokens.quranAccent.withValues(alpha: 0.14)
+            : tokens.quranAccent.withValues(alpha: 0),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: cell,
+    );
+    if (onTap == null) return shown;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.md),
-      child: cell,
+      child: shown,
     );
   }
 }
 
 /// An ayah as words with their meanings, right to left, wrapping, its
-/// number at the end.
-class QuranWordByWordText extends ConsumerWidget {
+/// number at the end. Each Arabic word and its meaning stay together, with
+/// room between the words; the tapped word keeps a soft tint while its
+/// meaning is open.
+class QuranWordByWordText extends ConsumerStatefulWidget {
   const QuranWordByWordText({
     required this.words,
     required this.number,
@@ -86,30 +105,55 @@ class QuranWordByWordText extends ConsumerWidget {
   final int number;
   final QuranTextLook look;
   final bool showNumber;
-  final void Function(int word)? onWordTap;
+
+  /// A word was tapped; the tint stays until the returned future ends.
+  final FutureOr<void> Function(int word)? onWordTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<QuranWordByWordText> createState() =>
+      _QuranWordByWordTextState();
+}
+
+class _QuranWordByWordTextState extends ConsumerState<QuranWordByWordText> {
+  int? _selected;
+
+  Future<void> _tap(int i) async {
+    setState(() => _selected = i);
+    try {
+      await widget.onWordTap!(i);
+    } finally {
+      if (mounted && _selected == i) setState(() => _selected = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final reading =
         ref.watch(arabicFontSettingsProvider).value ??
         ArabicFontSettings.defaults;
     final meaningSize = (reading.effective.banglaSize * 0.8).clamp(12.0, 22.0);
+    final words = widget.words;
     return Wrap(
       textDirection: TextDirection.rtl,
       crossAxisAlignment: WrapCrossAlignment.start,
+      spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
       children: [
         for (var i = 0; i < words.length; i++)
           QuranWordCell(
             word: words[i],
-            look: look,
+            look: widget.look,
             meaningSize: meaningSize,
-            onTap: onWordTap == null ? null : () => onWordTap!(i),
+            selected: _selected == i,
+            onTap: widget.onWordTap == null ? null : () => _tap(i),
           ),
-        if (showNumber)
+        if (widget.showNumber)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: AyahNumberBadge(number: number, size: look.fontSize),
+            child: AyahNumberBadge(
+              number: widget.number,
+              size: widget.look.fontSize,
+            ),
           ),
       ],
     );

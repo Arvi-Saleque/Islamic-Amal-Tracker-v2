@@ -198,14 +198,16 @@ void main() {
     // 2:1 is index 3: its note opens from the button.
     expect(index, 3);
     final bn = await AppLocalizations.delegate.load(const Locale('bn'));
-    // Folded under the translation until tapped.
-    final notes = find.textContaining(
-      bn.quranFootnotesShow('').split('(').first,
-    );
+    // Never open inside the reader: "পাদটীকা (১)" opens them in a sheet.
+    expect(find.textContaining('এক', findRichText: true), findsNothing);
+    final notes = find.text(bn.quranFootnotesCount('১'));
     expect(notes, findsOneWidget);
     await tester.tap(notes);
     await tester.pumpAndSettle();
-    expect(find.textContaining('এক'), findsWidgets);
+    expect(find.textContaining('এক', findRichText: true), findsWidgets);
+    expect(find.text(bn.quranReadFullScreen), findsOneWidget);
+    // One note: no picker.
+    expect(find.text(bn.quranFootnoteN('১')), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 4));
