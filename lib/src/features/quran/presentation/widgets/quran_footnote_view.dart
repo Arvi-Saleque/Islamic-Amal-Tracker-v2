@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
@@ -85,6 +86,7 @@ class QuranSheetHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: tokens.textSecondary,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
             ],
@@ -148,7 +150,12 @@ class QuranSheetFrame extends StatelessWidget {
           Flexible(
             child: SingleChildScrollView(
               controller: bodyController,
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, AppSpacing.md),
+              padding: const EdgeInsets.fromLTRB(
+                20,
+                AppSpacing.sm,
+                20,
+                AppSpacing.md,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: body,
@@ -604,7 +611,7 @@ class _QuranFootnoteScreenState extends ConsumerState<QuranFootnoteScreen> {
       child: Scaffold(
         backgroundColor: tokens.pageBackground,
         body: SafeArea(
-          bottom: false,
+          bottom: !many,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -862,7 +869,10 @@ class QuranInfoRow extends StatelessWidget {
     final theme = Theme.of(context);
     final labelText = Text(
       label,
-      style: theme.textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: tokens.textSecondary,
+        fontWeight: FontWeight.w400,
+      ),
     );
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -897,6 +907,7 @@ class QuranInfoRow extends StatelessWidget {
                       textAlign: TextAlign.end,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: tokens.textPrimary,
+                        fontWeight: FontWeight.w400,
                         height: 1.5,
                       ),
                     ),
@@ -1002,4 +1013,69 @@ Future<void> showQuranTranslationInfo({
       },
     ),
   );
+}
+
+/// Tells [onSize] the height its child was laid out at, after each layout
+/// that changes it: a floating bar's real height, so the text under it
+/// starts below it whatever the text size.
+class QuranSizeReporter extends SingleChildRenderObjectWidget {
+  const QuranSizeReporter({
+    required this.onHeight,
+    required super.child,
+    super.key,
+  });
+
+  final ValueChanged<double> onHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      RenderQuranSizeReporter(onHeight);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    RenderQuranSizeReporter renderObject,
+  ) {
+    renderObject.onHeight = onHeight;
+  }
+}
+
+class RenderQuranSizeReporter extends RenderProxyBox {
+  RenderQuranSizeReporter(this.onHeight);
+
+  ValueChanged<double> onHeight;
+  double? _last;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final height = size.height;
+    if (height == _last) return;
+    _last = height;
+    WidgetsBinding.instance.addPostFrameCallback((_) => onHeight(height));
+  }
+}
+
+/// A strip of the page's colour over the status bar (or the system
+/// navigation bar), so text scrolling under a hidden bar never runs
+/// beneath the phone's own icons.
+class QuranSystemBarStrip extends StatelessWidget {
+  const QuranSystemBarStrip({required this.top, super.key});
+
+  /// The status bar's strip; else the navigation bar's.
+  final bool top;
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = MediaQuery.paddingOf(context);
+    final height = top ? padding.top : padding.bottom;
+    if (height <= 0) return const SizedBox.shrink();
+    return IgnorePointer(
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: ColoredBox(color: context.tokens.pageBackground),
+      ),
+    );
+  }
 }

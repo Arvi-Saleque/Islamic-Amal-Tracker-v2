@@ -357,4 +357,61 @@ void main() {
     expect(find.byType(QuranTafsirSelectView), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('full tafsir: text starts below the bars and clear of the '
+      'phone bars, in regular weight', (tester) async {
+    tester.view.physicalSize = const Size(390, 844) * 3;
+    tester.view.devicePixelRatio = 3;
+    tester.view.padding = const FakeViewPadding(top: 24 * 3, bottom: 48 * 3);
+    tester.view.viewPadding = const FakeViewPadding(
+      top: 24 * 3,
+      bottom: 48 * 3,
+    );
+    addTearDown(tester.view.reset);
+    final prefs = StreamController<QuranReaderPrefs>.broadcast();
+    addTearDown(prefs.close);
+    await tester.pumpWidget(
+      app([
+        quranReaderPrefsProvider.overrideWith((ref) async* {
+          yield const QuranReaderPrefs();
+          yield* prefs.stream;
+        }),
+        quranReaderStoreProvider.overrideWithValue(_Prefs(prefs)),
+        quranDownloadStoreProvider.overrideWithValue(
+          _SlowStore(downloaded: {quranDownloadIbnKathirBn.id}),
+        ),
+        quranDownloadedTextProvider(quranDownloadIbnKathirBn.id).overrideWith(
+          (ref) async => QuranTranslation(
+            info: quranDownloadIbnKathirBn.info,
+            texts: [for (var i = 0; i < 10; i++) '<p>লেখা $i</p>'],
+            notice: '',
+          ),
+        ),
+      ], const QuranTafsirScreen(index: 7)),
+    );
+    await tester.pumpAndSettle();
+    final header = tester.getRect(
+      find.ancestor(
+        of: find.byKey(const ValueKey('quran-tafsir-title')),
+        matching: find.byType(QuranSizeReporter),
+      ),
+    );
+    final card = tester.getRect(find.byIcon(Icons.menu_book_outlined).first);
+    expect(card.top, greaterThan(header.bottom));
+    expect(find.byType(QuranSystemBarStrip), findsNWidgets(2));
+    final strips = tester.getSize(find.byType(QuranSystemBarStrip).first);
+    expect(strips.height, 24);
+    // Long text in regular weight (the app's body text is bold).
+    final paragraph = tester.widget<Text>(
+      find
+          .descendant(
+            of: find.byType(QuranTafsirParagraph),
+            matching: find.byType(Text),
+          )
+          .first,
+    );
+    expect(paragraph.style?.fontWeight, FontWeight.w400);
+    expect(paragraph.style?.height, 1.75);
+    expect(tester.takeException(), isNull);
+  });
 }

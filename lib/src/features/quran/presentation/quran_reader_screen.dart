@@ -29,6 +29,7 @@ import 'widgets/quran_ayah_menu.dart';
 import 'widgets/quran_ayah_view.dart';
 import 'widgets/quran_bookmark_list.dart';
 import 'widgets/quran_keep_awake.dart';
+import 'widgets/quran_footnote_view.dart';
 import 'widgets/quran_look.dart';
 import 'widgets/quran_reader_parts.dart';
 import 'widgets/quran_sheets.dart';
@@ -605,6 +606,14 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
                 },
               ),
             ),
+          ),
+          // The navigation bar's strip, so the text never runs under the
+          // phone's own buttons while the reading bars are hidden.
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: QuranSystemBarStrip(top: false),
           ),
           if (_backTo != null)
             Positioned(
