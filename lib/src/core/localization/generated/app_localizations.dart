@@ -28247,6 +28247,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show ayah and translation'**
   String get quranAyahAndTranslationShow;
+
+  /// No description provided for @quranStyleArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic only'**
+  String get quranStyleArabic;
+
+  /// No description provided for @quranStyleTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'With meaning'**
+  String get quranStyleTranslation;
+
+  /// No description provided for @quranStyleWordByWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Word by word'**
+  String get quranStyleWordByWord;
+
+  /// No description provided for @quranSizeArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get quranSizeArabic;
+
+  /// No description provided for @quranSizeTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation'**
+  String get quranSizeTranslation;
+
+  /// No description provided for @quranSizeWordMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Word meaning'**
+  String get quranSizeWordMeaning;
+
+  /// No description provided for @quranTranslationPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Translations'**
+  String get quranTranslationPick;
+
+  /// No description provided for @quranTranslationCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}'**
+  String quranTranslationCount(Object count);
+
+  /// No description provided for @quranWordSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Word meaning settings'**
+  String get quranWordSettings;
+
+  /// No description provided for @quranMoreSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'More settings'**
+  String get quranMoreSettings;
+
+  /// No description provided for @quranResetDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get quranResetDefaults;
+
+  /// No description provided for @quranResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset reading settings?'**
+  String get quranResetTitle;
+
+  /// No description provided for @quranResetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Font, text sizes, reading style, word meanings and more settings go back to the start. Your picked translations, their order and downloads stay. Nothing is saved until you tap Done.'**
+  String get quranResetBody;
+
+  /// No description provided for @quranSettingsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get quranSettingsDone;
+
+  /// No description provided for @quranSettingsApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get quranSettingsApply;
+
+  /// No description provided for @quranArabicTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic text size'**
+  String get quranArabicTextSize;
+
+  /// No description provided for @quranSelectedTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected translations ({count})'**
+  String quranSelectedTranslations(Object count);
+
+  /// No description provided for @quranDragToReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get quranDragToReorder;
+
+  /// No description provided for @quranFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get quranFilterAll;
+
+  /// No description provided for @quranTranslationDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get quranTranslationDownloaded;
+
+  /// No description provided for @quranTranslationInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'In the app'**
+  String get quranTranslationInApp;
+
+  /// No description provided for @quranKeepOneTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one translation.'**
+  String get quranKeepOneTranslation;
+
+  /// No description provided for @quranNoOtherTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'No more translations in this language.'**
+  String get quranNoOtherTranslations;
+
+  /// No description provided for @quranDownloadFailedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed'**
+  String get quranDownloadFailedShort;
+
+  /// No description provided for @quranWordShowHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How to show word meanings?'**
+  String get quranWordShowHow;
+
+  /// No description provided for @quranWordAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get quranWordAlways;
+
+  /// No description provided for @quranWordOnTap.
+  ///
+  /// In en, this message translates to:
+  /// **'On tap'**
+  String get quranWordOnTap;
+
+  /// No description provided for @quranWordOnTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an Arabic word to show its meaning; tap again to hide it.'**
+  String get quranWordOnTapHint;
+
+  /// No description provided for @quranWordLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Word meaning language'**
+  String get quranWordLanguage;
+
+  /// No description provided for @quranWordLanguageOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Bangla word meanings are available for now.'**
+  String get quranWordLanguageOnly;
+
+  /// No description provided for @quranWordSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Word meaning size'**
+  String get quranWordSize;
+
+  /// No description provided for @quranWordSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Word spacing'**
+  String get quranWordSpacing;
+
+  /// No description provided for @quranSpacingCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get quranSpacingCompact;
+
+  /// No description provided for @quranSpacingMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get quranSpacingMedium;
+
+  /// No description provided for @quranSpacingRelaxed.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get quranSpacingRelaxed;
+
+  /// No description provided for @quranWordFullTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Show full translation'**
+  String get quranWordFullTranslation;
+
+  /// No description provided for @quranWordStyleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These show in the \"Word by word\" reading style.'**
+  String get quranWordStyleHint;
+
+  /// No description provided for @quranWordStyleTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on word by word'**
+  String get quranWordStyleTurnOn;
+
+  /// No description provided for @quranAyahInfoSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah info'**
+  String get quranAyahInfoSection;
+
+  /// No description provided for @quranShowAyahNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah numbers'**
+  String get quranShowAyahNumbers;
+
+  /// No description provided for @quranShowJuzPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Juz and page numbers'**
+  String get quranShowJuzPage;
+
+  /// No description provided for @quranAyahDividers.
+  ///
+  /// In en, this message translates to:
+  /// **'Dividers between ayahs'**
+  String get quranAyahDividers;
+
+  /// No description provided for @quranWhileReadingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'While reading'**
+  String get quranWhileReadingSection;
+
+  /// No description provided for @quranHideBarsOnScroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide header while scrolling'**
+  String get quranHideBarsOnScroll;
+
+  /// No description provided for @quranHideBarsOnScrollHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scrolling down hides it; scrolling up brings it back.'**
+  String get quranHideBarsOnScrollHint;
+
+  /// No description provided for @quranKeepScreenAwake.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep screen awake'**
+  String get quranKeepScreenAwake;
+
+  /// No description provided for @quranKeepScreenAwakeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen won\'t turn off while you recite. It goes back to normal when you leave the reader.'**
+  String get quranKeepScreenAwakeHint;
+
+  /// No description provided for @quranOtherSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get quranOtherSection;
+
+  /// No description provided for @quranOpenSurahAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open surahs as'**
+  String get quranOpenSurahAs;
 }
 
 class _AppLocalizationsDelegate

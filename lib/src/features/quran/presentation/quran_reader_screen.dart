@@ -104,6 +104,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
   /// at the ayah being read, so the place is kept.
   String? _lookKey;
 
+  /// Reading down hides the bars (the reader's setting).
+  bool _hideBarsOnScroll = true;
+
   /// Read once while mounted: dispose saves the place too, and Riverpod
   /// does not allow `ref` there.
   QuranReaderStore? _store;
@@ -249,7 +252,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
     if (notification is UserScrollNotification) {
       final direction = notification.direction;
       if (direction == ScrollDirection.reverse) {
-        _chrome.value = false;
+        if (_hideBarsOnScroll) _chrome.value = false;
       } else if (direction == ScrollDirection.forward) {
         _chrome.value = true;
       }
@@ -374,6 +377,12 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
     final wordMeanings = prefs.wordByWord
         ? ref.watch(quranWordMeaningsProvider).value
         : null;
+    _hideBarsOnScroll = prefs.hideBarsOnScroll;
+    final wordLook = (
+      onTap: prefs.wordMeaningsOnTap,
+      size: prefs.wordMeaningSizeOr(app),
+      spacing: prefs.wordSpacing ?? QuranSpacing.medium,
+    );
     final look = QuranTextLook(
       font: prefs.effectiveFont,
       fontSize: prefs.fontSizeOr(app),
@@ -387,6 +396,15 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
         prefs.translationSize ?? app.effective.banglaSize,
         for (final t in translations) t.info.id,
         wordMeanings != null,
+        prefs.translationLineHeight,
+        if (wordMeanings != null) ...[
+          wordLook.onTap,
+          wordLook.size,
+          wordLook.spacing.id,
+        ],
+        prefs.showAyahNumbers,
+        prefs.showJuzPage,
+        prefs.ayahDividers,
       ].join('|'),
     );
     final anchor = _anchor!;
@@ -403,6 +421,10 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
       look: look,
       translations: translations,
       wordMeanings: wordMeanings?.at(index),
+      wordLook: wordLook,
+      showNumber: prefs.showAyahNumbers,
+      showJuzPage: prefs.showJuzPage,
+      divider: prefs.ayahDividers,
       bookmark: bookmarked[index],
       highlighted: index == _highlighted,
       current: prefs.focusLine ? _current : null,
@@ -529,6 +551,10 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
                 builder: (context, index, _) => _ReaderTopBar(
                   data: data,
                   index: index ?? anchor,
+                  onSettings: () => showQuranReaderSettings(
+                    context,
+                    ayah: data.refAt(_current.value ?? anchor),
+                  ),
                   range: range,
                   onPickSurah: () => _pickSurahOrAyah(data),
                   onPageMode: () async {
@@ -734,6 +760,10 @@ class _AyahItem extends StatefulWidget {
     required this.look,
     required this.translations,
     required this.wordMeanings,
+    required this.wordLook,
+    required this.showNumber,
+    required this.showJuzPage,
+    required this.divider,
     required this.bookmark,
     required this.highlighted,
     required this.onRegister,
@@ -756,6 +786,18 @@ class _AyahItem extends StatefulWidget {
   /// The meaning of each word, in word-by-word mode; null = the ayah as
   /// one text.
   final List<String?>? wordMeanings;
+
+  /// How the words show in word-by-word mode.
+  final ({bool onTap, double size, QuranSpacing spacing}) wordLook;
+
+  /// The ayah's number beside it ("আয়াত নম্বর").
+  final bool showNumber;
+
+  /// The juz, hizb and page lines ("পারা ও পৃষ্ঠা নম্বর").
+  final bool showJuzPage;
+
+  /// A thin line under the ayah, else only space.
+  final bool divider;
   final QuranBookmark? bookmark;
   final bool highlighted;
 
@@ -816,6 +858,9 @@ class _AyahItemState extends State<_AyahItem> {
             look: widget.look,
             showNumber: false,
             onWordTap: widget.onWord,
+            meaningsOnTap: widget.wordLook.onTap,
+            meaningSize: widget.wordLook.size,
+            spacing: widget.wordLook.spacing,
           )
         : QuranAyahText(
             text: parts.body,
@@ -828,7 +873,8 @@ class _AyahItemState extends State<_AyahItem> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!boundary.isEmpty) QuranBoundaryLine(boundary: boundary),
+        if (widget.showJuzPage && !boundary.isEmpty)
+          QuranBoundaryLine(boundary: boundary),
         if (ref.ayah == 1)
           QuranSurahIntro(
             surah: data.surah(ref.surah),
@@ -864,18 +910,21 @@ class _AyahItemState extends State<_AyahItem> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    textDirection: TextDirection.ltr,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      QuranAyahNumberColumn(
-                        number: ref.ayah,
-                        look: widget.look,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(child: arabic),
-                    ],
-                  ),
+                  if (widget.showNumber)
+                    Row(
+                      textDirection: TextDirection.ltr,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        QuranAyahNumberColumn(
+                          number: ref.ayah,
+                          look: widget.look,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(child: arabic),
+                      ],
+                    )
+                  else
+                    arabic,
                   QuranAyahTranslations(
                     index: index,
                     translations: widget.translations,
@@ -915,7 +964,10 @@ class _AyahItemState extends State<_AyahItem> {
             ),
           ),
         ),
-        Divider(color: tokens.dividerColor, height: AppSpacing.md),
+        if (widget.divider)
+          Divider(color: tokens.dividerColor, height: AppSpacing.md)
+        else
+          const SizedBox(height: AppSpacing.lg),
       ],
     );
   }
@@ -1090,6 +1142,7 @@ class _ReaderTopBar extends StatelessWidget {
     required this.data,
     required this.index,
     required this.range,
+    required this.onSettings,
     required this.onPickSurah,
     required this.onPageMode,
     required this.onStory,
@@ -1102,6 +1155,7 @@ class _ReaderTopBar extends StatelessWidget {
   final QuranData data;
   final int index;
   final ({int first, int last})? range;
+  final VoidCallback onSettings;
   final VoidCallback onPickSurah;
   final VoidCallback onPageMode;
   final VoidCallback onStory;
@@ -1228,7 +1282,7 @@ class _ReaderTopBar extends StatelessWidget {
                     ),
                     IconButton(
                       tooltip: l10n.quranReaderSettings,
-                      onPressed: () => showQuranReaderSettings(context),
+                      onPressed: onSettings,
                       icon: Text(
                         'Aa',
                         style: theme.textTheme.titleLarge?.copyWith(
