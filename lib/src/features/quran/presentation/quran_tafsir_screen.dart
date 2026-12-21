@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
-import '../../../core/utils/app_number_formatter.dart';
-import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../settings/data/text_reading_settings_repository.dart';
 import '../data/quran_download_store.dart';
 import '../data/quran_reader_store.dart';
@@ -15,15 +13,19 @@ import '../domain/quran_models.dart';
 import 'quran_l10n.dart';
 import 'widgets/quran_ayah_menu.dart';
 import 'widgets/quran_ayah_view.dart';
+import 'widgets/quran_footnote_view.dart';
 import 'widgets/quran_look.dart';
 import 'widgets/quran_reader_parts.dart';
 import 'widgets/quran_tafsir_view.dart';
 import 'widgets/quran_translation_view.dart';
 
 /// The whole tafsir of one ayah (or of the ayahs explained with it), on a
-/// page of its own: the book (switch here, on the same ayah), the ayah
-/// and its meaning (folds away), the text, and the next or previous
-/// ayah's tafsir. Back goes to the reader where it was.
+/// page of its own, read like a book: the book's name at the top (tap to
+/// switch, the ayah stays), the ayah and its translation folded away
+/// until asked for, the text in regular weight, and the previous or next
+/// ayah's tafsir at the foot. Scrolling down hides the top and foot;
+/// scrolling up brings them back. Switching books and back returns to
+/// where that book was being read. Back returns the ayah shown last.
 class QuranTafsirScreen extends ConsumerStatefulWidget {
   const QuranTafsirScreen({required this.index, super.key});
 
@@ -36,9 +38,22 @@ class QuranTafsirScreen extends ConsumerStatefulWidget {
 
 class _QuranTafsirScreenState extends ConsumerState<QuranTafsirScreen> {
   late int _index = widget.index;
-  bool _ayahOpen = true;
+  bool _ayahOpen = false;
   bool _controls = true;
   final _scroll = ScrollController();
+
+  /// Where each book was being read, on this ayah.
+  final _offsets = <String, double>{};
+  String? _tafsirId;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      final id = _tafsirId;
+      if (id != null && _scroll.hasClients) _offsets[id] = _scroll.offset;
+    });
+  }
 
   @override
   void dispose() {
@@ -50,8 +65,22 @@ class _QuranTafsirScreenState extends ConsumerState<QuranTafsirScreen> {
     setState(() {
       _index = index;
       _controls = true;
+      _offsets.clear();
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  /// A new book on the same ayah: back to where it was read, else the top.
+  void _bookChanged(String id) {
+    final previous = _tafsirId;
+    _tafsirId = id;
+    if (previous == null || previous == id) return;
+    final offset = _offsets[id] ?? 0;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      _scroll.jumpTo(offset.clamp(0, _scroll.position.maxScrollExtent));
+      _offsets[id] = _scroll.offset;
+    });
   }
 
   bool _onScroll(ScrollNotification n) {
@@ -69,8 +98,10 @@ class _QuranTafsirScreenState extends ConsumerState<QuranTafsirScreen> {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
     final data = ref.watch(quranDataProvider).value;
     final current = quranCurrentTafsir(ref);
+    _bookChanged(current.id);
     final status = ref.watch(quranDownloadsProvider).value?[current.id];
     final text = status is QuranDownloaded
         ? ref.watch(quranDownloadedTextProvider(current.id))
@@ -79,7 +110,7 @@ class _QuranTafsirScreenState extends ConsumerState<QuranTafsirScreen> {
     final group = tafsir?.groupAt(_index) ?? (first: _index, last: _index);
     final top = MediaQuery.paddingOf(context).top;
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-    final barHeight = 64 + (scale - 1).clamp(0.0, 1.0) * 40;
+    final barHeight = 68 + (scale - 1).clamp(0.0, 1.0) * 40;
 
     if (data == null) {
       return Scaffold(
@@ -99,11 +130,10 @@ class _QuranTafsirScreenState extends ConsumerState<QuranTafsirScreen> {
             context.qn(lastRef.ayah),
           );
     final subtitle = '${context.surahName(surah.number)} • $ayahLabel';
-    final style = quranTafsirStyle(context, ref);
+    final style = quranLongTextStyle(context, ref);
+    const side = 20.0;
 
     final body = <Widget>[
-      const QuranTafsirPicker(compact: true),
-      const SizedBox(height: AppSpacing.md),
       _AyahCard(
         first: group.first,
         last: group.last,
@@ -115,44 +145,15 @@ class _QuranTafsirScreenState extends ConsumerState<QuranTafsirScreen> {
     if (text == null) {
       body.add(QuranTafsirNotReady(item: current));
     } else if (tafsir != null) {
-      final about = quranTafsirAbout(l10n, current.id);
       body.addAll([
-        Row(
-          children: [
-            Icon(Icons.menu_book_outlined, color: tokens.quranInk),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                current.name(Localizations.localeOf(context).languageCode),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: tokens.quranInk,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.xs),
-          child: Text(
-            quranTafsirCredit(context, current, loaded: tafsir),
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: tokens.quranInk,
-            ),
+        Text(
+          quranTafsirCredit(context, current, loaded: tafsir),
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: tokens.textSecondary,
+            fontWeight: FontWeight.w400,
           ),
         ),
-        if (about != null)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: Text(
-              about,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: tokens.textSecondary,
-                height: 1.5,
-              ),
-            ),
-          ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.lg),
         for (final p in quranParagraphs(tafsir.textAt(_index)))
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.lg),
@@ -162,40 +163,26 @@ class _QuranTafsirScreenState extends ConsumerState<QuranTafsirScreen> {
               style: style,
             ),
           ),
-        if (tafsir.footnoteAt(_index) case final note?)
-          Container(
-            padding: const EdgeInsetsDirectional.only(start: AppSpacing.md),
-            margin: const EdgeInsets.only(bottom: AppSpacing.lg),
-            decoration: BoxDecoration(
-              border: BorderDirectional(
-                start: BorderSide(color: tokens.borderColor, width: 2),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.quranFootnotes,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: tokens.quranInk,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                for (final p in quranParagraphs(note))
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xs),
-                    child: QuranTafsirParagraph(
-                      text: p,
-                      languageCode: current.languageCode,
-                      style: style?.copyWith(
-                        color: tokens.textSecondary,
-                        fontSize: (style.fontSize ?? 16) * 0.9,
-                      ),
-                    ),
-                  ),
-              ],
+        if (tafsir.footnoteAt(_index) case final note?) ...[
+          Divider(color: tokens.dividerColor, height: AppSpacing.xl),
+          Text(
+            l10n.quranFootnotes,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: tokens.quranInk,
+              fontWeight: FontWeight.w600,
             ),
           ),
+          const SizedBox(height: AppSpacing.sm),
+          QuranNoteBody(
+            text: note,
+            languageCode: current.languageCode,
+            style: style?.copyWith(
+              color: tokens.textSecondary,
+              fontSize: (style.fontSize ?? 16) * 0.92,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
       ]);
     } else if (text.hasError) {
       body.add(
@@ -218,133 +205,176 @@ class _QuranTafsirScreenState extends ConsumerState<QuranTafsirScreen> {
         : null;
     final next = group.last + 1 < data.ayahCount ? group.last + 1 : null;
 
-    return Scaffold(
-      backgroundColor: tokens.pageBackground,
-      body: Stack(
-        children: [
-          NotificationListener<ScrollNotification>(
-            onNotification: _onScroll,
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: () {
-                if (!_controls) setState(() => _controls = true);
-              },
-              child: ListView(
-                controller: _scroll,
-                padding: EdgeInsets.fromLTRB(
-                  context.tokens.pagePadding,
-                  top + barHeight + AppSpacing.sm,
-                  context.tokens.pagePadding,
-                  120 + MediaQuery.paddingOf(context).bottom,
+    return PopScope<int>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.of(context).pop(_index);
+      },
+      child: Scaffold(
+        backgroundColor: tokens.pageBackground,
+        body: Stack(
+          children: [
+            NotificationListener<ScrollNotification>(
+              onNotification: _onScroll,
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () {
+                  if (!_controls) setState(() => _controls = true);
+                },
+                child: ListView(
+                  controller: _scroll,
+                  padding: EdgeInsets.fromLTRB(
+                    side,
+                    top + barHeight + AppSpacing.md,
+                    side,
+                    96 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  children: body,
                 ),
-                children: body,
               ),
             ),
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: AnimatedSlide(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOut,
-              offset: _controls ? Offset.zero : const Offset(0, -1),
-              child: Material(
-                color: tokens.pageBackground,
-                child: Padding(
-                  padding: EdgeInsets.only(top: top),
-                  child: SizedBox(
-                    height: barHeight,
-                    child: Row(
-                      children: [
-                        IconButton(
-                          tooltip: l10n.quranBack,
-                          onPressed: () => Navigator.of(context).maybePop(),
-                          icon: Icon(
-                            Icons.arrow_back_rounded,
-                            color: tokens.quranInk,
-                          ),
-                        ),
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.quranTafsir,
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  color: tokens.textPrimary,
-                                  fontWeight: FontWeight.w800,
-                                ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: AnimatedSlide(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
+                offset: _controls ? Offset.zero : const Offset(0, -1),
+                child: Material(
+                  color: tokens.pageBackground,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: tokens.dividerColor),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.only(top: top),
+                      child: SizedBox(
+                        height: barHeight,
+                        child: Row(
+                          children: [
+                            IconButton(
+                              tooltip: l10n.quranBack,
+                              onPressed: () =>
+                                  Navigator.of(context).pop(_index),
+                              icon: Icon(
+                                Icons.arrow_back_rounded,
+                                color: tokens.quranInk,
                               ),
-                              Text(
-                                subtitle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: tokens.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: l10n.quranTafsirTextSettings,
-                          onPressed: () => _showTextSettings(context),
-                          icon: Text(
-                            'Aa',
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              color: tokens.quranInk,
-                              fontWeight: FontWeight.w700,
                             ),
-                          ),
+                            Expanded(
+                              child: Semantics(
+                                button: true,
+                                label:
+                                    '${l10n.quranTafsirPick}: '
+                                    '${current.name(locale)}',
+                                child: InkWell(
+                                  key: const ValueKey('quran-tafsir-title'),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.md,
+                                  ),
+                                  onTap: () => showQuranTafsirSelect(
+                                    context: context,
+                                    index: _index,
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              current.name(locale),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: theme.textTheme.titleLarge
+                                                  ?.copyWith(
+                                                    color: tokens.textPrimary,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                            ),
+                                          ),
+                                          Icon(
+                                            Icons.expand_more_rounded,
+                                            color: tokens.quranInk,
+                                          ),
+                                        ],
+                                      ),
+                                      Text(
+                                        subtitle,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: tokens.textSecondary,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            QuranTextSizeButton(
+                              onPressed: () =>
+                                  showQuranLongTextSettings(context),
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                          ],
                         ),
-                        const SizedBox(width: AppSpacing.xs),
-                      ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: AnimatedSlide(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOut,
-              offset: _controls ? Offset.zero : const Offset(0, 1.3),
-              child: QuranAyahNavBar(
-                ayah: firstRef.ayah,
-                total: surah.ayahCount,
-                onPrevious: previous == null ? null : () => _go(previous),
-                onNext: next == null ? null : () => _go(next),
-                onPick: () async {
-                  final picked = await showQuranAyahNumberPicker(
-                    context: context,
-                    surah: surah,
-                    current: firstRef.ayah,
-                  );
-                  if (picked != null) {
-                    _go(data.indexOf(QuranRef(surah.number, picked)));
-                  }
-                },
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: AnimatedSlide(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
+                offset: _controls ? Offset.zero : const Offset(0, 1.3),
+                child: QuranPrevNextBar(
+                  previousLabel: l10n.quranPrevAyah,
+                  nextLabel: l10n.quranNextAyah,
+                  middle: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        ayahLabel,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: tokens.textPrimary,
+                        ),
+                      ),
+                      Icon(
+                        Icons.arrow_drop_down_rounded,
+                        color: tokens.textSecondary,
+                      ),
+                    ],
+                  ),
+                  onPrevious: previous == null ? null : () => _go(previous),
+                  onNext: next == null ? null : () => _go(next),
+                  onMiddle: () async {
+                    final picked = await showQuranAyahNumberPicker(
+                      context: context,
+                      surah: surah,
+                      current: firstRef.ayah,
+                    );
+                    if (picked != null) {
+                      _go(data.indexOf(QuranRef(surah.number, picked)));
+                    }
+                  },
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    );
-  }
-
-  Future<void> _showTextSettings(BuildContext context) {
-    return showAppBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      showDragHandle: true,
-      useSafeArea: true,
-      builder: (_) => const _TafsirTextSettings(),
     );
   }
 }
@@ -389,13 +419,14 @@ class _AyahCard extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         color: tokens.quranSoft,
-        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: tokens.quranAccent.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           InkWell(
-            borderRadius: BorderRadius.circular(tokens.cardRadius),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             onTap: onToggle,
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -404,9 +435,11 @@ class _AyahCard extends ConsumerWidget {
               ),
               child: Row(
                 children: [
+                  Icon(Icons.menu_book_outlined, color: tokens.quranInk),
+                  const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Text(
-                      l10n.quranAyahAndMeaning,
+                      l10n.quranAyahAndTranslationShow,
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: tokens.quranInk,
                         fontWeight: FontWeight.w700,
@@ -491,102 +524,6 @@ class _AyahCard extends ConsumerWidget {
                     ),
                   ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The tafsir's text size and line spacing (the reader's own; the app's
-/// "লেখা ও পড়া" stays as it is).
-class _TafsirTextSettings extends ConsumerWidget {
-  const _TafsirTextSettings();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final locale = Localizations.localeOf(context).languageCode;
-    final prefs =
-        ref.watch(quranReaderPrefsProvider).value ?? const QuranReaderPrefs();
-    final store = ref.read(quranReaderStoreProvider);
-    final style = quranTafsirStyle(context, ref);
-    final size = (style?.fontSize ?? 16).clamp(13.0, 30.0).toDouble();
-    final height = (style?.height ?? 1.7)
-        .clamp(
-          QuranReaderPrefs.minTafsirLineHeight,
-          QuranReaderPrefs.maxTafsirLineHeight,
-        )
-        .toDouble();
-    final labelStyle = theme.textTheme.titleSmall?.copyWith(
-      color: tokens.textSecondary,
-      fontWeight: FontWeight.w600,
-    );
-    String n(double v, int digits) =>
-        AppNumberFormatter.localizeDigits(v.toStringAsFixed(digits), locale);
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        0,
-        AppSpacing.lg,
-        AppSpacing.xl,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.quranTafsirTextSettings,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: tokens.textPrimary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              Text(l10n.quranTextSize, style: labelStyle),
-              const Spacer(),
-              Text(n(size, 0), style: labelStyle),
-            ],
-          ),
-          Slider(
-            value: size,
-            min: 13,
-            max: 30,
-            divisions: 17,
-            activeColor: tokens.quranAccent,
-            inactiveColor: tokens.borderColor,
-            onChanged: (v) => store.savePrefs(prefs.copyWith(tafsirSize: v)),
-          ),
-          Row(
-            children: [
-              Text(l10n.quranLineSpacing, style: labelStyle),
-              const Spacer(),
-              Text(n(height, 1), style: labelStyle),
-            ],
-          ),
-          Slider(
-            value: height,
-            min: QuranReaderPrefs.minTafsirLineHeight,
-            max: QuranReaderPrefs.maxTafsirLineHeight,
-            divisions: 11,
-            activeColor: tokens.quranAccent,
-            inactiveColor: tokens.borderColor,
-            onChanged: (v) =>
-                store.savePrefs(prefs.copyWith(tafsirLineHeight: v)),
-          ),
-          if (prefs.tafsirSize != null || prefs.tafsirLineHeight != null)
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
-                onPressed: () => store.savePrefs(
-                  prefs.without(const ['tafsir_size', 'tafsir_line_height']),
-                ),
-                child: Text(l10n.quranResetDefault),
-              ),
-            ),
         ],
       ),
     );

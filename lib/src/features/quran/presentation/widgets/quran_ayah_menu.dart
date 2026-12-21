@@ -18,6 +18,7 @@ import '../quran_downloads_screen.dart';
 import '../quran_l10n.dart';
 import '../quran_share_image.dart';
 import 'quran_ayah_view.dart';
+import 'quran_footnote_view.dart';
 import 'quran_look.dart';
 import 'quran_sheets.dart';
 import 'quran_star_badge.dart';
@@ -496,7 +497,7 @@ class _OtherTranslations extends ConsumerWidget {
                     locale: Locale(info.languageCode),
                     style: style,
                   ),
-                  if (t.footnoteAt(index) case final note?)
+                  if (t.footnoteAt(index) != null)
                     TextButton.icon(
                       style: TextButton.styleFrom(
                         foregroundColor: tokens.quranInk,
@@ -504,15 +505,15 @@ class _OtherTranslations extends ConsumerWidget {
                           horizontal: AppSpacing.xs,
                         ),
                       ),
-                      onPressed: () => showQuranFootnote(
+                      onPressed: () => showQuranFootnotes(
                         context: context,
                         translation: t,
-                        note: note,
+                        index: index,
                       ),
                       icon: const Icon(Icons.subject_rounded, size: 18),
                       label: Text(
                         l10n.quranFootnotesShow(
-                          context.qn(t.footnoteCountAt(index)),
+                          context.qn(t.footnoteListAt(index).length),
                         ),
                       ),
                     ),

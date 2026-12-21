@@ -16586,4 +16586,85 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get quranTapToShowControls =>
       'খালি জায়গায় চাপলে বোতামগুলো ফিরে আসবে';
+
+  @override
+  String quranFootnotesCount(String count) {
+    return 'পাদটীকা ($count)';
+  }
+
+  @override
+  String quranFootnoteN(String n) {
+    return 'টীকা $n';
+  }
+
+  @override
+  String get quranReadFullScreen => 'পূর্ণ পর্দায় পড়ুন';
+
+  @override
+  String get quranPrevNote => 'আগের টীকা';
+
+  @override
+  String get quranNextNote => 'পরের টীকা';
+
+  @override
+  String get quranTranslationInfo => 'অনুবাদের তথ্য';
+
+  @override
+  String get quranInfoTranslator => 'অনুবাদক';
+
+  @override
+  String get quranInfoLanguage => 'ভাষা';
+
+  @override
+  String get quranInfoVersion => 'সংস্করণ';
+
+  @override
+  String get quranInfoSource => 'উৎস';
+
+  @override
+  String get quranInfoCredit => 'স্বত্ব ও কৃতজ্ঞতা';
+
+  @override
+  String get quranInfoAuthorSource => 'লেখক ও পরিচিতি';
+
+  @override
+  String get quranOpenSource => 'মূল উৎস দেখুন';
+
+  @override
+  String get quranLanguageBn => 'বাংলা';
+
+  @override
+  String get quranLanguageEn => 'ইংরেজি';
+
+  @override
+  String get quranLongTextSettings => 'তাফসীর ও পাদটীকার লেখা';
+
+  @override
+  String get quranTafsirDownloadedSection => 'ডাউনলোড করা';
+
+  @override
+  String get quranTafsirDownloadSection => 'ডাউনলোড করুন';
+
+  @override
+  String get quranTafsirSelected => 'নির্বাচিত';
+
+  @override
+  String get quranTafsirOffline => 'অফলাইনে পড়ুন';
+
+  @override
+  String quranTafsirDownloadingShort(String percent) {
+    return 'ডাউনলোড হচ্ছে • $percent%';
+  }
+
+  @override
+  String get quranNeedInternet => 'ইন্টারনেট সংযোগ প্রয়োজন';
+
+  @override
+  String get quranTafsirAboutSource => 'তাফসীরের পরিচিতি ও উৎস';
+
+  @override
+  String get quranTafsirDeleteDownload => 'ডাউনলোড মুছুন';
+
+  @override
+  String get quranAyahAndTranslationShow => 'আয়াত ও অনুবাদ দেখুন';
 }

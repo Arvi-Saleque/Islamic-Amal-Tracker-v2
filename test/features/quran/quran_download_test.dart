@@ -102,11 +102,17 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    // The first tafsir, with its size, can be downloaded right here.
+    // No tafsir yet: the sheet opens at the list, every tafsir with its
+    // size and a download button.
     expect(find.text(bn.quranTafsirPick), findsOneWidget);
+    expect(find.text(bn.quranTafsirDownloadedSection), findsOneWidget);
+    expect(find.text(bn.quranTafsirDownloadSection), findsOneWidget);
+    for (final item in quranTafsirItems) {
+      expect(find.text(item.nameBn), findsOneWidget);
+    }
     expect(
-      find.textContaining(bn.quranTafsirDownloadAndOpen('').split('(').first),
-      findsOneWidget,
+      find.byIcon(Icons.download_rounded),
+      findsNWidgets(quranTafsirItems.length),
     );
     expect(tester.takeException(), isNull);
   });

@@ -16610,4 +16610,85 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quranTapToShowControls =>
       'Tap an empty space to show the controls';
+
+  @override
+  String quranFootnotesCount(String count) {
+    return 'Footnotes ($count)';
+  }
+
+  @override
+  String quranFootnoteN(String n) {
+    return 'Note $n';
+  }
+
+  @override
+  String get quranReadFullScreen => 'Read full screen';
+
+  @override
+  String get quranPrevNote => 'Previous note';
+
+  @override
+  String get quranNextNote => 'Next note';
+
+  @override
+  String get quranTranslationInfo => 'About the translation';
+
+  @override
+  String get quranInfoTranslator => 'Translator';
+
+  @override
+  String get quranInfoLanguage => 'Language';
+
+  @override
+  String get quranInfoVersion => 'Version';
+
+  @override
+  String get quranInfoSource => 'Source';
+
+  @override
+  String get quranInfoCredit => 'Copyright and credit';
+
+  @override
+  String get quranInfoAuthorSource => 'Author and about';
+
+  @override
+  String get quranOpenSource => 'View original source';
+
+  @override
+  String get quranLanguageBn => 'Bangla';
+
+  @override
+  String get quranLanguageEn => 'English';
+
+  @override
+  String get quranLongTextSettings => 'Tafsir and notes text';
+
+  @override
+  String get quranTafsirDownloadedSection => 'Downloaded';
+
+  @override
+  String get quranTafsirDownloadSection => 'Download';
+
+  @override
+  String get quranTafsirSelected => 'Selected';
+
+  @override
+  String get quranTafsirOffline => 'Read offline';
+
+  @override
+  String quranTafsirDownloadingShort(String percent) {
+    return 'Downloading • $percent%';
+  }
+
+  @override
+  String get quranNeedInternet => 'Internet connection needed';
+
+  @override
+  String get quranTafsirAboutSource => 'About and source';
+
+  @override
+  String get quranTafsirDeleteDownload => 'Delete download';
+
+  @override
+  String get quranAyahAndTranslationShow => 'Show ayah and translation';
 }

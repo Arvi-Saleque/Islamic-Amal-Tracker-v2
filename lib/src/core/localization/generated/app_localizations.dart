@@ -28097,6 +28097,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap an empty space to show the controls'**
   String get quranTapToShowControls;
+
+  /// No description provided for @quranFootnotesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Footnotes ({count})'**
+  String quranFootnotesCount(String count);
+
+  /// No description provided for @quranFootnoteN.
+  ///
+  /// In en, this message translates to:
+  /// **'Note {n}'**
+  String quranFootnoteN(String n);
+
+  /// No description provided for @quranReadFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Read full screen'**
+  String get quranReadFullScreen;
+
+  /// No description provided for @quranPrevNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous note'**
+  String get quranPrevNote;
+
+  /// No description provided for @quranNextNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Next note'**
+  String get quranNextNote;
+
+  /// No description provided for @quranTranslationInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'About the translation'**
+  String get quranTranslationInfo;
+
+  /// No description provided for @quranInfoTranslator.
+  ///
+  /// In en, this message translates to:
+  /// **'Translator'**
+  String get quranInfoTranslator;
+
+  /// No description provided for @quranInfoLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get quranInfoLanguage;
+
+  /// No description provided for @quranInfoVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get quranInfoVersion;
+
+  /// No description provided for @quranInfoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get quranInfoSource;
+
+  /// No description provided for @quranInfoCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright and credit'**
+  String get quranInfoCredit;
+
+  /// No description provided for @quranInfoAuthorSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Author and about'**
+  String get quranInfoAuthorSource;
+
+  /// No description provided for @quranOpenSource.
+  ///
+  /// In en, this message translates to:
+  /// **'View original source'**
+  String get quranOpenSource;
+
+  /// No description provided for @quranLanguageBn.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla'**
+  String get quranLanguageBn;
+
+  /// No description provided for @quranLanguageEn.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get quranLanguageEn;
+
+  /// No description provided for @quranLongTextSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir and notes text'**
+  String get quranLongTextSettings;
+
+  /// No description provided for @quranTafsirDownloadedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get quranTafsirDownloadedSection;
+
+  /// No description provided for @quranTafsirDownloadSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get quranTafsirDownloadSection;
+
+  /// No description provided for @quranTafsirSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get quranTafsirSelected;
+
+  /// No description provided for @quranTafsirOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Read offline'**
+  String get quranTafsirOffline;
+
+  /// No description provided for @quranTafsirDownloadingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading • {percent}%'**
+  String quranTafsirDownloadingShort(String percent);
+
+  /// No description provided for @quranNeedInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet connection needed'**
+  String get quranNeedInternet;
+
+  /// No description provided for @quranTafsirAboutSource.
+  ///
+  /// In en, this message translates to:
+  /// **'About and source'**
+  String get quranTafsirAboutSource;
+
+  /// No description provided for @quranTafsirDeleteDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete download'**
+  String get quranTafsirDeleteDownload;
+
+  /// No description provided for @quranAyahAndTranslationShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show ayah and translation'**
+  String get quranAyahAndTranslationShow;
 }
 
 class _AppLocalizationsDelegate

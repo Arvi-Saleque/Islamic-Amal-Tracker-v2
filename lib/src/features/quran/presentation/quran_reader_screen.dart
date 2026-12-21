@@ -757,7 +757,7 @@ class _AyahItem extends StatefulWidget {
   final VoidCallback onMenu;
   final VoidCallback onBookmark;
   final VoidCallback onTafsir;
-  final void Function(int word) onWord;
+  final Future<void> Function(int word) onWord;
 
   @override
   State<_AyahItem> createState() => _AyahItemState();
@@ -870,7 +870,7 @@ class _AyahItemState extends State<_AyahItem> {
                   QuranAyahTranslations(
                     index: index,
                     translations: widget.translations,
-                    inlineNotes: true,
+                    inReader: true,
                   ),
                   if (data.isSajdaAt(index) || (bookmark?.label ?? '') != '')
                     Padding(

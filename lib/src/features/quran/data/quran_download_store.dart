@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -152,9 +153,15 @@ class QuranDownloadsController
     state = AsyncData({...current, id: status});
   }
 
+  /// The run that owns each item's download now; a run that is no longer
+  /// here was cancelled and stops at its next piece.
+  final _runs = <String, Object>{};
+
   Future<void> download(QuranDownloadItem item) async {
     final status = state.value?[item.id];
     if (status is QuranDownloading || status is QuranDownloaded) return;
+    final run = Object();
+    _runs[item.id] = run;
     _set(item.id, const QuranDownloading(0));
     var shown = 0.0;
     try {
@@ -163,19 +170,40 @@ class QuranDownloadsController
           .download(
             item,
             onProgress: (progress) {
+              if (_runs[item.id] != run) {
+                throw const QuranDownloadException('cancelled');
+              }
               // A few updates a second are enough for the bar.
               if (progress - shown < 0.02 && progress < 1) return;
               shown = progress;
               _set(item.id, QuranDownloading(progress));
             },
           );
-      _set(item.id, const QuranDownloaded());
+      if (_runs[item.id] == run) _set(item.id, const QuranDownloaded());
     } on QuranDownloadException catch (e) {
-      _set(item.id, QuranNotDownloaded(failure: e.reason));
+      if (_runs[item.id] == run) {
+        _set(
+          item.id,
+          QuranNotDownloaded(
+            failure: e.reason == 'cancelled' ? null : e.reason,
+          ),
+        );
+      }
     } on Object catch (e) {
       debugPrint('quran download ${item.id}: $e');
-      _set(item.id, const QuranNotDownloaded(failure: 'server'));
+      if (_runs[item.id] == run) {
+        _set(item.id, const QuranNotDownloaded(failure: 'server'));
+      }
+    } finally {
+      if (_runs[item.id] == run) _runs.remove(item.id);
     }
+  }
+
+  /// Stops [item]'s download; nothing of it stays on the phone.
+  void cancel(QuranDownloadItem item) {
+    if (state.value?[item.id] is! QuranDownloading) return;
+    _runs.remove(item.id);
+    _set(item.id, const QuranNotDownloaded());
   }
 
   Future<void> delete(QuranDownloadItem item) async {
@@ -220,4 +248,19 @@ final quranDownloadedTafsirsProvider = Provider<List<QuranDownloadItem>>((ref) {
           states[item.id] is QuranDownloaded)
         item,
   ];
+});
+
+/// Whether the phone has a network now (Wi-Fi or mobile data), for the
+/// download list. True when it can't be told, so nothing is held back
+/// for no reason; a download that then fails says why.
+final quranOnlineProvider = StreamProvider<bool>((ref) async* {
+  bool online(List<ConnectivityResult> results) =>
+      results.any((r) => r != ConnectivityResult.none);
+  try {
+    final connectivity = Connectivity();
+    yield online(await connectivity.checkConnectivity());
+    yield* connectivity.onConnectivityChanged.map(online);
+  } on Object {
+    yield true;
+  }
 });

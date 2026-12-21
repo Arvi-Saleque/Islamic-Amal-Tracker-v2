@@ -13,6 +13,8 @@ import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_models.d
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_translation.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_reader_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_tafsir_screen.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_ayah_view.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_footnote_view.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_reader_parts.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_tafsir_view.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/text_reading_settings_repository.dart';
@@ -20,6 +22,9 @@ import 'package:islamic_amal_tracker_v2/src/features/settings/data/text_reading_
 import 'quran_fixture.dart';
 
 class _NoSaveStore implements QuranReaderStore {
+  @override
+  Future<void> savePrefs(QuranReaderPrefs prefs) async {}
+
   @override
   Future<void> saveLastRead(
     QuranRef ref, {
@@ -106,47 +111,68 @@ Future<void> _close(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('several translations carry their names and QuranEnc credit', (
-    tester,
-  ) async {
-    _phone(tester);
-    final data = fixtureQuran();
-    final bn = await AppLocalizations.delegate.load(const Locale('bn'));
-    await tester.pumpWidget(
-      _app(
-        data: data,
-        home: const QuranReaderScreen(start: QuranRef(2, 1)),
-        shown: [
-          _translation(
-            data,
-            quranTranslationBnZakaria,
-            'যাকারিয়া',
-            fileVersion: '1.1.1',
-          ),
-          _translation(data, quranTranslationBnKhan, 'খান'),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      find.text(
-        '${quranTranslationBnZakaria.nameBn} · '
-        '${bn.quranSourceVersion('১.১.১')} · ${bn.quranSourceQuranEnc}',
-      ),
-      findsWidgets,
-    );
-    expect(find.text(quranTranslationBnKhan.nameBn), findsWidgets);
-    // Notes stay folded: "পাদটীকা দেখুন (১)" under each translation.
-    expect(find.text(bn.quranFootnotesShow('১')), findsWidgets);
-    expect(find.text('নোট 3'), findsNothing);
-    await tester.tap(find.text(bn.quranFootnotesShow('১')).hitTestable().first);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('নোট 3', findRichText: true), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await _close(tester);
-  });
+  testWidgets(
+    'several translations: clean names, ⓘ details, notes in a sheet',
+    (tester) async {
+      _phone(tester);
+      final data = fixtureQuran();
+      final bn = await AppLocalizations.delegate.load(const Locale('bn'));
+      await tester.pumpWidget(
+        _app(
+          data: data,
+          home: const QuranReaderScreen(start: QuranRef(2, 1)),
+          shown: [
+            _translation(
+              data,
+              quranTranslationBnZakaria,
+              'যাকারিয়া',
+              fileVersion: '1.1.1',
+            ),
+            _translation(data, quranTranslationBnKhan, 'খান'),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Screen 01: only the names in the reader; the credit is behind ⓘ.
+      expect(find.text(quranTranslationBnZakaria.nameBn), findsWidgets);
+      expect(find.text(quranTranslationBnKhan.nameBn), findsWidgets);
+      expect(find.textContaining(bn.quranSourceQuranEnc), findsNothing);
+      expect(find.byIcon(Icons.info_outline_rounded), findsWidgets);
+      // The notes never open inside the reader.
+      expect(find.text(bn.quranFootnotesCount('১')), findsWidgets);
+      expect(find.textContaining('নোট 3', findRichText: true), findsNothing);
+      // Screen 02: the mark "[১]" opens its note in a sheet.
+      await tester.tap(find.text('[১]').hitTestable().first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('নোট 3', findRichText: true), findsOneWidget);
+      expect(find.text(bn.quranFootnotes), findsOneWidget);
+      // Screen 03: full screen, and back to the sheet.
+      await tester.tap(find.text(bn.quranReadFullScreen));
+      await tester.pumpAndSettle();
+      expect(find.byType(QuranFootnoteScreen), findsOneWidget);
+      expect(find.textContaining('নোট 3', findRichText: true), findsOneWidget);
+      await tester.tap(find.byTooltip(bn.quranBack).hitTestable().first);
+      await tester.pumpAndSettle();
+      expect(find.byType(QuranFootnoteScreen), findsNothing);
+      expect(find.text(bn.quranReadFullScreen), findsOneWidget);
+      await tester.tap(find.byTooltip(bn.close).hitTestable().first);
+      await tester.pumpAndSettle();
+      // Screen 07: ⓘ shows the version and source (QuranEnc's credit).
+      await tester.tap(
+        find.byIcon(Icons.info_outline_rounded).hitTestable().first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(bn.quranTranslationInfo), findsOneWidget);
+      expect(find.text('১.১.১'), findsOneWidget);
+      expect(find.text('QuranEnc.com'), findsOneWidget);
+      expect(find.text(bn.quranOpenSource), findsOneWidget);
+      // No publisher is known: that row is left out.
+      expect(tester.takeException(), isNull);
+      await _close(tester);
+    },
+  );
 
-  testWidgets('tafsir sheet previews, then the full page reads on', (
+  testWidgets('tafsir preview sheet, the full page, and back to the sheet', (
     tester,
   ) async {
     _phone(tester);
@@ -172,13 +198,13 @@ void main() {
     await tester.pumpAndSettle();
     final index = data.indexOf(const QuranRef(2, 1));
 
-    // Screen 06: the sheet from the ayah's tafsir button.
+    // Screen 04: the preview, from the ayah's tafsir button.
     await tester.tap(find.text(bn.quranTafsir).hitTestable().first);
     await tester.pumpAndSettle();
-    expect(find.text(bn.quranTafsirPick), findsOneWidget);
+    expect(find.byType(QuranTafsirPicker), findsOneWidget);
     expect(find.text(quranDownloadMukhtasarBn.nameBn), findsOneWidget);
     expect(find.textContaining('প্রথম $index'), findsOneWidget);
-    expect(find.textContaining('তৃতীয় $index'), findsNothing);
+    // QuranEnc's credit stays with its text.
     expect(
       find.text(
         '${quranDownloadMukhtasarBn.nameBn} · '
@@ -186,16 +212,30 @@ void main() {
       ),
       findsOneWidget,
     );
+    // More than the preview's lines: the full read is offered.
+    expect(find.text(bn.quranTafsirReadFull), findsOneWidget);
 
-    // Screen 07: the full tafsir.
+    // Screen 06 in the same sheet: the list, then back.
+    await tester.tap(find.byType(QuranTafsirPicker));
+    await tester.pumpAndSettle();
+    expect(find.text(bn.quranTafsirDownloadedSection), findsOneWidget);
+    expect(find.text(bn.quranTafsirDownloadSection), findsOneWidget);
+    await tester.tap(find.text(quranDownloadMukhtasarBn.nameBn));
+    await tester.pumpAndSettle();
+    expect(find.byType(QuranTafsirPicker), findsOneWidget);
+
+    // Screen 05: the full tafsir; the ayah is folded away at first.
     await tester.tap(find.text(bn.quranTafsirReadFull));
     await tester.pumpAndSettle();
     expect(find.byType(QuranTafsirScreen), findsOneWidget);
-    expect(find.text(bn.quranAyahAndMeaning), findsOneWidget);
-    expect(find.byType(QuranTafsirParagraph), findsWidgets);
-    // The ayah card folds away, then the whole text reads on.
-    await tester.tap(find.text(bn.quranAyahAndMeaning));
+    expect(find.text(bn.quranAyahAndTranslationShow), findsOneWidget);
+    expect(find.byType(QuranAyahText), findsNothing);
+    await tester.tap(find.text(bn.quranAyahAndTranslationShow));
     await tester.pumpAndSettle();
+    expect(find.byType(QuranAyahText), findsWidgets);
+    await tester.tap(find.text(bn.quranAyahAndTranslationShow));
+    await tester.pumpAndSettle();
+    expect(find.byType(QuranTafsirParagraph), findsWidgets);
     final scrollable = find
         .descendant(
           of: find.byType(QuranTafsirScreen),
@@ -212,14 +252,18 @@ void main() {
     await tester.drag(scrollable, const Offset(0, 300));
     await tester.pumpAndSettle();
     // The next ayah's tafsir, on the same page.
-    await tester.tap(find.byTooltip(bn.quranNextAyah));
+    await tester.tap(find.text(bn.quranNextAyah));
     await tester.pumpAndSettle();
-    expect(find.textContaining('প্রথম ${index + 1}'), findsOneWidget);
-    expect(find.text(bn.quranAyahOfTotal('২', '৪')), findsOneWidget);
-    // Back: the reader, where it was.
+    expect(find.textContaining('প্রথম ${index + 1}'), findsWidgets);
+    expect(find.text(bn.quranAyahN('২')), findsWidgets);
+    // Back: the preview sheet, now on the ayah read last.
     await tester.tap(find.byTooltip(bn.quranBack).hitTestable().first);
     await tester.pumpAndSettle();
     expect(find.byType(QuranTafsirScreen), findsNothing);
+    expect(find.byType(QuranTafsirPicker), findsOneWidget);
+    expect(find.textContaining('প্রথম ${index + 1}'), findsOneWidget);
+    await tester.tap(find.byTooltip(bn.close).hitTestable().first);
+    await tester.pumpAndSettle();
     expect(find.byType(QuranSurahIntro), findsOneWidget);
     expect(tester.takeException(), isNull);
     await _close(tester);
@@ -240,13 +284,127 @@ void main() {
       find.textContaining(bn.quranTafsirDownloadAndOpen('').split('(').first),
       findsOneWidget,
     );
-    // The list marks what is on the phone and the size of the rest.
-    await tester.tap(find.byType(QuranTafsirPicker));
+    // The book's name opens the list: none on the phone, each to download.
+    await tester.tap(find.byKey(const ValueKey('quran-tafsir-title')));
     await tester.pumpAndSettle();
     for (final item in quranTafsirItems) {
       expect(find.text(item.nameBn), findsWidgets);
     }
-    expect(find.byIcon(Icons.download_rounded), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byType(QuranTafsirSelectView),
+        matching: find.byIcon(Icons.download_rounded),
+      ),
+      findsNWidgets(quranTafsirItems.length),
+    );
+    expect(tester.takeException(), isNull);
+    await _close(tester);
+  });
+
+  testWidgets('several notes: chips pick one, full screen steps through', (
+    tester,
+  ) async {
+    _phone(tester);
+    final data = fixtureQuran();
+    final bn = await AppLocalizations.delegate.load(const Locale('bn'));
+    final translation = QuranTranslation(
+      info: quranTranslationBnZakaria,
+      texts: [
+        for (var i = 0; i < data.ayahCount; i++)
+          'এটা [১] সে কিতাব [২], হেদায়াত [৩]',
+      ],
+      notice: '',
+      footnotes: [
+        for (var i = 0; i < data.ayahCount; i++)
+          '[১] প্রথম টীকা $i\n[২] দ্বিতীয় টীকা $i\n[৩] তৃতীয় টীকা $i',
+      ],
+    );
+    await tester.pumpWidget(
+      _app(
+        data: data,
+        home: const QuranReaderScreen(start: QuranRef(2, 1)),
+        shown: [translation],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final index = data.indexOf(const QuranRef(2, 1));
+    expect(find.text(bn.quranFootnotesCount('৩')), findsWidgets);
+    // [২] opens straight at note 2.
+    await tester.tap(find.text('[২]').hitTestable().first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('দ্বিতীয় টীকা $index'), findsOneWidget);
+    expect(find.textContaining('প্রথম টীকা $index'), findsNothing);
+    expect(find.text(bn.quranFootnoteN('৩')), findsOneWidget);
+    // Another chip changes the note in the same sheet.
+    await tester.tap(find.text(bn.quranFootnoteN('৩')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('তৃতীয় টীকা $index'), findsOneWidget);
+    // Full screen: the last note can't go further; previous goes back.
+    await tester.tap(find.text(bn.quranReadFullScreen));
+    await tester.pumpAndSettle();
+    expect(find.text('৩ / ৩'), findsOneWidget);
+    await tester.tap(find.text(bn.quranNextNote));
+    await tester.pumpAndSettle();
+    expect(find.text('৩ / ৩'), findsOneWidget);
+    await tester.tap(find.text(bn.quranPrevNote));
+    await tester.pumpAndSettle();
+    expect(find.text('২ / ৩'), findsOneWidget);
+    expect(find.textContaining('দ্বিতীয় টীকা $index'), findsOneWidget);
+    // Back: the sheet follows to note 2.
+    await tester.tap(find.byTooltip(bn.quranBack).hitTestable().first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('দ্বিতীয় টীকা $index'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await _close(tester);
+  });
+
+  testWidgets('long notes and big text fit a small phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 568) * 2;
+    tester.view.devicePixelRatio = 2;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final data = fixtureQuran();
+    final bn = await AppLocalizations.delegate.load(const Locale('bn'));
+    final long = List.filled(60, 'দীর্ঘ টীকার লেখা।').join(' ');
+    final translation = QuranTranslation(
+      info: quranTranslationBnZakaria,
+      texts: [
+        for (var i = 0; i < data.ayahCount; i++)
+          'এটা [১] কিতাব [২] [৩] [৪] [৫]',
+      ],
+      notice: '',
+      footnotes: [
+        for (var i = 0; i < data.ayahCount; i++)
+          [
+            for (var n in ['১', '২', '৩', '৪', '৫']) '[$n] $long',
+          ].join('\n'),
+      ],
+    );
+    await tester.pumpWidget(
+      _app(
+        data: data,
+        home: const QuranReaderScreen(start: QuranRef(2, 1)),
+        shown: [translation],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text(bn.quranFootnotesCount('৫')), findsWidgets);
+    await tester.dragUntilVisible(
+      find.text('[১]').first,
+      find.byType(CustomScrollView).first,
+      const Offset(0, -150),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('[১]').hitTestable().first);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    // Five notes: the picker scrolls sideways.
+    expect(find.text(bn.quranFootnoteN('৫')), findsOneWidget);
+    await tester.tap(find.text(bn.quranReadFullScreen));
+    await tester.pumpAndSettle();
+    expect(find.text('১ / ৫'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await _close(tester);
   });
