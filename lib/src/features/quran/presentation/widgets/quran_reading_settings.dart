@@ -140,11 +140,34 @@ class _QuranReadingSettingsSheetState
     QuranPreviewFocus? focus,
   ]) => _set(change(_draft), focus);
 
-  void _open(_View view) => setState(() {
-    _viewStart = _draft;
-    _view = view;
-    _keepOneNote = false;
-  });
+  /// Opens a second view. When what it sets can't show in the reading
+  /// style chosen (word meanings while reading Arabic only, translations
+  /// while they are off), the style the view needs is turned on at once,
+  /// so the preview shows every change; ← puts the style back too.
+  void _open(_View view) {
+    setState(() {
+      _viewStart = _draft;
+      _view = view;
+      _keepOneNote = false;
+    });
+    final prefs = _draft;
+    switch (view) {
+      case _View.words when !prefs.wordByWord:
+        _set(
+          prefs.withReadingStyle(QuranReadingStyle.wordByWord),
+          QuranPreviewFocus.words,
+        );
+      case _View.translations when prefs.shownTranslationIds.isEmpty:
+        _set(
+          prefs.wordByWord
+              ? prefs.copyWith(wordByWordTranslation: true)
+              : prefs.withReadingStyle(QuranReadingStyle.translation),
+          QuranPreviewFocus.translation,
+        );
+      default:
+        break;
+    }
+  }
 
   /// "নির্বাচন করুন": back to the first view, the changes kept.
   void _apply() => setState(() {
@@ -539,17 +562,6 @@ class _QuranReadingSettingsSheetState
     return _subFrame(
       title: l10n.quranWordSettings,
       body: [
-        if (prefs.readingStyle != QuranReadingStyle.wordByWord) ...[
-          _Note(
-            text: l10n.quranWordStyleHint,
-            action: l10n.quranWordStyleTurnOn,
-            onAction: () => _update(
-              (p) => p.withReadingStyle(QuranReadingStyle.wordByWord),
-              QuranPreviewFocus.words,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
         _Label(l10n.quranWordShowHow),
         const SizedBox(height: AppSpacing.sm),
         _ChoiceBar<bool>(
@@ -1795,68 +1807,6 @@ class _FontCard extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// A short note with a button under it (word by word, while it is off).
-class _Note extends StatelessWidget {
-  const _Note({
-    required this.text,
-    required this.action,
-    required this.onAction,
-  });
-
-  final String text;
-  final String action;
-  final VoidCallback onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: tokens.quranSoft,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.info_outline_rounded,
-                size: 20,
-                color: tokens.quranInk,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  text,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: tokens.textPrimary),
-                ),
-              ),
-            ],
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              onPressed: onAction,
-              style: TextButton.styleFrom(foregroundColor: tokens.quranInk),
-              child: Text(action),
-            ),
-          ),
-        ],
       ),
     );
   }

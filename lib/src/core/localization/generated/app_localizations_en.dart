@@ -16809,13 +16809,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranWordFullTranslation => 'Show full translation';
 
   @override
-  String get quranWordStyleHint =>
-      'These show in the \"Word by word\" reading style.';
-
-  @override
-  String get quranWordStyleTurnOn => 'Turn on word by word';
-
-  @override
   String get quranAyahInfoSection => 'Ayah info';
 
   @override

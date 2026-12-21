@@ -6263,8 +6263,6 @@
   "quranSpacingMedium": "মাঝারি",
   "quranSpacingRelaxed": "বেশি",
   "quranWordFullTranslation": "পূর্ণ অনুবাদ দেখান",
-  "quranWordStyleHint": "এগুলো \"শব্দে শব্দে\" পড়ার ধরনে দেখা যায়।",
-  "quranWordStyleTurnOn": "শব্দে শব্দে চালু করুন",
   "quranAyahInfoSection": "আয়াতের তথ্য",
   "quranShowAyahNumbers": "আয়াত নম্বর",
   "quranShowJuzPage": "পারা ও পৃষ্ঠা নম্বর",

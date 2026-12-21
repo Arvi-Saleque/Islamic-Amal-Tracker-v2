@@ -422,10 +422,16 @@ void main() {
       await tester.tap(find.text(l10n.quranSettingsApply));
       await tester.pumpAndSettle();
 
+      // Word settings while reading with a translation: word by word is
+      // turned on by itself, so the preview shows the meanings; ← puts
+      // the style back.
       await _tapText(tester, l10n.quranWordSettings);
       await tester.pumpAndSettle();
-      // Not in word by word yet: a note offers it.
-      await _tapText(tester, l10n.quranWordStyleTurnOn);
+      expect(_shown().wordByWord, isTrue);
+      await tester.tap(find.byTooltip(l10n.quranBack));
+      await tester.pumpAndSettle();
+      expect(_shown().wordByWord, isFalse);
+      await _tapText(tester, l10n.quranWordSettings);
       await tester.pumpAndSettle();
       await _tapText(tester, l10n.quranWordOnTap);
       await tester.pumpAndSettle();
@@ -489,6 +495,28 @@ void main() {
       // Nothing saved, no place read written (the store would throw).
       expect(store.saves, isEmpty);
       expect(tester.takeException(), isNull);
+    });
+    testWidgets('translations turn on by themselves while Arabic only', (
+      tester,
+    ) async {
+      _phone(tester);
+      final store = _Store(
+        const QuranReaderPrefs().withReadingStyle(QuranReadingStyle.arabic),
+      );
+      await tester.pumpWidget(_app(store));
+      final l10n = await _open(tester);
+      expect(find.textContaining('bengali_zakaria'), findsNothing);
+
+      await _tapText(tester, l10n.quranTranslationPick);
+      await tester.pumpAndSettle();
+      expect(_shown().readingStyle, QuranReadingStyle.translation);
+      expect(find.textContaining('bengali_zakaria'), findsWidgets);
+
+      // ← drops it with the view's other changes.
+      await tester.tap(find.byTooltip(l10n.quranBack));
+      await tester.pumpAndSettle();
+      expect(_shown().readingStyle, QuranReadingStyle.arabic);
+      expect(store.saves, isEmpty);
     });
   });
 }

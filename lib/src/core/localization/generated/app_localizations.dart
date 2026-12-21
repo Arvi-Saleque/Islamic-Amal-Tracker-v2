@@ -28464,18 +28464,6 @@ abstract class AppLocalizations {
   /// **'Show full translation'**
   String get quranWordFullTranslation;
 
-  /// No description provided for @quranWordStyleHint.
-  ///
-  /// In en, this message translates to:
-  /// **'These show in the \"Word by word\" reading style.'**
-  String get quranWordStyleHint;
-
-  /// No description provided for @quranWordStyleTurnOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn on word by word'**
-  String get quranWordStyleTurnOn;
-
   /// No description provided for @quranAyahInfoSection.
   ///
   /// In en, this message translates to:
