@@ -1,136 +1,26 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_audio_player.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_audio_probe.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_audio_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_audio.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_audio_test_screen.dart';
 
+import 'quran_audio_fakes.dart';
+
 /// Phase 0 recitation audio: plans (which files, in which order, with which
 /// bismillah), the player's rules on a fake engine (no phone, no network),
 /// the source check's sums, and the test page. Real playback and listening
 /// are phone checks (docs/notes/quran-audio-phase0.md).
-
-final QuranData quran = buildQuranData((
-  text: File(quranTextAsset).readAsStringSync(),
-  metadata: File(quranMetadataAsset).readAsStringSync(),
-));
-
-QuranAudioPlan plan(
-  int s1,
-  int a1,
-  int s2,
-  int a2, {
-  String reciter = 'alafasy',
-  QuranAudioQuality q = QuranAudioQuality.kbps64,
-}) => planQuranAudio(
-  data: quran,
-  start: QuranRef(s1, a1),
-  end: QuranRef(s2, a2),
-  reciterId: reciter,
-  quality: q,
-);
-
-List<String> urls(QuranAudioPlan p, [int candidate = 0]) => [
-  for (final c in p.clips) c.candidates[candidate].url.toString(),
-];
-
-/// An engine that records what the controller asks for and lets the test
-/// play the player's part (index changes, end, errors).
-class FakeEngine implements QuranAudioEngine {
-  final index = StreamController<int?>.broadcast(sync: true);
-  final processing = StreamController<QuranEngineProcessing>.broadcast(
-    sync: true,
-  );
-  final playing = StreamController<bool>.broadcast(sync: true);
-  final positions = StreamController<Duration>.broadcast(sync: true);
-  final durations = StreamController<Duration?>.broadcast(sync: true);
-  final errors = StreamController<({int? index, String message})>.broadcast(
-    sync: true,
-  );
-
-  final loads = <({List<QuranEngineItem> items, int at, Duration pos})>[];
-  final calls = <String>[];
-  Duration pos = Duration.zero;
-
-  /// Makes the next load throw, as just_audio does when the first item
-  /// can't be opened.
-  Object? failNextLoad;
-
-  List<String> get lastUrls => [
-    for (final i in loads.last.items) i.url.toString(),
-  ];
-
-  @override
-  Stream<int?> get currentIndexStream => index.stream;
-  @override
-  Stream<QuranEngineProcessing> get processingStream => processing.stream;
-  @override
-  Stream<bool> get playingStream => playing.stream;
-  @override
-  Stream<Duration> get positionStream => positions.stream;
-  @override
-  Stream<Duration?> get durationStream => durations.stream;
-  @override
-  Stream<({int? index, String message})> get errorStream => errors.stream;
-  @override
-  Duration get position => pos;
-
-  @override
-  Future<void> load(
-    List<QuranEngineItem> items, {
-    int initialIndex = 0,
-    Duration initialPosition = Duration.zero,
-  }) async {
-    loads.add((items: items, at: initialIndex, pos: initialPosition));
-    calls.add('load@$initialIndex');
-    processing.add(QuranEngineProcessing.loading);
-    final fail = failNextLoad;
-    if (fail != null) {
-      failNextLoad = null;
-      processing.add(QuranEngineProcessing.idle);
-      throw fail;
-    }
-    index.add(initialIndex);
-    processing.add(QuranEngineProcessing.ready);
-  }
-
-  @override
-  Future<void> play() async {
-    calls.add('play');
-    playing.add(true);
-  }
-
-  @override
-  Future<void> pause() async {
-    calls.add('pause');
-    playing.add(false);
-  }
-
-  @override
-  Future<void> stop() async {
-    calls.add('stop');
-    playing.add(false);
-    processing.add(QuranEngineProcessing.idle);
-  }
-
-  @override
-  Future<void> seekToItem(int i) async {
-    calls.add('seek@$i');
-    index.add(i);
-  }
-
-  @override
-  Future<void> dispose() async => calls.add('dispose');
-}
 
 void main() {
   group('plan', () {
@@ -494,16 +384,25 @@ void main() {
       addTearDown(tester.view.reset);
     }
 
-    Widget app(FakeEngine engine) => ProviderScope(
-      overrides: [quranDataProvider.overrideWith((ref) async => quran)],
-      child: MaterialApp(
-        locale: const Locale('bn'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: AppTheme.fromPreset(AppThemePreset.iamDark),
-        home: QuranAudioTestScreen(engineFactory: () => engine),
-      ),
-    );
+    late FakeHost host;
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    Widget app(FakeEngine engine) {
+      host = FakeHost(engine);
+      return ProviderScope(
+        overrides: [
+          quranDataProvider.overrideWith((ref) async => quran),
+          quranAudioHostProvider.overrideWithValue(host),
+        ],
+        child: MaterialApp(
+          locale: const Locale('bn'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.fromPreset(AppThemePreset.iamDark),
+          home: const QuranAudioTestScreen(),
+        ),
+      );
+    }
 
     testWidgets('plays Al-Baqarah 30-40 and shows the playing ayah', (
       tester,

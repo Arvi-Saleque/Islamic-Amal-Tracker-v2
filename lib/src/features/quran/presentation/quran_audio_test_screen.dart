@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,15 +7,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../data/quran_audio_player.dart';
 import '../data/quran_audio_probe.dart';
+import '../data/quran_audio_service.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_audio.dart';
 import '../domain/quran_models.dart';
 import 'quran_l10n.dart';
 import 'widgets/quran_surah_picker.dart';
 
-/// Phase 0 test page for recitation audio (docs/notes/quran-audio-phase0.md):
-/// pick a surah, first and last ayah, reciter and quality, play the range,
-/// and check the sources on this phone. Not the final audio UI.
+/// Test page for recitation audio (docs/notes/quran-audio-phase0.md and
+/// quran-audio-phase1.md): pick a surah, first and last ayah, reciter and
+/// quality, play the range, and check the sources on this phone. Playback
+/// is the app's one shared player: it goes on after this page closes, and
+/// the media notification opens this page again. Not the final audio UI.
 ///
 /// Its words are kept here, in both languages, until the real player's
 /// screens come (Phase 1 moves them into the ARB files).
@@ -22,13 +27,14 @@ Future<void> openQuranAudioTest(BuildContext context) => Navigator.of(
   rootNavigator: true,
 ).push(MaterialPageRoute<void>(builder: (_) => const QuranAudioTestScreen()));
 
-typedef QuranAudioEngineFactory = QuranAudioEngine Function();
-
 class QuranAudioTestScreen extends ConsumerStatefulWidget {
-  const QuranAudioTestScreen({super.key, this.engineFactory, this.prober});
+  const QuranAudioTestScreen({super.key, this.prober});
 
-  final QuranAudioEngineFactory? engineFactory;
   final Future<QuranAudioProbeResult> Function(QuranAudioPlan plan)? prober;
+
+  /// How many copies of this page are open (the notification opens one
+  /// only when none is).
+  static int openCount = 0;
 
   @override
   ConsumerState<QuranAudioTestScreen> createState() =>
@@ -89,9 +95,11 @@ const _presets = <({String bn, String en, QuranRef from, QuranRef to})>[
 ];
 
 class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
-  late final QuranAudioController _player = QuranAudioController(
-    (widget.engineFactory ?? JustAudioQuranEngine.new)(),
-  );
+  late final QuranAudioHost _host = ref.read(quranAudioHostProvider);
+
+  /// The app's shared player; null until the first play.
+  late QuranAudioController? _player = _host.current;
+  QuranAudioSession? _last;
   final _from = TextEditingController(text: '30');
   final _to = TextEditingController(text: '40');
   int _surah = 2;
@@ -101,8 +109,31 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
   String? _probeProgress;
 
   @override
+  void initState() {
+    super.initState();
+    QuranAudioTestScreen.openCount++;
+    // Show the range that is playing, or offer the last session. Nothing
+    // starts by itself.
+    final plan = _player?.value.plan;
+    if (plan?.range case final r?) {
+      _surah = r.start.surah;
+      _from.text = '${r.start.ayah}';
+      _to.text = '${r.end.ayah}';
+      _reciter = plan!.reciterId;
+      _quality = plan.quality;
+    } else {
+      unawaited(
+        _host.store.load().then((s) {
+          if (mounted && s != null) setState(() => _last = s);
+        }),
+      );
+    }
+  }
+
+  @override
   void dispose() {
-    _player.dispose(); // also stops playback: Phase 0 plays in the foreground
+    // Playback goes on (shared player, media notification).
+    QuranAudioTestScreen.openCount--;
     _from.dispose();
     _to.dispose();
     super.dispose();
@@ -124,6 +155,53 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
     _to.text = '${to.ayah}';
     _probe = null;
   });
+
+  QuranAudioLabels get _labels => QuranAudioLabels(bangla: context.isBangla);
+
+  Future<QuranAudioController> _obtain() async {
+    final nav = Navigator.of(context, rootNavigator: true);
+    final player = await _host.obtain(_labels);
+    _host.onNotificationTap = () {
+      if (QuranAudioTestScreen.openCount == 0 && nav.mounted) {
+        unawaited(
+          nav.push(
+            MaterialPageRoute<void>(
+              builder: (_) => const QuranAudioTestScreen(),
+            ),
+          ),
+        );
+      }
+    };
+    if (mounted && _player != player) setState(() => _player = player);
+    return player;
+  }
+
+  Future<void> _play(QuranAudioPlan plan) async {
+    final player = await _obtain();
+    await player.start(plan);
+  }
+
+  Future<void> _resume(QuranData data, QuranAudioSession last) async {
+    final plan = planQuranAudio(
+      data: data,
+      start: last.start,
+      end: last.end,
+      reciterId: last.reciterId,
+      quality: last.quality,
+    );
+    if (!plan.isValid) return;
+    setState(() {
+      _surah = last.start.surah;
+      _from.text = '${last.start.ayah}';
+      _to.text = '${last.end.ayah}';
+      _reciter = last.reciterId;
+      _quality = last.quality;
+      _last = null;
+    });
+    final at = last.resumePoint(plan);
+    final player = await _obtain();
+    await player.start(plan, fromClip: at.clip, position: at.position);
+  }
 
   Future<void> _pickSurah() async {
     final s = await showQuranSurahPicker(context, selected: _surah);
@@ -175,10 +253,13 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
       body: dataAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('$e')),
-        data: (data) => ValueListenableBuilder<QuranAudioState>(
-          valueListenable: _player,
-          builder: (context, state, _) => _body(context, data, state),
-        ),
+        data: (data) => switch (_player) {
+          final player? => ValueListenableBuilder<QuranAudioState>(
+            valueListenable: player,
+            builder: (context, state, _) => _body(context, data, state),
+          ),
+          null => _body(context, data, const QuranAudioState()),
+        },
       ),
     );
   }
@@ -292,13 +373,21 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
+        if (_last case final last? when state.plan == null) ...[
+          _ResumeCard(
+            session: last,
+            t: _t,
+            onResume: () => _resume(data, last),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         _PlanSummary(plan: plan, t: _t),
         const SizedBox(height: AppSpacing.lg),
         _PlayerPanel(
           state: state,
           plan: plan,
           t: _t,
-          onStart: plan.isValid ? () => _player.start(plan) : null,
+          onStart: plan.isValid ? () => _play(plan) : null,
           player: _player,
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -469,7 +558,7 @@ class _PlayerPanel extends StatelessWidget {
   final QuranAudioPlan plan;
   final _Tr t;
   final VoidCallback? onStart;
-  final QuranAudioController player;
+  final QuranAudioController? player;
 
   String _status() => switch (state.status) {
     QuranAudioStatus.idle => t('থেমে আছে', 'Stopped'),
@@ -556,6 +645,26 @@ class _PlayerPanel extends StatelessWidget {
                 color: tokens.textMuted,
               ),
             ),
+            if (state.status == QuranAudioStatus.paused &&
+                state.pauseReason != QuranPauseReason.none) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                state.pauseReason == QuranPauseReason.noisy
+                    ? t(
+                        'হেডফোন বা ব্লুটুথ খুলে যাওয়ায় থেমেছে। চালাতে ▶ চাপুন।',
+                        'Paused because headphones or Bluetooth disconnected. Press ▶ to go on.',
+                      )
+                    : t(
+                        'কল, অ্যালার্ম বা অন্য অ্যাপের শব্দে থেমেছে। নিজে থেকে আবার চলবে না; চালাতে ▶ চাপুন।',
+                        'Paused for a call, an alarm or another app. It does not start again by itself; press ▶ to go on.',
+                      ),
+                key: const Key('audio-paused-reason'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: tokens.warningColor,
+                  height: 1.4,
+                ),
+              ),
+            ],
             if (state.status == QuranAudioStatus.error) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
@@ -581,12 +690,12 @@ class _PlayerPanel extends StatelessWidget {
                 children: [
                   TextButton(
                     key: const Key('audio-retry'),
-                    onPressed: player.retry,
+                    onPressed: player?.retry,
                     child: Text(t('আবার চেষ্টা', 'Retry')),
                   ),
                   TextButton(
                     key: const Key('audio-skip'),
-                    onPressed: player.skipFailed,
+                    onPressed: player?.skipFailed,
                     child: Text(t('এটা বাদ দিয়ে চালান', 'Skip it and go on')),
                   ),
                 ],
@@ -599,13 +708,13 @@ class _PlayerPanel extends StatelessWidget {
                 IconButton(
                   key: const Key('audio-prev'),
                   tooltip: t('আগের আয়াত', 'Previous ayah'),
-                  onPressed: active ? player.previous : null,
+                  onPressed: active ? player?.previous : null,
                   icon: const Icon(Icons.skip_previous_rounded),
                 ),
                 IconButton.filled(
                   key: const Key('audio-play'),
                   tooltip: playing ? t('বিরতি', 'Pause') : t('চালান', 'Play'),
-                  onPressed: active ? player.playPause : onStart,
+                  onPressed: active ? player?.playPause : onStart,
                   icon: Icon(
                     playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                   ),
@@ -613,13 +722,13 @@ class _PlayerPanel extends StatelessWidget {
                 IconButton(
                   key: const Key('audio-next'),
                   tooltip: t('পরের আয়াত', 'Next ayah'),
-                  onPressed: active ? player.next : null,
+                  onPressed: active ? player?.next : null,
                   icon: const Icon(Icons.skip_next_rounded),
                 ),
                 IconButton(
                   key: const Key('audio-stop'),
                   tooltip: t('থামান', 'Stop'),
-                  onPressed: active ? player.stop : null,
+                  onPressed: active ? player?.stop : null,
                   icon: const Icon(Icons.stop_rounded),
                 ),
               ],
@@ -703,5 +812,86 @@ class _ProbeSummary extends StatelessWidget {
     final m = d.inMinutes;
     final s = (d.inMilliseconds % 60000) / 1000;
     return '$m:${s.toStringAsFixed(1).padLeft(4, '0')}';
+  }
+}
+
+class _ResumeCard extends StatelessWidget {
+  const _ResumeCard({
+    required this.session,
+    required this.t,
+    required this.onResume,
+  });
+
+  final QuranAudioSession session;
+  final _Tr t;
+  final VoidCallback onResume;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+    final range = QuranRange(session.start, session.end);
+    final where = session.isBismillah
+        ? t('বিসমিল্লাহ', 'Bismillah')
+        : context.refLabel(session.ref);
+    final p = session.position;
+    final at =
+        '${p.inMinutes}:${(p.inSeconds % 60).toString().padLeft(2, '0')}';
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tokens.cardBackgroundSoft,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: tokens.borderColor),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(tokens.cardPadding),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              t('শেষবার যা শুনছিলেন', 'Last listened'),
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: tokens.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${context.rangeLabel(range)} · '
+              '${QuranAudioLabels(bangla: context.isBangla).reciter(session.reciterId)} · '
+              '${context.qn(session.quality.kbps)} kbps',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: tokens.textPrimary,
+              ),
+            ),
+            Text(
+              session.finished
+                  ? t('পুরো রেঞ্জ শোনা হয়েছিল', 'The whole range was played')
+                  : t(
+                      '$where-এ থেমেছিল (${context.qn(at)})',
+                      'Stopped at $where ($at)',
+                    ),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: tokens.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            FilledButton.icon(
+              key: const Key('audio-resume'),
+              onPressed: onResume,
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: Text(
+                session.finished
+                    ? t('আবার শুরু থেকে শুনুন', 'Play it again')
+                    : t(
+                        'যেখানে থেমেছিল সেখান থেকে চালান',
+                        'Resume where it stopped',
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

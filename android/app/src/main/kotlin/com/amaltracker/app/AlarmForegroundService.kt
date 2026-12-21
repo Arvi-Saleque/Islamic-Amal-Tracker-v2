@@ -13,6 +13,8 @@ import android.app.KeyguardManager
 
 class AlarmForegroundService : Service() {
     private var mediaPlayer: MediaPlayer? = null
+    // Pauses Quran recitation (and other apps' audio) while the alarm rings.
+    private var alarmAudioFocus: AlarmAudioFocus? = null
     private var vibrator: Vibrator? = null
     private var currentRuleId: String? = null
     private var volumeGuard: AlarmVolumeGuard? = null
@@ -870,6 +872,8 @@ class AlarmForegroundService : Service() {
                 "azan" -> R.raw.azan
                 else -> R.raw.alarm
             }
+            val focus = alarmAudioFocus ?: AlarmAudioFocus(this).also { alarmAudioFocus = it }
+            focus.request()
             mediaPlayer = MediaPlayer.create(this, audioResId).apply {
                 isLooping = true
                 start()
@@ -917,6 +921,7 @@ class AlarmForegroundService : Service() {
             // Ignore
         } finally {
             mediaPlayer = null
+            alarmAudioFocus?.abandon()
         }
     }
 

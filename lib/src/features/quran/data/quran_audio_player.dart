@@ -54,11 +54,41 @@ abstract class QuranAudioEngine {
   Future<void> pause();
   Future<void> stop();
   Future<void> seekToItem(int index);
+
+  /// Moves inside the item now playing.
+  Future<void> seek(Duration position);
+
+  /// 1.0 normal; lower while another sound asks to duck.
+  Future<void> setVolume(double volume);
   Future<void> dispose();
 }
 
+/// Something outside the app that changed the audio (audio_session).
+enum QuranInterruption {
+  /// A call, an alarm or another app took the sound (for now or for good).
+  pauseBegin,
+
+  /// That other sound has finished. Playback does NOT start again by
+  /// itself: the listener presses play.
+  pauseEnd,
+
+  /// A short sound (navigation, notification) asks to lower the volume.
+  duckBegin,
+  duckEnd,
+
+  /// Headphones or a Bluetooth device were disconnected.
+  becomingNoisy,
+}
+
+/// Why playback is paused, when the listener did not pause it.
+enum QuranPauseReason { none, interruption, noisy }
+
 class JustAudioQuranEngine implements QuranAudioEngine {
-  JustAudioQuranEngine() : _player = AudioPlayer();
+  /// Interruptions (calls, alarms, other apps, unplugged headphones) are
+  /// handled by [QuranAudioController.onInterruption], so the player itself
+  /// never starts again after one.
+  JustAudioQuranEngine({bool handleInterruptions = false})
+    : _player = AudioPlayer(handleInterruptions: handleInterruptions);
 
   final AudioPlayer _player;
 
@@ -135,6 +165,12 @@ class JustAudioQuranEngine implements QuranAudioEngine {
       _player.seek(Duration.zero, index: index);
 
   @override
+  Future<void> seek(Duration position) => _player.seek(position);
+
+  @override
+  Future<void> setVolume(double volume) => _player.setVolume(volume);
+
+  @override
   Future<void> dispose() => _player.dispose();
 }
 
@@ -168,6 +204,7 @@ class QuranAudioState {
     this.errorMessage,
     this.skipped = const {},
     this.log = const [],
+    this.pauseReason = QuranPauseReason.none,
   });
 
   final QuranAudioPlan? plan;
@@ -188,6 +225,9 @@ class QuranAudioState {
   /// Clips the person chose to skip after an error.
   final Set<int> skipped;
   final List<QuranAudioLogEntry> log;
+
+  /// Set when something other than the listener paused playback.
+  final QuranPauseReason pauseReason;
 
   QuranAudioClip? get clip {
     final clips = plan?.clips;
@@ -215,6 +255,7 @@ class QuranAudioState {
     bool clearError = false,
     Set<int>? skipped,
     List<QuranAudioLogEntry>? log,
+    QuranPauseReason? pauseReason,
   }) => QuranAudioState(
     plan: plan ?? this.plan,
     status: status ?? this.status,
@@ -226,6 +267,7 @@ class QuranAudioState {
     errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     skipped: skipped ?? this.skipped,
     log: log ?? this.log,
+    pauseReason: pauseReason ?? this.pauseReason,
   );
 }
 
@@ -271,17 +313,28 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     return c.isBismillah ? 'bismillah ${c.ref.surah}' : '${c.ref}';
   }
 
-  /// Loads [plan] and plays from its first clip.
-  Future<void> start(QuranAudioPlan plan) async {
+  /// Loads [plan] and plays from its first clip, or from [fromClip] at
+  /// [position] when the listener resumes a saved session.
+  Future<void> start(
+    QuranAudioPlan plan, {
+    int fromClip = 0,
+    Duration position = Duration.zero,
+  }) async {
     if (!plan.isValid || plan.clips.isEmpty) return;
+    final clip = fromClip.clamp(0, plan.clips.length - 1);
     value = QuranAudioState(
       plan: plan,
       status: QuranAudioStatus.loading,
       sourceOf: List.filled(plan.clips.length, 0),
       log: value.log,
     );
-    _log('start ${plan.range} ${plan.reciterId} ${plan.quality.kbps}k');
-    await _loadFrom(0, Duration.zero, play: true);
+    _log(
+      'start ${plan.range} ${plan.reciterId} ${plan.quality.kbps}k'
+      '${clip == 0 && position == Duration.zero ? '' : ' from #$clip'}',
+    );
+    _resumeClip = clip;
+    _resumeAt = position;
+    await _loadFrom(clip, position, play: true);
   }
 
   Future<void> _loadFrom(
@@ -348,6 +401,9 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
 
   void _onPlaying(bool playing) {
     _playing = playing;
+    if (playing && value.pauseReason != QuranPauseReason.none) {
+      value = value.copyWith(pauseReason: QuranPauseReason.none);
+    }
     _syncStatus(null);
   }
 
@@ -502,6 +558,44 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     await _engine.seekToItem(item);
   }
 
+  /// A call, alarm, other app or unplugged headset. Pauses; never resumes
+  /// by itself afterwards, so recitation never starts unexpectedly.
+  Future<void> onInterruption(QuranInterruption event) async {
+    if (value.plan == null) return;
+    switch (event) {
+      case QuranInterruption.pauseBegin:
+      case QuranInterruption.becomingNoisy:
+        final active =
+            value.status == QuranAudioStatus.playing ||
+            value.status == QuranAudioStatus.buffering ||
+            value.status == QuranAudioStatus.loading;
+        if (!active) return;
+        await _engine.pause();
+        final reason = event == QuranInterruption.becomingNoisy
+            ? QuranPauseReason.noisy
+            : QuranPauseReason.interruption;
+        value = value.copyWith(
+          status: QuranAudioStatus.paused,
+          pauseReason: reason,
+        );
+        _log('paused: ${event.name}');
+      case QuranInterruption.pauseEnd:
+        if (value.pauseReason == QuranPauseReason.interruption) {
+          _log('interruption ended (waiting for play)');
+        }
+      case QuranInterruption.duckBegin:
+        await _engine.setVolume(0.3);
+      case QuranInterruption.duckEnd:
+        await _engine.setVolume(1);
+    }
+  }
+
+  /// Moves inside the ayah now playing.
+  Future<void> seek(Duration position) async {
+    if (value.plan == null) return;
+    await _engine.seek(position);
+  }
+
   Future<void> stop() async {
     await _engine.stop();
     _log('stop');
@@ -510,6 +604,7 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
       index: 0,
       position: Duration.zero,
       clearError: true,
+      pauseReason: QuranPauseReason.none,
     );
   }
 
