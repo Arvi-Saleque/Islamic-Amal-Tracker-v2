@@ -16783,13 +16783,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get quranWordFullTranslation => 'পূর্ণ অনুবাদ দেখান';
 
   @override
-  String get quranWordStyleHint =>
-      'এগুলো \"শব্দে শব্দে\" পড়ার ধরনে দেখা যায়।';
-
-  @override
-  String get quranWordStyleTurnOn => 'শব্দে শব্দে চালু করুন';
-
-  @override
   String get quranAyahInfoSection => 'আয়াতের তথ্য';
 
   @override
