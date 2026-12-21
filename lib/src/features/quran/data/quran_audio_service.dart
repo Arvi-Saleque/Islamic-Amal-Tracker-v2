@@ -185,6 +185,18 @@ class QuranAudioLabels {
   String get channelName => bangla ? 'কুরআন তিলাওয়াত' : 'Quran recitation';
 }
 
+/// The play button of the media notification. audio_service sends the
+/// standard play button as a hidden key code (KEYCODE_MUTE); on the
+/// owner's OnePlus/OPPO lock screen that press never reached the app (pause,
+/// next and previous did). This one sends the ordinary play/pause key,
+/// which arrives as [BaseAudioHandler.click] and plays (phone test
+/// 2026-12-22).
+const quranPlayControl = MediaControl(
+  androidIcon: 'drawable/audio_service_play_arrow',
+  label: 'Play',
+  action: MediaAction.playPause,
+);
+
 /// Connects the range player to Android's media session: the notification,
 /// the lock screen and headset buttons. One handler, one player, for the
 /// whole app.
@@ -308,7 +320,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
             ? const []
             : [
                 MediaControl.skipToPrevious,
-                if (playing) MediaControl.pause else MediaControl.play,
+                if (playing) MediaControl.pause else quranPlayControl,
                 MediaControl.skipToNext,
                 MediaControl.stop,
               ],
@@ -381,6 +393,26 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     final st = controller.value.status;
     if (st == QuranAudioStatus.playing || st == QuranAudioStatus.buffering) {
       await controller.playPause();
+    }
+  }
+
+  /// Headset buttons and the notification's play button.
+  @override
+  Future<void> click([MediaButton button = MediaButton.media]) async {
+    controller.note('system: click ${button.name}');
+    switch (button) {
+      case MediaButton.media:
+        final st = controller.value.status;
+        if (st == QuranAudioStatus.playing ||
+            st == QuranAudioStatus.buffering) {
+          await pause();
+        } else {
+          await play();
+        }
+      case MediaButton.next:
+        await skipToNext();
+      case MediaButton.previous:
+        await skipToPrevious();
     }
   }
 

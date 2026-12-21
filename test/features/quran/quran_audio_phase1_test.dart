@@ -221,7 +221,7 @@ void main() {
       expect(engine.calls.last, 'seek@0');
       await h.pause();
       expect(engine.calls.last, 'pause');
-      expect(h.playbackState.value.controls[1], MediaControl.play);
+      expect(h.playbackState.value.controls[1], quranPlayControl);
       await h.play();
       expect(engine.calls.last, 'play');
       await h.stop();
@@ -248,6 +248,32 @@ void main() {
       final saved = (await store.load())!;
       expect(saved.ref, const QuranRef(2, 34));
       expect(saved.finished, isFalse);
+    });
+
+    test('the play button sends play/pause, which plays when paused', () async {
+      await c.start(plan(2, 30, 2, 40));
+      await h.pause();
+      final play = h.playbackState.value.controls[1];
+      expect(play.action, MediaAction.playPause);
+      expect(play.androidIcon, 'drawable/audio_service_play_arrow');
+      await h.click(); // what the lock screen's play sends
+      expect(engine.calls.last, 'play');
+      await pumpEventQueue();
+      expect(c.value.status, QuranAudioStatus.playing);
+      await h.click(); // a headset press while playing pauses
+      expect(engine.calls.last, 'pause');
+      await h.click(MediaButton.next);
+      expect(engine.calls.last, 'seek@1');
+      expect(
+        c.value.log.map((e) => e.message),
+        containsAllInOrder([
+          'system: click media',
+          'system: play',
+          'system: click media',
+          'system: pause',
+          'system: click next',
+        ]),
+      );
     });
 
     test('position ticks are not sent; a jump or a new ayah is', () async {
