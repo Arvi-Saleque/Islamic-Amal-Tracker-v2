@@ -170,10 +170,12 @@ TextStyle? quranLongTextStyle(BuildContext context, WidgetRef ref) {
     reading,
     color: tokens.textPrimary,
   );
+  // The app's body text is bold; long reading reads easier in regular
+  // weight, except in "সহজে পড়ার মোড", which asks for bold.
   return base?.copyWith(
     fontSize: prefs?.tafsirSize,
     height: prefs?.tafsirLineHeight ?? 1.75,
-    fontWeight: base.fontWeight ?? FontWeight.w400,
+    fontWeight: reading.effective.easyMode ? FontWeight.w600 : FontWeight.w400,
   );
 }
 
@@ -348,6 +350,7 @@ class QuranTafsirSelectView extends ConsumerWidget {
               l10n.quranTafsirNoneBody,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: tokens.textSecondary,
+                fontWeight: FontWeight.w400,
               ),
             ),
           ),
@@ -469,6 +472,7 @@ class _TafsirRow extends StatelessWidget {
                         subtitle,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: subtitleColor ?? tokens.textSecondary,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
                       if (below != null) ...[

@@ -46,6 +46,18 @@ class _QuranTafsirScreenState extends ConsumerState<QuranTafsirScreen> {
   final _offsets = <String, double>{};
   String? _tafsirId;
 
+  /// The floating bars' real heights, once laid out.
+  double? _headerHeight;
+  double? _footerHeight;
+
+  void _setHeader(double h) {
+    if (mounted && h != _headerHeight) setState(() => _headerHeight = h);
+  }
+
+  void _setFooter(double h) {
+    if (mounted && h != _footerHeight) setState(() => _footerHeight = h);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -223,11 +235,15 @@ class _QuranTafsirScreenState extends ConsumerState<QuranTafsirScreen> {
                 },
                 child: ListView(
                   controller: _scroll,
+                  // Under the floating bars, at their real height, so
+                  // nothing starts hidden beneath them.
                   padding: EdgeInsets.fromLTRB(
                     side,
-                    top + barHeight + AppSpacing.md,
+                    (_headerHeight ?? top + barHeight) + AppSpacing.lg,
                     side,
-                    96 + MediaQuery.paddingOf(context).bottom,
+                    (_footerHeight ??
+                            72 + MediaQuery.paddingOf(context).bottom) +
+                        AppSpacing.lg,
                   ),
                   children: body,
                 ),
@@ -241,89 +257,96 @@ class _QuranTafsirScreenState extends ConsumerState<QuranTafsirScreen> {
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOut,
                 offset: _controls ? Offset.zero : const Offset(0, -1),
-                child: Material(
-                  color: tokens.pageBackground,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(color: tokens.dividerColor),
+                child: QuranSizeReporter(
+                  onHeight: _setHeader,
+                  child: Material(
+                    color: tokens.pageBackground,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: tokens.dividerColor),
+                        ),
                       ),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.only(top: top),
-                      child: SizedBox(
-                        height: barHeight,
-                        child: Row(
-                          children: [
-                            IconButton(
-                              tooltip: l10n.quranBack,
-                              onPressed: () =>
-                                  Navigator.of(context).pop(_index),
-                              icon: Icon(
-                                Icons.arrow_back_rounded,
-                                color: tokens.quranInk,
+                      child: Padding(
+                        padding: EdgeInsets.only(top: top),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: barHeight),
+                          child: Row(
+                            children: [
+                              IconButton(
+                                tooltip: l10n.quranBack,
+                                onPressed: () =>
+                                    Navigator.of(context).pop(_index),
+                                icon: Icon(
+                                  Icons.arrow_back_rounded,
+                                  color: tokens.quranInk,
+                                ),
                               ),
-                            ),
-                            Expanded(
-                              child: Semantics(
-                                button: true,
-                                label:
-                                    '${l10n.quranTafsirPick}: '
-                                    '${current.name(locale)}',
-                                child: InkWell(
-                                  key: const ValueKey('quran-tafsir-title'),
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.md,
-                                  ),
-                                  onTap: () => showQuranTafsirSelect(
-                                    context: context,
-                                    index: _index,
-                                  ),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Flexible(
-                                            child: Text(
-                                              current.name(locale),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: theme.textTheme.titleLarge
-                                                  ?.copyWith(
-                                                    color: tokens.textPrimary,
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
+                              Expanded(
+                                child: Semantics(
+                                  button: true,
+                                  label:
+                                      '${l10n.quranTafsirPick}: '
+                                      '${current.name(locale)}',
+                                  child: InkWell(
+                                    key: const ValueKey('quran-tafsir-title'),
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.md,
+                                    ),
+                                    onTap: () => showQuranTafsirSelect(
+                                      context: context,
+                                      index: _index,
+                                    ),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                current.name(locale),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: theme
+                                                    .textTheme
+                                                    .titleLarge
+                                                    ?.copyWith(
+                                                      color: tokens.textPrimary,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
+                                              ),
                                             ),
-                                          ),
-                                          Icon(
-                                            Icons.expand_more_rounded,
-                                            color: tokens.quranInk,
-                                          ),
-                                        ],
-                                      ),
-                                      Text(
-                                        subtitle,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                              color: tokens.textSecondary,
+                                            Icon(
+                                              Icons.expand_more_rounded,
+                                              color: tokens.quranInk,
                                             ),
-                                      ),
-                                    ],
+                                          ],
+                                        ),
+                                        Text(
+                                          subtitle,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                color: tokens.textSecondary,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            QuranTextSizeButton(
-                              onPressed: () =>
-                                  showQuranLongTextSettings(context),
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                          ],
+                              QuranTextSizeButton(
+                                onPressed: () =>
+                                    showQuranLongTextSettings(context),
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -339,38 +362,55 @@ class _QuranTafsirScreenState extends ConsumerState<QuranTafsirScreen> {
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOut,
                 offset: _controls ? Offset.zero : const Offset(0, 1.3),
-                child: QuranPrevNextBar(
-                  previousLabel: l10n.quranPrevAyah,
-                  nextLabel: l10n.quranNextAyah,
-                  middle: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        ayahLabel,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: tokens.textPrimary,
+                child: QuranSizeReporter(
+                  onHeight: _setFooter,
+                  child: QuranPrevNextBar(
+                    previousLabel: l10n.quranPrevAyah,
+                    nextLabel: l10n.quranNextAyah,
+                    middle: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          ayahLabel,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: tokens.textPrimary,
+                          ),
                         ),
-                      ),
-                      Icon(
-                        Icons.arrow_drop_down_rounded,
-                        color: tokens.textSecondary,
-                      ),
-                    ],
+                        Icon(
+                          Icons.arrow_drop_down_rounded,
+                          color: tokens.textSecondary,
+                        ),
+                      ],
+                    ),
+                    onPrevious: previous == null ? null : () => _go(previous),
+                    onNext: next == null ? null : () => _go(next),
+                    onMiddle: () async {
+                      final picked = await showQuranAyahNumberPicker(
+                        context: context,
+                        surah: surah,
+                        current: firstRef.ayah,
+                      );
+                      if (picked != null) {
+                        _go(data.indexOf(QuranRef(surah.number, picked)));
+                      }
+                    },
                   ),
-                  onPrevious: previous == null ? null : () => _go(previous),
-                  onNext: next == null ? null : () => _go(next),
-                  onMiddle: () async {
-                    final picked = await showQuranAyahNumberPicker(
-                      context: context,
-                      surah: surah,
-                      current: firstRef.ayah,
-                    );
-                    if (picked != null) {
-                      _go(data.indexOf(QuranRef(surah.number, picked)));
-                    }
-                  },
                 ),
               ),
+            ),
+            // The phone's own bars stay clear of the text, even while the
+            // reading bars are hidden.
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: QuranSystemBarStrip(top: true),
+            ),
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: QuranSystemBarStrip(top: false),
             ),
           ],
         ),
