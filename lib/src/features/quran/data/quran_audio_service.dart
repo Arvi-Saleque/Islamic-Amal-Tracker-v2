@@ -194,9 +194,37 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     required this.labels,
     QuranAudioSessionStore? store,
     Duration saveEvery = const Duration(seconds: 5),
+    this.idleTimeout = const Duration(minutes: 15),
   }) : _store = store ?? QuranAudioSessionStore(),
        _saveEvery = saveEvery {
     controller.addListener(_sync);
+  }
+
+  /// A pause, the end of the range or an error that lasts this long ends
+  /// the service and its notification (the session stays saved).
+  final Duration idleTimeout;
+  Timer? _idle;
+
+  void _watchIdle(QuranAudioState s) {
+    final waiting =
+        s.status == QuranAudioStatus.paused ||
+        s.status == QuranAudioStatus.ended ||
+        s.status == QuranAudioStatus.error;
+    if (!waiting) {
+      _idle?.cancel();
+      _idle = null;
+      return;
+    }
+    _idle ??= Timer(idleTimeout, () {
+      _idle = null;
+      final st = controller.value.status;
+      if (st == QuranAudioStatus.paused ||
+          st == QuranAudioStatus.ended ||
+          st == QuranAudioStatus.error) {
+        controller.note('idle ${idleTimeout.inMinutes} min: service ended');
+        unawaited(stop());
+      }
+    });
   }
 
   final QuranAudioController controller;
@@ -204,12 +232,18 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   final QuranAudioSessionStore _store;
   final Duration _saveEvery;
 
+  Object? _sentKey;
+  DateTime _sentAt = DateTime.fromMillisecondsSinceEpoch(0);
+  Duration _sentPosition = Duration.zero;
+  bool _sentPlaying = false;
+
   QuranAudioStatus? _lastStatus;
   int? _lastIndex;
   DateTime _lastSave = DateTime.fromMillisecondsSinceEpoch(0);
 
   void _sync() {
     final s = controller.value;
+    _watchIdle(s);
     final plan = s.plan;
     final clip = s.clip;
     if (plan != null && clip != null) {
@@ -238,6 +272,27 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     final playing =
         s.status == QuranAudioStatus.playing ||
         s.status == QuranAudioStatus.buffering;
+    // Android works the position out itself while playing, so the state is
+    // sent only when something the system shows changes (play/pause, ayah,
+    // length, buttons), when the position jumps, or every few seconds; not
+    // on every position tick.
+    final now = DateTime.now();
+    final key = (s.status, s.index, s.duration, playing);
+    final expected = _sentPlaying
+        ? _sentPosition + now.difference(_sentAt)
+        : _sentPosition;
+    final jumped = (s.position - expected).abs() > const Duration(seconds: 2);
+    if (key == _sentKey &&
+        !jumped &&
+        now.difference(_sentAt) < const Duration(seconds: 5)) {
+      _maybeSave(s);
+      return;
+    }
+    _sentKey = key;
+    _sentAt = now;
+    _sentPosition = s.position;
+    _sentPlaying = playing;
+
     final processing = switch (s.status) {
       QuranAudioStatus.idle => AudioProcessingState.idle,
       QuranAudioStatus.loading => AudioProcessingState.loading,
@@ -312,6 +367,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> play() async {
+    controller.note('system: play');
     final st = controller.value.status;
     if (st == QuranAudioStatus.playing || st == QuranAudioStatus.buffering) {
       return;
@@ -321,6 +377,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> pause() async {
+    controller.note('system: pause');
     final st = controller.value.status;
     if (st == QuranAudioStatus.playing || st == QuranAudioStatus.buffering) {
       await controller.playPause();
@@ -328,16 +385,26 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   @override
-  Future<void> skipToNext() => controller.next();
+  Future<void> skipToNext() async {
+    controller.note('system: next');
+    await controller.next();
+  }
 
   @override
-  Future<void> skipToPrevious() => controller.previous();
+  Future<void> skipToPrevious() async {
+    controller.note('system: previous');
+    await controller.previous();
+  }
 
   @override
-  Future<void> seek(Duration position) => controller.seek(position);
+  Future<void> seek(Duration position) async {
+    controller.note('system: seek ${position.inSeconds}s');
+    await controller.seek(position);
+  }
 
   @override
   Future<void> stop() async {
+    controller.note('system: stop');
     await controller.stop();
     await super.stop();
   }
@@ -420,9 +487,13 @@ class BackgroundQuranAudioHost implements QuranAudioHost {
         androidNotificationChannelName: labels.channelName,
         androidNotificationIcon: 'drawable/ic_stat_notification',
         androidShowNotificationBadge: false,
-        // Paused: the notification can be swiped away and the service may
-        // stop; playing: it stays (foreground media service).
-        androidStopForegroundOnPause: true,
+        // Stays a foreground service while paused too. With true, Android
+        // 12+ (and phones like OnePlus/OPPO that freeze background apps)
+        // stopped the app on pause, so play/next/previous on the lock
+        // screen did nothing after a pause (phone test 2026-12-21). Stop
+        // (in the app, the expanded media card, or swiping the app away
+        // while paused) ends the service and its notification.
+        androidStopForegroundOnPause: false,
       ),
     );
     AudioService.notificationClicked.listen((clicked) {

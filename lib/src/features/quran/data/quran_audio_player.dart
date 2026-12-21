@@ -301,6 +301,9 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
   bool _playing = false;
   bool _disposed = false;
 
+  /// Adds a line to the test page's log (e.g. a notification button).
+  void note(String message) => _log(message);
+
   void _log(String message) {
     value = value.copyWith(
       log: [...value.log, QuranAudioLogEntry(_clock.elapsed, message)],
