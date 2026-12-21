@@ -393,6 +393,7 @@ void main() {
         overrides: [
           quranDataProvider.overrideWith((ref) async => quran),
           quranAudioHostProvider.overrideWithValue(host),
+          noAudioFiles,
         ],
         child: MaterialApp(
           locale: const Locale('bn'),

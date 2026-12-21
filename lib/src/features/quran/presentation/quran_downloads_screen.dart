@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_number_formatter.dart';
 import '../data/quran_download_store.dart';
 import '../domain/quran_download.dart';
+import 'quran_audio_storage_ui.dart';
 import 'quran_audio_test_screen.dart';
 import 'quran_l10n.dart';
 import 'widgets/quran_look.dart';
@@ -97,6 +98,18 @@ class QuranDownloadsScreen extends ConsumerWidget {
             icon: const Icon(Icons.headphones_rounded),
             label: Text(
               context.isBangla ? 'তিলাওয়াত (পরীক্ষা)' : 'Recitation (test)',
+            ),
+          ),
+          // Phase 2: downloaded recitation files (quran-audio-phase2.md).
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            key: const Key('quran-audio-storage'),
+            onPressed: () => openQuranAudioStorage(context),
+            icon: const Icon(Icons.sd_storage_outlined),
+            label: Text(
+              context.isBangla
+                  ? 'তিলাওয়াত অডিওর স্টোরেজ'
+                  : 'Recitation audio storage',
             ),
           ),
         ],
