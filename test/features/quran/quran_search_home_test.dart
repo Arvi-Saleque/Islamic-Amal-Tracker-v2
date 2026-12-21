@@ -9,6 +9,7 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_reader_store.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_translation_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_collections.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_daily_items.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_search.dart';
@@ -17,7 +18,7 @@ import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_translat
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_daily_surahs.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_page_picker.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_range_picker.dart';
-import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_saved_ayahs.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_saved_home.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_topic_section.dart';
 
 import 'quran_fixture.dart';
@@ -52,6 +53,12 @@ Widget _app(
     overrides: [
       quranDataProvider.overrideWith((ref) async => data),
       quranBookmarksProvider.overrideWith((ref) => Stream.value(bookmarks)),
+      quranCollectionsProvider.overrideWith(
+        (ref) => Stream.value(const <QuranCollection>[]),
+      ),
+      quranReaderPrefsProvider.overrideWith(
+        (ref) => Stream.value(const QuranReaderPrefs()),
+      ),
       quranDailyItemsProvider.overrideWith(
         (ref) => Stream.value(quranDefaultDailyItems),
       ),
@@ -268,7 +275,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('saved ayahs show the ayah, its meaning and the date', (
+  testWidgets('bookmark home shows the ayah, its meaning and a menu', (
     tester,
   ) async {
     _phone(tester);
@@ -277,7 +284,7 @@ void main() {
         Scaffold(
           body: CustomScrollView(
             slivers: [
-              SliverToBoxAdapter(child: QuranSavedAyahs(onOpen: (_) {})),
+              SliverToBoxAdapter(child: QuranSavedHome(onOpen: (_) {})),
             ],
           ),
         ),
@@ -293,7 +300,8 @@ void main() {
     await tester.pumpAndSettle();
     final bn = await AppLocalizations.delegate.load(const Locale('bn'));
 
-    expect(find.text(bn.quranSavedAyahs), findsOneWidget);
+    expect(find.text(bn.quranBookmarkedAyahs), findsOneWidget);
+    expect(find.text(bn.quranCollectionsCard), findsOneWidget);
     expect(find.text('অর্থ 4'), findsOneWidget);
     expect(find.byIcon(Icons.more_horiz_rounded), findsOneWidget);
     expect(tester.takeException(), isNull);

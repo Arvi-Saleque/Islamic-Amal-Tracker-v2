@@ -27,6 +27,7 @@ import 'quran_page_screen.dart';
 import 'quran_story_screen.dart';
 import 'widgets/quran_ayah_menu.dart';
 import 'widgets/quran_ayah_view.dart';
+import 'widgets/quran_bookmark_actions.dart';
 import 'widgets/quran_bookmark_list.dart';
 import 'widgets/quran_keep_awake.dart';
 import 'widgets/quran_footnote_view.dart';
@@ -451,7 +452,12 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
         index: index,
         look: look,
       ),
-      onBookmark: () => _toggleBookmark(data, index, bookmarked[index]),
+      onBookmark: () => quranBookmarkTap(
+        context,
+        ref,
+        data.refAt(index),
+        lift: quranAyahNavBarRoom,
+      ),
       onTafsir: () => showQuranTafsir(
         context: context,
         index: index,
@@ -675,33 +681,6 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
     );
   }
 
-  Future<void> _toggleBookmark(
-    QuranData data,
-    int index,
-    QuranBookmark? bookmark,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final store = ref.read(quranReaderStoreProvider);
-    HapticFeedback.lightImpact();
-    if (bookmark == null) {
-      await store.addBookmark(data.refAt(index));
-    } else {
-      await store.removeBookmark(data.refAt(index));
-    }
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            bookmark == null
-                ? l10n.quranBookmarkAdded
-                : l10n.quranBookmarkRemoved,
-          ),
-        ),
-      );
-  }
-
   /// The surah list; picking the surah being read opens its ayahs.
   Future<void> _pickSurahOrAyah(QuranData data) async {
     final index = _current.value ?? _anchor!;
@@ -870,7 +849,7 @@ class _AyahItemState extends State<QuranReaderAyahItem> {
     final bookmark = widget.bookmark;
     final markColor = bookmark == null
         ? null
-        : quranBookmarkColor(tokens, bookmark.color);
+        : quranBookmarkMark(tokens, bookmark);
 
     final meanings = widget.wordMeanings;
     final Widget arabic = meanings != null

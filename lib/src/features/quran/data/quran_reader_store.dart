@@ -3,8 +3,11 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/theme/app_mark_palette.dart';
+
 import '../../settings/data/settings_repository.dart';
 import '../../settings/data/text_reading_settings_repository.dart';
+import '../domain/quran_collections.dart';
 import '../domain/quran_daily_items.dart';
 import '../domain/quran_models.dart';
 import '../domain/quran_download.dart';
@@ -19,6 +22,7 @@ const quranReaderPrefsKey = 'quran.reader_prefs';
 const quranRecentSearchesKey = 'quran.recent_searches';
 const quranDailyItemsKey = 'quran.daily_items';
 const quranRecentRangesKey = 'quran.recent_ranges';
+const quranCollectionsKey = 'quran.collections';
 
 /// Where the user stopped reading.
 class QuranLastRead {
@@ -130,6 +134,20 @@ List<QuranBookmark> quranBookmarksFromJson(String? raw) {
   }
   list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
   return list;
+}
+
+/// What [QuranReaderStore.removeBookmark] took away: the bookmark and
+/// the ayah's place in each collection (by collection id).
+class QuranRemovedBookmark {
+  const QuranRemovedBookmark({
+    required this.ref,
+    required this.bookmark,
+    required this.memberships,
+  });
+
+  final QuranRef ref;
+  final QuranBookmark? bookmark;
+  final Map<String, QuranCollectionItem> memberships;
 }
 
 /// How a surah opens from the Quran's home and lists: ayah by ayah (the
@@ -593,10 +611,7 @@ class QuranReaderStore {
   );
 
   Future<void> _saveBookmarks(List<QuranBookmark> list) =>
-      _settings.setSettingValue(
-        quranBookmarksKey,
-        jsonEncode([for (final b in list) b.toJson()]),
-      );
+      _settings.setSettingValue(quranBookmarksKey, _bookmarksJson(list));
 
   /// Adds a bookmark on [ref], or returns the one already there.
   Future<QuranBookmark> addBookmark(
@@ -618,13 +633,398 @@ class QuranReaderStore {
     return bookmark;
   }
 
-  Future<void> removeBookmark(QuranRef ref) async {
+  /// Takes the bookmark off [ref] and the ayah out of every collection
+  /// (a collection holds saved ayahs). Notes and highlights are kept.
+  /// Returns what was there, for [restoreBookmark] (undo).
+  Future<QuranRemovedBookmark?> removeBookmark(QuranRef ref) async {
     final list = await getBookmarks();
+    final bookmark = list.where((b) => b.ref == ref).firstOrNull;
+    final collections = await getCollections();
+    final memberships = <String, QuranCollectionItem>{};
+    for (final c in collections) {
+      for (final i in c.items) {
+        if (i.ref == ref) memberships[c.id] = i;
+      }
+    }
+    if (bookmark == null && memberships.isEmpty) return null;
+    await _settings.setSettingValuesAtomic({
+      if (bookmark != null)
+        quranBookmarksKey: _bookmarksJson([
+          for (final b in list)
+            if (b.ref != ref) b,
+        ]),
+      if (memberships.isNotEmpty)
+        quranCollectionsKey: quranCollectionsToJson([
+          for (final c in collections)
+            memberships.containsKey(c.id)
+                ? c.copyWith(
+                    items: [
+                      for (final i in c.items)
+                        if (i.ref != ref) i,
+                    ],
+                  )
+                : c,
+        ]),
+    });
+    return QuranRemovedBookmark(
+      ref: ref,
+      bookmark: bookmark,
+      memberships: memberships,
+    );
+  }
+
+  /// Puts back what [removeBookmark] took away, in the same places.
+  Future<void> restoreBookmark(QuranRemovedBookmark removed) async {
+    final list = await getBookmarks();
+    final collections = await getCollections();
+    final b = removed.bookmark;
+    await _settings.setSettingValuesAtomic({
+      if (b != null && !list.any((x) => x.ref == b.ref))
+        quranBookmarksKey: _bookmarksJson([b, ...list]),
+      if (removed.memberships.isNotEmpty)
+        quranCollectionsKey: quranCollectionsToJson([
+          for (final c in collections)
+            switch (removed.memberships[c.id]) {
+              final item? when !c.contains(item.ref) => c.copyWith(
+                items: _insertByTime(c.items, item),
+              ),
+              _ => c,
+            },
+        ]),
+    });
+  }
+
+  // ---- Collections (screens 02, 03, 07, 08) ----
+
+  Stream<List<QuranCollection>> watchCollections() => _settings
+      .watchSettingValue(quranCollectionsKey)
+      .map(quranCollectionsFromJson);
+
+  Future<List<QuranCollection>> getCollections() async =>
+      quranCollectionsFromJson(
+        await _settings.getSettingValue(quranCollectionsKey),
+      );
+
+  Future<void> _saveCollections(List<QuranCollection> list) => _settings
+      .setSettingValue(quranCollectionsKey, quranCollectionsToJson(list));
+
+  /// A new, empty collection at the end of the user's order; null when
+  /// the name is empty or another collection has it.
+  Future<QuranCollection?> createCollection({
+    required String name,
+    QuranCollectionIcon icon = QuranCollectionIcon.folder,
+    AppMarkColor color = AppMarkColor.gold,
+    DateTime? now,
+  }) async {
+    final clean = _cleanName(name);
+    final list = await getCollections();
+    if (clean.isEmpty || quranCollectionNameTaken(list, clean)) return null;
+    final at = now ?? DateTime.now();
+    final collection = QuranCollection(
+      id: _uuid.v4(),
+      name: clean,
+      icon: icon,
+      color: color,
+      createdAt: at,
+      updatedAt: at,
+    );
+    await _saveCollections([...list, collection]);
+    return collection;
+  }
+
+  /// New name, icon or colour; false when the name is empty or taken.
+  Future<bool> updateCollection(
+    String id, {
+    String? name,
+    QuranCollectionIcon? icon,
+    AppMarkColor? color,
+    DateTime? now,
+  }) async {
+    final list = await getCollections();
+    final clean = name == null ? null : _cleanName(name);
+    if (clean != null &&
+        (clean.isEmpty ||
+            quranCollectionNameTaken(list, clean, exceptId: id))) {
+      return false;
+    }
+    await _saveCollections([
+      for (final c in list)
+        if (c.id == id)
+          c.copyWith(
+            name: clean,
+            icon: icon,
+            color: color,
+            updatedAt: now ?? DateTime.now(),
+          )
+        else
+          c,
+    ]);
+    return true;
+  }
+
+  Future<void> setCollectionPinned(String id, {required bool pinned}) async {
+    final list = await getCollections();
+    await _saveCollections([
+      for (final c in list) c.id == id ? c.copyWith(pinned: pinned) : c,
+    ]);
+  }
+
+  /// The user's own order of the collections ([ids] first, in that order).
+  Future<void> reorderCollections(List<String> ids) async {
+    final list = await getCollections();
+    final byId = {for (final c in list) c.id: c};
     final next = [
-      for (final b in list)
-        if (b.ref != ref) b,
+      for (final id in ids) ?byId.remove(id),
+      ...list.where((c) => byId.containsKey(c.id)),
     ];
-    if (next.length != list.length) await _saveBookmarks(next);
+    await _saveCollections(next);
+  }
+
+  /// Deletes the collection only: its ayahs stay bookmarked, and notes
+  /// and highlights are never touched. Returns it and its place, for
+  /// [restoreCollection] (undo).
+  Future<(QuranCollection, int)?> deleteCollection(String id) async {
+    final list = await getCollections();
+    final at = list.indexWhere((c) => c.id == id);
+    if (at < 0) return null;
+    final removed = list[at];
+    await _saveCollections([...list]..removeAt(at));
+    return (removed, at);
+  }
+
+  Future<void> restoreCollection(QuranCollection collection, int at) async {
+    final list = await getCollections();
+    if (list.any((c) => c.id == collection.id)) return;
+    await _saveCollections(
+      [...list]..insert(at.clamp(0, list.length), collection),
+    );
+  }
+
+  /// Puts [ref] in exactly the collections [ids] (screen 02's "সংরক্ষণ
+  /// করুন"); the ayah stays bookmarked even with none.
+  Future<void> setAyahCollections(
+    QuranRef ref,
+    Set<String> ids, {
+    DateTime? now,
+  }) async {
+    final at = now ?? DateTime.now();
+    final collections = await getCollections();
+    final bookmarks = await getBookmarks();
+    var changed = false;
+    final next = <QuranCollection>[];
+    for (final c in collections) {
+      final want = ids.contains(c.id);
+      final has = c.contains(ref);
+      if (want == has) {
+        next.add(c);
+        continue;
+      }
+      changed = true;
+      next.add(
+        c.copyWith(
+          items: want
+              ? [...c.items, QuranCollectionItem(ref: ref, addedAt: at)]
+              : [
+                  for (final i in c.items)
+                    if (i.ref != ref) i,
+                ],
+          updatedAt: at,
+        ),
+      );
+    }
+    final bookmarked = bookmarks.any((b) => b.ref == ref);
+    if (!changed && bookmarked) return;
+    await _settings.setSettingValuesAtomic({
+      if (!bookmarked)
+        quranBookmarksKey: _bookmarksJson([
+          _newBookmark(ref, at),
+          ...bookmarks,
+        ]),
+      if (changed) quranCollectionsKey: quranCollectionsToJson(next),
+    });
+  }
+
+  /// Adds [refs] to collection [id] (screen 08's "আয়াত যোগ করুন"); each
+  /// is bookmarked too. An ayah already there is not added twice. Returns
+  /// how many were new.
+  Future<int> addToCollection(
+    String id,
+    List<QuranRef> refs, {
+    DateTime? now,
+  }) async {
+    final at = now ?? DateTime.now();
+    final collections = await getCollections();
+    final bookmarks = await getBookmarks();
+    final target = collections.where((c) => c.id == id).firstOrNull;
+    if (target == null) return 0;
+    final have = {for (final i in target.items) i.ref};
+    final added = [
+      for (final r in refs)
+        if (have.add(r)) QuranCollectionItem(ref: r, addedAt: at),
+    ];
+    final marked = {for (final b in bookmarks) b.ref};
+    final newMarks = [
+      for (final r in refs)
+        if (marked.add(r)) _newBookmark(r, at),
+    ];
+    if (added.isEmpty && newMarks.isEmpty) return 0;
+    await _settings.setSettingValuesAtomic({
+      if (newMarks.isNotEmpty)
+        quranBookmarksKey: _bookmarksJson([...newMarks, ...bookmarks]),
+      if (added.isNotEmpty)
+        quranCollectionsKey: quranCollectionsToJson([
+          for (final c in collections)
+            c.id == id
+                ? c.copyWith(items: [...c.items, ...added], updatedAt: at)
+                : c,
+        ]),
+    });
+    return added.length;
+  }
+
+  /// Takes [ref] out of collection [id] only; the bookmark stays.
+  Future<QuranCollectionItem?> removeFromCollection(
+    String id,
+    QuranRef ref, {
+    DateTime? now,
+  }) async {
+    final list = await getCollections();
+    QuranCollectionItem? removed;
+    final next = <QuranCollection>[];
+    for (final c in list) {
+      final item = c.id == id
+          ? c.items.where((i) => i.ref == ref).firstOrNull
+          : null;
+      if (item == null) {
+        next.add(c);
+        continue;
+      }
+      removed = item;
+      next.add(
+        c.copyWith(
+          items: [
+            for (final i in c.items)
+              if (i.ref != ref) i,
+          ],
+          updatedAt: now ?? DateTime.now(),
+        ),
+      );
+    }
+    if (removed != null) await _saveCollections(next);
+    return removed;
+  }
+
+  /// Puts an item taken out by [removeFromCollection] back (undo).
+  Future<void> restoreToCollection(String id, QuranCollectionItem item) async {
+    final list = await getCollections();
+    await _saveCollections([
+      for (final c in list)
+        if (c.id == id && !c.contains(item.ref))
+          c.copyWith(items: _insertByTime(c.items, item))
+        else
+          c,
+    ]);
+  }
+
+  /// Moves [ref] from collection [from] to [to] (kept once in [to]).
+  Future<void> moveToCollection(
+    QuranRef ref, {
+    required String from,
+    required String to,
+    DateTime? now,
+  }) async {
+    if (from == to) return;
+    final at = now ?? DateTime.now();
+    final list = await getCollections();
+    await _saveCollections([
+      for (final c in list)
+        if (c.id == from)
+          c.copyWith(
+            items: [
+              for (final i in c.items)
+                if (i.ref != ref) i,
+            ],
+            updatedAt: at,
+          )
+        else if (c.id == to && !c.contains(ref))
+          c.copyWith(
+            items: [
+              ...c.items,
+              QuranCollectionItem(ref: ref, addedAt: at),
+            ],
+            updatedAt: at,
+          )
+        else
+          c,
+    ]);
+  }
+
+  /// The user's own order of the ayahs in collection [id].
+  Future<void> reorderCollectionItems(String id, List<QuranRef> order) async {
+    final list = await getCollections();
+    await _saveCollections([
+      for (final c in list)
+        if (c.id == id) c.copyWith(items: _ordered(c.items, order)) else c,
+    ]);
+  }
+
+  /// Makes the collections offered the first time; names already taken
+  /// are skipped. Returns the ones made, in [names]' order.
+  Future<List<QuranCollection>> createSuggestedCollections(
+    List<(String, QuranSuggestedCollection)> names, {
+    DateTime? now,
+  }) async {
+    final at = now ?? DateTime.now();
+    final list = [...await getCollections()];
+    final made = <QuranCollection>[];
+    for (final (name, s) in names) {
+      final clean = _cleanName(name);
+      if (clean.isEmpty || quranCollectionNameTaken(list, clean)) continue;
+      final c = QuranCollection(
+        id: _uuid.v4(),
+        name: clean,
+        icon: s.icon,
+        color: s.color,
+        createdAt: at,
+        updatedAt: at,
+      );
+      list.add(c);
+      made.add(c);
+    }
+    if (made.isNotEmpty) await _saveCollections(list);
+    return made;
+  }
+
+  QuranBookmark _newBookmark(QuranRef ref, DateTime at) =>
+      QuranBookmark(id: _uuid.v4(), ref: ref, createdAt: at);
+
+  static String _bookmarksJson(List<QuranBookmark> list) =>
+      jsonEncode([for (final b in list) b.toJson()]);
+
+  static String _cleanName(String name) {
+    final clean = name.trim().replaceAll(RegExp(r'\s+'), ' ');
+    return clean.length > quranCollectionNameMax
+        ? String.fromCharCodes(clean.runes.take(quranCollectionNameMax))
+        : clean;
+  }
+
+  static List<QuranCollectionItem> _ordered(
+    List<QuranCollectionItem> items,
+    List<QuranRef> order,
+  ) {
+    final byRef = {for (final i in items) i.ref: i};
+    return [
+      for (final r in order) ?byRef.remove(r),
+      ...items.where((i) => byRef.containsKey(i.ref)),
+    ];
+  }
+
+  static List<QuranCollectionItem> _insertByTime(
+    List<QuranCollectionItem> items,
+    QuranCollectionItem item,
+  ) {
+    final at = items.indexWhere((i) => i.addedAt.isAfter(item.addedAt));
+    return at < 0 ? [...items, item] : ([...items]..insert(at, item));
   }
 
   Future<void> updateBookmark(
@@ -774,6 +1174,11 @@ final quranReaderPrefsProvider = StreamProvider<QuranReaderPrefs>((ref) {
   if (draft != null) return Stream.value(draft);
   return ref.watch(quranReaderStoreProvider).watchPrefs();
 });
+
+/// The user's collections, in their own order.
+final quranCollectionsProvider = StreamProvider<List<QuranCollection>>(
+  (ref) => ref.watch(quranReaderStoreProvider).watchCollections(),
+);
 
 final quranRecentSearchesProvider = StreamProvider<List<String>>(
   (ref) => ref.watch(quranReaderStoreProvider).watchRecentSearches(),

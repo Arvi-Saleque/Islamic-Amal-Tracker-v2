@@ -16828,4 +16828,344 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranBackToSettings => 'সেটিংসে ফিরুন';
+
+  @override
+  String get quranAddToCollection => 'কালেকশনে রাখুন';
+
+  @override
+  String get quranChangeCollections => 'কালেকশন পরিবর্তন';
+
+  @override
+  String get quranBookmarkRemoveTitle => 'বুকমার্ক সরাবেন?';
+
+  @override
+  String quranBookmarkRemoveBody(String ayah) {
+    return '$ayah বুকমার্ক থেকে সরে যাবে।';
+  }
+
+  @override
+  String quranBookmarkRemoveCollections(String count) {
+    return '$countটি কালেকশন থেকেও সরে যাবে।';
+  }
+
+  @override
+  String get quranRemove => 'সরান';
+
+  @override
+  String get quranNewCollection => 'নতুন কালেকশন';
+
+  @override
+  String get quranMyCollections => 'আমার কালেকশন';
+
+  @override
+  String quranCollectionAyahCount(String count) {
+    return '$countটি আয়াত';
+  }
+
+  @override
+  String quranCollectionsSelected(String count) {
+    return '$countটি নির্বাচিত';
+  }
+
+  @override
+  String get quranSaveChoice => 'সংরক্ষণ করুন';
+
+  @override
+  String quranSavedToCollections(String count) {
+    return '$countটি কালেকশনে রাখা হয়েছে';
+  }
+
+  @override
+  String get quranSavedInBookmarksOnly => 'কোনো কালেকশনে নেই, বুকমার্কে আছে';
+
+  @override
+  String get quranSuggestedCollectionsHint =>
+      'শুরু করতে কয়েকটি বেছে নিন। যেগুলো বাছবেন, শুধু সেগুলোই তৈরি হবে।';
+
+  @override
+  String get quranSuggestFavourite => 'প্রিয় আয়াত';
+
+  @override
+  String get quranSuggestMemorize => 'মুখস্থ করব';
+
+  @override
+  String get quranSuggestDuas => 'দোয়ার আয়াত';
+
+  @override
+  String get quranSuggestReadAgain => 'আবার পড়ব';
+
+  @override
+  String get quranSuggestInspiration => 'অনুপ্রেরণা';
+
+  @override
+  String get quranSearchCollections => 'কালেকশন খুঁজুন';
+
+  @override
+  String get quranNoCollectionMatch => 'এই নামে কোনো কালেকশন নেই';
+
+  @override
+  String get quranEditCollection => 'কালেকশন সম্পাদনা';
+
+  @override
+  String get quranCollectionName => 'কালেকশনের নাম';
+
+  @override
+  String get quranCollectionNameHint => 'যেমন: প্রিয় আয়াত';
+
+  @override
+  String get quranCollectionNameTaken => 'এই নামে আগেই একটি কালেকশন আছে';
+
+  @override
+  String get quranCollectionIcon => 'আইকন';
+
+  @override
+  String get quranCollectionColor => 'রং';
+
+  @override
+  String get quranCreate => 'তৈরি করুন';
+
+  @override
+  String get quranClearText => 'মুছুন';
+
+  @override
+  String get quranIconFolder => 'ফোল্ডার';
+
+  @override
+  String get quranIconHeart => 'হৃদয়';
+
+  @override
+  String get quranIconStar => 'তারা';
+
+  @override
+  String get quranIconQuran => 'কুরআন';
+
+  @override
+  String get quranIconCrescent => 'চাঁদ';
+
+  @override
+  String get quranIconLeaf => 'পাতা';
+
+  @override
+  String get quranIconBookmark => 'বুকমার্ক';
+
+  @override
+  String get quranColorGold => 'সোনালি';
+
+  @override
+  String get quranColorTeal => 'সবুজাভ নীল';
+
+  @override
+  String get quranColorBlue => 'নীল';
+
+  @override
+  String get quranColorPurple => 'বেগুনি';
+
+  @override
+  String get quranColorPink => 'গোলাপি';
+
+  @override
+  String get quranColorOrange => 'কমলা';
+
+  @override
+  String get quranSavedSearchHint => 'সংরক্ষিত আয়াত খুঁজুন';
+
+  @override
+  String get quranSavedFilter => 'ফিল্টার';
+
+  @override
+  String get quranSavedFilterTitle => 'শুধু দেখাও';
+
+  @override
+  String get quranSavedFilterCollection => 'কালেকশন';
+
+  @override
+  String get quranSavedFilterAll => 'সব';
+
+  @override
+  String get quranSavedFilterClear => 'ফিল্টার মুছুন';
+
+  @override
+  String get quranCollectionsCard => 'কালেকশন';
+
+  @override
+  String quranCountShort(String count) {
+    return '$countটি';
+  }
+
+  @override
+  String get quranBookmarkedAyahs => 'বুকমার্ক করা আয়াত';
+
+  @override
+  String get quranSortLabel => 'সাজানো';
+
+  @override
+  String get quranSortNewest => 'সম্প্রতি সংরক্ষিত';
+
+  @override
+  String get quranSortOldest => 'পুরোনো আগে';
+
+  @override
+  String get quranSortMushaf => 'সূরার ক্রমানুসারে';
+
+  @override
+  String get quranSortRecentlyAdded => 'সম্প্রতি যুক্ত করা';
+
+  @override
+  String get quranSortUpdated => 'সম্প্রতি আপডেট করা';
+
+  @override
+  String get quranSortName => 'নাম অনুসারে';
+
+  @override
+  String get quranSortMostAyahs => 'সর্বাধিক আয়াত';
+
+  @override
+  String get quranSortCustom => 'নিজের সাজানো ক্রম';
+
+  @override
+  String get quranSavedNoMatch => 'খোঁজার সঙ্গে মেলে এমন কোনো আয়াত নেই';
+
+  @override
+  String quranMoreCount(String count) {
+    return '+$count';
+  }
+
+  @override
+  String quranCollectionsCount(String count) {
+    return '$countটি কালেকশন';
+  }
+
+  @override
+  String quranLastAdded(String ayah) {
+    return 'সর্বশেষ যোগ • $ayah';
+  }
+
+  @override
+  String get quranCollectionEmpty => 'এখনও কোনো আয়াত যোগ করা হয়নি';
+
+  @override
+  String get quranPinTop => 'উপরে পিন করুন';
+
+  @override
+  String get quranUnpin => 'পিন সরান';
+
+  @override
+  String get quranEditAction => 'সম্পাদনা করুন';
+
+  @override
+  String get quranReorderAction => 'ক্রম পরিবর্তন করুন';
+
+  @override
+  String get quranDeleteAction => 'মুছে ফেলুন';
+
+  @override
+  String quranDeleteCollectionTitle(String name) {
+    return '“$name” মুছে ফেলবেন?';
+  }
+
+  @override
+  String get quranDeleteCollectionBody =>
+      'শুধু কালেকশনটি মুছবে। এর আয়াতগুলো বুকমার্কে থাকবে।';
+
+  @override
+  String get quranCollectionDeleted => 'কালেকশন মুছে ফেলা হয়েছে';
+
+  @override
+  String get quranReorderHint => 'টেনে ক্রম বদলান';
+
+  @override
+  String get quranNoCollectionsTitle => 'এখনও কোনো কালেকশন নেই';
+
+  @override
+  String get quranNoCollectionsBody =>
+      'আয়াত গুছিয়ে রাখতে একটি কালেকশন তৈরি করুন।';
+
+  @override
+  String get quranPinned => 'পিন করা';
+
+  @override
+  String get quranSearchInCollection => 'এই কালেকশনে খুঁজুন';
+
+  @override
+  String get quranAddAyahs => 'আয়াত যোগ করুন';
+
+  @override
+  String get quranReadAyah => 'পড়ুন';
+
+  @override
+  String get quranAddFromBookmarks => 'আগে বুকমার্ক করা আয়াত থেকে';
+
+  @override
+  String get quranAddFromSurah => 'সূরা আর আয়াত বেছে';
+
+  @override
+  String get quranAddFromSearch => 'কুরআন সার্চ থেকে';
+
+  @override
+  String quranAddedToCollection(String count) {
+    return '$countটি আয়াত যোগ হয়েছে';
+  }
+
+  @override
+  String get quranAlreadyInCollection => 'আগেই এই কালেকশনে আছে';
+
+  @override
+  String quranAddSelected(String count) {
+    return '$countটি যোগ করুন';
+  }
+
+  @override
+  String get quranAllBookmarksIn => 'সব বুকমার্ক আগেই এই কালেকশনে আছে';
+
+  @override
+  String get quranCopyToCollection => 'অন্য কালেকশনে যোগ করুন';
+
+  @override
+  String get quranMoveToCollection => 'অন্য কালেকশনে সরান';
+
+  @override
+  String get quranRemoveFromCollection => 'এই কালেকশন থেকে সরান';
+
+  @override
+  String get quranRemovedFromCollection => 'কালেকশন থেকে সরানো হয়েছে';
+
+  @override
+  String quranMovedTo(String name) {
+    return '“$name”-এ সরানো হয়েছে';
+  }
+
+  @override
+  String quranAddedTo(String name) {
+    return '“$name”-এ যোগ হয়েছে';
+  }
+
+  @override
+  String get quranPickCollection => 'কালেকশন বেছে নিন';
+
+  @override
+  String get quranNoOtherCollection => 'আর কোনো কালেকশন নেই';
+
+  @override
+  String get quranCollectionGone => 'কালেকশনটি আর নেই';
+
+  @override
+  String quranAddToNamed(String name) {
+    return '“$name”-এ যোগ করুন';
+  }
+
+  @override
+  String get quranInCollection => 'কালেকশনে আছে';
+
+  @override
+  String quranCollectionCreated(String name) {
+    return '“$name” কালেকশন তৈরি হয়েছে';
+  }
+
+  @override
+  String quranPickedAyahs(String count) {
+    return '$countটি আয়াত বাছা হয়েছে';
+  }
+
+  @override
+  String get quranCollectionManage => 'কালেকশন পরিচালনা';
 }

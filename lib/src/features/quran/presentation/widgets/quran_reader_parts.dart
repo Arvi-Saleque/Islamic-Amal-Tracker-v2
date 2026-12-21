@@ -288,6 +288,10 @@ class QuranAyahFooter extends StatelessWidget {
   }
 }
 
+/// The room the floating ayah bar takes at the reader's foot, so a bar
+/// shown there (a snack bar) sits above it.
+const double quranAyahNavBarRoom = 84;
+
 /// The floating bar at the bottom: previous ayah, "আয়াত ১ / ২৮৬ ⌄" (tap
 /// to pick one), next ayah.
 class QuranAyahNavBar extends StatelessWidget {

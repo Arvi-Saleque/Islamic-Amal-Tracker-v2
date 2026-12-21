@@ -18,8 +18,10 @@ import '../quran_downloads_screen.dart';
 import '../quran_l10n.dart';
 import '../quran_share_image.dart';
 import 'quran_ayah_view.dart';
+import 'quran_bookmark_actions.dart';
 import 'quran_footnote_view.dart';
 import 'quran_look.dart';
+import 'quran_reader_parts.dart';
 import 'quran_sheets.dart';
 import 'quran_star_badge.dart';
 import 'quran_tafsir_view.dart';
@@ -171,19 +173,15 @@ class _AyahMenu extends ConsumerWidget {
       }
     }
 
+    // Screen 01's rules: a new bookmark at once (with its bar), a saved
+    // one opens its management sheet.
     Future<void> toggleBookmark() async {
-      final store = ref.read(quranReaderStoreProvider);
-      HapticFeedback.lightImpact();
-      if (bookmark == null) {
-        await store.addBookmark(ayah);
-      } else {
-        await store.removeBookmark(ayah);
-      }
-      if (!context.mounted) return;
       close();
-      _snack(
+      await quranBookmarkTap(
         parentContext,
-        bookmark == null ? l10n.quranBookmarkAdded : l10n.quranBookmarkRemoved,
+        ref,
+        ayah,
+        lift: quranAyahNavBarRoom,
       );
     }
 
@@ -297,9 +295,7 @@ class _AyahMenu extends ConsumerWidget {
                   bookmark == null
                       ? Icons.bookmark_border_rounded
                       : Icons.bookmark_rounded,
-                  bookmark == null
-                      ? l10n.quranBookmark
-                      : l10n.quranBookmarkRemove,
+                  l10n.quranBookmark,
                   toggleBookmark,
                 ),
               ],

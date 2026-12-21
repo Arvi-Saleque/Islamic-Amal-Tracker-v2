@@ -28553,6 +28553,612 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to settings'**
   String get quranBackToSettings;
+
+  /// No description provided for @quranAddToCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to collection'**
+  String get quranAddToCollection;
+
+  /// No description provided for @quranChangeCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'Change collections'**
+  String get quranChangeCollections;
+
+  /// No description provided for @quranBookmarkRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the bookmark?'**
+  String get quranBookmarkRemoveTitle;
+
+  /// No description provided for @quranBookmarkRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{ayah} will leave your bookmarks.'**
+  String quranBookmarkRemoveBody(String ayah);
+
+  /// No description provided for @quranBookmarkRemoveCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'It will also leave {count} collection(s).'**
+  String quranBookmarkRemoveCollections(String count);
+
+  /// No description provided for @quranRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get quranRemove;
+
+  /// No description provided for @quranNewCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'New collection'**
+  String get quranNewCollection;
+
+  /// No description provided for @quranMyCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'My collections'**
+  String get quranMyCollections;
+
+  /// No description provided for @quranCollectionAyahCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ayahs'**
+  String quranCollectionAyahCount(String count);
+
+  /// No description provided for @quranCollectionsSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String quranCollectionsSelected(String count);
+
+  /// No description provided for @quranSaveChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get quranSaveChoice;
+
+  /// No description provided for @quranSavedToCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to {count} collection(s)'**
+  String quranSavedToCollections(String count);
+
+  /// No description provided for @quranSavedInBookmarksOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept in bookmarks, in no collection'**
+  String get quranSavedInBookmarksOnly;
+
+  /// No description provided for @quranSuggestedCollectionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a few to start with. Only the ones you tick are made.'**
+  String get quranSuggestedCollectionsHint;
+
+  /// No description provided for @quranSuggestFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite ayahs'**
+  String get quranSuggestFavourite;
+
+  /// No description provided for @quranSuggestMemorize.
+  ///
+  /// In en, this message translates to:
+  /// **'To memorize'**
+  String get quranSuggestMemorize;
+
+  /// No description provided for @quranSuggestDuas.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayahs of dua'**
+  String get quranSuggestDuas;
+
+  /// No description provided for @quranSuggestReadAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Read again'**
+  String get quranSuggestReadAgain;
+
+  /// No description provided for @quranSuggestInspiration.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspiration'**
+  String get quranSuggestInspiration;
+
+  /// No description provided for @quranSearchCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'Search collections'**
+  String get quranSearchCollections;
+
+  /// No description provided for @quranNoCollectionMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No collection by that name'**
+  String get quranNoCollectionMatch;
+
+  /// No description provided for @quranEditCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit collection'**
+  String get quranEditCollection;
+
+  /// No description provided for @quranCollectionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection name'**
+  String get quranCollectionName;
+
+  /// No description provided for @quranCollectionNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Favourite ayahs'**
+  String get quranCollectionNameHint;
+
+  /// No description provided for @quranCollectionNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'A collection with this name already exists'**
+  String get quranCollectionNameTaken;
+
+  /// No description provided for @quranCollectionIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get quranCollectionIcon;
+
+  /// No description provided for @quranCollectionColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get quranCollectionColor;
+
+  /// No description provided for @quranCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get quranCreate;
+
+  /// No description provided for @quranClearText.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get quranClearText;
+
+  /// No description provided for @quranIconFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get quranIconFolder;
+
+  /// No description provided for @quranIconHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart'**
+  String get quranIconHeart;
+
+  /// No description provided for @quranIconStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get quranIconStar;
+
+  /// No description provided for @quranIconQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get quranIconQuran;
+
+  /// No description provided for @quranIconCrescent.
+  ///
+  /// In en, this message translates to:
+  /// **'Crescent'**
+  String get quranIconCrescent;
+
+  /// No description provided for @quranIconLeaf.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaf'**
+  String get quranIconLeaf;
+
+  /// No description provided for @quranIconBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark'**
+  String get quranIconBookmark;
+
+  /// No description provided for @quranColorGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get quranColorGold;
+
+  /// No description provided for @quranColorTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get quranColorTeal;
+
+  /// No description provided for @quranColorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get quranColorBlue;
+
+  /// No description provided for @quranColorPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get quranColorPurple;
+
+  /// No description provided for @quranColorPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get quranColorPink;
+
+  /// No description provided for @quranColorOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get quranColorOrange;
+
+  /// No description provided for @quranSavedSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search saved ayahs'**
+  String get quranSavedSearchHint;
+
+  /// No description provided for @quranSavedFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get quranSavedFilter;
+
+  /// No description provided for @quranSavedFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show only'**
+  String get quranSavedFilterTitle;
+
+  /// No description provided for @quranSavedFilterCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get quranSavedFilterCollection;
+
+  /// No description provided for @quranSavedFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get quranSavedFilterAll;
+
+  /// No description provided for @quranSavedFilterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filter'**
+  String get quranSavedFilterClear;
+
+  /// No description provided for @quranCollectionsCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get quranCollectionsCard;
+
+  /// No description provided for @quranCountShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}'**
+  String quranCountShort(String count);
+
+  /// No description provided for @quranBookmarkedAyahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarked ayahs'**
+  String get quranBookmarkedAyahs;
+
+  /// No description provided for @quranSortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get quranSortLabel;
+
+  /// No description provided for @quranSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently saved'**
+  String get quranSortNewest;
+
+  /// No description provided for @quranSortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get quranSortOldest;
+
+  /// No description provided for @quranSortMushaf.
+  ///
+  /// In en, this message translates to:
+  /// **'In surah order'**
+  String get quranSortMushaf;
+
+  /// No description provided for @quranSortRecentlyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently added'**
+  String get quranSortRecentlyAdded;
+
+  /// No description provided for @quranSortUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently updated'**
+  String get quranSortUpdated;
+
+  /// No description provided for @quranSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'By name'**
+  String get quranSortName;
+
+  /// No description provided for @quranSortMostAyahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Most ayahs'**
+  String get quranSortMostAyahs;
+
+  /// No description provided for @quranSortCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'My own order'**
+  String get quranSortCustom;
+
+  /// No description provided for @quranSavedNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved ayah matches'**
+  String get quranSavedNoMatch;
+
+  /// No description provided for @quranMoreCount.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count}'**
+  String quranMoreCount(String count);
+
+  /// No description provided for @quranCollectionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} collections'**
+  String quranCollectionsCount(String count);
+
+  /// No description provided for @quranLastAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Last added • {ayah}'**
+  String quranLastAdded(String ayah);
+
+  /// No description provided for @quranCollectionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No ayah added yet'**
+  String get quranCollectionEmpty;
+
+  /// No description provided for @quranPinTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to top'**
+  String get quranPinTop;
+
+  /// No description provided for @quranUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get quranUnpin;
+
+  /// No description provided for @quranEditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get quranEditAction;
+
+  /// No description provided for @quranReorderAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change order'**
+  String get quranReorderAction;
+
+  /// No description provided for @quranDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get quranDeleteAction;
+
+  /// No description provided for @quranDeleteCollectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String quranDeleteCollectionTitle(String name);
+
+  /// No description provided for @quranDeleteCollectionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the collection goes. Its ayahs stay in your bookmarks.'**
+  String get quranDeleteCollectionBody;
+
+  /// No description provided for @quranCollectionDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection deleted'**
+  String get quranCollectionDeleted;
+
+  /// No description provided for @quranReorderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to change the order'**
+  String get quranReorderHint;
+
+  /// No description provided for @quranNoCollectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No collection yet'**
+  String get quranNoCollectionsTitle;
+
+  /// No description provided for @quranNoCollectionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a collection to keep ayahs together.'**
+  String get quranNoCollectionsBody;
+
+  /// No description provided for @quranPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get quranPinned;
+
+  /// No description provided for @quranSearchInCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in this collection'**
+  String get quranSearchInCollection;
+
+  /// No description provided for @quranAddAyahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Add ayahs'**
+  String get quranAddAyahs;
+
+  /// No description provided for @quranReadAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get quranReadAyah;
+
+  /// No description provided for @quranAddFromBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'From your bookmarks'**
+  String get quranAddFromBookmarks;
+
+  /// No description provided for @quranAddFromSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a surah and ayahs'**
+  String get quranAddFromSurah;
+
+  /// No description provided for @quranAddFromSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'From Quran search'**
+  String get quranAddFromSearch;
+
+  /// No description provided for @quranAddedToCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ayah(s) added'**
+  String quranAddedToCollection(String count);
+
+  /// No description provided for @quranAlreadyInCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in this collection'**
+  String get quranAlreadyInCollection;
+
+  /// No description provided for @quranAddSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count}'**
+  String quranAddSelected(String count);
+
+  /// No description provided for @quranAllBookmarksIn.
+  ///
+  /// In en, this message translates to:
+  /// **'All your bookmarks are already in this collection'**
+  String get quranAllBookmarksIn;
+
+  /// No description provided for @quranCopyToCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to another collection'**
+  String get quranCopyToCollection;
+
+  /// No description provided for @quranMoveToCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to another collection'**
+  String get quranMoveToCollection;
+
+  /// No description provided for @quranRemoveFromCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from this collection'**
+  String get quranRemoveFromCollection;
+
+  /// No description provided for @quranRemovedFromCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from the collection'**
+  String get quranRemovedFromCollection;
+
+  /// No description provided for @quranMovedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to “{name}”'**
+  String quranMovedTo(String name);
+
+  /// No description provided for @quranAddedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to “{name}”'**
+  String quranAddedTo(String name);
+
+  /// No description provided for @quranPickCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a collection'**
+  String get quranPickCollection;
+
+  /// No description provided for @quranNoOtherCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no other collection yet'**
+  String get quranNoOtherCollection;
+
+  /// No description provided for @quranCollectionGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This collection is no longer here'**
+  String get quranCollectionGone;
+
+  /// No description provided for @quranAddToNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to “{name}”'**
+  String quranAddToNamed(String name);
+
+  /// No description provided for @quranInCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'In the collection'**
+  String get quranInCollection;
+
+  /// No description provided for @quranCollectionCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection “{name}” created'**
+  String quranCollectionCreated(String name);
+
+  /// No description provided for @quranPickedAyahs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ayahs picked'**
+  String quranPickedAyahs(String count);
+
+  /// No description provided for @quranCollectionManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage collection'**
+  String get quranCollectionManage;
 }
 
 class _AppLocalizationsDelegate
