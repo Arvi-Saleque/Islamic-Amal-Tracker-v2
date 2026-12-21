@@ -36,6 +36,8 @@ import 'package:islamic_amal_tracker_v2/src/core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../settings/presentation/widgets/full_screen_reminder_settings_card.dart';
 import '../../../core/platform/app_platform.dart';
+import '../../quran/presentation/quran_navigation.dart';
+import '../../quran/presentation/widgets/quran_reminder_sheet.dart';
 
 class RemindersScreen extends ConsumerStatefulWidget {
   const RemindersScreen({super.key});
@@ -598,6 +600,10 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
 
     return _buildTabList(
       children: [
+        // Quran ayahs the user asked to be reminded of (one time each).
+        QuranAyahRemindersSection(
+          onOpen: (ayah) => openQuranReader(context, ayah, highlight: true),
+        ),
         rulesAsync.when(
           loading: () => PremiumLoadingCard(accentColor: tokens.primaryAccent),
           error: (e, _) =>

@@ -12,6 +12,7 @@ import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_translatio
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_collections.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_daily_items.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_models.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_personal.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_search.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_topics.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_translation.dart';
@@ -55,6 +56,12 @@ Widget _app(
       quranBookmarksProvider.overrideWith((ref) => Stream.value(bookmarks)),
       quranCollectionsProvider.overrideWith(
         (ref) => Stream.value(const <QuranCollection>[]),
+      ),
+      quranHighlightsProvider.overrideWith(
+        (ref) => Stream.value(const <QuranHighlight>[]),
+      ),
+      quranNotesProvider.overrideWith(
+        (ref) => Stream.value(const <QuranNote>[]),
       ),
       quranReaderPrefsProvider.overrideWith(
         (ref) => Stream.value(const QuranReaderPrefs()),

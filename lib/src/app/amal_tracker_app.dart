@@ -39,6 +39,7 @@ import '../features/routine_times/presentation/routine_nudge_sync.dart';
 import '../features/routine_times/presentation/routine_sticky_sync.dart';
 import '../features/routine_times/presentation/routine_support_panel.dart';
 import '../features/goals/presentation/weekly_review_sync.dart';
+import '../features/quran/presentation/quran_ayah_reminder_sync.dart';
 import '../features/mentor/presentation/mentor_providers.dart';
 import '../features/mentor/presentation/mentor_unlock.dart';
 import '../features/content_filter/presentation/content_filter_providers.dart';
@@ -352,6 +353,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
         ref.watch(routineNudgeSyncProvider);
         // Weekly review notification (on by default, only for goal users).
         ref.watch(weeklyReviewSyncProvider);
+        // One-time Quran ayah reminders (quran-bookmarks.md).
+        ref.watch(quranAyahReminderSyncProvider);
         // Mentor (held back, see FeatureFlags.mentor): summary upload and
         // the student's mentors' code seeds for hard mode.
         if (FeatureFlags.mentor) {

@@ -29159,6 +29159,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage collection'**
   String get quranCollectionManage;
+
+  /// No description provided for @quranHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get quranHighlight;
+
+  /// No description provided for @quranHighlightPickColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a colour'**
+  String get quranHighlightPickColor;
+
+  /// No description provided for @quranHighlightRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove highlight'**
+  String get quranHighlightRemove;
+
+  /// No description provided for @quranHighlightSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlighted'**
+  String get quranHighlightSaved;
+
+  /// No description provided for @quranHighlightRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight removed'**
+  String get quranHighlightRemoved;
+
+  /// No description provided for @quranHighlightAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get quranHighlightAction;
+
+  /// No description provided for @quranChangeHighlightColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Change colour'**
+  String get quranChangeHighlightColor;
+
+  /// No description provided for @quranColorYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get quranColorYellow;
+
+  /// No description provided for @quranColorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get quranColorGreen;
+
+  /// No description provided for @quranNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal note'**
+  String get quranNoteTitle;
+
+  /// No description provided for @quranMyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'My note'**
+  String get quranMyNote;
+
+  /// No description provided for @quranNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what this ayah teaches you, what you understood or how you will live by it…'**
+  String get quranNoteHint;
+
+  /// No description provided for @quranNotePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this note.'**
+  String get quranNotePrivate;
+
+  /// No description provided for @quranNoteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Note saved'**
+  String get quranNoteSaved;
+
+  /// No description provided for @quranNoteDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Note deleted'**
+  String get quranNoteDeleted;
+
+  /// No description provided for @quranWriteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a note'**
+  String get quranWriteNote;
+
+  /// No description provided for @quranEditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get quranEditNote;
+
+  /// No description provided for @quranDeleteNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the note?'**
+  String get quranDeleteNoteTitle;
+
+  /// No description provided for @quranDeleteNoteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your private note on this ayah will be deleted.'**
+  String get quranDeleteNoteBody;
+
+  /// No description provided for @quranDraftRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Your unsaved draft is back'**
+  String get quranDraftRestored;
+
+  /// No description provided for @quranShowAyahText.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the ayah'**
+  String get quranShowAyahText;
+
+  /// No description provided for @quranHideAyahText.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the ayah'**
+  String get quranHideAyahText;
+
+  /// No description provided for @quranNoteCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy note'**
+  String get quranNoteCopy;
+
+  /// No description provided for @quranNoteCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Note copied'**
+  String get quranNoteCopied;
+
+  /// No description provided for @quranMyNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'My notes'**
+  String get quranMyNotes;
+
+  /// No description provided for @quranNotesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} private notes'**
+  String quranNotesCount(String count);
+
+  /// No description provided for @quranNotesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search notes or surah names'**
+  String get quranNotesSearchHint;
+
+  /// No description provided for @quranSeeAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'See ayah'**
+  String get quranSeeAyah;
+
+  /// No description provided for @quranToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get quranToday;
+
+  /// No description provided for @quranYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get quranYesterday;
+
+  /// No description provided for @quranNotesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No note yet'**
+  String get quranNotesEmptyTitle;
+
+  /// No description provided for @quranNotesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'While reading, tap an ayah\'s ⋯ and pick \"Write a note\".'**
+  String get quranNotesEmptyBody;
+
+  /// No description provided for @quranSortRecentlyEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently edited'**
+  String get quranSortRecentlyEdited;
+
+  /// No description provided for @quranMyHighlights.
+  ///
+  /// In en, this message translates to:
+  /// **'My highlights'**
+  String get quranMyHighlights;
+
+  /// No description provided for @quranHighlightsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search surahs or ayahs'**
+  String get quranHighlightsSearchHint;
+
+  /// No description provided for @quranSortRecentlyHighlighted.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently highlighted'**
+  String get quranSortRecentlyHighlighted;
+
+  /// No description provided for @quranHighlightsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No highlight yet'**
+  String get quranHighlightsEmptyTitle;
+
+  /// No description provided for @quranHighlightsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'While reading, tap an ayah\'s ⋯ and pick \"Highlight\".'**
+  String get quranHighlightsEmptyBody;
+
+  /// No description provided for @quranHighlightsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No highlighted ayah matches'**
+  String get quranHighlightsNoMatch;
+
+  /// No description provided for @quranNotesCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get quranNotesCard;
+
+  /// No description provided for @quranHighlightsCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights'**
+  String get quranHighlightsCard;
+
+  /// No description provided for @quranSavedFilterHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight colour'**
+  String get quranSavedFilterHighlight;
+
+  /// No description provided for @quranSetReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a reminder'**
+  String get quranSetReminder;
+
+  /// No description provided for @quranReminderWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When should I remind you?'**
+  String get quranReminderWhen;
+
+  /// No description provided for @quranReminderTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get quranReminderTomorrow;
+
+  /// No description provided for @quranReminderInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'In {count} days'**
+  String quranReminderInDays(String count);
+
+  /// No description provided for @quranReminderPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get quranReminderPickDate;
+
+  /// No description provided for @quranReminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'At what time?'**
+  String get quranReminderTime;
+
+  /// No description provided for @quranReminderOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Only once'**
+  String get quranReminderOnce;
+
+  /// No description provided for @quranReminderSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set reminder'**
+  String get quranReminderSet;
+
+  /// No description provided for @quranReminderUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Change reminder'**
+  String get quranReminderUpdate;
+
+  /// No description provided for @quranReminderCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reminder'**
+  String get quranReminderCancel;
+
+  /// No description provided for @quranReminderSetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder set for {when}'**
+  String quranReminderSetDone(String when);
+
+  /// No description provided for @quranReminderCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder cancelled'**
+  String get quranReminderCancelled;
+
+  /// No description provided for @quranReminderActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder on: {when}'**
+  String quranReminderActive(String when);
+
+  /// No description provided for @quranReminderPast.
+  ///
+  /// In en, this message translates to:
+  /// **'This time has passed. Pick a later time.'**
+  String get quranReminderPast;
+
+  /// No description provided for @quranReminderNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for the app, so the reminder can\'t ring. Turn them on in the phone\'s settings.'**
+  String get quranReminderNoPermission;
+
+  /// No description provided for @quranReminderFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The reminder couldn\'t be set. Please try again.'**
+  String get quranReminderFailed;
+
+  /// No description provided for @quranReminderNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'📖 Time to read the ayah again'**
+  String get quranReminderNotificationTitle;
+
+  /// No description provided for @quranReminderNotificationRef.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah} · Ayah {ayah}'**
+  String quranReminderNotificationRef(String surah, String ayah);
+
+  /// No description provided for @quranReminderNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a few moments to read the ayah again.'**
+  String get quranReminderNotificationBody;
+
+  /// No description provided for @quranAyahReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran ayah reminders'**
+  String get quranAyahReminders;
+
+  /// No description provided for @quranReminderEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get quranReminderEdit;
+
+  /// No description provided for @quranOpenAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Open ayah'**
+  String get quranOpenAyah;
+
+  /// No description provided for @quranSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. What you wrote is kept on this phone.'**
+  String get quranSaveFailed;
+
+  /// No description provided for @quranHighlightChangeColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Change colour'**
+  String get quranHighlightChangeColor;
 }
 
 class _AppLocalizationsDelegate

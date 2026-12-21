@@ -9,9 +9,11 @@ import '../../data/quran_reader_store.dart';
 import '../../domain/quran_collections.dart';
 import '../../domain/quran_models.dart';
 import '../quran_l10n.dart';
+import '../quran_note_editor_screen.dart';
 import 'quran_collection_look.dart';
 import 'quran_collection_sheet.dart';
 import 'quran_look.dart';
+import 'quran_reminder_sheet.dart';
 
 /// How long the "বুকমার্ক করা হয়েছে" bar stays (screen 01).
 const quranBookmarkBarDuration = Duration(seconds: 5);
@@ -175,6 +177,8 @@ class _ManageSheet extends ConsumerWidget {
       ref.watch(quranCollectionsProvider).value ?? const [],
       ayah,
     );
+    final hasNote =
+        ref.watch(quranNotesProvider).value?.any((n) => n.ref == ayah) ?? false;
 
     void close() => Navigator.of(context).pop();
 
@@ -267,6 +271,20 @@ class _ManageSheet extends ConsumerWidget {
           row(Icons.folder_outlined, l10n.quranChangeCollections, () {
             close();
             showQuranCollectionPicker(parentContext, ayah);
+          }),
+          Divider(color: tokens.borderColor, height: 1, indent: AppSpacing.lg),
+          row(
+            hasNote ? Icons.sticky_note_2_outlined : Icons.edit_note_rounded,
+            hasNote ? l10n.quranEditNote : l10n.quranWriteNote,
+            () {
+              close();
+              openQuranNoteEditor(parentContext, ayah);
+            },
+          ),
+          Divider(color: tokens.borderColor, height: 1, indent: AppSpacing.lg),
+          row(Icons.notifications_none_rounded, l10n.quranSetReminder, () {
+            close();
+            showQuranReminderSheet(parentContext, ayah);
           }),
           Divider(color: tokens.borderColor, height: 1, indent: AppSpacing.lg),
           row(Icons.bookmark_remove_outlined, l10n.quranBookmarkRemove, () {
