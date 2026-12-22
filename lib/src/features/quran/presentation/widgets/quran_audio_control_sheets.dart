@@ -46,7 +46,12 @@ String _plays(BuildContext context, int n) =>
 
 /// Title row: icon | title and the range | ✕.
 class _SheetHead extends StatelessWidget {
-  const _SheetHead({required this.icon, required this.title, this.subtitle});
+  const _SheetHead({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    super.key,
+  });
 
   final IconData icon;
   final String title;
@@ -183,7 +188,7 @@ class _Choice extends StatelessWidget {
 
 /// Choices in a grid that wraps to a second line on a narrow phone.
 class _ChoiceGrid extends StatelessWidget {
-  const _ChoiceGrid({required this.children, this.perRow = 6});
+  const _ChoiceGrid({required this.children, this.perRow = 6, super.key});
 
   final List<Widget> children;
   final int perRow;
@@ -1504,4 +1509,38 @@ class _InfoLine extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The same sheet frame, title row and choice for the other audio sheets
+/// (batch 4: downloads and storage).
+Future<T?> showQuranAudioSheet<T>(
+  BuildContext context,
+  WidgetBuilder builder,
+) => _sheet<T>(context, builder);
+
+class QuranAudioSheetHead extends _SheetHead {
+  const QuranAudioSheetHead({
+    required super.icon,
+    required super.title,
+    super.subtitle,
+    super.key,
+  });
+}
+
+class QuranAudioOption extends _Choice {
+  const QuranAudioOption({
+    required super.label,
+    required super.selected,
+    required super.onTap,
+    super.semanticLabel,
+    super.key,
+  });
+}
+
+class QuranAudioChoiceGrid extends _ChoiceGrid {
+  const QuranAudioChoiceGrid({
+    required super.children,
+    super.perRow,
+    super.key,
+  });
 }

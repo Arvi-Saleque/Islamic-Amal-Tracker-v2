@@ -173,6 +173,33 @@ class QuranAudioStorage {
 
   Future<void> deleteAllDownloads() => _delete(downloadsRoot);
 
+  /// Every downloaded file with its size (audio UI batch 4: saved ranges).
+  Future<Map<QuranAudioFileKey, int>> downloadFiles() async => {
+    for (final (key, f) in await _files(downloadsRoot)) key: await f.length(),
+  };
+
+  /// Deletes exactly these downloaded files (and any of their leftovers);
+  /// returns how many were there.
+  Future<int> deleteDownloads(Iterable<QuranAudioFileKey> keys) async {
+    var n = 0;
+    for (final k in keys) {
+      final f = download(k);
+      if (await f.exists()) n++;
+      await _delete(f);
+      await _delete(File('${f.path}.part'));
+      await _delete(File('${f.path}.src'));
+    }
+    // A file held open (or a read-only folder) can survive: say so.
+    var left = 0;
+    for (final k in keys) {
+      if (await download(k).exists()) left++;
+    }
+    if (left > 0) {
+      throw FileSystemException('$left recitation files could not be deleted');
+    }
+    return n;
+  }
+
   /// Copies a complete cache file into downloads (through `.part`).
   /// False when it could not be copied whole; a full phone still throws.
   Future<bool> promoteCache(QuranAudioFileKey key) async {

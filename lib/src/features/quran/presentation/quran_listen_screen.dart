@@ -17,7 +17,7 @@ import '../domain/quran_audio.dart';
 import '../domain/quran_models.dart';
 import '../domain/quran_reading_time.dart';
 import 'quran_audio_player_screen.dart';
-import 'quran_audio_storage_ui.dart';
+import 'quran_audio_downloads_screen.dart';
 import 'quran_l10n.dart';
 import 'widgets/quran_audio_reciter_sheet.dart';
 import 'widgets/quran_audio_surah_sheet.dart';
@@ -503,7 +503,7 @@ class _QuranListenScreenState extends ConsumerState<QuranListenScreen> {
           title: l10n.quranListenDownloaded,
           trailing: Icons.chevron_right_rounded,
           card: true,
-          onTap: () => unawaited(openQuranAudioStorage(context)),
+          onTap: () => unawaited(openQuranAudioDownloads(context, saved: true)),
         ),
       ],
     );

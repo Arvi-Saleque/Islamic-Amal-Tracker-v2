@@ -107,3 +107,15 @@ String quranClipLabel(BuildContext context, QuranAudioClip clip) {
       ? l10n.quranListenBismillah
       : l10n.quranAyahNumberLabel(context.qn(clip.ref.ayah));
 }
+
+/// A file size in the listener's language: "১৩.৭ এমবি", "1.2 GB".
+String quranAudioSize(BuildContext context, int bytes) {
+  final l10n = AppLocalizations.of(context);
+  final mb = bytes / 1000000;
+  if (mb >= 1000) {
+    return l10n.quranDlGb(context.qn((mb / 1000).toStringAsFixed(2)));
+  }
+  return l10n.quranDlMb(
+    context.qn(mb >= 10 ? mb.toStringAsFixed(0) : mb.toStringAsFixed(1)),
+  );
+}

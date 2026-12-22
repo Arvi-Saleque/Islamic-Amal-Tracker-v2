@@ -17891,4 +17891,319 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranSleepAtRangeEnd => 'Stops after the last ayah of this range.';
+
+  @override
+  String get quranDlSetupTitle => 'Download recitation';
+
+  @override
+  String quranDlOnlyAyah(String ayah) {
+    return 'Only ayah $ayah';
+  }
+
+  @override
+  String quranDlThisRange(String from, String to) {
+    return 'Ayahs $from–$to';
+  }
+
+  @override
+  String quranDlWholeSurah(String surah) {
+    return 'Whole surah $surah';
+  }
+
+  @override
+  String get quranDlWholeQuran => 'Whole Quran';
+
+  @override
+  String quranDlSurahCount(String count) {
+    return '$count surahs';
+  }
+
+  @override
+  String quranDlAyahs(String count) {
+    return '$count ayahs';
+  }
+
+  @override
+  String get quranDlCounting => 'Checking what is already on this phone…';
+
+  @override
+  String quranDlHaveNew(String have, String fresh) {
+    return 'Already here $have · new $fresh';
+  }
+
+  @override
+  String quranDlAboutSize(String size) {
+    return 'About $size needed (an estimate)';
+  }
+
+  @override
+  String get quranDlAllHere => 'All of it is already on this phone';
+
+  @override
+  String get quranDlLarge => 'This is a large download. Wi-Fi is better.';
+
+  @override
+  String get quranDlWifiOnly =>
+      'Downloads wait for Wi-Fi (you can change this in storage).';
+
+  @override
+  String quranDlStart(String count) {
+    return 'Download $count ayahs';
+  }
+
+  @override
+  String get quranDlPlayOffline => 'Listen offline';
+
+  @override
+  String get quranDlStarted => 'Download started. See it in Downloads.';
+
+  @override
+  String get quranDlSeeDownloads => 'Downloads';
+
+  @override
+  String get quranDlFailed => 'Couldn\'t start the download. Try again.';
+
+  @override
+  String get quranDlNoStorage =>
+      'The phone\'s audio folder can\'t be opened, so downloads aren\'t available.';
+
+  @override
+  String get quranDlQuranConfirmTitle => 'Download the whole Quran?';
+
+  @override
+  String quranDlQuranConfirmBody(String count, String size) {
+    return '$count files, about $size (an estimate). It can take a long time and needs that much free space.';
+  }
+
+  @override
+  String get quranDlConfirm => 'Download';
+
+  @override
+  String get quranDlCancel => 'Cancel';
+
+  @override
+  String quranDlMb(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String quranDlGb(String size) {
+    return '$size GB';
+  }
+
+  @override
+  String get quranDlPageTitle => 'Downloads';
+
+  @override
+  String get quranDlTabActive => 'In progress';
+
+  @override
+  String get quranDlTabSaved => 'Saved';
+
+  @override
+  String quranDlReady(String done, String total) {
+    return '$done of $total ready';
+  }
+
+  @override
+  String get quranDlPause => 'Pause';
+
+  @override
+  String get quranDlResume => 'Resume';
+
+  @override
+  String get quranDlRetry => 'Try again';
+
+  @override
+  String get quranDlWaiting => 'Waiting';
+
+  @override
+  String get quranDlPaused => 'Paused';
+
+  @override
+  String quranDlFailedSome(String count) {
+    return '$count files failed';
+  }
+
+  @override
+  String get quranDlDone => 'Done';
+
+  @override
+  String get quranDlClearDone => 'Clear finished';
+
+  @override
+  String get quranDlOffline => 'No internet. Downloads go on when it\'s back.';
+
+  @override
+  String get quranDlWaitWifi => 'Waiting for Wi-Fi.';
+
+  @override
+  String get quranDlStorageFull =>
+      'The phone is full. Free some space, then resume.';
+
+  @override
+  String get quranDlAppClosed =>
+      'Downloads stop if the app is fully closed. They go on when you open the audio pages again.';
+
+  @override
+  String get quranDlNoActive => 'Nothing is downloading.';
+
+  @override
+  String get quranDlStorageRow => 'Audio storage';
+
+  @override
+  String get quranDlSearch => 'Type a surah name or number';
+
+  @override
+  String get quranDlNoSaved =>
+      'Nothing saved yet. Download a surah or ayahs to listen without the internet.';
+
+  @override
+  String get quranDlChooseToListen => 'Choose what to listen to';
+
+  @override
+  String get quranDlOfflineFooter => 'You can listen without the internet';
+
+  @override
+  String quranDlSavedPartial(String have, String total) {
+    return '$have/$total ayahs saved';
+  }
+
+  @override
+  String get quranDlWholeSurahShort => 'Whole surah';
+
+  @override
+  String get quranDlReadyOffline => 'Ready offline';
+
+  @override
+  String quranDlPartOffline(String have, String total) {
+    return '$have of $total offline';
+  }
+
+  @override
+  String quranDlStartFrom(String ayah) {
+    return 'Starts from ayah $ayah';
+  }
+
+  @override
+  String get quranDlPickStart => 'Start from';
+
+  @override
+  String get quranDlDelete => 'Delete download';
+
+  @override
+  String get quranDlDeleteTitle => 'Delete this download?';
+
+  @override
+  String quranDlDeleteFiles(String count) {
+    return '$count files will be deleted';
+  }
+
+  @override
+  String quranDlDeleteKeep(String keep, String count) {
+    return '$keep ayahs stay, another saved range needs them. $count files go.';
+  }
+
+  @override
+  String get quranDlDeleteNothing =>
+      'Every file here is needed by another saved range, so nothing is deleted from the phone; only this entry goes.';
+
+  @override
+  String quranDlFrees(String size) {
+    return 'Frees about $size';
+  }
+
+  @override
+  String get quranDlDeleteYes => 'Delete';
+
+  @override
+  String get quranDlDeleted => 'Deleted';
+
+  @override
+  String get quranDlDeleteFailed =>
+      'Some files couldn\'t be deleted. Try again.';
+
+  @override
+  String get quranStorageTitle => 'Audio storage';
+
+  @override
+  String get quranStorageTotal => 'In all';
+
+  @override
+  String get quranStorageDownloads => 'Downloads';
+
+  @override
+  String get quranStorageCache => 'Temporary cache';
+
+  @override
+  String get quranStorageUnknown => 'Size unknown';
+
+  @override
+  String get quranStorageFree => 'Free up space';
+
+  @override
+  String get quranStorageClearCache => 'Clear cache';
+
+  @override
+  String get quranStorageClearCacheHint => 'Downloads stay';
+
+  @override
+  String get quranStorageCleared => 'Cache cleared';
+
+  @override
+  String get quranStorageManage => 'See downloads';
+
+  @override
+  String get quranStorageWifiOnly => 'Download on Wi-Fi only';
+
+  @override
+  String get quranStorageCacheLimit => 'Cache limit';
+
+  @override
+  String get quranStorageEmpty => 'No recitation is stored on this phone.';
+
+  @override
+  String get quranDlDeletePlaying =>
+      'Part of it is playing now. Deleting stops the recitation.';
+
+  @override
+  String quranDlSavedRow(String reciter, String quality) {
+    return '$reciter · $quality';
+  }
+
+  @override
+  String quranDlPickAyah(String ayah) {
+    return 'Ayah $ayah';
+  }
+
+  @override
+  String get quranDlNoMatch => 'No saved recitation matches.';
+
+  @override
+  String get quranDlLoading => 'Loading…';
+
+  @override
+  String get quranDlCouldNotPlay => 'Couldn\'t start it. Try again.';
+
+  @override
+  String quranDlQueued(String count) {
+    return '$count more waiting';
+  }
+
+  @override
+  String get quranDlSettings => 'Storage settings';
+
+  @override
+  String get quranDlCancelJob => 'Cancel download';
+
+  @override
+  String get quranDlCancelKeeps => 'Files already downloaded stay.';
+
+  @override
+  String get quranStorageCacheHelp =>
+      'Recitation streamed recently, kept for a while. It goes by itself.';
+
+  @override
+  String get quranStorageDownloadsHelp =>
+      'What you downloaded to listen offline.';
 }
