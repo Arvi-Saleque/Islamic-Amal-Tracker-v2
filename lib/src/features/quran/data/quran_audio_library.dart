@@ -66,15 +66,19 @@ Future<QuranAudioResolved> resolveQuranAudioPlan(
     } else {
       // The main source's file is kept in the cache while it plays (only
       // the main one, so a cached file is always the published file).
+      // If keeping it fails (the cache goes through a small server on the
+      // phone), the same address is tried once more without the cache,
+      // before the fallback source.
       candidates = [
-        for (final (i, c) in streams.indexed)
-          i == 0 && clip.start == null && clip.end == null
-              ? QuranAudioCandidate(
-                  c.sourceId,
-                  c.url,
-                  cacheFile: storage.cache(key).path,
-                )
-              : c,
+        for (final (i, c) in streams.indexed) ...[
+          if (i == 0 && clip.start == null && clip.end == null)
+            QuranAudioCandidate(
+              c.sourceId,
+              c.url,
+              cacheFile: storage.cache(key).path,
+            ),
+          c,
+        ],
       ];
     }
     clips.add(
