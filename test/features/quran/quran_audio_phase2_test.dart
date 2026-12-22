@@ -86,6 +86,10 @@ class FakeFetcher implements QuranAudioFetcher {
   /// Blocks fetches until completed (to test pause/cancel mid-way).
   Completer<void>? gate;
 
+  /// Writes the whole file even after a cancel (a transfer that was
+  /// already finishing when the delete came).
+  bool ignoreCancel = false;
+
   void serve(int s, int a, {bool fallback = false, List<int>? bytes}) {
     final url = fallback ? fallbackUrl(s, a) : mainUrl(s, a);
     files[url] = bytes ?? mp3(mainUrl(s, a));
@@ -117,7 +121,9 @@ class FakeFetcher implements QuranAudioFetcher {
     final u = url.toString();
     fetched.add(u);
     if (gate case final g?) await g.future;
-    if (cancel.isCancelled) throw const QuranFetchException('cancelled');
+    if (cancel.isCancelled && !ignoreCancel) {
+      throw const QuranFetchException('cancelled');
+    }
     if (errors[u] case final e?) throw e;
     final bytes = files[u];
     if (bytes == null) {
@@ -747,4 +753,302 @@ void main() {
       m.dispose();
     });
   });
+
+  group('review fixes', () {
+    List<File> leftovers() => storage.downloadsRoot.existsSync()
+        ? storage.downloadsRoot
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where((f) => f.path.endsWith('.part') || f.path.endsWith('.src'))
+              .toList()
+        : const [];
+
+    test('deleting a surah mid-download: nothing comes back', () async {
+      fetcher.serveRange(2, 30, 35);
+      fetcher.serveRange(3, 1, 2);
+      // Surah 3's own bismillah file comes with it.
+      final bismillah = plan(3, 1, 3, 1).clips.first;
+      expect(bismillah.isBismillah, isTrue);
+      fetcher.files[bismillah.candidates.first.url.toString()] = mp3('b3');
+      fetcher.gate = Completer();
+      fetcher.ignoreCancel = true;
+      final m = await manager();
+      await addRange(m, 2, 30, 35);
+      await m.add(
+        kind: QuranAudioDownloadKind.range,
+        reciterId: 'alafasy',
+        quality: _q,
+        start: const QuranRef(3, 1),
+        end: const QuranRef(3, 2),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      expect(m.activeFiles, 3); // 2:30-32 in flight, the rest queued
+      final before = m.beforeDelete((k) => k.surah == 2);
+      // The transfers under way finish writing after the delete began.
+      fetcher.gate!.complete();
+      await before;
+      await storage.deleteSurah(key(2, 30).setId, 2);
+      await m.afterDelete();
+      await settle(m);
+      for (var a = 30; a <= 35; a++) {
+        expect(await storage.hasDownload(key(2, a)), isFalse, reason: '$a');
+      }
+      expect(fetcher.fetched.where((u) => u.contains('/002')).length, 3);
+      // Another download goes on.
+      expect(await storage.hasDownload(key(3, 1)), isTrue);
+      expect(await storage.hasDownload(key(3, 2)), isTrue);
+      expect(m.jobs.where((j) => j.start.surah == 2), isEmpty);
+      expect(leftovers(), isEmpty);
+
+      // Nor after a restart.
+      m.dispose();
+      final m2 = await manager();
+      await settle(m2);
+      expect(await storage.hasDownload(key(2, 30)), isFalse);
+      expect(fetcher.fetched.where((u) => u.contains('/002')).length, 3);
+    });
+
+    test(
+      'delete all while downloading leaves nothing and queues nothing',
+      () async {
+        fetcher.serveRange(2, 30, 40);
+        fetcher.gate = Completer();
+        fetcher.ignoreCancel = true;
+        final m = await manager();
+        await addRange(m, 2, 30, 40);
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+        final before = m.beforeDelete((_) => true);
+        fetcher.gate!.complete();
+        await before;
+        await storage.deleteAllDownloads();
+        await m.afterDelete();
+        await settle(m);
+        expect((await storage.downloadsUsage()).sets, isEmpty);
+        expect(m.jobs, isEmpty);
+        expect(m.queuedFiles, 0);
+        expect(fetcher.fetched.length, 3);
+        expect(
+          jsonDecode(prefs.getString(QuranAudioDownloadManager.queueKey)!),
+          isEmpty,
+        );
+      },
+    );
+
+    test('cancel while a transfer finishes does not create the file', () async {
+      fetcher.serveRange(2, 30, 30);
+      fetcher.gate = Completer();
+      fetcher.ignoreCancel = true;
+      final m = await manager();
+      await addRange(m, 2, 30, 30);
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      await m.cancel(m.jobs.single.id);
+      fetcher.gate!.complete();
+      await settle(m);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(await storage.hasDownload(key(2, 30)), isFalse);
+      expect(leftovers(), isEmpty);
+    });
+
+    for (final mode in ['fails', 'lies', 'corrupts']) {
+      test('cache promotion that $mode falls back to downloading', () async {
+        storage = _PromoteStorage(storage, mode);
+        fetcher.serve(2, 30);
+        fetcher.publishChecksums();
+        final cached = storage.cache(key(2, 30));
+        await cached.parent.create(recursive: true);
+        await cached.writeAsBytes(fetcher.files[mainUrl(2, 30)]!);
+        final m = await manager();
+        await addRange(m, 2, 30, 30);
+        await settle(m);
+        expect(fetcher.fetched, [mainUrl(2, 30)]);
+        expect(await storage.hasDownload(key(2, 30)), isTrue);
+        expect(
+          await storage.download(key(2, 30)).readAsBytes(),
+          fetcher.files[mainUrl(2, 30)],
+        );
+        expect(m.jobs.single.status, QuranAudioJobStatus.done);
+      });
+    }
+
+    test('Content-Range is read', () {
+      expect(parseContentRange('bytes 500-1519/1520'), (
+        start: 500,
+        end: 1519,
+        total: 1520,
+      ));
+      expect(parseContentRange('bytes */1520')?.total, 1520);
+      expect(parseContentRange('bytes 0-9/*')?.total, isNull);
+      expect(parseContentRange('bytes */*'), isNull);
+      expect(parseContentRange('bytes 9-1/20'), isNull);
+      expect(parseContentRange(null), isNull);
+    });
+
+    group('HTTP resume', () {
+      late HttpServer server;
+      late Uri url;
+      late List<int> full;
+      late File part;
+      final ranges = <String?>[];
+      late Future<void> Function(HttpRequest req) handle;
+      HttpOverrides? overrides;
+
+      setUp(() async {
+        // The test binding answers every HttpClient with 400; this group
+        // talks to a real local server.
+        overrides = HttpOverrides.current;
+        HttpOverrides.global = null;
+        full = mp3('resume test');
+        part = File('${tmp.path}/x.mp3.part');
+        ranges.clear();
+        server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        url = Uri.parse('http://127.0.0.1:${server.port}/002030.mp3');
+        server.listen((req) async {
+          ranges.add(req.headers.value(HttpHeaders.rangeHeader));
+          await handle(req);
+          await req.response.close();
+        });
+      });
+
+      tearDown(() async {
+        await server.close(force: true);
+        HttpOverrides.global = overrides;
+      });
+
+      Future<void> whole(HttpRequest req) async {
+        req.response.contentLength = full.length;
+        req.response.add(full);
+      }
+
+      Future<int?> fetch() => HttpQuranAudioFetcher().fetch(
+        url,
+        part,
+        resume: true,
+        cancel: QuranFetchCancel(),
+      );
+
+      test('a correct 206 is appended', () async {
+        await part.writeAsBytes(full.sublist(0, 500));
+        handle = (req) async {
+          final res = req.response..statusCode = 206;
+          res.headers.set(
+            HttpHeaders.contentRangeHeader,
+            'bytes 500-${full.length - 1}/${full.length}',
+          );
+          res.contentLength = full.length - 500;
+          res.add(full.sublist(500));
+        };
+        expect(await fetch(), full.length);
+        expect(await part.readAsBytes(), full);
+        expect(ranges, ['bytes=500-']);
+      });
+
+      test('a 206 for another range starts over', () async {
+        await part.writeAsBytes(full.sublist(0, 500));
+        handle = (req) async {
+          if (req.headers.value(HttpHeaders.rangeHeader) == null) {
+            return whole(req);
+          }
+          final res = req.response..statusCode = 206;
+          res.headers.set(
+            HttpHeaders.contentRangeHeader,
+            'bytes 0-${full.length - 1}/${full.length}',
+          );
+          res.contentLength = full.length;
+          res.add(full);
+        };
+        expect(await fetch(), full.length);
+        expect(await part.readAsBytes(), full);
+        expect(ranges, ['bytes=500-', null]);
+      });
+
+      test('a 206 without Content-Range starts over', () async {
+        await part.writeAsBytes(full.sublist(0, 500));
+        handle = (req) async {
+          if (req.headers.value(HttpHeaders.rangeHeader) == null) {
+            return whole(req);
+          }
+          req.response.statusCode = 206;
+          req.response.add(full.sublist(500));
+        };
+        await fetch();
+        expect(await part.readAsBytes(), full);
+        expect(ranges.length, 2);
+      });
+
+      test('416 counts as whole only when the size matches', () async {
+        await part.writeAsBytes(full);
+        handle = (req) async {
+          req.response.statusCode = 416;
+          req.response.headers.set(
+            HttpHeaders.contentRangeHeader,
+            'bytes */${full.length}',
+          );
+        };
+        expect(await fetch(), full.length);
+        expect(await part.readAsBytes(), full);
+        expect(ranges.length, 1);
+      });
+
+      test('416 with another size starts over', () async {
+        // Longer than the real file (e.g. joined wrongly before).
+        await part.writeAsBytes([...full, 1, 2, 3]);
+        handle = (req) async {
+          if (req.headers.value(HttpHeaders.rangeHeader) == null) {
+            return whole(req);
+          }
+          req.response.statusCode = 416;
+          req.response.headers.set(
+            HttpHeaders.contentRangeHeader,
+            'bytes */${full.length}',
+          );
+        };
+        expect(await fetch(), full.length);
+        expect(await part.readAsBytes(), full);
+        expect(ranges.length, 2);
+      });
+
+      test('416 without Content-Range starts over', () async {
+        await part.writeAsBytes(full.sublist(0, 700));
+        handle = (req) async {
+          if (req.headers.value(HttpHeaders.rangeHeader) == null) {
+            return whole(req);
+          }
+          req.response.statusCode = 416;
+        };
+        expect(await fetch(), full.length);
+        expect(await part.readAsBytes(), full);
+      });
+
+      test('a 200 to a resume request replaces the partial file', () async {
+        await part.writeAsBytes(List.filled(500, 7));
+        handle = whole;
+        expect(await fetch(), full.length);
+        expect(await part.readAsBytes(), full);
+      });
+    });
+  });
+}
+
+/// Storage whose cache copy fails, claims success without a file, or
+/// copies the wrong bytes.
+class _PromoteStorage extends QuranAudioStorage {
+  _PromoteStorage(QuranAudioStorage s, this.mode)
+    : super(downloadsRoot: s.downloadsRoot, cacheRoot: s.cacheRoot);
+
+  final String mode;
+
+  @override
+  Future<bool> promoteCache(QuranAudioFileKey key) async {
+    switch (mode) {
+      case 'fails':
+        return false;
+      case 'lies':
+        return true;
+      default:
+        final f = download(key);
+        await f.parent.create(recursive: true);
+        await f.writeAsBytes(mp3('wrong bytes'));
+        return true;
+    }
+  }
 }

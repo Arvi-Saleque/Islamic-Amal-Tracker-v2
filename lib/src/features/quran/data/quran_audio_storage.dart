@@ -174,15 +174,27 @@ class QuranAudioStorage {
   Future<void> deleteAllDownloads() => _delete(downloadsRoot);
 
   /// Copies a complete cache file into downloads (through `.part`).
+  /// False when it could not be copied whole; a full phone still throws.
   Future<bool> promoteCache(QuranAudioFileKey key) async {
     final src = cache(key);
     if (!await hasCache(key)) return false;
     final dst = download(key);
     final part = File('${dst.path}.part');
-    await part.parent.create(recursive: true);
-    await src.copy(part.path);
-    await part.rename(dst.path);
-    return true;
+    try {
+      await part.parent.create(recursive: true);
+      final size = await src.length();
+      await src.copy(part.path);
+      if (await part.length() != size) {
+        await _delete(part);
+        return false;
+      }
+      await part.rename(dst.path);
+      return true;
+    } on FileSystemException catch (e) {
+      await _delete(part);
+      if (e.osError?.errorCode == 28) rethrow;
+      return false;
+    }
   }
 }
 
