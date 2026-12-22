@@ -17384,4 +17384,152 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranHighlightChangeColor => 'রং পরিবর্তন করুন';
+
+  @override
+  String get quranListenTitle => 'তিলাওয়াত শুনুন';
+
+  @override
+  String get quranListenEntryHint => 'সূরা ও আয়াত বেছে নিন';
+
+  @override
+  String get quranListenLastSession => 'সর্বশেষ শুনছিলেন';
+
+  @override
+  String get quranListenNowPlaying => 'এখন শুনছেন';
+
+  @override
+  String get quranListenFinished => 'শোনা শেষ';
+
+  @override
+  String get quranListenResume => 'আবার চালান';
+
+  @override
+  String get quranListenPause => 'থামান';
+
+  @override
+  String get quranListenPlay => 'চালান';
+
+  @override
+  String get quranListenBismillah => 'বিসমিল্লাহ';
+
+  @override
+  String get quranListenNew => 'নতুন তিলাওয়াত';
+
+  @override
+  String get quranListenSurah => 'সূরা';
+
+  @override
+  String get quranListenWholeSurah => 'সম্পূর্ণ সূরা';
+
+  @override
+  String get quranListenAyahRange => 'নির্দিষ্ট আয়াত';
+
+  @override
+  String get quranListenFromAyah => 'শুরু আয়াত';
+
+  @override
+  String get quranListenToAyah => 'শেষ আয়াত';
+
+  @override
+  String quranListenRangeSummary(String count, String minutes) {
+    return 'মোট $countটি আয়াত · প্রায় $minutes মিনিট';
+  }
+
+  @override
+  String get quranListenNeedBoth => 'শুরু ও শেষ আয়াত লিখুন';
+
+  @override
+  String quranListenAyahLimits(String count) {
+    return 'আয়াত নম্বর ১ থেকে $count পর্যন্ত';
+  }
+
+  @override
+  String get quranListenOrder => 'শুরু আয়াত শেষ আয়াতের পরে হতে পারে না';
+
+  @override
+  String get quranListenReciter => 'কারি';
+
+  @override
+  String get quranListenStart => 'শোনা শুরু করুন';
+
+  @override
+  String get quranListenDownloaded => 'ডাউনলোড করা তিলাওয়াত';
+
+  @override
+  String get quranListenCouldNotStart =>
+      'তিলাওয়াত শুরু করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get quranAudioPickSurah => 'সূরা নির্বাচন করুন';
+
+  @override
+  String get quranAudioSurahSearchHint => 'সূরার নাম বা নম্বর লিখুন';
+
+  @override
+  String get quranAudioFilterAll => 'সব সূরা';
+
+  @override
+  String get quranAudioFilterDownloaded => 'ডাউনলোড করা';
+
+  @override
+  String get quranAudioSurahComplete => 'ডাউনলোড সম্পূর্ণ';
+
+  @override
+  String quranAudioSurahPartial(String done, String total) {
+    return '$done/$total আয়াত সংরক্ষিত';
+  }
+
+  @override
+  String get quranAudioNoDownloads =>
+      'এই কারি ও মানে এখনো কিছু ডাউনলোড করা নেই।';
+
+  @override
+  String quranAudioKbps(String kbps) {
+    return '$kbps kbps';
+  }
+
+  @override
+  String get quranAudioReciterTitle => 'কারি ও অডিওর মান';
+
+  @override
+  String get quranAudioPickReciter => 'কারি বেছে নিন';
+
+  @override
+  String get quranAudioSample => 'নমুনা';
+
+  @override
+  String quranAudioSampleOf(String reciter) {
+    return '$reciter-এর নমুনা শুনুন';
+  }
+
+  @override
+  String get quranAudioSampleStop => 'নমুনা থামান';
+
+  @override
+  String get quranAudioSampleFailed => 'নমুনা বাজানো যায়নি। ইন্টারনেট দেখুন।';
+
+  @override
+  String get quranAudioQuality => 'অডিওর মান';
+
+  @override
+  String get quranAudioQualityLow => 'কম ডেটা';
+
+  @override
+  String get quranAudioQualityHigh => 'উচ্চ মান';
+
+  @override
+  String quranAudioOfflineAll(String count) {
+    return '$countটি আয়াতই অফলাইনে আছে';
+  }
+
+  @override
+  String quranAudioOfflineSome(String done, String count) {
+    return '$countটির মধ্যে $doneটি ডাউনলোড করা আছে';
+  }
+
+  @override
+  String get quranAudioOfflineNone => 'শুনতে ইন্টারনেট প্রয়োজন';
+
+  @override
+  String get quranAudioConfirm => 'নিশ্চিত করুন';
 }

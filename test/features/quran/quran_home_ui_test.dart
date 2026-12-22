@@ -115,8 +115,19 @@ void main() {
 
     expect(find.text(bn.quranWhereYouStopped), findsOneWidget);
     expect(find.text(bn.quranContinueReading), findsOneWidget);
-    expect(find.text(bn.quranReadingNow), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    // The listening card (audio UI Scene 01) sits above the lists now.
+    await tester.scrollUntilVisible(
+      find.text(bn.quranReadingNow),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text(bn.quranReadingNow), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
