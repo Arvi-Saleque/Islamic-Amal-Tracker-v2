@@ -13,6 +13,7 @@ import '../domain/quran_display.dart';
 import '../domain/quran_models.dart';
 import 'quran_l10n.dart';
 import 'quran_reader_screen.dart';
+import 'widgets/quran_audio_mini_player.dart';
 import 'widgets/quran_ayah_view.dart';
 import 'widgets/quran_sheets.dart';
 import 'widgets/quran_keep_awake.dart';
@@ -268,6 +269,8 @@ class _QuranPageScreenState extends ConsumerState<QuranPageScreen>
                   QuranTextPage(data: data, page: i + 1, look: look),
             ),
           ),
+          // Recitation playing: the mini player, above the page slider.
+          const QuranMiniPlayerSlot(safeBottom: false),
           SafeArea(
             top: false,
             child: Padding(
