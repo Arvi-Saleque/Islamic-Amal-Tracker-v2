@@ -10,6 +10,7 @@ import '../../../shared/widgets/navigation/floating_notched_bottom_nav.dart';
 import '../../focus/presentation/focus_widgets.dart';
 import '../../goals/presentation/weekly_review_sync.dart';
 import '../../quran/presentation/quran_ayah_reminder_sync.dart';
+import '../../quran/presentation/widgets/quran_audio_mini_player.dart';
 import '../../routine_times/presentation/routine_nudge_open_listener.dart';
 import 'section_page.dart';
 
@@ -111,10 +112,11 @@ class AppShell extends StatelessWidget {
                     }
                   }
                 },
-                child: Scaffold(
-                  extendBody: true,
+                // The Quran mini player sits above the bar while
+                // recitation is loaded (audio UI Scene 12).
+                child: QuranMiniPlayerScaffold(
                   body: navigationShell,
-                  bottomNavigationBar: _PremiumBottomBar(
+                  bottomBar: _PremiumBottomBar(
                     navigationShell: navigationShell,
                   ),
                 ),

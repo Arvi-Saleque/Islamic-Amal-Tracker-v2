@@ -29819,6 +29819,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm'**
   String get quranAudioConfirm;
+
+  /// No description provided for @quranPlayerPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Reciting'**
+  String get quranPlayerPlaying;
+
+  /// No description provided for @quranPlayerPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get quranPlayerPaused;
+
+  /// No description provided for @quranPlayerLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get quranPlayerLoading;
+
+  /// No description provided for @quranPlayerBuffering.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetching from the internet…'**
+  String get quranPlayerBuffering;
+
+  /// No description provided for @quranPlayerEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recitation finished'**
+  String get quranPlayerEnded;
+
+  /// No description provided for @quranPlayerError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t play'**
+  String get quranPlayerError;
+
+  /// No description provided for @quranPlayerNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is playing now.'**
+  String get quranPlayerNothing;
+
+  /// No description provided for @quranPlayerMinimize.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get quranPlayerMinimize;
+
+  /// No description provided for @quranPlayerDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download this range'**
+  String get quranPlayerDownload;
+
+  /// No description provided for @quranPlayerChangeReciter.
+  ///
+  /// In en, this message translates to:
+  /// **'Change reciter'**
+  String get quranPlayerChangeReciter;
+
+  /// No description provided for @quranPlayerPositionOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{position} of {count}'**
+  String quranPlayerPositionOf(String position, String count);
+
+  /// No description provided for @quranPlayerPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous ayah'**
+  String get quranPlayerPrevious;
+
+  /// No description provided for @quranPlayerNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next ayah'**
+  String get quranPlayerNext;
+
+  /// No description provided for @quranPlayerRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get quranPlayerRepeat;
+
+  /// No description provided for @quranPlayerSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get quranPlayerSpeed;
+
+  /// No description provided for @quranPlayerTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer'**
+  String get quranPlayerTimer;
+
+  /// No description provided for @quranPlayerAyahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayahs'**
+  String get quranPlayerAyahs;
+
+  /// No description provided for @quranPlayerSpeedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed}×'**
+  String quranPlayerSpeedValue(String speed);
+
+  /// No description provided for @quranPlayerEndOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'End of range'**
+  String get quranPlayerEndOfRange;
+
+  /// No description provided for @quranPlayerSeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Position in the ayah'**
+  String get quranPlayerSeek;
+
+  /// No description provided for @quranPlayerReciterFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That recording can\'t be played. The reciter wasn\'t changed.'**
+  String get quranPlayerReciterFailed;
+
+  /// No description provided for @quranPlayerRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get quranPlayerRetry;
+
+  /// No description provided for @quranPlayerSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this ayah'**
+  String get quranPlayerSkip;
+
+  /// No description provided for @quranPlayerErrorAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {ayah} couldn\'t be played.'**
+  String quranPlayerErrorAyah(String ayah);
+
+  /// No description provided for @quranQueueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah list'**
+  String get quranQueueTitle;
+
+  /// No description provided for @quranQueueHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard'**
+  String get quranQueueHeard;
+
+  /// No description provided for @quranQueuePlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing'**
+  String get quranQueuePlaying;
+
+  /// No description provided for @quranQueuePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get quranQueuePaused;
+
+  /// No description provided for @quranQueueLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get quranQueueLeft;
+
+  /// No description provided for @quranQueueSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get quranQueueSkipped;
+
+  /// No description provided for @quranQueueNotOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not offline'**
+  String get quranQueueNotOffline;
+
+  /// No description provided for @quranQueueFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find an ayah number'**
+  String get quranQueueFind;
+
+  /// No description provided for @quranQueueNotInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {ayah} isn\'t in this range'**
+  String quranQueueNotInRange(String ayah);
+
+  /// No description provided for @quranQueuePlayAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Play ayah {ayah}'**
+  String quranQueuePlayAyah(String ayah);
+
+  /// No description provided for @quranMiniOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the player'**
+  String get quranMiniOpen;
+
+  /// No description provided for @quranMiniClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the recitation'**
+  String get quranMiniClose;
 }
 
 class _AppLocalizationsDelegate

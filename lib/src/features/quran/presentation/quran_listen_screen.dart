@@ -16,6 +16,7 @@ import '../data/quran_repository.dart';
 import '../domain/quran_audio.dart';
 import '../domain/quran_models.dart';
 import '../domain/quran_reading_time.dart';
+import 'quran_audio_player_screen.dart';
 import 'quran_audio_storage_ui.dart';
 import 'quran_l10n.dart';
 import 'widgets/quran_audio_reciter_sheet.dart';
@@ -112,17 +113,10 @@ class _QuranListenScreenState extends ConsumerState<QuranListenScreen> {
   QuranAudioLabels get _labels => QuranAudioLabels(bangla: context.isBangla);
 
   Future<QuranAudioController> _obtain() async {
-    final nav = Navigator.of(context);
+    final nav = Navigator.of(context, rootNavigator: true);
     final player = await _host.obtain(_labels);
-    _host.onNotificationTap = () {
-      if (QuranListenScreen.openCount == 0 && nav.mounted) {
-        unawaited(
-          nav.push(
-            MaterialPageRoute<void>(builder: (_) => const QuranListenScreen()),
-          ),
-        );
-      }
-    };
+    // The media notification opens the full player (Scene 05).
+    quranAudioOpenPlayerOnNotificationTap(_host, nav);
     if (_player != player) {
       _player?.removeListener(_onPlayer);
       player.addListener(_onPlayer);
@@ -222,15 +216,7 @@ class _QuranListenScreenState extends ConsumerState<QuranListenScreen> {
     try {
       final player = await _obtain();
       await player.start(await _local(plan));
-      if (_scroll.hasClients) {
-        unawaited(
-          _scroll.animateTo(
-            0,
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOut,
-          ),
-        );
-      }
+      if (mounted) unawaited(openQuranAudioPlayer(context));
     } on Object {
       if (mounted) _say(AppLocalizations.of(context).quranListenCouldNotStart);
     } finally {
@@ -255,6 +241,7 @@ class _QuranListenScreenState extends ConsumerState<QuranListenScreen> {
         fromClip: at.clip,
         position: at.position,
       );
+      if (mounted) unawaited(openQuranAudioPlayer(context));
     } on Object {
       if (mounted) _say(AppLocalizations.of(context).quranListenCouldNotStart);
     }
@@ -359,6 +346,7 @@ class _QuranListenScreenState extends ConsumerState<QuranListenScreen> {
                 state.status == QuranAudioStatus.buffering ||
                 state.status == QuranAudioStatus.loading,
             onPlay: () => unawaited(_player?.playPause()),
+            onOpen: () => unawaited(openQuranAudioPlayer(context)),
           )
         else if (_last case final last?)
           _SessionCard(
@@ -843,9 +831,12 @@ class _SessionCard extends StatelessWidget {
     required this.progress,
     required this.playing,
     required this.onPlay,
+    this.onOpen,
     super.key,
   });
 
+  /// Opens the full player (the live card only).
+  final VoidCallback? onOpen;
   final String title;
   final int surah;
   final String meta;
@@ -858,7 +849,7 @@ class _SessionCard extends StatelessWidget {
     final tokens = context.tokens;
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    return Container(
+    final card = Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: tokens.quranSoft,
@@ -975,6 +966,17 @@ class _SessionCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+    final open = onOpen;
+    if (open == null) return card;
+    return Semantics(
+      button: true,
+      hint: l10n.quranMiniOpen,
+      child: GestureDetector(
+        key: const Key('audio-live-open'),
+        onTap: open,
+        child: card,
       ),
     );
   }

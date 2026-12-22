@@ -27,6 +27,7 @@ import 'quran_l10n.dart';
 import 'quran_note_editor_screen.dart';
 import 'quran_page_screen.dart';
 import 'quran_story_screen.dart';
+import 'widgets/quran_audio_mini_player.dart';
 import 'widgets/quran_ayah_menu.dart';
 import 'widgets/quran_ayah_view.dart';
 import 'widgets/quran_bookmark_actions.dart';
@@ -541,6 +542,8 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
 
     return Scaffold(
       backgroundColor: tokens.pageBackground,
+      // Recitation playing elsewhere stays in reach (audio UI Scene 12).
+      bottomNavigationBar: const QuranMiniPlayerSlot(),
       body: Stack(
         children: [
           Positioned.fill(

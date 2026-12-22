@@ -16,10 +16,12 @@ import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_audio.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_daily_items.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_models.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_audio_player_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_home_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_listen_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_hero_card.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/widgets/quran_listen_entry_card.dart';
+import 'package:islamic_amal_tracker_v2/src/features/settings/data/text_reading_settings_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'quran_audio_fakes.dart';
@@ -52,6 +54,16 @@ QuranAudioDownloaded _downloaded(Map<int, Iterable<int>> surahs) =>
           }),
       ]),
     );
+
+/// The reader's look without its database (the full player reads it).
+final readerOverrides = [
+  quranReaderPrefsProvider.overrideWith(
+    (ref) => Stream.value(const QuranReaderPrefs()),
+  ),
+  arabicFontSettingsProvider.overrideWith(
+    (ref) => Stream.value(ArabicFontSettings.defaults),
+  ),
+];
 
 void main() {
   late AppLocalizations bn;
@@ -274,6 +286,7 @@ void main() {
         noAudioFiles,
         quranAudioDownloadedProvider.overrideWith((ref) async => downloaded),
         quranAudioSampleEngineProvider.overrideWithValue(() => sampleEngine),
+        ...readerOverrides,
       ],
       child: MaterialApp(
         locale: locale,
@@ -348,6 +361,10 @@ void main() {
       // Ya-Sin 1 has a bismillah first, so ayah 9 is clip 9.
       expect(engine.loads.single.at, 9);
       expect(engine.loads.single.pos, const Duration(seconds: 4));
+      // The full player opens over the page (Scene 05); ⌄ comes back.
+      expect(find.byType(QuranAudioPlayerScreen), findsOneWidget);
+      await tester.tap(find.byKey(const Key('audio-player-minimize')));
+      await tester.pumpAndSettle();
       expect(find.byKey(const Key('audio-live-card')), findsOneWidget);
     });
 
@@ -409,6 +426,10 @@ void main() {
       expect(urls.first, endsWith('/Alafasy_64kbps/002030.mp3'));
       expect(urls.last, endsWith('/Alafasy_64kbps/002040.mp3'));
       expect(host.obtained, 1);
+      // The full player opens over the page (Scene 05); ⌄ comes back.
+      expect(find.byType(QuranAudioPlayerScreen), findsOneWidget);
+      await tester.tap(find.byKey(const Key('audio-player-minimize')));
+      await tester.pumpAndSettle();
       expect(find.byKey(const Key('audio-live-card')), findsOneWidget);
     });
 

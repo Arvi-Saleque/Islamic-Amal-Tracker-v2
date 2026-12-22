@@ -476,6 +476,9 @@ abstract class QuranAudioHost {
 
   /// Called when the media notification is tapped.
   set onNotificationTap(VoidCallback? callback);
+
+  /// The shared player once it exists (the mini player shows from it).
+  ValueListenable<QuranAudioController?> get controllerListenable;
 }
 
 class BackgroundQuranAudioHost implements QuranAudioHost {
@@ -492,6 +495,12 @@ class BackgroundQuranAudioHost implements QuranAudioHost {
 
   @override
   QuranAudioController? get current => _handler?.controller;
+
+  final _controller = ValueNotifier<QuranAudioController?>(null);
+
+  @override
+  ValueListenable<QuranAudioController?> get controllerListenable =>
+      _controller;
 
   @override
   set onNotificationTap(VoidCallback? callback) => _onTap = callback;
@@ -544,6 +553,7 @@ class BackgroundQuranAudioHost implements QuranAudioHost {
       if (clicked) _onTap?.call();
     });
     _handler = handler;
+    _controller.value = handler.controller;
     return handler;
   }
 }

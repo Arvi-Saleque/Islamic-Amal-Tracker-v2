@@ -251,6 +251,7 @@ class QuranAudioState {
     this.sleep,
     this.sleepEndsAt,
     this.sleepFinishing = false,
+    this.heard = const {},
   });
 
   final QuranAudioPlan? plan;
@@ -296,6 +297,11 @@ class QuranAudioState {
   /// The sleep time is over; the ayah being recited is finished first.
   final bool sleepFinishing;
 
+  /// Clips recited to their end since [plan] was started (audio UI: the
+  /// queue's "শোনা হয়েছে"). A clip jumped over, skipped after an error or
+  /// stopped half-way is never in it.
+  final Set<int> heard;
+
   QuranAudioClip? get clip {
     final clips = plan?.clips;
     if (clips == null || index < 0 || index >= clips.length) return null;
@@ -333,6 +339,7 @@ class QuranAudioState {
     DateTime? sleepEndsAt,
     bool clearSleep = false,
     bool? sleepFinishing,
+    Set<int>? heard,
   }) => QuranAudioState(
     plan: plan ?? this.plan,
     status: status ?? this.status,
@@ -355,6 +362,7 @@ class QuranAudioState {
     sleepFinishing: clearSleep
         ? false
         : (sleepFinishing ?? this.sleepFinishing),
+    heard: heard ?? this.heard,
   );
 }
 
@@ -453,6 +461,7 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     QuranAudioPlan plan, {
     int fromClip = 0,
     Duration position = Duration.zero,
+    bool play = true,
   }) async {
     if (!plan.isValid || plan.clips.isEmpty) return;
     final clip = fromClip.clamp(0, plan.clips.length - 1);
@@ -475,8 +484,18 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     );
     _resumeClip = clip;
     _resumeAt = position;
-    await _loadFrom(clip, position, play: true);
+    await _loadFrom(clip, position, play: play);
   }
+
+  /// Marks [clip] as recited to its end.
+  void _markHeard(int clip) {
+    if (value.heard.contains(clip)) return;
+    value = value.copyWith(heard: {...value.heard, clip});
+  }
+
+  /// Set while a jump moves the engine, so the move is not taken for the
+  /// ayah before it ending.
+  bool _jumping = false;
 
   Future<void> _loadFrom(
     int clip,
@@ -486,6 +505,7 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     final plan = value.plan;
     if (plan == null) return;
     _cancelGap();
+    _jumping = false;
     var items = <QuranEngineItem>[];
     var itemClips = <int>[];
     for (var i = 0; i < plan.clips.length; i++) {
@@ -548,6 +568,9 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     if (item == null || item >= _itemClips.length) return;
     final clip = _itemClips[item];
     if (clip != value.index) {
+      // The playlist moved on by itself: the ayah before was heard whole.
+      if (!_jumping && clip > value.index) _markHeard(value.index);
+      _jumping = false;
       value = value.copyWith(index: clip, position: Duration.zero);
     }
     _log('${_clipName(clip)} ▶ (${value.sourceId ?? '-'})');
@@ -579,6 +602,7 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
           if (value.sleep?.endOfRange == true) {
             value = value.copyWith(clearSleep: true);
           }
+          _markHeard(value.index);
           _ended();
         } else {
           unawaited(_onFinished(_loadGen));
@@ -695,6 +719,7 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
       return;
     }
     final clip = value.index;
+    _markHeard(clip);
     final next = _nextAfter(clip);
     if (_stopAfterAyah) {
       await _sleepStopAt(next);
@@ -1053,7 +1078,40 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     }
     final item = _itemClips.indexOf(clip);
     if (item < 0) return;
+    _jumping = true;
     await _engine.seekToItem(item);
+  }
+
+  /// Whether ⏮ / ⏭ can go anywhere (the range's first and last ayah, and
+  /// on ⏭ another pass when one is left).
+  bool get hasPrevious {
+    final plan = value.plan;
+    if (plan == null) return false;
+    for (var i = value.index - 1; i >= 0; i--) {
+      if (!value.skipped.contains(i)) return true;
+    }
+    return false;
+  }
+
+  bool get hasNext {
+    final plan = value.plan;
+    if (plan == null) return false;
+    if (_nextClip(value.index) != null) return true;
+    return _wrap() != null;
+  }
+
+  /// Plays [clip] of the range now (the queue): from its start, first
+  /// recitation, the same pass, options and range. A clip skipped after an
+  /// error is played again only when picked here.
+  Future<void> jumpTo(int clip) async {
+    final plan = value.plan;
+    if (plan == null || clip < 0 || clip >= plan.clips.length) return;
+    if (value.skipped.contains(clip)) {
+      value = value.copyWith(skipped: {...value.skipped}..remove(clip));
+    }
+    value = value.copyWith(ayahPlay: 1);
+    _log('jump → ${_clipName(clip)}');
+    await _loadFrom(clip, Duration.zero, play: true);
   }
 
   /// A call, alarm, other app or unplugged headset. Pauses; never resumes

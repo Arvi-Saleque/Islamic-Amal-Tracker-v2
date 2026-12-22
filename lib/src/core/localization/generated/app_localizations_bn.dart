@@ -17532,4 +17532,123 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranAudioConfirm => 'নিশ্চিত করুন';
+
+  @override
+  String get quranPlayerPlaying => 'তিলাওয়াত চলছে';
+
+  @override
+  String get quranPlayerPaused => 'থেমে আছে';
+
+  @override
+  String get quranPlayerLoading => 'লোড হচ্ছে…';
+
+  @override
+  String get quranPlayerBuffering => 'নেট থেকে আনছে…';
+
+  @override
+  String get quranPlayerEnded => 'তিলাওয়াত শেষ';
+
+  @override
+  String get quranPlayerError => 'বাজানো যায়নি';
+
+  @override
+  String get quranPlayerNothing => 'এখন কোনো তিলাওয়াত চলছে না।';
+
+  @override
+  String get quranPlayerMinimize => 'ছোট করুন';
+
+  @override
+  String get quranPlayerDownload => 'এই রেঞ্জ ডাউনলোড করুন';
+
+  @override
+  String get quranPlayerChangeReciter => 'কারি বদলান';
+
+  @override
+  String quranPlayerPositionOf(String position, String count) {
+    return '$countটির মধ্যে $position';
+  }
+
+  @override
+  String get quranPlayerPrevious => 'আগের আয়াত';
+
+  @override
+  String get quranPlayerNext => 'পরের আয়াত';
+
+  @override
+  String get quranPlayerRepeat => 'রিপিট';
+
+  @override
+  String get quranPlayerSpeed => 'গতি';
+
+  @override
+  String get quranPlayerTimer => 'টাইমার';
+
+  @override
+  String get quranPlayerAyahs => 'আয়াত';
+
+  @override
+  String quranPlayerSpeedValue(String speed) {
+    return '$speed×';
+  }
+
+  @override
+  String get quranPlayerEndOfRange => 'রেঞ্জ শেষে';
+
+  @override
+  String get quranPlayerSeek => 'আয়াতের ভেতরের অবস্থান';
+
+  @override
+  String get quranPlayerReciterFailed =>
+      'এই রেকর্ডিং চালানো যায়নি। কারি বদলানো হয়নি।';
+
+  @override
+  String get quranPlayerRetry => 'আবার চেষ্টা করুন';
+
+  @override
+  String get quranPlayerSkip => 'এই আয়াত বাদ দিন';
+
+  @override
+  String quranPlayerErrorAyah(String ayah) {
+    return 'আয়াত $ayah বাজানো যায়নি।';
+  }
+
+  @override
+  String get quranQueueTitle => 'আয়াতের তালিকা';
+
+  @override
+  String get quranQueueHeard => 'শোনা হয়েছে';
+
+  @override
+  String get quranQueuePlaying => 'চলছে';
+
+  @override
+  String get quranQueuePaused => 'থেমে আছে';
+
+  @override
+  String get quranQueueLeft => 'বাকি';
+
+  @override
+  String get quranQueueSkipped => 'বাদ দেওয়া';
+
+  @override
+  String get quranQueueNotOffline => 'অফলাইনে নেই';
+
+  @override
+  String get quranQueueFind => 'আয়াত নম্বর খুঁজুন';
+
+  @override
+  String quranQueueNotInRange(String ayah) {
+    return 'আয়াত $ayah এই রেঞ্জে নেই';
+  }
+
+  @override
+  String quranQueuePlayAyah(String ayah) {
+    return 'আয়াত $ayah চালান';
+  }
+
+  @override
+  String get quranMiniOpen => 'প্লেয়ার খুলুন';
+
+  @override
+  String get quranMiniClose => 'তিলাওয়াত বন্ধ করুন';
 }

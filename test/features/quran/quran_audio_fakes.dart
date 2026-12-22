@@ -185,8 +185,15 @@ class FakeHost implements QuranAudioHost {
   @override
   Future<QuranAudioController> obtain(QuranAudioLabels labels) async {
     obtained++;
-    return _controller ??= QuranAudioController(engine);
+    final c = _controller ??= QuranAudioController(engine);
+    controller.value = c;
+    return c;
   }
+
+  final controller = ValueNotifier<QuranAudioController?>(null);
+
+  @override
+  ValueListenable<QuranAudioController?> get controllerListenable => controller;
 }
 
 /// Widget tests have no phone folders: the audio pages stream as before
