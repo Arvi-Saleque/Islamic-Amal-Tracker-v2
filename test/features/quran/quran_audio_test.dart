@@ -425,6 +425,42 @@ void main() {
       expect(find.text('কিছু বাজছে না'), findsOneWidget);
     });
 
+    testWidgets('repeat, pause and speed chips reach the player', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 4000) * 3;
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final engine = FakeEngine();
+      await tester.pumpWidget(app(engine));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('audio-ayah-plays-3')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('audio-gap-QuranGapMode.s2')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('audio-speed-1.25')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('audio-play')));
+      await tester.pump();
+      // One ayah at a time, at 1.25x.
+      expect(engine.loads.single.items, hasLength(1));
+      expect(engine.speed, 1.25);
+      expect(find.textContaining('রিপিট ১/৩'), findsOneWidget);
+      engine.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(find.textContaining('বিরতি: আর'), findsOneWidget);
+      // The sleep timer, then off again (no timer left running).
+      await tester.tap(find.byKey(const Key('audio-sleep-15')));
+      await tester.pump();
+      expect(find.textContaining('স্লিপ টাইমার: আর'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('audio-sleep-off')));
+      await tester.pump();
+      expect(find.textContaining('স্লিপ টাইমার: আর'), findsNothing);
+      await tester.tap(find.byKey(const Key('audio-stop')));
+      await tester.pump();
+    });
+
     testWidgets('a wrong range shows why and cannot play', (tester) async {
       tall(tester);
       final engine = FakeEngine();

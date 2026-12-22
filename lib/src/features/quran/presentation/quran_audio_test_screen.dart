@@ -11,7 +11,9 @@ import '../data/quran_audio_probe.dart';
 import '../data/quran_audio_service.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_audio.dart';
+import '../domain/quran_audio_playback.dart';
 import '../domain/quran_models.dart';
+import 'quran_audio_playback_ui.dart';
 import 'quran_audio_storage_ui.dart';
 import 'quran_l10n.dart';
 import 'widgets/quran_surah_picker.dart';
@@ -110,6 +112,10 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
   QuranAudioProbeResult? _probe;
   String? _probeProgress;
 
+  /// Repeats, pause and speed (Phase 4); given to the player at play.
+  late QuranPlaybackOptions _options =
+      _player?.value.options ?? const QuranPlaybackOptions();
+
   @override
   void initState() {
     super.initState();
@@ -197,6 +203,7 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
 
   Future<void> _play(QuranAudioPlan plan) async {
     final player = await _obtain();
+    await player.setOptions(_options);
     await player.start(await _local(plan));
   }
 
@@ -219,6 +226,7 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
     });
     final at = last.resumePoint(plan);
     final player = await _obtain();
+    await player.setOptions(_options);
     await player.start(
       await _local(plan),
       fromClip: at.clip,
@@ -428,6 +436,17 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
             ),
           ),
         ],
+        const SizedBox(height: AppSpacing.lg),
+        QuranPlaybackPanel(
+          state: state,
+          options: _options,
+          canSleep: _player != null && state.plan != null,
+          onOptions: (o) {
+            setState(() => _options = o);
+            unawaited(_player?.setOptions(o));
+          },
+          onSleep: (t) => _player?.setSleepTimer(t),
+        ),
         const SizedBox(height: AppSpacing.lg),
         QuranAudioDownloadPanel(
           data: data,
@@ -694,7 +713,12 @@ class _PlayerPanel extends StatelessWidget {
                 state.pauseReason != QuranPauseReason.none) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
-                state.pauseReason == QuranPauseReason.noisy
+                state.pauseReason == QuranPauseReason.sleepTimer
+                    ? t(
+                        'স্লিপ টাইমারে থেমেছে। চালাতে ▶ চাপুন।',
+                        'Stopped by the sleep timer. Press ▶ to go on.',
+                      )
+                    : state.pauseReason == QuranPauseReason.noisy
                     ? t(
                         'হেডফোন বা ব্লুটুথ খুলে যাওয়ায় থেমেছে। চালাতে ▶ চাপুন।',
                         'Paused because headphones or Bluetooth disconnected. Press ▶ to go on.',

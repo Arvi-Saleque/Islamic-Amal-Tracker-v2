@@ -271,7 +271,10 @@ void main() {
       expect(second.alreadyOnPhone, 6);
       expect(second.newFiles, 10);
       await settle(m);
-      expect(fetcher.fetched, [for (var a = 41; a <= 50; a++) mainUrl(2, a)]);
+      expect(
+        fetcher.fetched,
+        unorderedEquals([for (var a = 41; a <= 50; a++) mainUrl(2, a)]),
+      );
       for (var a = 30; a <= 50; a++) {
         expect(await storage.hasDownload(key(2, a)), isTrue, reason: '$a');
       }

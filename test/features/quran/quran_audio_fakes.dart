@@ -135,6 +135,30 @@ class FakeEngine implements QuranAudioEngine {
     volume = v;
   }
 
+  double speed = 1;
+
+  @override
+  Future<void> setSpeed(double v) async => speed = v;
+
+  /// Pauses loaded as silence (Phase 4).
+  final gaps = <Duration>[];
+  bool gapSupport = true;
+
+  @override
+  bool get supportsGap => gapSupport;
+
+  @override
+  Future<void> loadGap(Duration duration) async {
+    gaps.add(duration);
+    calls.add('gap ${duration.inMilliseconds}ms');
+    processing.add(QuranEngineProcessing.loading);
+    index.add(0);
+    processing.add(QuranEngineProcessing.ready);
+  }
+
+  /// The player reaches the end of what it holds.
+  void complete() => processing.add(QuranEngineProcessing.completed);
+
   @override
   Future<void> dispose() async => calls.add('dispose');
 }
