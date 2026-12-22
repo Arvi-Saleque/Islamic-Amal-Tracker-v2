@@ -5,12 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme_tokens.dart';
+import '../data/quran_audio_library.dart';
 import '../data/quran_audio_player.dart';
 import '../data/quran_audio_probe.dart';
 import '../data/quran_audio_service.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_audio.dart';
 import '../domain/quran_models.dart';
+import 'quran_audio_storage_ui.dart';
 import 'quran_l10n.dart';
 import 'widgets/quran_surah_picker.dart';
 
@@ -176,9 +178,26 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
     return player;
   }
 
+  /// Files on the phone for the range that is playing (download / cache).
+  QuranAudioResolved? _resolved;
+
+  /// Puts the phone's own files first (download > cache > stream). If the
+  /// file store can't be opened, the range streams as before.
+  Future<QuranAudioPlan> _local(QuranAudioPlan plan) async {
+    try {
+      final lib = await ref.read(quranAudioLibraryProvider.future);
+      final resolved = await lib.resolve(plan);
+      if (mounted) setState(() => _resolved = resolved);
+      return resolved.plan;
+    } on Object {
+      if (mounted) setState(() => _resolved = null);
+      return plan;
+    }
+  }
+
   Future<void> _play(QuranAudioPlan plan) async {
     final player = await _obtain();
-    await player.start(plan);
+    await player.start(await _local(plan));
   }
 
   Future<void> _resume(QuranData data, QuranAudioSession last) async {
@@ -200,7 +219,11 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
     });
     final at = last.resumePoint(plan);
     final player = await _obtain();
-    await player.start(plan, fromClip: at.clip, position: at.position);
+    await player.start(
+      await _local(plan),
+      fromClip: at.clip,
+      position: at.position,
+    );
   }
 
   Future<void> _pickSurah() async {
@@ -389,6 +412,28 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
           t: _t,
           onStart: plan.isValid ? () => _play(plan) : null,
           player: _player,
+        ),
+        if (_resolved case final r? when state.plan != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            _t(
+              'ফোনে আছে ${context.qn(r.onPhone)}/${context.qn(r.total)} '
+                  '(নামানো ${context.qn(r.downloaded)}, cache ${context.qn(r.cached)}); বাকিগুলো নেট থেকে।',
+              'On the phone: ${r.onPhone}/${r.total} '
+                  '(downloaded ${r.downloaded}, cache ${r.cached}); the rest streams.',
+            ),
+            key: const Key('audio-local-count'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: tokens.textSecondary,
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        QuranAudioDownloadPanel(
+          data: data,
+          reciterId: _reciter,
+          quality: _quality,
+          plan: plan,
         ),
         const SizedBox(height: AppSpacing.lg),
         Row(

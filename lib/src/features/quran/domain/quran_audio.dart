@@ -48,21 +48,28 @@ class QuranReciter {
     required this.id,
     required this.nameBn,
     required this.nameEn,
+    required this.edition,
   });
 
   final String id;
+
+  /// The recording, the same on every source that serves it; part of a
+  /// downloaded file's identity (reciter + edition + quality + ayah).
+  final String edition;
   final String nameBn;
   final String nameEn;
 }
 
 const quranReciterAlafasy = QuranReciter(
   id: 'alafasy',
+  edition: 'murattal-everyayah',
   nameBn: 'মিশারি রাশিদ আল-আফাসি',
   nameEn: 'Mishary Rashid Alafasy',
 );
 
 const quranReciterHusary = QuranReciter(
   id: 'husary',
+  edition: 'murattal-everyayah',
   nameBn: 'মাহমুদ খলিল আল-হুসারি (মুরাত্তাল)',
   nameEn: 'Mahmoud Khalil Al-Husary (Murattal)',
 );
@@ -260,10 +267,21 @@ class QuranAudioClip {
 }
 
 class QuranAudioCandidate {
-  const QuranAudioCandidate(this.sourceId, this.url);
+  const QuranAudioCandidate(this.sourceId, this.url, {this.cacheFile});
 
+  /// A source id, or [downloadSourceId] / [cacheSourceId] for a file
+  /// already on the phone.
   final String sourceId;
   final Uri url;
+
+  /// Where a streamed file is kept as temporary cache while it plays
+  /// (null: no caching).
+  final String? cacheFile;
+
+  static const downloadSourceId = 'download';
+  static const cacheSourceId = 'cache';
+
+  bool get isLocal => sourceId == downloadSourceId || sourceId == cacheSourceId;
 }
 
 /// Something the test page shows about how the range will play.
@@ -331,6 +349,16 @@ class QuranAudioPlan {
   final QuranAudioPlanError? error;
 
   bool get isValid => error == null;
+
+  /// The same plan with other addresses per clip (files on the phone).
+  QuranAudioPlan withClips(List<QuranAudioClip> clips) => QuranAudioPlan._(
+    range: range,
+    reciterId: reciterId,
+    quality: quality,
+    clips: clips,
+    notes: notes,
+    error: error,
+  );
 
   /// Index of the first clip of [ref] (its bismillah if one is added).
   int? firstClipOf(QuranRef ref) {

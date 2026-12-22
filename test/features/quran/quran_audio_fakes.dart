@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_audio_library.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_audio_player.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_audio_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository.dart';
@@ -163,3 +164,9 @@ class FakeHost implements QuranAudioHost {
     return _controller ??= QuranAudioController(engine);
   }
 }
+
+/// Widget tests have no phone folders: the audio pages stream as before
+/// and the download panel says the store is not there.
+final noAudioFiles = quranAudioLibraryProvider.overrideWith(
+  (ref) => throw StateError('no phone storage in widget tests'),
+);

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
@@ -22,11 +23,14 @@ import '../domain/quran_audio.dart';
 
 /// One item handed to the engine.
 class QuranEngineItem {
-  const QuranEngineItem(this.url, {this.start, this.end});
+  const QuranEngineItem(this.url, {this.start, this.end, this.cacheFile});
 
   final Uri url;
   final Duration? start;
   final Duration? end;
+
+  /// Keep the streamed file here while it plays (temporary cache).
+  final String? cacheFile;
 }
 
 enum QuranEngineProcessing { idle, loading, buffering, ready, completed }
@@ -129,11 +133,19 @@ class JustAudioQuranEngine implements QuranAudioEngine {
     int initialIndex = 0,
     Duration initialPosition = Duration.zero,
   }) async {
-    final sources = [
+    final sources = <AudioSource>[
       for (final item in items)
         if (item.start == null && item.end == null)
-          AudioSource.uri(item.url)
+          item.cacheFile == null
+              ? AudioSource.uri(item.url)
+              // A stream kept as cache while it plays (Phase 2).
+              // ignore: experimental_member_use
+              : LockCachingAudioSource(
+                  item.url,
+                  cacheFile: File(item.cacheFile!),
+                )
         else
+          // A clipped part of a longer file is not cached.
           ClippingAudioSource(
             child: AudioSource.uri(item.url),
             start: item.start,
@@ -355,7 +367,12 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
       final which = value.sourceOf[i];
       if (which >= c.candidates.length) continue;
       items.add(
-        QuranEngineItem(c.candidates[which].url, start: c.start, end: c.end),
+        QuranEngineItem(
+          c.candidates[which].url,
+          start: c.start,
+          end: c.end,
+          cacheFile: c.candidates[which].cacheFile,
+        ),
       );
       itemClips.add(i);
     }
