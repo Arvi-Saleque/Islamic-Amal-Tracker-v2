@@ -252,6 +252,9 @@ class QuranAudioState {
     this.sleepEndsAt,
     this.sleepFinishing = false,
     this.heard = const {},
+    this.gapTotal,
+    this.gapNextClip,
+    this.gapNextPlay,
   });
 
   final QuranAudioPlan? plan;
@@ -302,6 +305,12 @@ class QuranAudioState {
   /// stopped half-way is never in it.
   final Set<int> heard;
 
+  /// The whole length of the pause under way (the practice countdown's
+  /// ring), and what plays after it: which clip, which recitation of it.
+  final Duration? gapTotal;
+  final int? gapNextClip;
+  final int? gapNextPlay;
+
   QuranAudioClip? get clip {
     final clips = plan?.clips;
     if (clips == null || index < 0 || index >= clips.length) return null;
@@ -340,6 +349,10 @@ class QuranAudioState {
     bool clearSleep = false,
     bool? sleepFinishing,
     Set<int>? heard,
+    Duration? gapTotal,
+    int? gapNextClip,
+    int? gapNextPlay,
+    bool clearGapNext = false,
   }) => QuranAudioState(
     plan: plan ?? this.plan,
     status: status ?? this.status,
@@ -363,6 +376,9 @@ class QuranAudioState {
         ? false
         : (sleepFinishing ?? this.sleepFinishing),
     heard: heard ?? this.heard,
+    gapTotal: clearGapNext ? null : (gapTotal ?? this.gapTotal),
+    gapNextClip: clearGapNext ? null : (gapNextClip ?? this.gapNextClip),
+    gapNextPlay: clearGapNext ? null : (gapNextPlay ?? this.gapNextPlay),
   );
 }
 
@@ -462,8 +478,12 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     int fromClip = 0,
     Duration position = Duration.zero,
     bool play = true,
+    bool keepSleepTimer = false,
   }) async {
     if (!plan.isValid || plan.clips.isEmpty) return;
+    // A new session never takes over an old sleep timer; the same session
+    // in another recording (a reciter change) keeps it.
+    if (!keepSleepTimer && value.sleep != null) setSleepTimer(null);
     final clip = fromClip.clamp(0, plan.clips.length - 1);
     _cancelGap();
     _stopAfterAyah = false;
@@ -747,6 +767,7 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
       status: QuranAudioStatus.ended,
       inGap: false,
       clearGapLeft: true,
+      clearGapNext: true,
     );
     _log('end of range');
     // Nothing past the range is loaded; pause so the engine stays put on
@@ -760,6 +781,7 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
       rangeCycle: next.cycle,
       inGap: false,
       clearGapLeft: true,
+      clearGapNext: true,
     );
     final ayah = _clipName(next.clip);
     if (next.same) {
@@ -788,6 +810,9 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     value = value.copyWith(
       inGap: true,
       gapLeft: real,
+      gapTotal: real,
+      gapNextClip: next.clip,
+      gapNextPlay: next.ayahPlay,
       status: QuranAudioStatus.playing,
     );
     _log('pause ${(real.inMilliseconds / 1000).toStringAsFixed(1)}s');
@@ -856,8 +881,12 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     _gapTimerLeft = null;
     _gapLoaded = false;
     _afterGap = null;
-    if (value.inGap) {
-      value = value.copyWith(inGap: false, clearGapLeft: true);
+    if (value.inGap || value.gapTotal != null) {
+      value = value.copyWith(
+        inGap: false,
+        clearGapLeft: true,
+        clearGapNext: true,
+      );
     }
   }
 
@@ -917,6 +946,47 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     _log('sleep timer: $timer');
   }
 
+  /// Adds [more] to a running timed sleep timer (its deadline moves; the
+  /// ring keeps the whole length). A timer that had run out and is waiting
+  /// for the ayah to finish starts counting again.
+  void extendSleepTimer(Duration more) {
+    final t = value.sleep;
+    final ends = value.sleepEndsAt;
+    final total = t?.after;
+    if (t == null || total == null) return;
+    final now = _now();
+    final base = ends == null || ends.isBefore(now) ? now : ends;
+    final left = base.add(more).difference(now);
+    final wasFinishing = value.sleepFinishing;
+    final forced = _forceStep;
+    setSleepTimer(QuranSleepTimer.after(left, finishAyah: t.finishAyah));
+    if (wasFinishing) {
+      value = value.copyWith(sleepFinishing: false);
+      // The ayah was loaded alone to stop after it: give the range back.
+      if (forced && !_stepped) {
+        unawaited(_loadFrom(value.index, _engine.position, play: true));
+      }
+    }
+    value = value.copyWith(
+      sleep: QuranSleepTimer.after(
+        (wasFinishing ? Duration.zero : total) + more,
+        finishAyah: t.finishAyah,
+      ),
+    );
+    _log('sleep timer +${more.inMinutes} min');
+  }
+
+  /// Ends the pause between recitations now and plays what was planned
+  /// after it (the same ayah's next recitation, or the next ayah); never
+  /// moves further than that.
+  Future<void> skipGap() async {
+    final next = _afterGap;
+    if (!value.inGap || next == null) return;
+    _log('pause skipped');
+    _cancelGap();
+    await _go(next, fromGap: true);
+  }
+
   Future<void> _onSleepTime() async {
     final s = value.status;
     final active =
@@ -952,6 +1022,7 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
       clearSleep: true,
       inGap: false,
       clearGapLeft: true,
+      clearGapNext: true,
     );
     _log('sleep timer: paused');
   }

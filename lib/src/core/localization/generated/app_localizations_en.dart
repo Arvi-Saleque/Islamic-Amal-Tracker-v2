@@ -17680,4 +17680,215 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranMiniClose => 'Stop the recitation';
+
+  @override
+  String get quranRepeatTitle => 'Repeat and pause';
+
+  @override
+  String get quranRepeatAyahQuestion => 'How many times should each ayah play?';
+
+  @override
+  String get quranRepeatRangeQuestion =>
+      'How many times should the whole range play?';
+
+  @override
+  String get quranRepeatGapQuestion => 'Pause after each recitation';
+
+  @override
+  String get quranRepeatGapOff => 'None';
+
+  @override
+  String quranRepeatGapSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get quranRepeatGapAdaptive => 'As long as the ayah';
+
+  @override
+  String get quranRepeatGapAdaptiveHint =>
+      'Pause for as long as the ayah took to recite, at the speed you chose. Good for reciting it back.';
+
+  @override
+  String get quranRepeatForever => 'Without end';
+
+  @override
+  String quranRepeatTimes(String count) {
+    return '$count times';
+  }
+
+  @override
+  String get quranRepeatAyahForeverHint =>
+      'Each ayah plays until you press Next. Range repeat is off with this.';
+
+  @override
+  String get quranRepeatRangeForeverHint =>
+      'The range starts again after its last ayah until you stop it.';
+
+  @override
+  String quranRepeatSummary(String ayah, String range) {
+    return 'Each ayah $ayah · whole range $range';
+  }
+
+  @override
+  String quranRepeatTotal(
+    String ayahs,
+    String ayahPlays,
+    String rangePlays,
+    String total,
+  ) {
+    return '$ayahs × $ayahPlays × $rangePlays = $total recitations';
+  }
+
+  @override
+  String get quranRepeatApply => 'Apply';
+
+  @override
+  String get quranRepeatReset => 'Reset';
+
+  @override
+  String get quranPracticeTitle => 'Memorising practice';
+
+  @override
+  String quranPracticeHeard(String done, String total) {
+    return 'Heard $done/$total times';
+  }
+
+  @override
+  String quranPracticeRange(String done, String total) {
+    return 'Range $done/$total';
+  }
+
+  @override
+  String get quranPracticeYourTurn => 'Now you recite';
+
+  @override
+  String quranPracticeNext(String ayah, String play) {
+    return 'Next: ayah $ayah · $play time';
+  }
+
+  @override
+  String get quranPracticeSeconds => 'seconds';
+
+  @override
+  String quranPracticeSecondsLeft(String seconds) {
+    return '$seconds seconds left';
+  }
+
+  @override
+  String get quranPracticePause => 'Pause';
+
+  @override
+  String get quranPracticeResume => 'Go on';
+
+  @override
+  String get quranPracticeSkip => 'Skip the pause';
+
+  @override
+  String get quranSpeedTitle => 'Recitation speed';
+
+  @override
+  String get quranSpeed075 => 'For learning slowly';
+
+  @override
+  String get quranSpeed085 => 'A little slower';
+
+  @override
+  String get quranSpeed100 => 'Normal speed';
+
+  @override
+  String get quranSpeed115 => 'A little faster';
+
+  @override
+  String get quranSpeed125 => 'For quick repetition';
+
+  @override
+  String get quranSpeed150 => 'Faster still';
+
+  @override
+  String get quranSpeedReset => 'Back to normal speed';
+
+  @override
+  String get quranSpeedPitch => 'The voice keeps its natural pitch.';
+
+  @override
+  String get quranSleepTitle => 'Sleep timer';
+
+  @override
+  String quranSleepMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get quranSleepCustom => 'Set my own time';
+
+  @override
+  String get quranSleepHours => 'Hours';
+
+  @override
+  String get quranSleepMins => 'Minutes';
+
+  @override
+  String get quranSleepCustomInvalid => 'Choose a time longer than 0 minutes';
+
+  @override
+  String get quranSleepEndOfRange => 'At the end of this range';
+
+  @override
+  String get quranSleepEndOfRangeHint =>
+      'Stops after the last ayah of this pass, without starting another.';
+
+  @override
+  String get quranSleepEndOfRangeOff =>
+      'Not with an ayah that repeats without end';
+
+  @override
+  String get quranSleepFinishAyah => 'Finish the ayah before stopping';
+
+  @override
+  String get quranSleepFinishAyahHint =>
+      'Off: stops the moment the time is up.';
+
+  @override
+  String quranSleepStartMinutes(String time) {
+    return 'Stop after $time';
+  }
+
+  @override
+  String get quranSleepStartEnd => 'Stop at the end of the range';
+
+  @override
+  String quranSleepDuration(String hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get quranSleepActiveTitle => 'Sleep timer is on';
+
+  @override
+  String get quranSleepLeft => 'left';
+
+  @override
+  String get quranSleepWillFinishAyah => 'Finishes the ayah before stopping';
+
+  @override
+  String get quranSleepWillStopAtOnce => 'Stops as soon as the time is up';
+
+  @override
+  String quranSleepAdd(String minutes) {
+    return '+ $minutes min';
+  }
+
+  @override
+  String get quranSleepChange => 'Change the time';
+
+  @override
+  String get quranSleepCancel => 'Cancel the timer';
+
+  @override
+  String get quranSleepTimeUp =>
+      'Time is up. The recitation stops after this ayah.';
+
+  @override
+  String get quranSleepAtRangeEnd => 'Stops after the last ayah of this range.';
 }

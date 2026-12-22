@@ -201,3 +201,50 @@ class FakeHost implements QuranAudioHost {
 final noAudioFiles = quranAudioLibraryProvider.overrideWith(
   (ref) => throw StateError('no phone storage in widget tests'),
 );
+
+/// Timers on a clock the test moves (Phase 4 and the audio UI tests).
+class FakeTimers {
+  DateTime now = DateTime(2026, 12, 22, 8);
+  final timers = <_FakeTimer>[];
+
+  Timer call(Duration after, void Function() callback) {
+    final t = _FakeTimer(now.add(after), callback);
+    timers.add(t);
+    return t;
+  }
+
+  /// Moves the clock and fires what is due.
+  void elapse(Duration d) {
+    now = now.add(d);
+    for (final t in [...timers]) {
+      if (t.isActive && !t.at.isAfter(now)) {
+        t.fire();
+      }
+    }
+  }
+
+  int get active => timers.where((t) => t.isActive).length;
+}
+
+class _FakeTimer implements Timer {
+  _FakeTimer(this.at, this.callback);
+
+  final DateTime at;
+  final void Function() callback;
+  bool _active = true;
+
+  void fire() {
+    if (!_active) return;
+    _active = false;
+    callback();
+  }
+
+  @override
+  void cancel() => _active = false;
+
+  @override
+  bool get isActive => _active;
+
+  @override
+  int get tick => 0;
+}

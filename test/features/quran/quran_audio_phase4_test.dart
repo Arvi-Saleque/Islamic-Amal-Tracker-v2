@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_audio_player.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_audio.dart';
@@ -9,52 +7,6 @@ import 'quran_audio_fakes.dart';
 
 /// Phase 4: repeats, pauses, speed and the sleep timer on the fake engine
 /// (docs/notes/quran-audio-phase4.md).
-
-class FakeTimers {
-  DateTime now = DateTime(2026, 12, 22, 8);
-  final timers = <_FakeTimer>[];
-
-  Timer call(Duration after, void Function() callback) {
-    final t = _FakeTimer(now.add(after), callback);
-    timers.add(t);
-    return t;
-  }
-
-  /// Moves the clock and fires what is due.
-  void elapse(Duration d) {
-    now = now.add(d);
-    for (final t in [...timers]) {
-      if (t.isActive && !t.at.isAfter(now)) {
-        t.fire();
-      }
-    }
-  }
-
-  int get active => timers.where((t) => t.isActive).length;
-}
-
-class _FakeTimer implements Timer {
-  _FakeTimer(this.at, this.callback);
-
-  final DateTime at;
-  final void Function() callback;
-  bool _active = true;
-
-  void fire() {
-    if (!_active) return;
-    _active = false;
-    callback();
-  }
-
-  @override
-  void cancel() => _active = false;
-
-  @override
-  bool get isActive => _active;
-
-  @override
-  int get tick => 0;
-}
 
 late FakeEngine engine;
 late FakeTimers timers;
