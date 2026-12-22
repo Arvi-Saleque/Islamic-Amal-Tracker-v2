@@ -1,3 +1,4 @@
+import '../quran_audio_recovery.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -112,33 +113,35 @@ class QuranMiniPlayerScaffold extends StatelessWidget {
   final Widget bottomBar;
 
   @override
-  Widget build(BuildContext context) => QuranMiniPlayerPresence(
-    builder: (context, visible) {
-      final lift = visible ? quranMiniPlayerHeight(context) + _gap : 0.0;
-      return Scaffold(
-        extendBody: true,
-        body: Padding(
-          padding: EdgeInsets.only(bottom: lift),
-          child: body,
-        ),
-        bottomNavigationBar: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (visible)
-              const Padding(
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  0,
-                  AppSpacing.md,
-                  _gap,
+  Widget build(BuildContext context) => QuranAudioRecoveryWatcher(
+    child: QuranMiniPlayerPresence(
+      builder: (context, visible) {
+        final lift = visible ? quranMiniPlayerHeight(context) + _gap : 0.0;
+        return Scaffold(
+          extendBody: true,
+          body: Padding(
+            padding: EdgeInsets.only(bottom: lift),
+            child: body,
+          ),
+          bottomNavigationBar: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (visible)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    0,
+                    AppSpacing.md,
+                    _gap,
+                  ),
+                  child: QuranAudioMiniPlayer(),
                 ),
-                child: QuranAudioMiniPlayer(),
-              ),
-            bottomBar,
-          ],
-        ),
-      );
-    },
+              bottomBar,
+            ],
+          ),
+        );
+      },
+    ),
   );
 }
 

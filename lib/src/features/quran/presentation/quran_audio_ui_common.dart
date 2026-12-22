@@ -10,6 +10,9 @@ import 'quran_l10n.dart';
 abstract final class QuranAudioUi {
   /// How many full players are open; the mini player hides while any is.
   static final fullPlayerOpen = ValueNotifier<int>(0);
+
+  /// The last completion (Scene 20) shown, so it shows once.
+  static int? shownCompletion;
 }
 
 /// The reciter's name in the app's language.

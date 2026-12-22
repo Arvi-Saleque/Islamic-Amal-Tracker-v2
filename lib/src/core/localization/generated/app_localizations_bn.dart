@@ -18172,4 +18172,95 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranStorageDownloadsHelp => 'অফলাইনে শুনতে যা ডাউনলোড করেছেন।';
+
+  @override
+  String quranRecoverTitle(String ayah) {
+    return '$ayah শোনা যাচ্ছে না';
+  }
+
+  @override
+  String quranRecoverWhere(String surah, String range) {
+    return '$surah · $range';
+  }
+
+  @override
+  String get quranRecoverOffline =>
+      'ইন্টারনেট নেই, আর এই আয়াতটি ফোনে নামানো নেই।';
+
+  @override
+  String get quranRecoverLocal =>
+      'এই আয়াতের ডাউনলোড করা ফাইলটি নেই বা খোলা যাচ্ছে না।';
+
+  @override
+  String get quranRecoverNetwork => 'লোড করার সময় সংযোগ কেটে গেছে।';
+
+  @override
+  String get quranRecoverServer => 'তিলাওয়াতের সার্ভার এখন সাড়া দিচ্ছে না।';
+
+  @override
+  String get quranRecoverMissing =>
+      'এই কারির এই আয়াতের রেকর্ডিং পাওয়া যায়নি।';
+
+  @override
+  String get quranRecoverCorrupt => 'অডিও ফাইলটি নষ্ট।';
+
+  @override
+  String get quranRecoverUnsupported =>
+      'এই ফোন এই অডিও ফাইলটি চালাতে পারছে না।';
+
+  @override
+  String get quranRecoverOther => 'বাজাতে গিয়ে সমস্যা হয়েছে।';
+
+  @override
+  String get quranRecoverTried =>
+      'এই আয়াতের সব উৎস চেষ্টা করা হয়েছে। কিছু বাদ দেওয়া হয়নি।';
+
+  @override
+  String get quranRecoverRetry => 'আবার চেষ্টা করুন';
+
+  @override
+  String quranRecoverSkipTo(String ayah) {
+    return '$ayah থেকে চালান';
+  }
+
+  @override
+  String get quranRecoverStop => 'এখানেই থামুন';
+
+  @override
+  String get quranRecoverSkipNote => 'বাদ দেওয়া আয়াত শোনা হিসেবে ধরা হবে না।';
+
+  @override
+  String get quranDoneTitle => 'শোনা শেষ হয়েছে';
+
+  @override
+  String get quranDonePartialTitle => 'রেঞ্জের কিছু অংশ শোনা হয়েছে';
+
+  @override
+  String quranDoneHeard(String count) {
+    return '$countটি আয়াত শুনেছেন';
+  }
+
+  @override
+  String quranDonePartial(String heard, String total, String left) {
+    return '$totalটির মধ্যে $heardটি আয়াত শুনেছেন · বাকি $leftটি';
+  }
+
+  @override
+  String get quranDoneAgain => 'আবার শুনুন';
+
+  @override
+  String quranDoneNext(String count, String from, String to) {
+    return 'পরের $countটি আয়াত শুনুন ($from–$to)';
+  }
+
+  @override
+  String get quranDoneOther => 'অন্য রেঞ্জ বেছে নিন';
+
+  @override
+  String quranDoneRemaining(String count) {
+    return 'বাকি $countটি আয়াত শুনুন';
+  }
+
+  @override
+  String get quranDoneClose => 'বন্ধ করুন';
 }
