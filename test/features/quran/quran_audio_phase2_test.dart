@@ -627,7 +627,11 @@ void main() {
         );
         expect(c[2].candidates.first.sourceId, 'everyayah');
         expect(c[2].candidates.first.cacheFile, storage.cache(key(2, 32)).path);
+        // The same address without the cache, then the fallback source.
         expect(c[2].candidates[1].cacheFile, isNull);
+        expect(c[2].candidates[1].url, c[2].candidates[0].url);
+        expect(c[2].candidates[2].sourceId, 'islamic-network');
+        expect(c[2].candidates, hasLength(3));
         expect(r.plan.range, p.range);
       },
     );
