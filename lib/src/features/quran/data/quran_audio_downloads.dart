@@ -125,6 +125,7 @@ class HttpQuranAudioFetcher implements QuranAudioFetcher {
   }) async {
     var from = 0;
     if (resume && await part.exists()) from = await part.length();
+    final resuming = from > 0;
     final HttpClientRequest req;
     try {
       req = await _client.getUrl(url);
@@ -139,10 +140,15 @@ class HttpQuranAudioFetcher implements QuranAudioFetcher {
     } on Object catch (e) {
       throw QuranFetchException('network: $e');
     }
-    if (res.statusCode == 416 && from > 0) {
-      // Already whole: the server has nothing past what we have.
-      await res.drain<void>();
-      return from;
+    final range = parseContentRange(
+      res.headers.value(HttpHeaders.contentRangeHeader),
+    );
+    if (res.statusCode == 416 && resuming) {
+      await res.drain<void>().catchError((Object _) {});
+      // Whole already only if the server says its file is exactly this
+      // long; the caller still checks size and md5. Otherwise start over.
+      if (range?.total == from) return from;
+      return _restart(url, part, cancel, onProgress);
     }
     if (res.statusCode != 200 && res.statusCode != 206) {
       await res.drain<void>().catchError((Object _) {});
@@ -151,10 +157,28 @@ class HttpQuranAudioFetcher implements QuranAudioFetcher {
         retry: res.statusCode >= 500 || res.statusCode == 429,
       );
     }
+    if (res.statusCode == 206) {
+      // Append only when the server sends exactly the rest of the file.
+      final ok =
+          range != null &&
+          range.start == from &&
+          (range.total == null || range.end < range.total!) &&
+          (res.contentLength < 0 ||
+              res.contentLength == range.end - range.start + 1);
+      if (!ok) {
+        await res.drain<void>().catchError((Object _) {});
+        if (!resuming) {
+          throw const QuranFetchException('bad partial response');
+        }
+        return _restart(url, part, cancel, onProgress);
+      }
+    }
     final append = res.statusCode == 206 && from > 0;
     if (!append) from = 0;
     final length = res.contentLength;
-    final total = length < 0 ? null : length + from;
+    final total = res.statusCode == 206 && range?.total != null
+        ? range!.total
+        : (length < 0 ? null : length + from);
     await part.parent.create(recursive: true);
     final sink = part.openWrite(
       mode: append ? FileMode.append : FileMode.write,
@@ -179,6 +203,23 @@ class HttpQuranAudioFetcher implements QuranAudioFetcher {
     return total;
   }
 
+  /// Drops the partial file and fetches the whole file again.
+  Future<int?> _restart(
+    Uri url,
+    File part,
+    QuranFetchCancel cancel,
+    void Function(int received, int? total)? onProgress,
+  ) async {
+    if (await part.exists()) await part.delete();
+    return fetch(
+      url,
+      part,
+      resume: false,
+      cancel: cancel,
+      onProgress: onProgress,
+    );
+  }
+
   @override
   Future<String?> text(Uri url) async {
     try {
@@ -193,6 +234,24 @@ class HttpQuranAudioFetcher implements QuranAudioFetcher {
       return null;
     }
   }
+}
+
+/// `Content-Range: bytes START-END/TOTAL` or `bytes */TOTAL` (TOTAL may
+/// be `*`). Null when missing or malformed.
+({int start, int end, int? total})? parseContentRange(String? value) {
+  if (value == null) return null;
+  final m = RegExp(
+    r'^\s*bytes\s+(?:(\d+)-(\d+)|\*)/(\d+|\*)\s*$',
+    caseSensitive: false,
+  ).firstMatch(value);
+  if (m == null) return null;
+  final total = m.group(3) == '*' ? null : int.parse(m.group(3)!);
+  if (m.group(1) == null) {
+    return total == null ? null : (start: -1, end: -1, total: total);
+  }
+  final start = int.parse(m.group(1)!), end = int.parse(m.group(2)!);
+  if (end < start) return null;
+  return (start: start, end: end, total: total);
 }
 
 /// The progress notification (no sound; nothing happens on a tap).
@@ -336,6 +395,9 @@ class _Item {
   QuranFetchCancel? cancel;
   int received = 0;
   String? error;
+
+  /// Completes when the run under way has fully stopped (no more writes).
+  Future<void>? running;
 }
 
 /// What adding a download did, for the page to say.
@@ -647,7 +709,7 @@ class QuranAudioDownloadManager extends ChangeNotifier {
   });
 
   void _pump() {
-    if (_disposed || !_started) return;
+    if (_disposed || !_started || _deleting > 0) return;
     final left = _items.values.where(
       (i) => i.state == QuranAudioItemState.queued && _wanted(i),
     );
@@ -724,7 +786,16 @@ class QuranAudioDownloadManager extends ChangeNotifier {
     return out;
   }
 
-  Future<void> _run(_Item item) async {
+  Future<void> _run(_Item item) {
+    final done = Completer<void>();
+    item.running = done.future;
+    return _runOnce(item).whenComplete(() {
+      item.running = null;
+      done.complete();
+    });
+  }
+
+  Future<void> _runOnce(_Item item) async {
     item.state = QuranAudioItemState.downloading;
     item.cancel = QuranFetchCancel();
     item.received = 0;
@@ -732,7 +803,7 @@ class QuranAudioDownloadManager extends ChangeNotifier {
     final key = item.key;
     try {
       final outcome = await _fetchOne(item);
-      if (outcome == null) {
+      if (outcome == null && identical(_items[key.id], item)) {
         // done
         _items.remove(key.id);
       }
@@ -778,14 +849,22 @@ class QuranAudioDownloadManager extends ChangeNotifier {
     final key = item.key;
     if (await storage.hasDownload(key)) return null;
     final expected = await checksums.md5For(key);
-    // A file the player kept while streaming: reuse it if it checks out.
+    final dst = storage.download(key);
+    // A file the player kept while streaming: reuse it if it checks out,
+    // and only count it once the permanent copy is there and checks out
+    // too; otherwise download it.
     if (expected != null && await storage.hasCache(key)) {
       if (await md5OfFile(storage.cache(key)) == expected) {
-        await storage.promoteCache(key);
-        return null;
+        if (item.cancel!.isCancelled) return 'cancelled';
+        final promoted = await storage.promoteCache(key);
+        if (promoted &&
+            await storage.hasDownload(key) &&
+            await md5OfFile(dst) == expected) {
+          return null;
+        }
+        await _deleteQuiet(dst);
       }
     }
-    final dst = storage.download(key);
     final part = File('${dst.path}.part');
     final src = File('${dst.path}.src');
     final urls = _urls(key);
@@ -820,7 +899,13 @@ class QuranAudioDownloadManager extends ChangeNotifier {
           },
         );
       } on QuranFetchException catch (e) {
-        if (item.cancel!.isCancelled) return 'cancelled';
+        if (item.cancel!.isCancelled) {
+          if (!identical(_items[key.id], item)) {
+            await _deleteQuiet(part);
+            await _deleteQuiet(src);
+          }
+          return 'cancelled';
+        }
         lastError = _join(lastError, '${source.id}: ${e.message}');
         retryable = retryable || e.retry;
         continue;
@@ -831,6 +916,14 @@ class QuranAudioDownloadManager extends ChangeNotifier {
         lastError = _join(lastError, '${source.id}: $problem');
         retryable = true;
         continue;
+      }
+      // Paused, cancelled or deleted meanwhile: never (re)create the file.
+      if (item.cancel!.isCancelled) {
+        if (!identical(_items[key.id], item)) {
+          await _deleteQuiet(part);
+          await _deleteQuiet(src);
+        }
+        return 'cancelled';
       }
       await part.rename(dst.path);
       await _deleteQuiet(src);
@@ -969,22 +1062,47 @@ class QuranAudioDownloadManager extends ChangeNotifier {
         (key: i.key, error: i.error),
   ];
 
-  /// Before files are deleted: stops their downloads (a delete must not
-  /// leave a half-written file behind) and forgets jobs that are done.
+  int _deleting = 0;
+
+  /// Before files are deleted. Nothing new starts until [afterDelete].
+  /// Every download that includes a file being deleted is removed (so
+  /// none of it comes back by itself), its files still queued are dropped,
+  /// and this waits until their transfers under way have stopped, so no
+  /// late write recreates a deleted file.
   Future<void> beforeDelete(
     bool Function(QuranAudioFileKey key) matches,
   ) async {
-    _abortRunning(where: (i) => matches(i.key));
+    _deleting++;
+    final gone = {
+      for (final j in _jobs)
+        if (j.keys.any(matches)) j.id,
+    };
+    _jobs.removeWhere((j) => gone.contains(j.id));
+    final stopping = <Future<void>>[];
+    for (final item in _items.values.toList()) {
+      item.jobs.removeAll(gone);
+      if (item.jobs.isEmpty || matches(item.key)) {
+        _items.remove(item.key.id);
+        item.cancel?.cancel();
+        if (item.running case final r?) stopping.add(r);
+      }
+    }
+    await Future.wait(stopping);
+    await _save();
     await _recount();
   }
 
-  /// After files were deleted: the counts are read again.
+  /// After files were deleted: leftovers of dropped files go, the counts
+  /// are read again and the rest of the queue goes on.
   Future<void> afterDelete() async {
     for (final job in _jobs.toList()) {
       if (job.status == QuranAudioJobStatus.done) _jobs.remove(job);
     }
+    await _cleanOrphanParts();
     await _recount();
     await _save();
+    if (_deleting > 0) _deleting--;
+    _pump();
   }
 
   var _lastNote = '';
