@@ -101,36 +101,58 @@ void main() {
       ]);
     });
 
-    test("Al-Ikhlas 1-4, Alafasy: his own bismillah file first", () {
+    test("Al-Ikhlas 1-4, Alafasy: the bismillah (his 1:1) first", () {
       final p = plan(112, 1, 112, 4);
       expect(p.clips, hasLength(5));
       expect(p.clips.first.isBismillah, isTrue);
       expect(p.clips.first.ref, const QuranRef(112, 1));
+      // The SSS000 files failed on the phone; 1:1 is the bismillah, with
+      // the fallback's 1:1 too.
       expect(
-        p.clips.first.candidates.single.url.toString(),
-        'https://everyayah.com/data/Alafasy_64kbps/112000.mp3',
+        urls(p).first,
+        'https://everyayah.com/data/Alafasy_64kbps/001001.mp3',
       );
-      // Not 1:1 of al-Fatihah, and no fallback without a bismillah file.
       expect(
-        p.notes,
-        containsAll([
-          const QuranAudioNote(QuranAudioNoteKind.bismillahFileAdded, 112),
-          const QuranAudioNote(QuranAudioNoteKind.bismillahNotInFallback, 112),
-        ]),
+        p.clips.first.candidates[1].url.toString(),
+        'https://cdn.islamic.network/quran/audio/64/ar.alafasy/1.mp3',
       );
+      expect(p.notes, [
+        const QuranAudioNote(QuranAudioNoteKind.bismillahFileAdded, 112),
+      ]);
       expect(p.clips.skip(1).map((c) => c.ref.ayah), [1, 2, 3, 4]);
+      // The bismillah is not counted as an ayah.
+      expect(p.ayahCount, 4);
+      expect(p.ayahNumberAt(0), isNull);
+      expect(p.ayahNumberAt(1), 1);
+      expect(p.ayahNumberAt(4), 4);
     });
 
-    test('Husary: bismillah not checked yet, so nothing is added', () {
+    test('Husary: his own 1:1 as the bismillah', () {
       final p = plan(112, 1, 112, 4, reciter: 'husary');
-      expect(p.clips, hasLength(4));
-      expect(p.clips.any((c) => c.isBismillah), isFalse);
-      expect(p.notes, [
-        const QuranAudioNote(QuranAudioNoteKind.bismillahUnverified, 112),
-      ]);
+      expect(p.clips, hasLength(5));
+      expect(urls(p).first, endsWith('/Husary_64kbps/001001.mp3'));
       // Islamic Network has no Husary edition here: one source only.
       expect(p.clips.every((c) => c.candidates.length == 1), isTrue);
-      expect(urls(p).first, endsWith('/Husary_64kbps/112001.mp3'));
+      expect(urls(p)[1], endsWith('/Husary_64kbps/112001.mp3'));
+    });
+
+    test('the bismillah can be turned off', () {
+      final p = planQuranAudio(
+        data: quran,
+        start: const QuranRef(2, 1),
+        end: const QuranRef(2, 3),
+        reciterId: 'alafasy',
+        quality: QuranAudioQuality.kbps64,
+        withBismillah: false,
+      );
+      expect(p.clips.map((c) => c.ref.ayah), [1, 2, 3]);
+      expect(p.clips.any((c) => c.isBismillah), isFalse);
+      expect(p.notes, [
+        const QuranAudioNote(QuranAudioNoteKind.bismillahOff, 2),
+      ]);
+      expect(p.withBismillah, isFalse);
+      // Al-Fatihah keeps 1:1 as its own ayah 1 either way.
+      expect(plan(1, 1, 1, 2).clips.map((c) => c.ref.ayah), [1, 2]);
     });
 
     test('a range starting mid-surah gets no bismillah', () {
@@ -419,7 +441,7 @@ void main() {
       engine.index.add(2);
       await tester.pump();
       expect(find.textContaining('৩২'), findsWidgets);
-      expect(find.textContaining('ফাইল ৩/১১'), findsOneWidget);
+      expect(find.textContaining('আয়াত ৩/১১'), findsOneWidget);
       await tester.tap(find.byKey(const Key('audio-stop')));
       await tester.pump();
       expect(find.text('কিছু বাজছে না'), findsOneWidget);
@@ -460,6 +482,35 @@ void main() {
       await tester.tap(find.byKey(const Key('audio-stop')));
       await tester.pump();
     });
+
+    testWidgets(
+      'the bismillah switch: on plays it first, off starts at ayah 1',
+      (tester) async {
+        tall(tester);
+        final engine = FakeEngine();
+        await tester.pumpWidget(app(engine));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const Key('audio-from')), '1');
+        await tester.enterText(find.byKey(const Key('audio-to')), '2');
+        await tester.pump();
+        expect(find.textContaining('২টা আয়াত + বিসমিল্লাহ'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('audio-bismillah')));
+        await tester.pump();
+        expect(find.textContaining('বিসমিল্লাহ বন্ধ'), findsOneWidget);
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(const Key('audio-play')));
+        await tester.tap(find.byKey(const Key('audio-play')));
+        await tester.pump();
+        expect(engine.lastUrls, [
+          for (final a in [1, 2])
+            'https://everyayah.com/data/Alafasy_64kbps/00200$a.mp3',
+        ]);
+        expect(find.textContaining('আয়াত ১/২'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('audio-stop')));
+        await tester.pump();
+      },
+    );
 
     testWidgets('a wrong range shows why and cannot play', (tester) async {
       tall(tester);

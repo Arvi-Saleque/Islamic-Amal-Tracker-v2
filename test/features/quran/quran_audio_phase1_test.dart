@@ -191,7 +191,7 @@ void main() {
       engine.index.add(2);
       final item = h.mediaItem.value!;
       expect(item.title, 'সূরা আল-বাকারা, আয়াত ৩২');
-      expect(item.album, 'আল-বাকারা ৩০–৪০ · ফাইল ৩/১১');
+      expect(item.album, 'আল-বাকারা ৩০–৪০ · আয়াত ৩/১১');
       expect(item.artist, 'মিশারি রাশিদ আল-আফাসি');
       final st = h.playbackState.value;
       expect(st.playing, isTrue);
@@ -429,7 +429,7 @@ void main() {
       host.tap!.call();
       await tester.pumpAndSettle();
       expect(find.byType(QuranAudioTestScreen), findsOneWidget);
-      expect(find.textContaining('ফাইল ২/৬'), findsOneWidget);
+      expect(find.textContaining('আয়াত ২/৬'), findsOneWidget);
       expect(engine.loads, hasLength(1)); // not restarted
 
       // Tapping again while it is open opens no second copy.

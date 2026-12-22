@@ -80,17 +80,18 @@ QuranAudioFileKey quranAudioKeyOf(QuranAudioPlan plan, QuranAudioClip clip) {
     reciterId: plan.reciterId,
     edition: reciter?.edition ?? 'default',
     quality: plan.quality,
-    surah: clip.ref.surah,
-    ayah: clip.isBismillah ? 0 : clip.ref.ayah,
+    // A surah's bismillah is the reciter's Al-Fatihah 1:1: one shared file.
+    surah: clip.isBismillah ? 1 : clip.ref.surah,
+    ayah: clip.isBismillah ? 1 : clip.ref.ayah,
   );
 }
 
 /// What a download covers.
 enum QuranAudioDownloadKind { ayah, range, surah, quran }
 
-/// Every file a download needs: the range's ayahs and, where the recording
-/// has them, the bismillah files of the surahs it starts at ayah 1 (the
-/// same files the player would play).
+/// Every file a download needs, each once: the range's ayahs and, when it
+/// starts a surah at ayah 1, the bismillah file (1:1), the same files the
+/// player would play.
 List<QuranAudioFileKey> quranAudioKeysFor({
   required QuranData data,
   required String reciterId,
@@ -106,7 +107,8 @@ List<QuranAudioFileKey> quranAudioKeysFor({
     quality: quality,
   );
   if (!plan.isValid) return const [];
-  return [for (final c in plan.clips) quranAudioKeyOf(plan, c)];
+  // Each file once (the bismillah file is 1:1 for every surah).
+  return {for (final c in plan.clips) quranAudioKeyOf(plan, c)}.toList();
 }
 
 /// The range of a whole surah, or of the whole Quran.
