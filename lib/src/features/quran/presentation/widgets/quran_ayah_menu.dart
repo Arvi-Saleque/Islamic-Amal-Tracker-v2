@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +17,7 @@ import '../../domain/quran_download.dart';
 import '../../domain/quran_models.dart';
 import '../../domain/quran_translation.dart';
 import '../quran_downloads_screen.dart';
+import '../quran_audio_entry.dart';
 import '../quran_l10n.dart';
 import '../quran_note_editor_screen.dart';
 import '../quran_share_image.dart';
@@ -308,6 +311,11 @@ class _AyahMenu extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Divider(color: tokens.borderColor, height: 1),
+          row(Icons.headphones_rounded, l10n.quranListenFromHere, () {
+            close();
+            unawaited(listenQuranFrom(parentContext, ayah));
+          }),
+          Divider(color: tokens.borderColor, height: 1, indent: AppSpacing.lg),
           row(Icons.border_color_outlined, l10n.quranHighlightAction, () {
             close();
             showQuranHighlightSheet(parentContext, ayah);

@@ -7847,5 +7847,9 @@
   "quranDoneOther": "Choose another range",
   "quranDoneRemaining": "Listen to the remaining {count} ayahs",
   "@quranDoneRemaining": {"placeholders": {"count": {"type": "String"}}},
-  "quranDoneClose": "Close"
+  "quranDoneClose": "Close",
+  "quranListenThisSurah": "Listen to this surah",
+  "quranListenThisRange": "Listen to this range",
+  "quranListenFromHere": "Listen from here",
+  "quranListenAyahOnly": "Listen to this ayah"
 }

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'quran_audio_entry.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/layout/app_bottom_sheet.dart';
@@ -559,6 +562,11 @@ class _QuranCollectionScreenState extends ConsumerState<QuranCollectionScreen> {
               )
             : null,
         actions: [
+          QuranCardAction(
+            Icons.headphones_rounded,
+            l10n.quranListenAyahOnly,
+            () => unawaited(listenQuranAyah(context, i.ref)),
+          ),
           ...quranMarkActions(context, ref, i.ref),
           QuranCardAction(
             Icons.library_add_outlined,

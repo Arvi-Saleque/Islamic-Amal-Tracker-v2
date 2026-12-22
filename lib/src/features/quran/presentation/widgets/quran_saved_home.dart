@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../quran_audio_entry.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_mark_palette.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
@@ -403,6 +406,11 @@ class _QuranSavedHomeState extends ConsumerState<QuranSavedHome> {
                   label: b.label,
                   onOpen: () => widget.onOpen(b.ref),
                   actions: [
+                    QuranCardAction(
+                      Icons.headphones_rounded,
+                      l10n.quranListenAyahOnly,
+                      () => unawaited(listenQuranAyah(context, b.ref)),
+                    ),
                     QuranCardAction(
                       Icons.folder_outlined,
                       l10n.quranChangeCollections,
