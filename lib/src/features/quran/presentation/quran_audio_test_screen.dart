@@ -107,6 +107,9 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
   final _from = TextEditingController(text: '30');
   final _to = TextEditingController(text: '40');
   int _surah = 2;
+
+  /// Whether a surah started at ayah 1 begins with the bismillah.
+  bool _bismillah = true;
   String _reciter = quranReciterAlafasy.id;
   QuranAudioQuality _quality = QuranAudioQuality.kbps64;
   QuranAudioProbeResult? _probe;
@@ -129,6 +132,7 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
       _to.text = '${r.end.ayah}';
       _reciter = plan!.reciterId;
       _quality = plan.quality;
+      _bismillah = plan.withBismillah;
     } else {
       unawaited(
         _host.store.load().then((s) {
@@ -155,6 +159,7 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
     end: QuranRef(_surah, int.tryParse(_to.text.trim()) ?? 0),
     reciterId: _reciter,
     quality: _quality,
+    withBismillah: _bismillah,
   );
 
   void _setRange(QuranRef from, QuranRef to) => setState(() {
@@ -214,6 +219,7 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
       end: last.end,
       reciterId: last.reciterId,
       quality: last.quality,
+      withBismillah: _bismillah,
     );
     if (!plan.isValid) return;
     setState(() {
@@ -403,6 +409,24 @@ class _QuranAudioTestScreenState extends ConsumerState<QuranAudioTestScreen> {
               ),
           ],
         ),
+        SwitchListTile(
+          key: const Key('audio-bismillah'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            _t('সূরার শুরুতে বিসমিল্লাহ', 'Bismillah at the start of a surah'),
+          ),
+          subtitle: Text(
+            _t(
+              'আয়াত ১ থেকে শুরু হলে আগে একবার (ফাতিহা আর তাওবায় নয়)। পরের বার চালালে কাজ করবে।',
+              'Once before ayah 1 (not for Al-Fatihah or At-Tawbah). Applies the next time you play.',
+            ),
+          ),
+          value: _bismillah,
+          onChanged: (v) => setState(() {
+            _bismillah = v;
+            _probe = null;
+          }),
+        ),
         const SizedBox(height: AppSpacing.lg),
         if (_last case final last? when state.plan == null) ...[
           _ResumeCard(
@@ -539,8 +563,12 @@ class _PlanSummary extends StatelessWidget {
         'Tawbah has no bismillah; nothing added.',
       ),
       QuranAudioNoteKind.bismillahFileAdded => t(
-        '$s: আয়াত ১-এর আগে এই কারির নিজের বিসমিল্লাহর ফাইল বাজবে।',
-        '$s: this reciter\'s own bismillah file plays before ayah 1.',
+        '$s: আয়াত ১-এর আগে এই কারির বিসমিল্লাহ (ফাতিহার ১ নম্বরের ফাইল) আলাদা করে একবার বাজবে; এটা আয়াত ১ নয়।',
+        '$s: this reciter\'s bismillah (his Al-Fatihah 1:1 file) plays once before ayah 1; it is not ayah 1.',
+      ),
+      QuranAudioNoteKind.bismillahOff => t(
+        '$s: বিসমিল্লাহ বন্ধ; আয়াত ১ থেকে সরাসরি শুরু।',
+        '$s: bismillah off; starts straight at ayah 1.',
       ),
       QuranAudioNoteKind.bismillahNotInFallback => t(
         '$s: বিকল্প উৎসে আলাদা বিসমিল্লাহ নেই; মূল উৎস না পেলে থেমে জানাবে।',
@@ -586,7 +614,8 @@ class _PlanSummary extends StatelessWidget {
       children: [
         Text(
           '${context.rangeLabel(plan.range!)}: '
-          '${t('${context.qn(ayahs)}টা আয়াত, ${context.qn(plan.clips.length)}টা ফাইল', '$ayahs ayahs, ${plan.clips.length} files')}',
+          '${t('${context.qn(ayahs)}টা আয়াত', '$ayahs ayahs')}'
+          '${plan.clips.length > ayahs ? t(' + বিসমিল্লাহ', ' + bismillah') : ''}',
           style: theme.textTheme.bodyMedium?.copyWith(
             color: tokens.textPrimary,
           ),
@@ -640,7 +669,6 @@ class _PlayerPanel extends StatelessWidget {
     final theme = Theme.of(context);
     final active = state.plan != null && state.status != QuranAudioStatus.idle;
     final clip = active ? state.clip : null;
-    final clips = state.plan?.clips.length ?? 0;
     final dur = state.duration ?? Duration.zero;
     final progress = dur.inMilliseconds == 0
         ? 0.0
@@ -681,10 +709,13 @@ class _PlayerPanel extends StatelessWidget {
               [
                 _status(),
                 if (active)
-                  t(
-                    'ফাইল ${context.qn(state.index + 1)}/${context.qn(clips)}',
-                    'file ${state.index + 1}/$clips',
-                  ),
+                  switch (state.plan!.ayahNumberAt(state.index)) {
+                    final n? => t(
+                      'আয়াত ${context.qn(n)}/${context.qn(state.plan!.ayahCount)}',
+                      'ayah $n/${state.plan!.ayahCount}',
+                    ),
+                    null => t('বিসমিল্লাহ', 'Bismillah'),
+                  },
                 if (active && state.sourceId != null) state.sourceId!,
               ].join(' · '),
               key: const Key('audio-status'),
@@ -817,7 +848,8 @@ class _PlayerPanel extends StatelessWidget {
       a != null &&
       a.range == b.range &&
       a.reciterId == b.reciterId &&
-      a.quality == b.quality;
+      a.quality == b.quality &&
+      a.withBismillah == b.withBismillah;
 
   static String _mmss(Duration d) =>
       '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';

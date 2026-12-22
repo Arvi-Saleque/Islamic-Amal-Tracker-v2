@@ -161,7 +161,12 @@ class _QuranPlaybackPanelState extends State<QuranPlaybackPanel> {
     // What the player is doing now.
     final active = st.plan != null && st.status != QuranAudioStatus.idle;
     final lines = <String>[
-      if (active)
+      if (active && st.clip?.isBismillah == true)
+        _t(
+          'বিসমিল্লাহ (একবার, রিপিট হয় না) · রেঞ্জ ${context.qn(st.rangeCycle)}/${_plays(st.options.rangePlays)}',
+          'Bismillah (once, not repeated) · range ${st.rangeCycle}/${_plays(st.options.rangePlays)}',
+        )
+      else if (active)
         _t(
           'রিপিট ${context.qn(st.ayahPlay)}/${_plays(st.options.ayahPlays)} · '
               'রেঞ্জ ${context.qn(st.rangeCycle)}/${_plays(st.options.rangePlays)}',

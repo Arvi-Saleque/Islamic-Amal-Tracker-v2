@@ -107,6 +107,14 @@ class QuranAudioSession {
         return (clip: i, position: position);
       }
     }
+    // Stopped on a bismillah that is now turned off: start at its ayah.
+    if (isBismillah) {
+      for (var i = 0; i < plan.clips.length; i++) {
+        if (plan.clips[i].ref == ref) {
+          return (clip: i, position: Duration.zero);
+        }
+      }
+    }
     return (clip: 0, position: Duration.zero);
   }
 }
@@ -177,10 +185,14 @@ class QuranAudioLabels {
         '${_n('${r.end.surah}:${r.end.ayah}')}';
   }
 
-  /// "আয়াত ৩/১১" across the range.
-  String step(int index, int count) => bangla
-      ? 'ফাইল ${_n(index + 1)}/${_n(count)}'
-      : 'file ${index + 1}/$count';
+  /// "আয়াত ৩/১১" across the range; the bismillah is not an ayah.
+  String step(QuranAudioPlan plan, int index) {
+    final n = plan.ayahNumberAt(index);
+    if (n == null) return bangla ? 'বিসমিল্লাহ' : 'Bismillah';
+    return bangla
+        ? 'আয়াত ${_n(n)}/${_n(plan.ayahCount)}'
+        : 'ayah $n/${plan.ayahCount}';
+  }
 
   String get channelName => bangla ? 'কুরআন তিলাওয়াত' : 'Quran recitation';
 }
@@ -261,7 +273,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     if (plan != null && clip != null) {
       final title = labels.clip(clip);
       final album =
-          '${labels.range(plan.range!)} · ${labels.step(s.index, plan.clips.length)}';
+          '${labels.range(plan.range!)} · ${labels.step(plan, s.index)}';
       final artist = labels.reciter(plan.reciterId);
       final item = mediaItem.value;
       if (item == null ||

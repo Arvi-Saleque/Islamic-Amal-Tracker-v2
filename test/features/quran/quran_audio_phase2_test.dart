@@ -243,7 +243,13 @@ void main() {
         start: const QuranRef(2, 1),
         end: const QuranRef(2, 3),
       );
-      expect(keys.map((k) => k.ayah), [0, 1, 2, 3]);
+      // The bismillah is the reciter's 1:1, a file of its own.
+      expect(keys.map((k) => '${k.surah}:${k.ayah}'), [
+        '1:1',
+        '2:1',
+        '2:2',
+        '2:3',
+      ]);
       final whole = quranAudioKeysFor(
         data: quran,
         reciterId: 'alafasy',
@@ -251,8 +257,8 @@ void main() {
         start: const QuranRef(1, 1),
         end: const QuranRef(114, 6),
       );
-      // 6236 ayahs + bismillah files of 112 surahs (not 1 or 9).
-      expect(whole.length, 6236 + 112);
+      // Every ayah once; the bismillahs share 1:1.
+      expect(whole.length, 6236);
     });
   });
 

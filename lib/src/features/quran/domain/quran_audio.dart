@@ -161,31 +161,28 @@ class EveryAyahSource extends QuranAudioSource {
     return Uri.parse('$base/$folder/${_pad3(ref.surah)}${_pad3(ref.ayah)}.mp3');
   }
 
-  /// Alafasy's folders list `002000.mp3` ... `019000.mp3` (45-58 KB at
-  /// 64 kbps, about the length of 1:1, the bismillah) and no `009000.mp3`.
-  /// Husary's 64 kbps folder has no `002000.mp3` or `003000.mp3`, so how his
-  /// recording gives the bismillah is still to be checked by ear.
+  /// The bismillah before a surah is the reciter's own Al-Fatihah 1:1
+  /// (`001001.mp3`), as is usual with EveryAyah's per-ayah files, which
+  /// start each surah's ayah 1 without it. The `SSS000.mp3` files were used
+  /// first, but they exist only for surahs 2-19 and failed to play on the
+  /// phone (test 2026-12-22), so they are not used.
   @override
-  QuranBismillahMode bismillahMode(String reciterId) => switch (reciterId) {
-    'alafasy' => QuranBismillahMode.separateFile,
-    _ => QuranBismillahMode.unverified,
-  };
+  QuranBismillahMode bismillahMode(String reciterId) =>
+      QuranBismillahMode.separateFile;
 
   @override
   Uri? bismillahUrl(String reciterId, QuranAudioQuality quality, int surah) {
-    if (bismillahMode(reciterId) != QuranBismillahMode.separateFile) {
-      return null;
-    }
     if (surah == 1 || surah == 9) return null;
     final folder = folders[reciterId]?[quality];
     if (folder == null) return null;
-    return Uri.parse('$base/$folder/${_pad3(surah)}000.mp3');
+    return Uri.parse('$base/$folder/001001.mp3');
   }
 }
 
 /// Islamic Network's CDN (behind api.alquran.cloud): the same EveryAyah
 /// recordings (its credits page says so), addressed by the global ayah
-/// number 1-6236. Used only as a fallback. It has no separate bismillah
+/// number 1-6236. Used only as a fallback. Its bismillah is 1:1, as for
+/// EveryAyah; it has no separate bismillah
 /// files.
 class IslamicNetworkSource extends QuranAudioSource {
   const IslamicNetworkSource();
@@ -219,13 +216,18 @@ class IslamicNetworkSource extends QuranAudioSource {
     return Uri.parse('$base/${quality.kbps}/$edition/$globalNumber.mp3');
   }
 
+  /// The same recording's 1:1 (global number 1), as for EveryAyah.
   @override
   QuranBismillahMode bismillahMode(String reciterId) =>
-      QuranBismillahMode.noSeparateFile;
+      QuranBismillahMode.separateFile;
 
   @override
-  Uri? bismillahUrl(String reciterId, QuranAudioQuality quality, int surah) =>
-      null;
+  Uri? bismillahUrl(String reciterId, QuranAudioQuality quality, int surah) {
+    if (surah == 1 || surah == 9) return null;
+    final edition = editions[reciterId];
+    if (edition == null) return null;
+    return Uri.parse('$base/${quality.kbps}/$edition/1.mp3');
+  }
 }
 
 /// Sources in the order the player tries them.
@@ -298,6 +300,9 @@ enum QuranAudioNoteKind {
   /// The recording's bismillah handling is not known; nothing added.
   bismillahUnverified,
 
+  /// The listener turned the bismillah before a surah off.
+  bismillahOff,
+
   /// A fallback source has no separate bismillah file.
   bismillahNotInFallback,
 }
@@ -339,6 +344,7 @@ class QuranAudioPlan {
     this.clips = const [],
     this.notes = const [],
     this.error,
+    this.withBismillah = true,
   });
 
   final QuranRange? range;
@@ -347,6 +353,9 @@ class QuranAudioPlan {
   final List<QuranAudioClip> clips;
   final List<QuranAudioNote> notes;
   final QuranAudioPlanError? error;
+
+  /// Whether a surah started at ayah 1 begins with the bismillah.
+  final bool withBismillah;
 
   bool get isValid => error == null;
 
@@ -358,7 +367,24 @@ class QuranAudioPlan {
     clips: clips,
     notes: notes,
     error: error,
+    withBismillah: withBismillah,
   );
+
+  /// How many ayahs the range has (the bismillah is not counted).
+  int get ayahCount => clips.where((c) => !c.isBismillah).length;
+
+  /// Which ayah of the range [clip] is (1-based), or null for a
+  /// bismillah, which is never counted as an ayah.
+  int? ayahNumberAt(int clip) {
+    if (clip < 0 || clip >= clips.length || clips[clip].isBismillah) {
+      return null;
+    }
+    var n = 0;
+    for (var i = 0; i <= clip; i++) {
+      if (!clips[i].isBismillah) n++;
+    }
+    return n;
+  }
 
   /// Index of the first clip of [ref] (its bismillah if one is added).
   int? firstClipOf(QuranRef ref) {
@@ -379,6 +405,7 @@ QuranAudioPlan planQuranAudio({
   required String reciterId,
   required QuranAudioQuality quality,
   List<QuranAudioSource> sources = quranAudioSources,
+  bool withBismillah = true,
 }) {
   if (!data.isValid(start) || !data.isValid(end)) {
     return const QuranAudioPlan._(error: QuranAudioPlanError.invalidAyah);
@@ -410,6 +437,8 @@ QuranAudioPlan planQuranAudio({
         notes.add(
           const QuranAudioNote(QuranAudioNoteKind.tawbahNoBismillah, 9),
         );
+      } else if (!withBismillah) {
+        notes.add(QuranAudioNote(QuranAudioNoteKind.bismillahOff, ref.surah));
       } else {
         switch (main.bismillahMode(reciterId)) {
           case QuranBismillahMode.separateFile:
@@ -462,5 +491,6 @@ QuranAudioPlan planQuranAudio({
     quality: quality,
     clips: clips,
     notes: notes,
+    withBismillah: withBismillah,
   );
 }
