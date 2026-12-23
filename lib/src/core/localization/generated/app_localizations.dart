@@ -31612,6 +31612,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} left out (not an ayah, or no longer here)'**
   String quranPlaylistLeftOut(String count);
+
+  /// No description provided for @quranPlayerPlaylistItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item {item} of {total}'**
+  String quranPlayerPlaylistItem(String item, String total);
+
+  /// No description provided for @quranPlayerPreviousItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous item'**
+  String get quranPlayerPreviousItem;
+
+  /// No description provided for @quranPlayerNextItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Next item'**
+  String get quranPlayerNextItem;
+
+  /// No description provided for @quranPlayerItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The items'**
+  String get quranPlayerItemsTitle;
+
+  /// No description provided for @quranPlayerFromCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'A collection'**
+  String get quranPlayerFromCollection;
+
+  /// No description provided for @quranPlayerFromBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get quranPlayerFromBookmarks;
+
+  /// No description provided for @quranPlayerOpenPlaylist.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the playlist'**
+  String get quranPlayerOpenPlaylist;
 }
 
 class _AppLocalizationsDelegate

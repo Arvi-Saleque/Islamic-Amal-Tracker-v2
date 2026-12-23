@@ -7960,5 +7960,13 @@
   "quranPlaylistListenAll": "Listen to all",
   "quranPlaylistAddShort": "Add to playlist",
   "quranPlaylistLeftOut": "{count} left out (not an ayah, or no longer here)",
-  "@quranPlaylistLeftOut": {"placeholders": {"count": {"type": "String"}}}
+  "@quranPlaylistLeftOut": {"placeholders": {"count": {"type": "String"}}},
+  "quranPlayerPlaylistItem": "Item {item} of {total}",
+  "@quranPlayerPlaylistItem": {"placeholders": {"item": {"type": "String"}, "total": {"type": "String"}}},
+  "quranPlayerPreviousItem": "Previous item",
+  "quranPlayerNextItem": "Next item",
+  "quranPlayerItemsTitle": "The items",
+  "quranPlayerFromCollection": "A collection",
+  "quranPlayerFromBookmarks": "Bookmarks",
+  "quranPlayerOpenPlaylist": "Open the playlist"
 }

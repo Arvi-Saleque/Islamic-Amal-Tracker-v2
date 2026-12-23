@@ -6808,5 +6808,12 @@
   "quranPlaylistAddRange": "এই আয়াতগুলো প্লেলিস্টে যোগ করুন",
   "quranPlaylistListenAll": "সব শুনুন",
   "quranPlaylistAddShort": "প্লেলিস্টে যোগ",
-  "quranPlaylistLeftOut": "{count}টি বাদ পড়েছে (আয়াত নয়, বা আর নেই)"
+  "quranPlaylistLeftOut": "{count}টি বাদ পড়েছে (আয়াত নয়, বা আর নেই)",
+  "quranPlayerPlaylistItem": "অংশ {item}/{total}",
+  "quranPlayerPreviousItem": "আগের অংশ",
+  "quranPlayerNextItem": "পরের অংশ",
+  "quranPlayerItemsTitle": "অংশগুলো",
+  "quranPlayerFromCollection": "একটি কালেকশন",
+  "quranPlayerFromBookmarks": "বুকমার্ক",
+  "quranPlayerOpenPlaylist": "প্লেলিস্ট খুলুন"
 }
