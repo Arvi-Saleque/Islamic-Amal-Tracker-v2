@@ -10,9 +10,12 @@ import '../data/quran_audio_downloads.dart';
 import '../data/quran_audio_library.dart';
 import '../data/quran_audio_player.dart';
 import '../data/quran_audio_service.dart';
+import '../data/quran_playlist_player.dart';
+import '../data/quran_playlist_store.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_audio.dart';
 import '../domain/quran_models.dart';
+import '../domain/quran_playlist.dart';
 import 'quran_audio_player_screen.dart';
 import 'quran_audio_ui_common.dart';
 import 'quran_l10n.dart';
@@ -650,6 +653,7 @@ class _QuranAudioRecoveryWatcherState
     WidgetsBinding.instance.removeObserver(this);
     _host.controllerListenable.removeListener(_attach);
     _c?.removeListener(_onState);
+    _playlists?.close();
     super.dispose();
   }
 
@@ -665,6 +669,7 @@ class _QuranAudioRecoveryWatcherState
   void _onState() {
     final s = _c?.value;
     if (s == null) return;
+    _watchPlaylist(s);
     if (s.status == QuranAudioStatus.error) {
       if (_last != QuranAudioStatus.error) _errorPending = true;
     } else {
@@ -799,4 +804,26 @@ class _QuranAudioRecoveryWatcherState
 
   @override
   Widget build(BuildContext context) => widget.child;
+
+  /// Playlist Phase 02: while a playlist plays, its saved list is watched;
+  /// when the playlist is deleted, or another account signs in, playback
+  /// stops (an edit never changes what plays). Nothing is watched while a
+  /// single range plays.
+  ProviderSubscription<AsyncValue<List<QuranPlaylist>>>? _playlists;
+
+  void _watchPlaylist(QuranAudioState s) {
+    final playing =
+        s.plan?.isPlaylist == true && s.status != QuranAudioStatus.idle;
+    if (playing && _playlists == null) {
+      _playlists = ref.listenManual(quranPlaylistsProvider, (_, next) {
+        final list = next.value;
+        if (list != null) {
+          unawaited(ref.read(quranPlaylistPlayerProvider).stopIfGone(list));
+        }
+      });
+    } else if (!playing && _playlists != null) {
+      _playlists!.close();
+      _playlists = null;
+    }
+  }
 }

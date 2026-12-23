@@ -523,7 +523,8 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     );
     await _engine.setSpeed(value.options.speed);
     _log(
-      'start ${plan.range} ${plan.reciterId} ${plan.quality.kbps}k'
+      'start ${plan.queue == null ? plan.range : 'playlist ${plan.queue!.name}'} '
+      '${plan.reciterId} ${plan.quality.kbps}k'
       '${clip == 0 && position == Duration.zero ? '' : ' from #$clip'}',
     );
     _resumeClip = clip;
@@ -742,6 +743,9 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
 
   /// Back to the start for another pass, if one is left.
   _Next? _wrap() {
+    // A playlist stops after its last entry (playlist repeat is a later
+    // phase).
+    if (value.plan?.isPlaylist ?? false) return null;
     final o = value.options;
     if (!o.rangeForever && value.rangeCycle >= o.rangePlays) return null;
     final first = _nextClip(-1);
@@ -1223,6 +1227,27 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     value = value.copyWith(ayahPlay: 1);
     _log('jump → ${_clipName(clip)}');
     await _loadFrom(clip, Duration.zero, play: true);
+  }
+
+  /// Playlist: the first clip of the next entry; nothing after the last.
+  Future<void> nextEntry() async {
+    final queue = value.plan?.queue;
+    if (queue == null || queue.entries.isEmpty) return;
+    final e = queue.entryAt(value.index);
+    if (e + 1 >= queue.entries.length) return;
+    _log('next entry → ${e + 2}');
+    await jumpTo(queue.entries[e + 1].firstClip);
+  }
+
+  /// Playlist: the first clip of the entry before; nothing before the
+  /// first.
+  Future<void> previousEntry() async {
+    final queue = value.plan?.queue;
+    if (queue == null || queue.entries.isEmpty) return;
+    final e = queue.entryAt(value.index);
+    if (e == 0) return;
+    _log('previous entry → $e');
+    await jumpTo(queue.entries[e - 1].firstClip);
   }
 
   /// A call, alarm, other app or unplugged headset. Pauses; never resumes

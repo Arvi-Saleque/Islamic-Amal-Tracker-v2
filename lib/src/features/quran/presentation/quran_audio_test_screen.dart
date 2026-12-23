@@ -601,6 +601,7 @@ class _PlanSummary extends StatelessWidget {
           'এই কারির এই মানের ফাইল কোনো উৎসে নেই।',
           'No source has this reciter at this quality.',
         ),
+        QuranAudioPlanError.empty => t('বাজানোর কিছু নেই।', 'Nothing to play.'),
       };
       return Text(
         why,
