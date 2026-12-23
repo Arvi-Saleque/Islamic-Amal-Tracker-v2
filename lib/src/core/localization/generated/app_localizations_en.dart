@@ -17412,4 +17412,153 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranHighlightChangeColor => 'Change colour';
+
+  @override
+  String get quranListenTitle => 'Listen to recitation';
+
+  @override
+  String get quranListenEntryHint => 'Choose a surah and ayahs';
+
+  @override
+  String get quranListenLastSession => 'Last listened';
+
+  @override
+  String get quranListenNowPlaying => 'Listening now';
+
+  @override
+  String get quranListenFinished => 'Finished';
+
+  @override
+  String get quranListenResume => 'Resume';
+
+  @override
+  String get quranListenPause => 'Pause';
+
+  @override
+  String get quranListenPlay => 'Play';
+
+  @override
+  String get quranListenBismillah => 'Bismillah';
+
+  @override
+  String get quranListenNew => 'New recitation';
+
+  @override
+  String get quranListenSurah => 'Surah';
+
+  @override
+  String get quranListenWholeSurah => 'Whole surah';
+
+  @override
+  String get quranListenAyahRange => 'Specific ayahs';
+
+  @override
+  String get quranListenFromAyah => 'First ayah';
+
+  @override
+  String get quranListenToAyah => 'Last ayah';
+
+  @override
+  String quranListenRangeSummary(String count, String minutes) {
+    return '$count ayahs in all · about $minutes min';
+  }
+
+  @override
+  String get quranListenNeedBoth => 'Enter the first and last ayah';
+
+  @override
+  String quranListenAyahLimits(String count) {
+    return 'Ayah numbers go from 1 to $count';
+  }
+
+  @override
+  String get quranListenOrder => 'The first ayah can\'t come after the last';
+
+  @override
+  String get quranListenReciter => 'Reciter';
+
+  @override
+  String get quranListenStart => 'Start listening';
+
+  @override
+  String get quranListenDownloaded => 'Downloaded recitations';
+
+  @override
+  String get quranListenCouldNotStart =>
+      'Couldn\'t start the recitation. Try again.';
+
+  @override
+  String get quranAudioPickSurah => 'Choose a surah';
+
+  @override
+  String get quranAudioSurahSearchHint => 'Type a surah name or number';
+
+  @override
+  String get quranAudioFilterAll => 'All surahs';
+
+  @override
+  String get quranAudioFilterDownloaded => 'Downloaded';
+
+  @override
+  String get quranAudioSurahComplete => 'Download complete';
+
+  @override
+  String quranAudioSurahPartial(String done, String total) {
+    return '$done/$total ayahs saved';
+  }
+
+  @override
+  String get quranAudioNoDownloads =>
+      'Nothing is downloaded yet for this reciter and quality.';
+
+  @override
+  String quranAudioKbps(String kbps) {
+    return '$kbps kbps';
+  }
+
+  @override
+  String get quranAudioReciterTitle => 'Reciter and audio quality';
+
+  @override
+  String get quranAudioPickReciter => 'Choose a reciter';
+
+  @override
+  String get quranAudioSample => 'Sample';
+
+  @override
+  String quranAudioSampleOf(String reciter) {
+    return 'Play a sample of $reciter';
+  }
+
+  @override
+  String get quranAudioSampleStop => 'Stop the sample';
+
+  @override
+  String get quranAudioSampleFailed =>
+      'Couldn\'t play the sample. Check the internet.';
+
+  @override
+  String get quranAudioQuality => 'Audio quality';
+
+  @override
+  String get quranAudioQualityLow => 'Less data';
+
+  @override
+  String get quranAudioQualityHigh => 'Better sound';
+
+  @override
+  String quranAudioOfflineAll(String count) {
+    return 'All $count ayahs are offline';
+  }
+
+  @override
+  String quranAudioOfflineSome(String done, String count) {
+    return '$done of $count ayahs are downloaded';
+  }
+
+  @override
+  String get quranAudioOfflineNone => 'Needs the internet to listen';
+
+  @override
+  String get quranAudioConfirm => 'Confirm';
 }

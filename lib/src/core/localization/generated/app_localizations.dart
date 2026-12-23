@@ -29555,6 +29555,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change colour'**
   String get quranHighlightChangeColor;
+
+  /// No description provided for @quranListenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to recitation'**
+  String get quranListenTitle;
+
+  /// No description provided for @quranListenEntryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a surah and ayahs'**
+  String get quranListenEntryHint;
+
+  /// No description provided for @quranListenLastSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Last listened'**
+  String get quranListenLastSession;
+
+  /// No description provided for @quranListenNowPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening now'**
+  String get quranListenNowPlaying;
+
+  /// No description provided for @quranListenFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get quranListenFinished;
+
+  /// No description provided for @quranListenResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get quranListenResume;
+
+  /// No description provided for @quranListenPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get quranListenPause;
+
+  /// No description provided for @quranListenPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get quranListenPlay;
+
+  /// No description provided for @quranListenBismillah.
+  ///
+  /// In en, this message translates to:
+  /// **'Bismillah'**
+  String get quranListenBismillah;
+
+  /// No description provided for @quranListenNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New recitation'**
+  String get quranListenNew;
+
+  /// No description provided for @quranListenSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah'**
+  String get quranListenSurah;
+
+  /// No description provided for @quranListenWholeSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole surah'**
+  String get quranListenWholeSurah;
+
+  /// No description provided for @quranListenAyahRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Specific ayahs'**
+  String get quranListenAyahRange;
+
+  /// No description provided for @quranListenFromAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'First ayah'**
+  String get quranListenFromAyah;
+
+  /// No description provided for @quranListenToAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Last ayah'**
+  String get quranListenToAyah;
+
+  /// No description provided for @quranListenRangeSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ayahs in all · about {minutes} min'**
+  String quranListenRangeSummary(String count, String minutes);
+
+  /// No description provided for @quranListenNeedBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the first and last ayah'**
+  String get quranListenNeedBoth;
+
+  /// No description provided for @quranListenAyahLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah numbers go from 1 to {count}'**
+  String quranListenAyahLimits(String count);
+
+  /// No description provided for @quranListenOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'The first ayah can\'t come after the last'**
+  String get quranListenOrder;
+
+  /// No description provided for @quranListenReciter.
+  ///
+  /// In en, this message translates to:
+  /// **'Reciter'**
+  String get quranListenReciter;
+
+  /// No description provided for @quranListenStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start listening'**
+  String get quranListenStart;
+
+  /// No description provided for @quranListenDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded recitations'**
+  String get quranListenDownloaded;
+
+  /// No description provided for @quranListenCouldNotStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start the recitation. Try again.'**
+  String get quranListenCouldNotStart;
+
+  /// No description provided for @quranAudioPickSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a surah'**
+  String get quranAudioPickSurah;
+
+  /// No description provided for @quranAudioSurahSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a surah name or number'**
+  String get quranAudioSurahSearchHint;
+
+  /// No description provided for @quranAudioFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All surahs'**
+  String get quranAudioFilterAll;
+
+  /// No description provided for @quranAudioFilterDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get quranAudioFilterDownloaded;
+
+  /// No description provided for @quranAudioSurahComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Download complete'**
+  String get quranAudioSurahComplete;
+
+  /// No description provided for @quranAudioSurahPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} ayahs saved'**
+  String quranAudioSurahPartial(String done, String total);
+
+  /// No description provided for @quranAudioNoDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is downloaded yet for this reciter and quality.'**
+  String get quranAudioNoDownloads;
+
+  /// No description provided for @quranAudioKbps.
+  ///
+  /// In en, this message translates to:
+  /// **'{kbps} kbps'**
+  String quranAudioKbps(String kbps);
+
+  /// No description provided for @quranAudioReciterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reciter and audio quality'**
+  String get quranAudioReciterTitle;
+
+  /// No description provided for @quranAudioPickReciter.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a reciter'**
+  String get quranAudioPickReciter;
+
+  /// No description provided for @quranAudioSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample'**
+  String get quranAudioSample;
+
+  /// No description provided for @quranAudioSampleOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a sample of {reciter}'**
+  String quranAudioSampleOf(String reciter);
+
+  /// No description provided for @quranAudioSampleStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the sample'**
+  String get quranAudioSampleStop;
+
+  /// No description provided for @quranAudioSampleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t play the sample. Check the internet.'**
+  String get quranAudioSampleFailed;
+
+  /// No description provided for @quranAudioQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio quality'**
+  String get quranAudioQuality;
+
+  /// No description provided for @quranAudioQualityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Less data'**
+  String get quranAudioQualityLow;
+
+  /// No description provided for @quranAudioQualityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Better sound'**
+  String get quranAudioQualityHigh;
+
+  /// No description provided for @quranAudioOfflineAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} ayahs are offline'**
+  String quranAudioOfflineAll(String count);
+
+  /// No description provided for @quranAudioOfflineSome.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {count} ayahs are downloaded'**
+  String quranAudioOfflineSome(String done, String count);
+
+  /// No description provided for @quranAudioOfflineNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs the internet to listen'**
+  String get quranAudioOfflineNone;
+
+  /// No description provided for @quranAudioConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get quranAudioConfirm;
 }
 
 class _AppLocalizationsDelegate

@@ -16,6 +16,7 @@ import 'quran_search_screen.dart';
 import 'widgets/quran_daily_surahs.dart';
 import 'widgets/quran_hero_card.dart';
 import 'widgets/quran_index_tiles.dart';
+import 'widgets/quran_listen_entry_card.dart';
 import 'widgets/quran_page_picker.dart';
 import 'widgets/quran_saved_home.dart';
 import 'widgets/quran_sheets.dart';
@@ -66,6 +67,16 @@ class _QuranTabState extends ConsumerState<QuranTab> {
             AppSpacing.lg,
           ),
           sliver: const SliverToBoxAdapter(child: QuranHeroCard()),
+        ),
+        // Audio UI Scene 01: listening, right under where the user stopped.
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            tokens.pagePadding,
+            0,
+            tokens.pagePadding,
+            AppSpacing.lg,
+          ),
+          sliver: const SliverToBoxAdapter(child: QuranListenEntryCard()),
         ),
         const SliverToBoxAdapter(child: QuranDailySurahs()),
         SliverPadding(
