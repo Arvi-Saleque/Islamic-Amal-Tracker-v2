@@ -329,10 +329,14 @@
         </service>
         -->
 
-        <!-- Strict alarm protection (off until the user turns it on; acts only
-             while a mission alarm rings). Needs Play's Accessibility API
-             declaration. The content filter shares this service but stays
-             idle while NativeFeatureFlags.CONTENT_FILTER is false. -->
+        <!-- Strict alarm protection: held back again on 2026-12-23 (the owner)
+             after Play rejected 4113 under the Accessibility API policy
+             (FeatureFlags.strictAlarm, NativeFeatureFlags.STRICT_ALARM). Left
+             out of the manifest so the app declares no AccessibilityService
+             and no device admin; Android drops a tester's device admin when
+             this receiver is gone. To ship it, put both back, set both flags
+             to true and fill Play's Accessibility API declaration (listing
+             text and a video).
         <service
             android:name=".AlarmGuardAccessibilityService"
             android:exported="false"
@@ -357,6 +361,7 @@
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
             </intent-filter>
         </receiver>
+        -->
 
         <!-- Strict alarm: starts a guarded mission alarm again if the app is
              killed while it rings; starts recovered alarms after boot on

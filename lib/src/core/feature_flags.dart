@@ -9,10 +9,13 @@ abstract final class FeatureFlags {
 
   /// Strict alarm protection (Settings → কড়া অ্যালার্ম, `AlarmGuardScreen`).
   /// Held back from 4112 on 2026-12-18, turned on for 4112 by the owner on
-  /// 2026-12-20. Keep `NativeFeatureFlags.STRICT_ALARM` and the manifest
-  /// entries (`AlarmGuardAccessibilityService`, `AlarmGuardDeviceAdminReceiver`)
-  /// in step with it; Play needs the Accessibility API declaration.
-  static const strictAlarm = true;
+  /// 2026-12-20, held back again on 2026-12-23 (the owner) after Play
+  /// rejected 4113 under the Accessibility API policy. Keep
+  /// `NativeFeatureFlags.STRICT_ALARM` and the manifest entries
+  /// (`AlarmGuardAccessibilityService`, `AlarmGuardDeviceAdminReceiver`, now
+  /// commented out) in step with it; turning it on needs Play's Accessibility
+  /// API declaration (listing text and a video).
+  static const strictAlarm = false;
 
   /// Content filter (Settings → কনটেন্ট ফিল্টার, `ContentFilterScreen`,
   /// `contentFilterSyncProvider`). Held back from 4112 (owner, 2026-12-18).

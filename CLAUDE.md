@@ -28,6 +28,21 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
+### Where things stand (2026-12-23)
+- Play rejected 4113 on 2026-12-23: "Accessibility API policy: Missing
+  description in Play Listing". The owner asked to hold strict alarm back
+  for now and ship the rest (leaderboard and all). **2.3.22+4114** (branch
+  `claude/strict-alarm-off-play`): `FeatureFlags.strictAlarm` and
+  `NativeFeatureFlags.STRICT_ALARM` are false, and the manifest's
+  `AlarmGuardAccessibilityService` and `AlarmGuardDeviceAdminReceiver` are
+  commented out, so the bundle declares no AccessibilityService. Normal
+  and mission alarms are unchanged; only the guard is off. `whatsNewRelease`
+  stays 2.3.21 (its strict alarm card hides with the flag). Every Play track
+  that still holds 4112 or 4113 has to get 4114, because Play reviews every
+  active bundle. To ship strict alarm later: undo these four changes, then
+  put the Accessibility use in the long description and give Play a video
+  of the feature with the declaration. Next upload needs **4115**.
+
 ### Where things stand (2026-12-20)
 - "What's new" popup on Home and the next challenge's start (section
   139, branch `claude/project-thread-k1m4x8`): shown once per release
