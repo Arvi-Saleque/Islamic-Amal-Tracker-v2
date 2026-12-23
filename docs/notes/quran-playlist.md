@@ -1,14 +1,14 @@
 # Quran audio playlists
 
-The owner's plan (2026-12-23): as with the audio engine, the core logic comes first and the screens' design last. One phase at a time; Phases 01 and 02 are built so far.
+The owner's plan (2026-12-23): as with the audio engine, the core logic comes first and the screens' design last. One phase at a time; Phases 01 to 03 are built so far.
 
 ## Roadmap
 
 | Phase | Work | State |
 |---|---|---|
 | 01 | Playlist data model and management | Built (`feat/quran-playlist-foundation`, PR #315) |
-| 02 | Multi-range audio playback engine | Built (`feat/quran-playlist-playback`) |
-| 03 | Bookmark and collection integration | Not started |
+| 02 | Multi-range audio playback engine | Built (`feat/quran-playlist-playback`, PR #317) |
+| 03 | Bookmark and collection integration | Built (`feat/quran-playlist-collection-integration`) |
 | 04 | Playlist offline download | Not started |
 | 05 | Resume, repeat and reminder | Not started |
 | 06 | Production UI/UX design | Not started |
@@ -146,3 +146,90 @@ The full prompt is kept in the project's spec folder (`quran-specs/audio-playlis
 - `quran_playlist_test_screen_test.dart` adds a playback test of the developer page.
 
 **Not in Phase 02.** Playlist screens in the real player and mini player (Phase 06), bookmark and collection listening (Phase 03), playlist downloads (Phase 04), resume, repeat and reminders (Phase 05).
+
+## Phase 03 spec (owner's prompt, in short)
+
+The full prompt is kept in the project's spec folder (`quran-specs/audio-playlist/phase-03.md`).
+
+- Play a collection directly, with no saved playlist: valid references in the collection's display order, as a passing in-memory copy on the Phase 02 engine. No temporary records, and the collection is never changed. A passing copy must not be stopped by `stopIfGone()`; saved and passing queues are told apart by their source, and a queue still stops when the account changes.
+- Bookmarks: play one, a selection in the order chosen (never put in Quran order unless asked), all of them, or start from a chosen one.
+- Make a permanent playlist from selected or all bookmarks, or from selected entries or a whole collection. It is separate: later edits to the source never touch it.
+- Add to an existing playlist: one ayah, a surah, a range, selected bookmarks, collection entries or a whole collection. Each add is all at once (atomic), order and bounds are kept, repeats on purpose are allowed, and one tap sent twice adds once.
+- References only. Never copy notes or personal information, never show a collection's content on the lock screen unnecessarily, keep account-specific storage, and never change or delete bookmarks or collections.
+- Validation: empty collection or selection, invalid or deleted items, duplicates, unsupported types, and account changes during an action. Say clearly what was left out, and never play unintended ayahs.
+- The developer page is extended. No production UI, downloads, resume, repeat, reminders, reciters or statistics.
+
+### The owner's design decision
+
+Listening from a collection works two ways. "Play directly" is a passing queue built from the collection as it is now. "Make a playlist" is a separate, permanent playlist. A playlist made from a collection stays when the collection is deleted.
+
+The owner's example collection, "আমার প্রিয় আয়াত": 2:255, 13:28, 94:5–6 and 39:53, all played with one tap and no playlist made.
+
+### Owner's note for Phase 04 (2026-12-23)
+
+Offline download must keep one file per ayah on the phone, even when the same ayah is in five playlists. Deleting one playlist must never break another playlist's audio. The existing downloads already store each file once per recording and ayah (`QuranAudioFileKey`), and Phase 02 never copies files, so Phase 04 builds on that.
+
+## What Phase 03 built
+
+### Sources
+
+`domain/quran_playlist_sources.dart`
+
+- `quranPlaylistPick(wanted, inSource, data)` checks the wanted ayahs against the source and the Quran, in the given order. Each one left out comes back with a reason: `invalid` (not an ayah), `missing` (no longer in the source) or `duplicate` (chosen twice in one selection).
+- `quranCollectionPick(collection, data, sort, only)` gives a collection's ayahs in the order its page shows them. The page opens newest first, so `QuranSavedSort.newest` is the default; another sort can be passed. With `only`, the selection keeps the page order.
+- Collections and bookmarks hold only single ayahs, so each becomes one ayah entry. The usual bismillah rule applies: an entry at ayah 1 of a surah (not 1 or 9) gets it.
+- `quranTransientPlaylist(id, pick)` makes a passing, never-saved playlist for playing directly. Its entry ids are fixed by position.
+
+### Passing queues
+
+- `QuranAudioQueue.source` is `playlist`, `collection` or `bookmarks`; `isTransient` is true for the last two.
+- `stopIfGone()` ignores passing queues, so they are never stopped for missing from the saved playlists. A saved playlist still stops when it is deleted.
+- Any queue stops when the account changes (`stopIfAccountChanged`, `quranAccountKeyProvider` from the auth state). `QuranAudioRecoveryWatcher` watches the account only while a queue plays.
+- Edits to the source during playback never change what plays: the plan is a fixed copy.
+- On the lock screen a passing queue shows only "কালেকশন" or "বুকমার্ক", never the collection's name, and `queue.name` is empty.
+
+### Saving
+
+`data/quran_playlist_import.dart`, `QuranPlaylistImporter`, `quranPlaylistImporterProvider`.
+
+- `fromCollection(id, {sort, only})` and `fromBookmarks({selected, mushafOrder})` pick the ayahs. Bookmarks keep the order chosen, or, for all, the list's order (newest first). They go into Quran order only with `mushafOrder`.
+- `createPlaylist(name, pick)` uses the store's `createPlaylistWith` and `addToPlaylist(id, pick)` uses `addEntries`. Each is one write: all or nothing, with order kept. A playlist that already has those ayahs gets them again (repeats are allowed).
+  - One `requestId` per tap: a second submission adds nothing. For a new playlist, the one already made is returned.
+  - The account is read before picking and checked again just before writing (`stillSameAccount`). If it changed, nothing is written and the result is `accountChanged`.
+- `addSurah`, `addAyah` and `addRange` add the current surah, ayah or range.
+- Only references are written: never a bookmark's label, a note or a collection's name. Bookmarks and collections are only read; no playlist action changes or deletes them.
+
+### Playing directly
+
+`playCollection(id, labels, {sort, only, from})` and `playBookmarks(labels, {selected, from})` play a passing copy on the one shared player, through the Phase 02 path. The same reciter rules, offline-first resolution, bismillah, retry, skip and occurrence tracking apply. Each returns the pick, so the caller can say what was left out.
+
+### Errors
+
+New store errors: `emptySelection` and `accountChanged`. An empty collection or selection plays nothing (`QuranPlaylistPlayError.empty`).
+
+### Developer page
+
+The new "কালেকশন ও বুকমার্ক থেকে" page:
+
+- Pick Collection or Bookmarks; pick a collection from a list.
+- Tick ayahs; each shows its pick order.
+- Play all or the chosen ones, or ▶ on a row to start there.
+- Make a new playlist, or add to an existing one.
+- A line shows how many ayahs were taken and what was left out and why.
+- The playback panel is the same as on a playlist's page.
+
+### Tests
+
+- `test/features/quran/quran_playlist_sources_test.dart` (21):
+  - Collections played directly: no save, page order, survives saved-store updates, source edits during play, lock-screen privacy, start point, empty, gone and invalid.
+  - Bookmarks: selection order, all, Quran order only on request, one, start point, duplicates, deleted ones, empty selection, references-only.
+  - Playlists made from a collection stay separate from it.
+  - Bulk adds: order, double-tap guard, repeats on purpose, all-or-nothing.
+  - Exact bounds for surah, ayah and range adds.
+  - Account change while adding, and while playing; the account key.
+  - Offline-first resolution.
+- `quran_playlist_test_screen_test.dart` adds a test of the developer page.
+
+### Not in Phase 03
+
+Production screens (Phase 06), playlist downloads (Phase 04), resume, repeat and reminders (Phase 05).

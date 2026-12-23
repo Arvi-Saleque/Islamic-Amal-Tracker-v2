@@ -51,7 +51,10 @@ class QuranPlaylistPlayer {
   final List<QuranAudioSource> _sources;
 
   /// The plan [playlist] plays in now: its own recording, else the usual.
-  Future<QuranAudioPlan> planFor(QuranPlaylist playlist) async {
+  Future<QuranAudioPlan> planFor(
+    QuranPlaylist playlist, {
+    QuranAudioQueueSource source = QuranAudioQueueSource.playlist,
+  }) async {
     final data = await _data();
     final usual = (await _usualChoice()).checked;
     final rec = quranPlaylistRecording(
@@ -66,6 +69,7 @@ class QuranPlaylistPlayer {
       reciterId: rec.reciterId,
       quality: rec.quality,
       sources: _sources,
+      source: source,
     );
   }
 
@@ -78,9 +82,10 @@ class QuranPlaylistPlayer {
     QuranAudioLabels labels, {
     int entryIndex = 0,
     QuranRef? ayah,
+    QuranAudioQueueSource source = QuranAudioQueueSource.playlist,
   }) async {
     if (playlist.entries.isEmpty) return QuranPlaylistPlayError.empty;
-    final plan = await planFor(playlist);
+    final plan = await planFor(playlist, source: source);
     if (!plan.isValid || plan.queue == null) {
       return plan.error == QuranAudioPlanError.empty
           ? QuranPlaylistPlayError.empty
@@ -122,6 +127,7 @@ class QuranPlaylistPlayer {
       reciterId: reciterId,
       quality: quality,
       sources: _sources,
+      source: old.queue!.source,
     );
     if (!plan.isValid) return false;
     final at = quranPlaylistSamePlace(old, s.index, plan);
@@ -152,9 +158,27 @@ class QuranPlaylistPlayer {
     final controller = _host.current;
     final queue = controller?.value.plan?.queue;
     if (controller == null || queue == null) return false;
+    // A collection or bookmarks played directly were never saved: never
+    // stopped for missing from the saved playlists.
+    if (queue.source.isTransient) return false;
     if (controller.value.status == QuranAudioStatus.idle) return false;
     if (saved.any((p) => p.id == queue.playlistId)) return false;
     controller.note('playlist gone: stop');
+    await controller.stop();
+    return true;
+  }
+
+  /// Stops whatever queue plays (a playlist, a collection or bookmarks)
+  /// when the signed-in account changed since it started: [startKey] and
+  /// [nowKey] from [quranAudioAccountKey]; null (signing in or out right
+  /// now) decides nothing.
+  Future<bool> stopIfAccountChanged(String? startKey, String? nowKey) async {
+    final controller = _host.current;
+    final queue = controller?.value.plan?.queue;
+    if (controller == null || queue == null) return false;
+    if (controller.value.status == QuranAudioStatus.idle) return false;
+    if (startKey == null || nowKey == null || startKey == nowKey) return false;
+    controller.note('account changed: stop');
     await controller.stop();
     return true;
   }

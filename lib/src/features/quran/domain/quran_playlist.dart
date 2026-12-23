@@ -59,6 +59,13 @@ enum QuranPlaylistError {
   /// The saved playlists were written by a newer app version; they are
   /// left untouched rather than rewritten in an older format.
   newerData,
+
+  /// Nothing chosen to add, or nothing of it could be added (Phase 03).
+  emptySelection,
+
+  /// Another account signed in while the change was being made; nothing
+  /// was written (Phase 03).
+  accountChanged,
 }
 
 class QuranPlaylistException implements Exception {

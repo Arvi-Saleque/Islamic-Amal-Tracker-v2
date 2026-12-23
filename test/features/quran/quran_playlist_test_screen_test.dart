@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -8,7 +9,11 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_write_identity.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_audio_service.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_playlist_import.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_playlist_store.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_reader_store.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_collections.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/domain/quran_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_playlist_test_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/settings_repository.dart';
@@ -30,6 +35,7 @@ void main() {
       quranDataProvider.overrideWith((ref) async => quran),
       if (host != null) quranAudioHostProvider.overrideWithValue(host),
       noAudioFiles,
+      quranAccountKeyProvider.overrideWithValue('guest'),
     ],
     child: MaterialApp(
       locale: const Locale('bn'),
@@ -191,6 +197,90 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('playlist-panel')), findsNothing);
     expect(find.byKey(const Key('playlist-play')), findsOneWidget);
+  });
+
+  testWidgets('a collection played directly and made into a playlist', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final settings = _MemorySettings();
+    final at = DateTime.utc(2026, 12, 20);
+    await settings.setSettingValue(
+      quranCollectionsKey,
+      quranCollectionsToJson([
+        QuranCollection(
+          id: 'c1',
+          name: 'প্রিয়',
+          createdAt: at,
+          updatedAt: at,
+          items: [
+            QuranCollectionItem(ref: const QuranRef(2, 255), addedAt: at),
+            QuranCollectionItem(
+              ref: const QuranRef(13, 28),
+              addedAt: at.add(const Duration(minutes: 1)),
+            ),
+            QuranCollectionItem(
+              ref: const QuranRef(39, 53),
+              addedAt: at.add(const Duration(minutes: 2)),
+            ),
+          ],
+        ),
+      ]),
+    );
+    await settings.setSettingValue(
+      quranBookmarksKey,
+      jsonEncode([
+        {
+          'id': 'b1',
+          'surah': 1,
+          'ayah': 1,
+          'created_at': '2026-12-21T08:00:00Z',
+        },
+        {
+          'id': 'b2',
+          'surah': 2,
+          'ayah': 3,
+          'created_at': '2026-12-21T09:00:00Z',
+        },
+      ]),
+    );
+    final engine = FakeEngine();
+    final host = FakeHost(engine);
+    await tester.pumpWidget(app(settings, host: host));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('playlist-sources')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('source-collection-pick')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('প্রিয়').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('playlist-play')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('অংশ ১/৩'), findsOneWidget);
+    expect(host.current!.value.plan!.queue!.source.isTransient, isTrue);
+    // Newest first, as the collection page opens.
+    expect(host.current!.value.plan!.clips.first.ref, const QuranRef(39, 53));
+    expect(await settings.getSettingValue(quranPlaylistsKey), isNull);
+
+    // Tick two, in this order, and make a playlist of them.
+    await tester.tap(find.byKey(const Key('source-row-2-255')));
+    await tester.tap(find.byKey(const Key('source-row-13-28')));
+    await tester.pumpAndSettle();
+    expect(find.text('ক্রম ১'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('source-create')));
+    await tester.pumpAndSettle();
+    await typeAndOk(tester, 'নতুন');
+    expect(find.textContaining('"নতুন" তৈরি: ২টা আয়াত'), findsOneWidget);
+
+    // Bookmarks: play all from one of them.
+    await tester.tap(find.byKey(const Key('source-bookmarks')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('source-play-1-1')));
+    await tester.pumpAndSettle();
+    final plan = host.current!.value.plan!;
+    expect(plan.queue!.source.name, 'bookmarks');
+    expect(plan.clips[host.current!.value.index].ref, const QuranRef(1, 1));
   });
 }
 

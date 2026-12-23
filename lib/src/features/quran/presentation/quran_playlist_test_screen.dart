@@ -7,12 +7,16 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../data/quran_audio_player.dart';
 import '../data/quran_audio_prefs.dart';
 import '../data/quran_audio_service.dart';
+import '../data/quran_playlist_import.dart';
 import '../data/quran_playlist_player.dart';
 import '../data/quran_playlist_store.dart';
+import '../data/quran_reader_store.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_audio.dart';
+import '../domain/quran_collections.dart';
 import '../domain/quran_models.dart';
 import '../domain/quran_playlist.dart';
+import '../domain/quran_playlist_sources.dart';
 import 'quran_audio_player_screen.dart';
 import 'quran_l10n.dart';
 import 'widgets/quran_surah_picker.dart';
@@ -87,6 +91,12 @@ String _errorText(BuildContext context, Object error) {
       bn ? 'জায়গাটা ঠিক নেই' : 'Not a valid position',
     QuranPlaylistError.unknownAudio =>
       bn ? 'এই কারি বা মান নেই' : 'Unknown reciter or quality',
+    QuranPlaylistError.emptySelection =>
+      bn ? 'যোগ করার মতো কিছু বাছাই হয়নি' : 'Nothing chosen to add',
+    QuranPlaylistError.accountChanged =>
+      bn
+          ? 'অ্যাকাউন্ট বদলেছে, কিছু সংরক্ষণ হয়নি'
+          : 'Account changed; nothing saved',
     QuranPlaylistError.newerData =>
       bn
           ? 'নতুন ভার্সনের অ্যাপে সংরক্ষিত, এখানে বদলানো যাবে না'
@@ -173,6 +183,21 @@ class _PlaylistTestHome extends StatelessWidget {
               onPressed: () => _sample(context, ref),
               child: Text(
                 bn ? 'নমুনা: ঘুমানোর আগে' : 'Sample: before sleeping',
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            OutlinedButton.icon(
+              key: const Key('playlist-sources'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const _SourcesTestPage(),
+                ),
+              ),
+              icon: const Icon(Icons.collections_bookmark_outlined),
+              label: Text(
+                bn
+                    ? 'কালেকশন ও বুকমার্ক থেকে'
+                    : 'From collections and bookmarks',
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -435,7 +460,10 @@ class _PlaylistTestDetail extends ConsumerWidget {
               ],
             ),
           ),
-          _PlaybackPanel(playlist: p),
+          _PlaybackPanel(
+            queueId: p.id,
+            onPlay: p.entries.isEmpty ? null : (ref) => _play(context, ref, p),
+          ),
           Expanded(
             child: _PlayingEntryBuilder(
               playlistId: p.id,
@@ -736,9 +764,19 @@ class _PlayingEntryBuilderState extends ConsumerState<_PlayingEntryBuilder> {
 
 /// Play, where it stands and the controls, for the playlist on the page.
 class _PlaybackPanel extends ConsumerWidget {
-  const _PlaybackPanel({required this.playlist});
+  const _PlaybackPanel({
+    required this.queueId,
+    required this.onPlay,
+    this.playLabel,
+    this.hint = true,
+  });
 
-  final QuranPlaylist playlist;
+  /// The queue this panel controls (a saved playlist's id, or a passing
+  /// copy's id).
+  final String queueId;
+  final Future<void> Function(WidgetRef ref)? onPlay;
+  final String? playLabel;
+  final bool hint;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => _AudioBuilder(
@@ -750,7 +788,7 @@ class _PlaybackPanel extends ConsumerWidget {
           c != null &&
           s != null &&
           s.status != QuranAudioStatus.idle &&
-          s.plan?.queue?.playlistId == playlist.id;
+          s.plan?.queue?.playlistId == queueId;
       final style = TextStyle(color: tokens.textSecondary);
       if (!ours) {
         final other = s != null && s.status != QuranAudioStatus.idle;
@@ -765,11 +803,9 @@ class _PlaybackPanel extends ConsumerWidget {
                   backgroundColor: tokens.primaryAccent,
                   foregroundColor: tokens.textInverse,
                 ),
-                onPressed: playlist.entries.isEmpty
-                    ? null
-                    : () => _play(context, ref, playlist),
+                onPressed: onPlay == null ? null : () => onPlay!(ref),
                 icon: const Icon(Icons.play_arrow_rounded),
-                label: Text(t('প্লেলিস্ট বাজান', 'Play playlist')),
+                label: Text(playLabel ?? t('প্লেলিস্ট বাজান', 'Play playlist')),
               ),
               if (other)
                 Padding(
@@ -782,16 +818,17 @@ class _PlaybackPanel extends ConsumerWidget {
                     style: style,
                   ),
                 ),
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: Text(
-                  t(
-                    'কোনো অংশে চাপলে সেখান থেকে, চেপে ধরলে নির্দিষ্ট আয়াত থেকে।',
-                    'Tap an item to start there; long press for an ayah.',
+              if (hint)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: Text(
+                    t(
+                      'কোনো অংশে চাপলে সেখান থেকে, চেপে ধরলে নির্দিষ্ট আয়াত থেকে।',
+                      'Tap an item to start there; long press for an ayah.',
+                    ),
+                    style: TextStyle(color: tokens.textMuted),
                   ),
-                  style: TextStyle(color: tokens.textMuted),
                 ),
-              ),
             ],
           ),
         );
@@ -979,4 +1016,344 @@ Future<void> _nextReciter(
   await ref
       .read(quranPlaylistPlayerProvider)
       .changeRecording(next.id, qualities.first);
+}
+
+/// Playlist Phase 03: a collection or bookmarks played directly, or made
+/// into a playlist, or added to one. Only Quran references are taken.
+class _SourcesTestPage extends ConsumerStatefulWidget {
+  const _SourcesTestPage();
+
+  @override
+  ConsumerState<_SourcesTestPage> createState() => _SourcesTestPageState();
+}
+
+class _SourcesTestPageState extends ConsumerState<_SourcesTestPage> {
+  static const _uuid = Uuid();
+  bool _bookmarks = false;
+  String? _collectionId;
+
+  /// Chosen ayahs, in the order they were ticked.
+  final List<QuranRef> _chosen = [];
+  String? _result;
+  bool _busy = false;
+
+  String t(String b, String e) => context.isBangla ? b : e;
+
+  String get _queueId =>
+      _bookmarks ? 'bookmarks' : 'collection:${_collectionId ?? ''}';
+
+  void _toggle(QuranRef r) => setState(() {
+    if (!_chosen.remove(r)) _chosen.add(r);
+  });
+
+  Future<QuranPlaylistPick> _pick() {
+    final importer = ref.read(quranPlaylistImporterProvider);
+    if (_bookmarks) {
+      return importer.fromBookmarks(
+        selected: _chosen.isEmpty ? null : [..._chosen],
+      );
+    }
+    return importer.fromCollection(
+      _collectionId ?? '',
+      only: _chosen.isEmpty ? null : _chosen.toSet(),
+    );
+  }
+
+  String _summary(QuranPlaylistPick pick, int added) {
+    final reasons = {
+      for (final x in pick.excluded)
+        switch (x.reason) {
+          QuranPlaylistSkipReason.invalid => t('ভুল আয়াত', 'invalid'),
+          QuranPlaylistSkipReason.missing => t('উৎসে আর নেই', 'gone'),
+          QuranPlaylistSkipReason.duplicate => t('দুবার বাছাই', 'chosen twice'),
+        },
+    };
+    final out = pick.excluded.isEmpty
+        ? ''
+        : t(
+            ' · বাদ ${context.qn(pick.excluded.length)} (${reasons.join(', ')})',
+            ' · left out ${pick.excluded.length} (${reasons.join(', ')})',
+          );
+    return t('${context.qn(added)}টা আয়াত', '$added ayahs') + out;
+  }
+
+  Future<void> _guard(Future<void> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+    } catch (e) {
+      if (mounted) setState(() => _result = _errorText(context, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _play({QuranRef? from}) => _guard(() async {
+    final importer = ref.read(quranPlaylistImporterProvider);
+    quranAudioOpenPlayerOnNotificationTap(
+      ref.read(quranAudioHostProvider),
+      Navigator.of(context, rootNavigator: true),
+    );
+    final labels = QuranAudioLabels(bangla: context.isBangla);
+    final (pick, error) = _bookmarks
+        ? await importer.playBookmarks(
+            labels,
+            selected: _chosen.isEmpty ? null : [..._chosen],
+            from: from,
+          )
+        : await importer.playCollection(
+            _collectionId ?? '',
+            labels,
+            only: _chosen.isEmpty ? null : _chosen.toSet(),
+            from: from,
+          );
+    if (!mounted) return;
+    setState(
+      () => _result = error == null
+          ? t('বাজছে: ', 'Playing: ') + _summary(pick, pick.refs.length)
+          : t('বাজানো যায়নি: ', 'Could not play: ') + _summary(pick, 0),
+    );
+  });
+
+  Future<void> _create() async {
+    final name = await _askText(
+      context,
+      title: t('নতুন প্লেলিস্টের নাম', 'New playlist name'),
+    );
+    if (name == null || !mounted) return;
+    final requestId = _uuid.v4();
+    await _guard(() async {
+      final pick = await _pick();
+      final p = await ref
+          .read(quranPlaylistImporterProvider)
+          .createPlaylist(name, pick, requestId: requestId);
+      if (!mounted) return;
+      setState(
+        () => _result =
+            t('"${p.name}" তৈরি: ', '"${p.name}" made: ') +
+            _summary(pick, p.entryCount),
+      );
+    });
+  }
+
+  Future<void> _addTo() async {
+    final list = ref.read(quranPlaylistsProvider).value ?? const [];
+    if (list.isEmpty) {
+      setState(() => _result = t('কোনো প্লেলিস্ট নেই', 'No playlists'));
+      return;
+    }
+    final id = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        backgroundColor: dialogContext.tokens.bottomSheetBackground,
+        title: Text(t('কোন প্লেলিস্টে?', 'Which playlist?')),
+        children: [
+          for (final p in list)
+            SimpleDialogOption(
+              key: Key('pick-playlist-${p.id}'),
+              onPressed: () => Navigator.of(dialogContext).pop(p.id),
+              child: Text(p.name),
+            ),
+        ],
+      ),
+    );
+    if (id == null || !mounted) return;
+    final requestId = _uuid.v4();
+    await _guard(() async {
+      final pick = await _pick();
+      final added = await ref
+          .read(quranPlaylistImporterProvider)
+          .addToPlaylist(id, pick, requestId: requestId);
+      if (!mounted) return;
+      setState(
+        () => _result =
+            t('যোগ হয়েছে: ', 'Added: ') + _summary(pick, added.length),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final collections = ref.watch(quranCollectionsProvider).value ?? const [];
+    final bookmarks = ref.watch(quranBookmarksProvider).value ?? const [];
+    final collection = collections
+        .where((c) => c.id == _collectionId)
+        .firstOrNull;
+    final rows = _bookmarks
+        ? [for (final b in bookmarks) b.ref]
+        : [
+            for (final i in sortQuranSaved(
+              collection?.items ?? const <QuranCollectionItem>[],
+              QuranSavedSort.newest,
+              refOf: (i) => i.ref,
+              savedAt: (i) => i.addedAt,
+            ))
+              i.ref,
+          ];
+    final ready = _bookmarks || collection != null;
+    return Scaffold(
+      backgroundColor: tokens.pageBackground,
+      appBar: AppBar(
+        backgroundColor: tokens.headerBackground,
+        foregroundColor: tokens.textPrimary,
+        title: Text(t('কালেকশন ও বুকমার্ক', 'Collections and bookmarks')),
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ChoiceChip(
+                  key: const Key('source-collection'),
+                  label: Text(t('কালেকশন', 'Collection')),
+                  selected: !_bookmarks,
+                  onSelected: (_) => setState(() {
+                    _bookmarks = false;
+                    _chosen.clear();
+                  }),
+                ),
+                ChoiceChip(
+                  key: const Key('source-bookmarks'),
+                  label: Text(t('বুকমার্ক', 'Bookmarks')),
+                  selected: _bookmarks,
+                  onSelected: (_) => setState(() {
+                    _bookmarks = true;
+                    _chosen.clear();
+                  }),
+                ),
+                if (!_bookmarks)
+                  DropdownButton<String>(
+                    key: const Key('source-collection-pick'),
+                    value: collection?.id,
+                    dropdownColor: tokens.bottomSheetBackground,
+                    hint: Text(t('কালেকশন বাছুন', 'Pick a collection')),
+                    items: [
+                      for (final c in collections)
+                        DropdownMenuItem(value: c.id, child: Text(c.name)),
+                    ],
+                    onChanged: (id) => setState(() {
+                      _collectionId = id;
+                      _chosen.clear();
+                    }),
+                  ),
+              ],
+            ),
+          ),
+          if (ready)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  OutlinedButton(
+                    key: const Key('source-create'),
+                    onPressed: _busy ? null : _create,
+                    child: Text(t('নতুন প্লেলিস্ট', 'New playlist')),
+                  ),
+                  OutlinedButton(
+                    key: const Key('source-add'),
+                    onPressed: _busy ? null : _addTo,
+                    child: Text(t('প্লেলিস্টে যোগ', 'Add to playlist')),
+                  ),
+                ],
+              ),
+            ),
+          if (_result != null)
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Text(
+                _result!,
+                key: const Key('source-result'),
+                style: TextStyle(color: tokens.textSecondary),
+              ),
+            ),
+          if (ready)
+            _PlaybackPanel(
+              queueId: _queueId,
+              onPlay: _busy ? null : (_) => _play(),
+              playLabel: _chosen.isEmpty
+                  ? t('সব শুনুন', 'Play all')
+                  : t(
+                      'বাছাই করা ${context.qn(_chosen.length)}টা শুনুন',
+                      'Play ${_chosen.length} chosen',
+                    ),
+              hint: false,
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              0,
+            ),
+            child: Text(
+              t(
+                'টিক দেওয়ার ক্রমেই বাজবে; কিছু না বাছলে সব, দেখানো ক্রমে। ▶ চাপলে সেই আয়াত থেকে।',
+                'Ticked ayahs play in the order ticked; none ticked plays all as shown. ▶ starts there.',
+              ),
+              style: TextStyle(color: tokens.textMuted),
+            ),
+          ),
+          Expanded(
+            child: !ready
+                ? const SizedBox.shrink()
+                : rows.isEmpty
+                ? Center(
+                    child: Text(
+                      t('কিছু নেই', 'Nothing here'),
+                      style: TextStyle(color: tokens.textMuted),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.only(bottom: 96),
+                    itemCount: rows.length,
+                    itemBuilder: (_, i) {
+                      final r = rows[i];
+                      final order = _chosen.indexOf(r);
+                      return ListTile(
+                        key: Key('source-row-${r.surah}-${r.ayah}'),
+                        leading: Checkbox(
+                          value: order >= 0,
+                          activeColor: tokens.primaryAccent,
+                          onChanged: (_) => _toggle(r),
+                        ),
+                        title: Text(
+                          '${context.surahName(r.surah)} ${context.refLabel(r)}',
+                          style: TextStyle(color: tokens.textPrimary),
+                        ),
+                        subtitle: order < 0
+                            ? null
+                            : Text(
+                                t(
+                                  'ক্রম ${context.qn(order + 1)}',
+                                  'Order ${order + 1}',
+                                ),
+                                style: TextStyle(color: tokens.textSecondary),
+                              ),
+                        trailing: IconButton(
+                          key: Key('source-play-${r.surah}-${r.ayah}'),
+                          tooltip: t('এখান থেকে শুনুন', 'Play from here'),
+                          icon: Icon(
+                            Icons.play_circle_outline,
+                            color: tokens.primaryAccent,
+                          ),
+                          onPressed: _busy ? null : () => _play(from: r),
+                        ),
+                        onTap: () => _toggle(r),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
 }

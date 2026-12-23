@@ -10,6 +10,7 @@ import '../data/quran_audio_downloads.dart';
 import '../data/quran_audio_library.dart';
 import '../data/quran_audio_player.dart';
 import '../data/quran_audio_service.dart';
+import '../data/quran_playlist_import.dart';
 import '../data/quran_playlist_player.dart';
 import '../data/quran_playlist_store.dart';
 import '../data/quran_repository.dart';
@@ -654,6 +655,7 @@ class _QuranAudioRecoveryWatcherState
     _host.controllerListenable.removeListener(_attach);
     _c?.removeListener(_onState);
     _playlists?.close();
+    _account?.close();
     super.dispose();
   }
 
@@ -805,25 +807,35 @@ class _QuranAudioRecoveryWatcherState
   @override
   Widget build(BuildContext context) => widget.child;
 
-  /// Playlist Phase 02: while a playlist plays, its saved list is watched;
-  /// when the playlist is deleted, or another account signs in, playback
-  /// stops (an edit never changes what plays). Nothing is watched while a
-  /// single range plays.
+  /// Playlist Phases 02-03: while a queue plays (a saved playlist, or a
+  /// collection or bookmarks played directly), the saved playlists and
+  /// the signed-in account are watched. A deleted saved playlist stops
+  /// (a passing copy never does), and any queue stops when another
+  /// account signs in or the user signs out. Edits never change what
+  /// plays. Nothing is watched while a single range plays.
   ProviderSubscription<AsyncValue<List<QuranPlaylist>>>? _playlists;
+  ProviderSubscription<String?>? _account;
+  String? _accountAtStart;
 
   void _watchPlaylist(QuranAudioState s) {
     final playing =
         s.plan?.isPlaylist == true && s.status != QuranAudioStatus.idle;
     if (playing && _playlists == null) {
+      final player = ref.read(quranPlaylistPlayerProvider);
       _playlists = ref.listenManual(quranPlaylistsProvider, (_, next) {
         final list = next.value;
-        if (list != null) {
-          unawaited(ref.read(quranPlaylistPlayerProvider).stopIfGone(list));
-        }
+        if (list != null) unawaited(player.stopIfGone(list));
       });
+      _account = ref.listenManual(quranAccountKeyProvider, (_, now) {
+        _accountAtStart ??= now;
+        unawaited(player.stopIfAccountChanged(_accountAtStart, now));
+      }, fireImmediately: true);
     } else if (!playing && _playlists != null) {
       _playlists!.close();
       _playlists = null;
+      _account?.close();
+      _account = null;
+      _accountAtStart = null;
     }
   }
 }

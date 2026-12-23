@@ -368,6 +368,22 @@ class QuranAudioQueueEntry {
   bool holds(int clip) => clip >= firstClip && clip < endClip;
 }
 
+/// Where a joined plan's entries came from (Playlist Phase 03).
+enum QuranAudioQueueSource {
+  /// A saved playlist; it stops when that playlist is deleted.
+  playlist,
+
+  /// A collection played directly: a passing copy, never saved.
+  collection,
+
+  /// Bookmarks played directly: a passing copy, never saved.
+  bookmarks;
+
+  /// Not saved anywhere: never stopped for missing from the saved
+  /// playlists.
+  bool get isTransient => this != playlist;
+}
+
 /// The playlist a joined plan was built from: a fixed copy taken when it
 /// started, so editing the saved playlist never changes what plays.
 class QuranAudioQueue {
@@ -375,11 +391,18 @@ class QuranAudioQueue {
     required this.playlistId,
     required this.name,
     required this.entries,
+    this.source = QuranAudioQueueSource.playlist,
   });
 
+  /// The saved playlist's id; for a passing copy, the collection's id or
+  /// a fixed word, never looked up in the saved playlists.
   final String playlistId;
+
+  /// The saved playlist's name; empty for a passing copy (a collection's
+  /// name is never put on the lock screen).
   final String name;
   final List<QuranAudioQueueEntry> entries;
+  final QuranAudioQueueSource source;
 
   /// Every ayah occurrence (repeats each time, no bismillah).
   int get ayahCount => entries.fold(0, (n, e) => n + e.ayahCount);
