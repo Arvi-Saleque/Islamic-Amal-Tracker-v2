@@ -19,6 +19,7 @@ import '../lock/quran_lock_bridge.dart';
 import '../lock/quran_lock_snapshot.dart';
 import '../lock/quran_lock_snapshot_builder.dart';
 import 'journey_engine_lab_section.dart';
+import 'journey_listen_lab_section.dart';
 import 'journey_smart_lab_section.dart';
 
 /// Developer page of the Daily Quran Journey (QURAN_DEV_TOOLS only). Each
@@ -48,6 +49,8 @@ class QuranJourneyLabScreen extends StatelessWidget {
             JourneyEngineLabSection(),
             Divider(height: 48),
             JourneySmartLabSection(),
+            Divider(height: 48),
+            JourneyListenLabSection(),
             Divider(height: 48),
             QuranLockLabSection(),
           ],

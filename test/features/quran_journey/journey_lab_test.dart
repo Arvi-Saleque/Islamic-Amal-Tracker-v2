@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_reader_store.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_translation_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/settings/data/text_reading_settings_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran_journey/data/journey_store.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran_journey/application/journey_controller.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran_journey/presentation/journey_engine_lab_section.dart';
@@ -70,6 +73,13 @@ void main() {
             (ref) => JourneyStore(kv, accountId: () async => 'a'),
           ),
           journeyTranslationLookupProvider.overrideWithValue(null),
+          quranReaderPrefsProvider.overrideWith(
+            (ref) => Stream.value(const QuranReaderPrefs()),
+          ),
+          arabicFontSettingsProvider.overrideWith(
+            (ref) => Stream.value(ArabicFontSettings.defaults),
+          ),
+          quranShownTranslationsProvider.overrideWithValue(const []),
         ],
         child: MaterialApp(
           theme: AppTheme.fromPreset(AppThemePreset.iamDark),
@@ -83,6 +93,12 @@ void main() {
     await tester.pump();
     expect(find.text('J1 · journey engine'), findsOneWidget);
     expect(find.text('J2 · smart reading'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('J3 · listening & listen-along'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('J3 · listening & listen-along'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

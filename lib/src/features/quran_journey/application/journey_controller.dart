@@ -579,6 +579,29 @@ class JourneyController extends Notifier<JourneyView> {
     return true;
   });
 
+  /// Confirms exactly the next unconfirmed ayah (J3: an ayah heard to its
+  /// end). Ayahs after a skipped one never count, so a jump ahead leaves
+  /// the place where it was.
+  Future<bool> confirmNext(QuranRef ref) => _serial(() async {
+    final live = state.live;
+    if (live == null || state.journey == null) return false;
+    final data = await _data();
+    if (_frontier(data, live) != ref) return false;
+    final updated = _accrue(live).copyWith(confirmedTo: ref, position: ref);
+    await _store.saveLive(updated);
+    state = state.copyWith(live: updated);
+    return true;
+  });
+
+  /// An ayah's recitation heard whole: teaches the reciter's pace (J3).
+  Future<void> learnRecitation(String reciterId, int words, double seconds) =>
+      _serial(() async {
+        final next = state.pace.learnRecitation(reciterId, words, seconds);
+        if (identical(next, state.pace)) return;
+        await _store.savePace(next);
+        state = state.copyWith(pace: next);
+      });
+
   /// Ends the session: its time counts, the confirmed ayahs count, the
   /// position moves to the first unconfirmed one. [confirmCurrent] also
   /// confirms the ayah on screen (the user finished it). Without it the
