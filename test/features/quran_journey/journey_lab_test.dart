@@ -1,0 +1,60 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
+import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran_journey/data/journey_store.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran_journey/presentation/journey_engine_lab_section.dart';
+
+import '../quran/quran_fixture.dart';
+
+/// The developer page's journey part drives the real controller.
+void main() {
+  testWidgets('create, start, next, finish from the developer page', (
+    tester,
+  ) async {
+    final kv = MemoryJourneyKeyValue();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          quranDataProvider.overrideWith((ref) async => fixtureQuran()),
+          journeyStoreProvider.overrideWith(
+            (ref) => JourneyStore(kv, accountId: () async => 'a'),
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.fromPreset(AppThemePreset.iamLight),
+          home: const Scaffold(
+            body: SingleChildScrollView(child: JourneyEngineLabSection()),
+          ),
+        ),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+    expect(find.text('no journey'), findsOneWidget);
+
+    Future<void> tap(String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
+
+    await tap('read');
+    await tap('Create journey');
+    expect(find.textContaining('position 1:1'), findsOneWidget);
+    await tap('Start');
+    expect(find.textContaining('session running'), findsOneWidget);
+    await tap('Next ›');
+    await tap('Finish');
+    expect(find.textContaining('position 1:2'), findsOneWidget);
+    expect(kv.values[quranJourneyKey], isNotNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+}

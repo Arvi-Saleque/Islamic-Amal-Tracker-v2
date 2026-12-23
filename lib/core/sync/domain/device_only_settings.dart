@@ -21,6 +21,10 @@ const deviceOnlySettingKeys = {
   'strong_alarm_show_battery_optimization_guidance',
   'strong_alarm_show_autostart_guidance',
   'strong_alarm_strict_reliability_warnings',
+  // Daily Quran Journey (J1): local-first, per account inside the value
+  // (`journey_store.dart`); not in the cloud until that is decided.
+  'quran.journey',
+  'quran.journey.live',
 };
 
 bool isDeviceOnlySetting(String? key) =>

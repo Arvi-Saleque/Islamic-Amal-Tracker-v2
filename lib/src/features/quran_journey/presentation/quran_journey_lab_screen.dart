@@ -18,6 +18,7 @@ import '../lock/quran_ayah_artwork.dart';
 import '../lock/quran_lock_bridge.dart';
 import '../lock/quran_lock_snapshot.dart';
 import '../lock/quran_lock_snapshot_builder.dart';
+import 'journey_engine_lab_section.dart';
 
 /// Developer page of the Daily Quran Journey (QURAN_DEV_TOOLS only). Each
 /// batch adds its part: J0 lock screen here, the journey engine, reading
@@ -26,11 +27,6 @@ Future<void> openQuranJourneyLab(BuildContext context) => Navigator.of(
   context,
   rootNavigator: true,
 ).push(MaterialPageRoute<void>(builder: (_) => const QuranJourneyLabScreen()));
-
-/// Extra sections that later batches put on the page.
-typedef QuranJourneyLabSection = Widget Function(BuildContext context);
-
-final List<QuranJourneyLabSection> quranJourneyLabSections = [];
 
 class QuranJourneyLabScreen extends StatelessWidget {
   const QuranJourneyLabScreen({super.key});
@@ -46,12 +42,10 @@ class QuranJourneyLabScreen extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: [
-          const QuranLockLabSection(),
-          for (final section in quranJourneyLabSections) ...[
-            const SizedBox(height: 24),
-            section(context),
-          ],
+        children: const [
+          JourneyEngineLabSection(),
+          Divider(height: 48),
+          QuranLockLabSection(),
         ],
       ),
     );
