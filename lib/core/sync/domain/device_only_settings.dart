@@ -25,6 +25,7 @@ const deviceOnlySettingKeys = {
   // (`journey_store.dart`); not in the cloud until that is decided.
   'quran.journey',
   'quran.journey.live',
+  'quran.journey.pace',
 };
 
 bool isDeviceOnlySetting(String? key) =>

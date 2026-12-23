@@ -463,7 +463,10 @@ void main() {
       final c = make();
       final ctl = c.read(journeyControllerProvider.notifier);
       await ctl.load();
-      await ctl.createJourney(scope: JourneyScope.wholeQuran);
+      await ctl.createJourney(
+        scope: JourneyScope.wholeQuran,
+        mode: JourneyMode.read,
+      );
       await ctl.start();
       advance(20);
       await ctl.pause();
@@ -517,7 +520,10 @@ void main() {
       var c = make();
       var ctl = c.read(journeyControllerProvider.notifier);
       await ctl.load();
-      await ctl.createJourney(scope: JourneyScope.wholeQuran);
+      await ctl.createJourney(
+        scope: JourneyScope.wholeQuran,
+        mode: JourneyMode.read,
+      );
       await ctl.start();
       advance(30);
       await ctl.checkpoint();
@@ -602,7 +608,11 @@ void main() {
       final c = make();
       final ctl = c.read(journeyControllerProvider.notifier);
       await ctl.load();
-      await ctl.createJourney(scope: JourneyScope.wholeQuran, minutes: 1);
+      await ctl.createJourney(
+        scope: JourneyScope.wholeQuran,
+        minutes: 1,
+        mode: JourneyMode.read,
+      );
       await ctl.start();
       advance(59);
       expect(ctl.targetReached(), isFalse);
@@ -610,6 +620,7 @@ void main() {
       expect(ctl.targetReached(), isTrue);
       await ctl.extend();
       expect(c.read(journeyControllerProvider).live!.extended, isTrue);
+      ctl.touch();
       advance(30);
       await ctl.finish();
       expect(

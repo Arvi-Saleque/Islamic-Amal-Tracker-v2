@@ -6,9 +6,13 @@ import 'package:uuid/uuid.dart';
 
 import '../../quran/data/quran_repository.dart';
 import '../../quran/domain/quran_models.dart';
+import '../../quran/data/quran_translation_repository.dart';
+import '../../quran/domain/quran_reading_time.dart';
 import '../data/journey_store.dart';
+import '../domain/journey_active_time.dart';
 import '../domain/journey_engine.dart';
 import '../domain/journey_models.dart';
+import '../domain/journey_pace.dart';
 
 /// Daily Quran Journey J1: the one session controller. Holds the journey,
 /// runs at most one session at a time, counts active time on a monotonic
@@ -33,6 +37,23 @@ final journeyMonotonicProvider = Provider<Duration Function()>(
 /// this much time.
 const journeyCheckpointEvery = Duration(seconds: 15);
 
+/// The base "still reading?" limit in seconds (J2); grows with long
+/// ayahs. Tests and a later setting replace it.
+final journeyQuietBaseProvider = Provider<int>(
+  (ref) => journeyDefaultQuietSeconds,
+);
+
+/// The translation shown with an ayah (by index), for the meaning's share
+/// of the reading pace (J2). Null when none is shown.
+final journeyTranslationLookupProvider = Provider<String? Function(int)?>((
+  ref,
+) {
+  final shown = ref.watch(quranShownTranslationsProvider);
+  if (shown.isEmpty) return null;
+  final first = shown.first;
+  return first.textAt;
+});
+
 /// An interrupted session older than this is counted by itself on the next
 /// start (the user is not asked about yesterday's two minutes).
 const journeyAutoRecoverAfter = Duration(hours: 6);
@@ -47,9 +68,17 @@ class JourneyView {
     this.newerData = false,
     this.lastStep,
     this.message,
+    this.askingStillReading = false,
+    this.pace = const JourneyPaceModel(),
   });
 
   final bool loaded;
+
+  /// "Still reading?" waits for an answer (J2); time is held meanwhile.
+  final bool askingStillReading;
+
+  /// The person's learned paces (J2).
+  final JourneyPaceModel pace;
   final JourneyState? journey;
 
   /// The session running (or paused) now in this app.
@@ -77,6 +106,8 @@ class JourneyView {
     bool? newerData,
     JourneyStep? lastStep,
     String? message,
+    bool? askingStillReading,
+    JourneyPaceModel? pace,
   }) => JourneyView(
     loaded: loaded ?? this.loaded,
     journey: clearJourney ? null : journey ?? this.journey,
@@ -85,6 +116,8 @@ class JourneyView {
     newerData: newerData ?? this.newerData,
     lastStep: lastStep ?? this.lastStep,
     message: message,
+    askingStillReading: askingStillReading ?? this.askingStillReading,
+    pace: pace ?? this.pace,
   );
 }
 
@@ -98,8 +131,10 @@ class JourneyController extends Notifier<JourneyView> {
   DateTime _now() => ref.read(journeyClockProvider)();
   Duration _mono() => ref.read(journeyMonotonicProvider)();
 
-  Duration? _runningSince;
-  int _carryMillis = 0;
+  /// Counts the running session's active time (J2 rules).
+  JourneyActiveClock? _clock;
+  JourneyActivity _activity = const JourneyActivity();
+  final _navigation = JourneyNavigationWatch();
   Timer? _checkpoint;
   Future<void>? _loading;
 
@@ -159,11 +194,13 @@ class JourneyController extends Notifier<JourneyView> {
       // it to.
       await _store.clearLive();
     }
+    final pace = await _store.loadPace();
     state = JourneyView(
       loaded: true,
       journey: journey,
       interrupted: interrupted,
       newerData: saved.isNewer,
+      pace: pace,
     );
   }
 
@@ -306,13 +343,13 @@ class JourneyController extends Notifier<JourneyView> {
       checkpointAt: now,
     );
     await _store.saveLive(live);
-    _runningSince = _mono();
-    _carryMillis = 0;
-    _startTimer();
     final data = await _data();
+    _openClock(data, live);
+    _startTimer();
     state = state.copyWith(
       live: live,
       lastStep: describeJourneyRef(data, j.config.range, j.position),
+      askingStillReading: false,
     );
     return true;
   });
@@ -327,24 +364,51 @@ class JourneyController extends Notifier<JourneyView> {
   void _stopTimer() {
     _checkpoint?.cancel();
     _checkpoint = null;
-    _runningSince = null;
   }
 
-  /// Moves the counted active time into the session (by day) and saves it.
+  /// A new counting clock for [live] (start, or reopening an interrupted
+  /// session), with the quiet limit of the ayah on screen.
+  void _openClock(QuranData data, JourneyLiveSession live) {
+    final clock = JourneyActiveClock(mode: live.mode, now: _mono());
+    clock.tags.addAll(live.tags);
+    _clock = clock;
+    _setQuietLimit(data, live);
+    clock.update(_mono(), _activity.copyWith(sessionPaused: !live.running));
+  }
+
+  void _setQuietLimit(QuranData data, JourneyLiveSession live) {
+    final clock = _clock;
+    if (clock == null) return;
+    final seconds = journeyAyahSeconds(
+      data,
+      data.indexOf(live.position),
+      state.pace,
+      journeyPaceKindOf(live.mode),
+      reciterId: state.journey?.config.reciterId,
+      translationAt: live.mode == JourneyMode.readTranslation
+          ? ref.read(journeyTranslationLookupProvider)
+          : null,
+    );
+    clock.quietLimitSeconds = journeyQuietLimit(
+      seconds,
+      base: ref.read(journeyQuietBaseProvider),
+    );
+  }
+
+  /// Moves the counted active time into the session (by day).
   JourneyLiveSession _accrue(JourneyLiveSession live) {
-    final since = _runningSince;
-    if (since == null || !live.running) return live;
-    final now = _mono();
-    final ms = (now - since).inMilliseconds + _carryMillis;
-    _runningSince = now;
-    if (ms <= 0) return live;
-    final whole = ms ~/ 1000;
-    _carryMillis = ms - whole * 1000;
-    if (whole == 0) return live;
+    final clock = _clock;
+    if (clock == null) return live;
+    final whole = clock.take(_mono());
+    var next = live;
+    if (clock.tags.length != live.tags.length) {
+      next = next.copyWith(tags: clock.tags.toList()..sort());
+    }
+    if (whole <= 0) return next;
     final split = journeySplitByDay(_now(), whole);
     final days = Map<String, int>.of(live.daySeconds);
     split.forEach((k, v) => days[k] = (days[k] ?? 0) + v);
-    return live.copyWith(daySeconds: days, checkpointAt: _now());
+    return next.copyWith(daySeconds: days, checkpointAt: _now());
   }
 
   Future<void> checkpoint() => _serial(() async {
@@ -352,13 +416,60 @@ class JourneyController extends Notifier<JourneyView> {
     if (live == null) return;
     final next = _accrue(live);
     await _store.saveLive(next);
-    state = state.copyWith(live: next);
+    state = state.copyWith(
+      live: next,
+      askingStillReading: _clock?.asking ?? false,
+    );
   });
+
+  /// What the phone and the audio are doing now (app in front, screen,
+  /// reader on screen, audio playing or buffering, a call). Time up to now
+  /// is counted with the old state.
+  void reportActivity(JourneyActivity Function(JourneyActivity) change) {
+    final next = change(_activity);
+    _activity = next;
+    final clock = _clock;
+    final live = state.live;
+    if (clock == null || live == null) return;
+    clock.update(_mono(), next.copyWith(sessionPaused: !live.running));
+    if (clock.asking != state.askingStillReading) {
+      state = state.copyWith(askingStillReading: clock.asking);
+    }
+  }
+
+  /// The person touched the reader (a scroll, a tap): not quiet.
+  void touch() {
+    final clock = _clock;
+    if (clock == null) return;
+    clock.touch(_mono());
+    if (state.askingStillReading) {
+      state = state.copyWith(askingStillReading: false);
+    }
+  }
+
+  /// The answer to "still reading?": yes keeps the quiet time, no drops it.
+  void answerStillReading({required bool stillReading}) {
+    final clock = _clock;
+    if (clock == null) return;
+    clock.answer(_mono(), stillReading: stillReading);
+    state = state.copyWith(askingStillReading: false);
+  }
+
+  /// Checks the quiet limit now (the screen calls it every few seconds).
+  void tick() {
+    final clock = _clock;
+    if (clock == null) return;
+    clock.peek(_mono());
+    if (clock.asking != state.askingStillReading) {
+      state = state.copyWith(askingStillReading: clock.asking);
+    }
+  }
 
   Future<void> pause() => _serial(() async {
     final live = state.live;
     if (live == null || !live.running) return;
     final next = _accrue(live).copyWith(running: false);
+    _clock?.update(_mono(), _activity.copyWith(sessionPaused: true));
     _stopTimer();
     await _store.saveLive(next);
     state = state.copyWith(live: next);
@@ -368,22 +479,21 @@ class JourneyController extends Notifier<JourneyView> {
     final live = state.live;
     if (live == null || live.running) return;
     final next = live.copyWith(running: true, checkpointAt: _now());
-    _runningSince = _mono();
-    _carryMillis = 0;
+    if (_clock == null) {
+      _openClock(await _data(), next);
+    } else {
+      _clock!.update(_mono(), _activity.copyWith(sessionPaused: false));
+    }
     _startTimer();
     await _store.saveLive(next);
     state = state.copyWith(live: next);
   });
 
-  /// Seconds of this session so far, the running part included.
+  /// Seconds of this session so far, the uncounted running part included.
   int liveSeconds() {
     final live = state.live;
     if (live == null) return 0;
-    final since = _runningSince;
-    final extra = since == null || !live.running
-        ? 0
-        : ((_mono() - since).inMilliseconds + _carryMillis) ~/ 1000;
-    return live.seconds + extra;
+    return live.seconds + (_clock?.peek(_mono()) ?? 0);
   }
 
   /// Today's target reached, this session included.
@@ -440,9 +550,16 @@ class JourneyController extends Notifier<JourneyView> {
       updated = updated.copyWith(confirmedTo: live.position);
     }
     final step = journeyStep(data, j.config.range, live.position, by);
+    _clock?.touch(_mono());
+    if (_navigation.record(_mono())) _clock?.tags.add('rapid');
     updated = _accrue(updated).copyWith(position: step.ref);
+    _setQuietLimit(data, updated);
     await _store.saveLive(updated);
-    state = state.copyWith(live: updated, lastStep: step);
+    state = state.copyWith(
+      live: updated,
+      lastStep: step,
+      askingStillReading: false,
+    );
     return step;
   });
 
@@ -482,6 +599,7 @@ class JourneyController extends Notifier<JourneyView> {
       live = live.copyWith(confirmedTo: live.position);
     }
     _stopTimer();
+    _clock = null;
     // Save the final live first: a crash between the two writes then
     // recovers to the same commit, and the commit's id stops it counting
     // twice.
@@ -493,7 +611,13 @@ class JourneyController extends Notifier<JourneyView> {
     );
     await _store.save(result.state);
     await _store.clearLive();
-    state = state.copyWith(journey: result.state, clearLive: true);
+    final pace = await _learnPace(data, live, result);
+    state = state.copyWith(
+      journey: result.state,
+      clearLive: true,
+      pace: pace,
+      askingStillReading: false,
+    );
     return result;
   }
 
@@ -505,6 +629,7 @@ class JourneyController extends Notifier<JourneyView> {
     final data = await _data();
     final ended = _accrue(live);
     _stopTimer();
+    _clock = null;
     final result = commitJourneySession(
       data,
       j,
@@ -535,10 +660,48 @@ class JourneyController extends Notifier<JourneyView> {
   Future<void> continueInterrupted() => _serial(() async {
     final live = state.interrupted;
     if (live == null) return;
-    final next = live.copyWith(running: false);
+    final next = live.copyWith(
+      running: false,
+      tags: {...live.tags, 'interrupted'}.toList()..sort(),
+    );
     await _store.saveLive(next);
+    _openClock(await _data(), next);
     state = state.copyWith(live: next, clearInterrupted: true);
   });
+
+  /// Learns the person's pace from a finished session when its timing
+  /// can be trusted (J2); untouched otherwise.
+  Future<JourneyPaceModel> _learnPace(
+    QuranData data,
+    JourneyLiveSession live,
+    JourneyCommitResult result,
+  ) async {
+    final to = live.confirmedTo;
+    if (result.alreadyCounted || to == null) return state.pace;
+    final first = data.indexOf(live.startPosition);
+    final last = data.indexOf(to);
+    if (last < first) return state.pace;
+    final lookup = live.mode == JourneyMode.readTranslation
+        ? ref.read(journeyTranslationLookupProvider)
+        : null;
+    var translationWords = 0;
+    if (lookup != null) {
+      for (var i = first; i <= last; i++) {
+        translationWords += journeyTranslationWords(lookup(i));
+      }
+    }
+    final sample = JourneyPaceSample(
+      kind: journeyPaceKindOf(live.mode),
+      seconds: live.seconds,
+      arabicWords: quranWordsBetween(data, first, last),
+      translationWords: translationWords,
+      ayahs: last - first + 1,
+      tags: live.tags,
+    );
+    final next = state.pace.learn(sample);
+    if (!identical(next, state.pace)) await _store.savePace(next);
+    return next;
+  }
 
   Future<JourneyState> _commitLive(
     QuranData data,

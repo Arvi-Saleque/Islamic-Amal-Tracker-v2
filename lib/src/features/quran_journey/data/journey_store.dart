@@ -7,6 +7,7 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/sync/sync_metadata_dao.dart';
 import '../../settings/data/settings_repository.dart';
 import '../domain/journey_models.dart';
+import '../domain/journey_pace.dart';
 
 /// Where the journey lives (J1): on this phone only, per account.
 ///
@@ -23,6 +24,9 @@ import '../domain/journey_models.dart';
 /// key change (`docs/notes/quran-journey-j1.md`).
 const quranJourneyKey = 'quran.journey';
 const quranJourneyLiveKey = 'quran.journey.live';
+
+/// The person's learned reading and listening paces (J2), per account.
+const quranJourneyPaceKey = 'quran.journey.pace';
 
 /// The guest's account id.
 const journeyGuestAccount = 'guest';
@@ -175,6 +179,35 @@ class JourneyStore {
     } else {
       await _kv.write(quranJourneyLiveKey, jsonEncode(all));
     }
+  }
+}
+
+extension JourneyPaceStore on JourneyStore {
+  Future<JourneyPaceModel> loadPace() async {
+    final raw = await _kv.read(quranJourneyPaceKey);
+    if (raw == null) return const JourneyPaceModel();
+    try {
+      final all = jsonDecode(raw);
+      if (all is! Map) return const JourneyPaceModel();
+      return JourneyPaceModel.fromJson(all[await _accountId()]);
+    } on FormatException {
+      return const JourneyPaceModel();
+    }
+  }
+
+  Future<void> savePace(JourneyPaceModel model) async {
+    Map<String, Object?> all = {};
+    final raw = await _kv.read(quranJourneyPaceKey);
+    if (raw != null) {
+      try {
+        final json = jsonDecode(raw);
+        if (json is Map<String, Object?>) all = json;
+      } on FormatException {
+        all = {};
+      }
+    }
+    all[await _accountId()] = model.toJson();
+    await _kv.write(quranJourneyPaceKey, jsonEncode(all));
   }
 }
 

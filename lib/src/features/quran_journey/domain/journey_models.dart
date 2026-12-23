@@ -644,6 +644,7 @@ class JourneyLiveSession {
     this.oneAyah = false,
     this.extended = false,
     this.checkpointAt,
+    this.tags = const [],
   });
 
   final String id;
@@ -670,6 +671,11 @@ class JourneyLiveSession {
   final bool extended;
   final DateTime? checkpointAt;
 
+  /// What happened that makes the timing unreliable for learning the pace
+  /// (J2): 'background', 'inactivity', 'buffering', 'call', 'rapid',
+  /// 'interrupted'.
+  final List<String> tags;
+
   int get seconds => daySeconds.values.fold(0, (a, b) => a + b);
 
   JourneyLiveSession copyWith({
@@ -679,6 +685,7 @@ class JourneyLiveSession {
     bool? running,
     bool? extended,
     DateTime? checkpointAt,
+    List<String>? tags,
   }) => JourneyLiveSession(
     id: id,
     ownerId: ownerId,
@@ -694,6 +701,7 @@ class JourneyLiveSession {
     oneAyah: oneAyah,
     extended: extended ?? this.extended,
     checkpointAt: checkpointAt ?? this.checkpointAt,
+    tags: tags ?? this.tags,
   );
 
   Map<String, Object?> toJson() => {
@@ -712,6 +720,7 @@ class JourneyLiveSession {
     if (oneAyah) 'one': true,
     if (extended) 'ext': true,
     if (checkpointAt != null) 'cp': _timeJson(checkpointAt!),
+    if (tags.isNotEmpty) 'tags': tags,
   };
 
   String encode() => jsonEncode(toJson());
@@ -756,6 +765,9 @@ class JourneyLiveSession {
       oneAyah: json['one'] == true,
       extended: json['ext'] == true,
       checkpointAt: _time(json['cp']),
+      tags: json['tags'] is List
+          ? [for (final t in json['tags'] as List) ?(t is String ? t : null)]
+          : const [],
     );
   }
 }
