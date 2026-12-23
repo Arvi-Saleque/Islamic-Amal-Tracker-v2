@@ -52,6 +52,7 @@ Future<bool> startQuranAudioRange(
   QuranAudioPlan plan, {
   int fromClip = 0,
   Set<int> skip = const {},
+  Set<int> heard = const {},
 }) async {
   if (!plan.isValid) return false;
   final host = ref.read(quranAudioHostProvider);
@@ -68,7 +69,12 @@ Future<bool> startQuranAudioRange(
     } on Object {
       resolved = plan;
     }
-    await controller.start(resolved, fromClip: fromClip, skip: skip);
+    await controller.start(
+      resolved,
+      fromClip: fromClip,
+      skip: skip,
+      heard: heard,
+    );
   } on Object {
     return false;
   }

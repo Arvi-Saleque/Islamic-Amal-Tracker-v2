@@ -70,13 +70,26 @@ Future<bool> listenQuranRange(
   return true;
 }
 
-/// One ayah to the end of its surah.
-Future<bool> listenQuranFrom(BuildContext context, QuranRef ayah) async {
+/// From [ayah] to the end of the reader's open [range] when the ayah is
+/// inside it (reader range 30–40, from 35: 35–40), else to the end of its
+/// surah.
+Future<bool> listenQuranFrom(
+  BuildContext context,
+  QuranRef ayah, {
+  QuranRange? range,
+}) async {
   final container = ProviderScope.containerOf(context, listen: false);
   QuranRef end = ayah;
   try {
     final data = await container.read(quranDataProvider.future);
-    end = quranSurahRange(data, ayah.surah).end;
+    final at = data.indexOf(ayah);
+    if (range != null &&
+        at >= data.indexOf(range.start) &&
+        at <= data.indexOf(range.end)) {
+      end = range.end;
+    } else {
+      end = quranSurahRange(data, ayah.surah).end;
+    }
   } on Object {
     end = ayah;
   }

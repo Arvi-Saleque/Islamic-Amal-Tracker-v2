@@ -465,6 +465,10 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
         ayah: data.refAt(index),
         index: index,
         look: look,
+        range: switch (_range) {
+          final r? => QuranRange(data.refAt(r.first), data.refAt(r.last)),
+          null => null,
+        },
       ),
       onBookmark: () => quranBookmarkTap(
         context,

@@ -97,6 +97,7 @@ Future<void> showQuranAyahMenu({
   required QuranRef ayah,
   required int index,
   required QuranTextLook look,
+  QuranRange? range,
 }) {
   return showAppBottomSheet<void>(
     context: context,
@@ -104,8 +105,13 @@ Future<void> showQuranAyahMenu({
     isScrollControlled: true,
     showDragHandle: true,
     useSafeArea: true,
-    builder: (_) =>
-        _AyahMenu(parentContext: context, ayah: ayah, index: index, look: look),
+    builder: (_) => _AyahMenu(
+      parentContext: context,
+      ayah: ayah,
+      index: index,
+      look: look,
+      range: range,
+    ),
   );
 }
 
@@ -115,7 +121,11 @@ class _AyahMenu extends ConsumerWidget {
     required this.ayah,
     required this.index,
     required this.look,
+    this.range,
   });
+
+  /// The range the reader has open (listening stops at its end).
+  final QuranRange? range;
 
   /// The reader's context: sheets opened from here outlive this one.
   final BuildContext parentContext;
@@ -313,7 +323,7 @@ class _AyahMenu extends ConsumerWidget {
           Divider(color: tokens.borderColor, height: 1),
           row(Icons.headphones_rounded, l10n.quranListenFromHere, () {
             close();
-            unawaited(listenQuranFrom(parentContext, ayah));
+            unawaited(listenQuranFrom(parentContext, ayah, range: range));
           }),
           Divider(color: tokens.borderColor, height: 1, indent: AppSpacing.lg),
           row(Icons.border_color_outlined, l10n.quranHighlightAction, () {

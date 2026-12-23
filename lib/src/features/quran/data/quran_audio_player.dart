@@ -492,6 +492,7 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     bool play = true,
     bool keepSleepTimer = false,
     Set<int> skip = const {},
+    Set<int> heard = const {},
   }) async {
     if (!plan.isValid || plan.clips.isEmpty) return;
     // A new session never takes over an old sleep timer; the same session
@@ -507,6 +508,12 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
       sourceOf: List.filled(plan.clips.length, 0),
       skipped: {
         for (final c in skip)
+          if (c >= 0 && c < plan.clips.length) c,
+      },
+      // Ayahs already heard in an earlier session of this range (the
+      // remaining ayahs of a partial completion) stay heard.
+      heard: {
+        for (final c in heard)
           if (c >= 0 && c < plan.clips.length) c,
       },
       log: value.log,
