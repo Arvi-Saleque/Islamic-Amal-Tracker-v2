@@ -86,8 +86,10 @@ QuranAudioFileKey quranAudioKeyOf(QuranAudioPlan plan, QuranAudioClip clip) {
   );
 }
 
-/// What a download covers.
-enum QuranAudioDownloadKind { ayah, range, surah, quran }
+/// What a download covers. [playlist] (Playlist Phase 04): the unique
+/// files of a saved playlist, any ayahs in any order; never a saved range
+/// record.
+enum QuranAudioDownloadKind { ayah, range, surah, quran, playlist }
 
 /// Every file a download needs, each once: the range's ayahs and, when it
 /// starts a surah at ayah 1, the bismillah file (1:1), the same files the

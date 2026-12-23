@@ -1,6 +1,6 @@
 # Quran audio playlists
 
-The owner's plan (2026-12-23): as with the audio engine, the core logic comes first and the screens' design last. One phase at a time; Phases 01 to 03 are built so far.
+The owner's plan (2026-12-23): as with the audio engine, the core logic comes first and the screens' design last. One phase at a time; Phases 01 to 04 are built so far.
 
 ## Roadmap
 
@@ -8,8 +8,8 @@ The owner's plan (2026-12-23): as with the audio engine, the core logic comes fi
 |---|---|---|
 | 01 | Playlist data model and management | Built (`feat/quran-playlist-foundation`, PR #315) |
 | 02 | Multi-range audio playback engine | Built (`feat/quran-playlist-playback`, PR #317) |
-| 03 | Bookmark and collection integration | Built (`feat/quran-playlist-collection-integration`) |
-| 04 | Playlist offline download | Not started |
+| 03 | Bookmark and collection integration | Built (`feat/quran-playlist-collection-integration`, PR #318) |
+| 04 | Playlist offline download | Built (`feat/quran-playlist-offline-download`) |
 | 05 | Resume, repeat and reminder | Not started |
 | 06 | Production UI/UX design | Not started |
 
@@ -233,3 +233,133 @@ The new "কালেকশন ও বুকমার্ক থেকে" page:
 ### Not in Phase 03
 
 Production screens (Phase 06), playlist downloads (Phase 04), resume, repeat and reminders (Phase 05).
+
+## Phase 04 spec (owner's prompt, in short)
+
+The full prompt is kept in the project's spec folder (`quran-specs/audio-playlist/phase-04.md`).
+
+- Download a whole saved playlist: surahs, ayahs, ranges, cross-surah, overlapping and repeated entries. Use the playlist's recording rules and download the unique files, bismillah files included.
+- One stored file per recording edition, reciter, quality and ayah, shared by playlists, repeats, ayah, range, surah and whole-Quran downloads and by requests running at once. Never copy files into playlist folders; keep recordings apart.
+- Summary: entries, ayah occurrences, unique files, already downloaded, missing, the size still needed, the real stored size and the extra storage. Estimates are kept apart from real sizes. Offline readiness never counts the temporary cache.
+- Operations: download all, download the missing, pause, resume, cancel, retry, check, remove. They run on the existing queue, with no new downloader or service. Cancelling one download never cancels a shared file another one needs.
+- States: not downloaded, partial, queued, downloading, paused, offline ready, missing new content, failed.
+- Edits after a download: reorder or rename downloads nothing; an added entry needs only its missing files; a removed entry deletes no file; a reciter or quality change recalculates and keeps the old files. A request is a fixed copy.
+- Shared ownership and deletion, the most important part:
+  - Every deletion path knows the files playlists own, and other playlists, saved ranges and surahs, single downloads, the whole Quran, running downloads and active playback are all protected.
+  - Example: A has 30–40 and B has 35–50; removing A removes only 30–34.
+  - Deleting a playlist itself deletes no file, and no file is left invisible.
+  - Protection works both ways, is account-aware and needs no destructive migration.
+  - Owners are checked again right before deleting, the #302 race fixes and try/finally stay, and partial failures are handled.
+- Offline playback: download > cache > network. An incomplete playlist stops at the missing occurrence, with retry or skip.
+- Low-end phones: no audio read into memory, no full scans on every tick, no new native service.
+- The developer page is extended. Not in this phase: production UI, reminders, resume, repeat settings, new reciters, statistics.
+
+### The owner's examples
+
+The owner's example: "ঘুমানোর আগে" (Mulk, Kursi, Ikhlas), "সকালের আমল" (Kursi, Ikhlas, Falaq, Nas) and "মুখস্থ অনুশীলন" (Ikhlas, Falaq, Nas). In one recording, Ikhlas is downloaded once.
+
+The owner's delete rules:
+
+| Action | Result |
+|---|---|
+| Delete a playlist | The playlist goes; its audio stays |
+| Remove a download | Removes only the files nothing else needs |
+| Clear cache | Downloads stay |
+| Remove an ayah from a playlist | No file is deleted |
+
+### Owner's idea for Phase 05 (2026-12-23, not built)
+
+Each playlist gets its own listening settings, used automatically whenever it plays, with nothing to change each time. Examples:
+
+- "ঘুমানোর আগে": play once, reminder at 10 PM.
+- "সকালের আমল": reminder after Fajr.
+- "মুখস্থ অনুশীলন": each ayah 5 times, with an equal-length pause.
+- "দৈনিক তিলাওয়াত": start where it stopped yesterday.
+
+## What Phase 04 built
+
+### The queue
+
+- `QuranAudioDownloadKind.playlist` is a new kind of job.
+- `QuranAudioDownloadManager.addKeys(reciterId, quality, keys, playlistId)` asks for exactly a playlist's unique files. The job keeps its own file list and playlist id, so a restart brings it back as it was.
+- It is the same queue: one item per file. A file already on the phone, or already queued by any download, is never fetched again, and a shared item is fetched once for every job that asks for it.
+- Cancelling one job drops only the files no other job asks for; finished files stay.
+- `itemStates(keys)` tells queued, downloading and failed apart.
+- The job list on the downloads page titles these jobs "প্লেলিস্ট" (`quranDlPlaylist`), never the playlist's name.
+
+### Ownership
+
+`data/quran_playlist_downloads.dart`
+
+- `QuranPlaylistDownloadRecord` holds the playlist id, account, reciter, quality, the files it owned when last downloaded, and the time. Records are kept per phone (`quran_audio_playlist_downloads_v1`), like the files.
+- A playlist only owns shared files, through these records; files never move.
+- `requirements(playlist)` gives the recording and the unique files of the same plan playback uses, so the bismillah rules match.
+
+### Summary and status
+
+`summary(playlist)` checks each needed file once (`hasDownload`: complete, with no `.part` left), reads the size of the ones present, and counts cache-only files apart.
+
+- Status comes from the playlist's own job (paused, failed, downloading, queued).
+- With no job, it comes from the files: all present means offline ready, none present means not downloaded.
+- With some present and a record in this recording, it is missing new content; with no record, partial.
+- The size still needed is an estimate (`quranAudioEstimateBytes`); stored sizes are real.
+
+### Operations
+
+- `download` saves the record (the files owned earlier stay in it) and asks the queue for all the files; the queue fetches only what is missing.
+- `pause`, `resume`, `cancel` and `retry` act on the playlist's own job.
+- A request is a fixed copy: editing the playlist doesn't change a download under way. The next summary shows what is still missing.
+
+### Owners and deletion
+
+**Owners.**
+
+- `liveRecords()` drops a record of this account whose playlist was deleted. Its files stay and appear in the saved recitations as files with no record, where they can be deleted.
+- Records of another account always stay and keep protecting their files. Their playlists can't be read from here.
+- `ownedByPlaylists()` is every file in a live record, plus what that playlist needs now in that recording.
+
+**Removing a playlist's download** (`removePlan`, `removeDownload`).
+
+- The playlist's own files are those of its current recording plus those in its records.
+- A file stays when a saved range record needs it, another downloaded playlist owns it, an unfinished job of any kind asks for it, or the session playing uses it.
+- The playlist's own job is cancelled first. The plan is worked out again right before deleting.
+- Deleting runs as `beforeDelete`, then the delete, with `afterDelete` in a finally (the #302 order).
+- The records go only when every file did. A failed delete keeps the records and lets the queue go on.
+
+**The other direction.** The saved recitations' delete (Scene 18, `confirmQuranAudioDelete`) adds the files downloaded playlists own to `alsoNeeded`, and works the plan out again right before deleting. With no playlist record on the phone it reads nothing more.
+
+**No other path is affected.** Clearing the cache never touches downloads. Deleting a playlist, removing an entry, reordering and renaming touch no file.
+
+### Offline playback
+
+Playback is unchanged: download > cache > network (Phase 02). A missing file stops at that occurrence with retry and skip.
+
+### Developer page
+
+On a playlist's page, "অফলাইন ডাউনলোড" shows:
+
+- The status and recording.
+- Entries, ayahs played and unique files.
+- On phone (real size), missing (estimated size) and cache-only counts.
+- The job's file progress and any waiting reason.
+- Buttons: download the missing files, pause, resume, cancel, retry failed, and check again.
+- Remove download, with a confirmation that says how many files go, how many stay because something else needs them, and the room freed.
+
+The panel refreshes when the job's state or count changes, not on every byte.
+
+### Tests
+
+`test/features/quran/quran_playlist_download_test.dart` (24):
+
+- Unique files with repeats and overlaps, and the shared bismillah.
+- One fetch across five playlists, and files reused from a normal download.
+- Recordings kept apart, and concurrent overlapping requests.
+- Cancelling one shared download, pause and resume, failure and retry, and restoring after a restart.
+- Edits after a download: added ayahs, reorder, rename and removed entries, duplicates, recording changes.
+- Deleting the playlist itself, missing and interrupted files, and cache not counting.
+- Removing A of A 30–40 and B 35–50, and protection both ways with saved ranges.
+- Running downloads and the session playing, another account, a failed delete, and offline resolution.
+
+### Still to test on a phone
+
+Large downloads over real Wi-Fi and mobile data, a full phone, and killing the app mid-download then reopening it. Also playing a downloaded playlist fully offline with the screen off.

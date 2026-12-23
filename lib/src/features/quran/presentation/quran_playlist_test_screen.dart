@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +9,8 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../data/quran_audio_player.dart';
 import '../data/quran_audio_prefs.dart';
 import '../data/quran_audio_service.dart';
+import '../data/quran_audio_downloads.dart';
+import '../data/quran_playlist_downloads.dart';
 import '../data/quran_playlist_import.dart';
 import '../data/quran_playlist_player.dart';
 import '../data/quran_playlist_store.dart';
@@ -18,6 +22,7 @@ import '../domain/quran_models.dart';
 import '../domain/quran_playlist.dart';
 import '../domain/quran_playlist_sources.dart';
 import 'quran_audio_player_screen.dart';
+import 'quran_audio_ui_common.dart';
 import 'quran_l10n.dart';
 import 'widgets/quran_surah_picker.dart';
 
@@ -464,6 +469,7 @@ class _PlaylistTestDetail extends ConsumerWidget {
             queueId: p.id,
             onPlay: p.entries.isEmpty ? null : (ref) => _play(context, ref, p),
           ),
+          _DownloadPanel(playlist: p),
           Expanded(
             child: _PlayingEntryBuilder(
               playlistId: p.id,
@@ -1353,6 +1359,313 @@ class _SourcesTestPageState extends ConsumerState<_SourcesTestPage> {
                   ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Playlist Phase 04: the playlist's offline download, in its recording.
+class _DownloadPanel extends ConsumerStatefulWidget {
+  const _DownloadPanel({required this.playlist});
+
+  final QuranPlaylist playlist;
+
+  @override
+  ConsumerState<_DownloadPanel> createState() => _DownloadPanelState();
+}
+
+class _DownloadPanelState extends ConsumerState<_DownloadPanel> {
+  QuranPlaylistDownloads? _d;
+  QuranPlaylistDownloadSummary? _s;
+  Object? _error;
+  bool _busy = false;
+  bool _open = false;
+
+  /// What the summary was made from: refreshed only when this changes
+  /// (not on every progress tick).
+  String _seen = '';
+
+  String t(String b, String e) => context.isBangla ? b : e;
+
+  @override
+  void didUpdateWidget(covariant _DownloadPanel old) {
+    super.didUpdateWidget(old);
+    if (_open && !identical(old.playlist, widget.playlist)) _refresh();
+  }
+
+  @override
+  void dispose() {
+    _d?.manager.removeListener(_onManager);
+    super.dispose();
+  }
+
+  Future<void> _start() async {
+    setState(() => _open = true);
+    try {
+      final d = await ref.read(quranPlaylistDownloadsProvider.future);
+      if (!mounted) return;
+      _d = d;
+      d.manager.addListener(_onManager);
+      await _refresh();
+    } catch (e) {
+      if (mounted) setState(() => _error = e);
+    }
+  }
+
+  void _onManager() {
+    final d = _d;
+    if (d == null) return;
+    final j = d.manager.jobs
+        .where((j) => j.playlistId == widget.playlist.id)
+        .lastOrNull;
+    final seen =
+        '${j?.id}|${j?.status}|${j?.doneFiles}|${j?.failedFiles}|'
+        '${d.manager.wait}|${d.manager.activeFiles > 0}';
+    if (seen == _seen) return;
+    _seen = seen;
+    unawaited(_refresh());
+  }
+
+  Future<void> _refresh() async {
+    final d = _d;
+    if (d == null) return;
+    final s = await d.summary(widget.playlist);
+    if (mounted) setState(() => _s = s);
+  }
+
+  Future<void> _act(Future<void> Function(QuranPlaylistDownloads d) f) async {
+    final d = _d;
+    if (d == null || _busy) return;
+    setState(() => _busy = true);
+    try {
+      await f(d);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('$e')));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      await _refresh();
+    }
+  }
+
+  Future<void> _remove() async {
+    final d = _d;
+    if (d == null) return;
+    final plan = await d.removePlan(widget.playlist);
+    if (!mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: c.tokens.bottomSheetBackground,
+        title: Text(t('ডাউনলোড মুছবেন?', 'Remove download?')),
+        content: Text(
+          t(
+            'মুছবে ${c.qn(plan.remove.length)}টা ফাইল (${quranAudioSize(c, plan.bytes)} খালি হবে)। '
+                'থাকবে ${c.qn(plan.keep.length)}টা, যেগুলো অন্য প্লেলিস্ট বা ডাউনলোডে লাগে। প্লেলিস্টটা থাকবে।',
+            'Removes ${plan.remove.length} files (frees ${quranAudioSize(c, plan.bytes)}). '
+                'Keeps ${plan.keep.length} another playlist or download needs. The playlist stays.',
+          ),
+          key: const Key('dl-remove-plan'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: Text(t('বাতিল', 'Cancel')),
+          ),
+          TextButton(
+            key: const Key('dl-remove-ok'),
+            onPressed: () => Navigator.of(c).pop(true),
+            child: Text(
+              t('মুছুন', 'Remove'),
+              style: TextStyle(color: c.tokens.dangerColor),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _act((d) async {
+      // Worked out again inside, right before deleting.
+      await d.removeDownload(widget.playlist);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final style = TextStyle(color: tokens.textSecondary);
+    if (!_open) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: TextButton.icon(
+            key: const Key('dl-open'),
+            onPressed: _start,
+            icon: Icon(Icons.download_outlined, color: tokens.primaryAccent),
+            label: Text(t('অফলাইন ডাউনলোড', 'Offline download')),
+          ),
+        ),
+      );
+    }
+    if (_error != null) {
+      return Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Text(
+          t('ফোনের স্টোরেজ পড়া যায়নি', 'Phone storage is not available'),
+          style: TextStyle(color: tokens.dangerColor),
+        ),
+      );
+    }
+    final s = _s;
+    if (s == null) {
+      return const Padding(
+        padding: EdgeInsets.all(AppSpacing.md),
+        child: LinearProgressIndicator(),
+      );
+    }
+    final statusText = switch (s.status) {
+      QuranPlaylistDownloadStatus.notDownloaded => t(
+        'ডাউনলোড করা হয়নি',
+        'Not downloaded',
+      ),
+      QuranPlaylistDownloadStatus.partial => t('আংশিক', 'Partly downloaded'),
+      QuranPlaylistDownloadStatus.queued => t('অপেক্ষায়', 'Queued'),
+      QuranPlaylistDownloadStatus.downloading => t(
+        'ডাউনলোড চলছে',
+        'Downloading',
+      ),
+      QuranPlaylistDownloadStatus.paused => t('বিরতিতে', 'Paused'),
+      QuranPlaylistDownloadStatus.offlineReady => t(
+        'অফলাইনে প্রস্তুত',
+        'Offline ready',
+      ),
+      QuranPlaylistDownloadStatus.missingNew => t(
+        'নতুন আয়াত ডাউনলোড বাকি',
+        'New ayahs not downloaded',
+      ),
+      QuranPlaylistDownloadStatus.failed => t('ব্যর্থ', 'Failed'),
+    };
+    final job = s.job;
+    final wait = _d?.manager.wait;
+    return Card(
+      key: const Key('dl-panel'),
+      color: tokens.cardBackground,
+      margin: const EdgeInsets.all(AppSpacing.md),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '$statusText · ${s.reciterId} ${context.qn(s.quality.kbps)}k',
+              key: const Key('dl-status'),
+              style: TextStyle(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            Text(
+              t(
+                '${context.qn(s.entries)} অংশ · ${context.qn(s.occurrences)} আয়াত বাজবে · '
+                    'আলাদা ফাইল ${context.qn(s.uniqueFiles)}টা',
+                '${s.entries} items · ${s.occurrences} ayahs played · '
+                    '${s.uniqueFiles} unique files',
+              ),
+              key: const Key('dl-counts'),
+              style: style,
+            ),
+            Text(
+              t(
+                'ফোনে আছে ${context.qn(s.presentFiles)} (${quranAudioSize(context, s.storedBytes)}) · '
+                    'বাকি ${context.qn(s.missingFiles)} (আনুমানিক ${quranAudioSize(context, s.estimatedMissingBytes)})'
+                    '${s.cachedOnly > 0 ? ' · শুধু ক্যাশে ${context.qn(s.cachedOnly)}' : ''}',
+                'On phone ${s.presentFiles} (${quranAudioSize(context, s.storedBytes)}) · '
+                    'missing ${s.missingFiles} (about ${quranAudioSize(context, s.estimatedMissingBytes)})'
+                    '${s.cachedOnly > 0 ? ' · cache only ${s.cachedOnly}' : ''}',
+              ),
+              key: const Key('dl-files'),
+              style: style,
+            ),
+            if (job != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              LinearProgressIndicator(
+                value: job.totalFiles == 0
+                    ? null
+                    : job.doneFiles / job.totalFiles,
+                color: tokens.primaryAccent,
+                backgroundColor: tokens.progressTrack,
+              ),
+              Text(
+                t(
+                  'ফাইল ${context.qn(job.doneFiles)}/${context.qn(job.totalFiles)}'
+                      '${job.failedFiles > 0 ? ' · ব্যর্থ ${context.qn(job.failedFiles)}' : ''}'
+                      '${wait == null || wait == QuranAudioWait.none ? '' : ' · ${wait.name}'}',
+                  'Files ${job.doneFiles}/${job.totalFiles}'
+                      '${job.failedFiles > 0 ? ' · failed ${job.failedFiles}' : ''}'
+                      '${wait == null || wait == QuranAudioWait.none ? '' : ' · ${wait.name}'}',
+                ),
+                key: const Key('dl-progress'),
+                style: style,
+              ),
+            ],
+            Wrap(
+              spacing: AppSpacing.xs,
+              children: [
+                if (s.missingFiles > 0 && job == null)
+                  TextButton(
+                    key: const Key('dl-download'),
+                    onPressed: _busy
+                        ? null
+                        : () => _act((d) => d.download(widget.playlist)),
+                    child: Text(t('বাকিগুলো ডাউনলোড', 'Download missing')),
+                  ),
+                if (s.status == QuranPlaylistDownloadStatus.downloading ||
+                    s.status == QuranPlaylistDownloadStatus.queued)
+                  TextButton(
+                    key: const Key('dl-pause'),
+                    onPressed: () => _act((d) => d.pause(widget.playlist)),
+                    child: Text(t('বিরতি', 'Pause')),
+                  ),
+                if (s.status == QuranPlaylistDownloadStatus.paused)
+                  TextButton(
+                    key: const Key('dl-resume'),
+                    onPressed: () => _act((d) => d.resume(widget.playlist)),
+                    child: Text(t('আবার চালান', 'Resume')),
+                  ),
+                if (s.status == QuranPlaylistDownloadStatus.failed)
+                  TextButton(
+                    key: const Key('dl-retry'),
+                    onPressed: () => _act((d) => d.retry(widget.playlist)),
+                    child: Text(t('ব্যর্থগুলো আবার', 'Retry failed')),
+                  ),
+                if (job != null)
+                  TextButton(
+                    key: const Key('dl-cancel'),
+                    onPressed: () => _act((d) => d.cancel(widget.playlist)),
+                    child: Text(t('বাতিল', 'Cancel')),
+                  ),
+                if (s.presentFiles > 0)
+                  TextButton(
+                    key: const Key('dl-remove'),
+                    onPressed: _busy ? null : _remove,
+                    child: Text(
+                      t('ডাউনলোড মুছুন', 'Remove download'),
+                      style: TextStyle(color: tokens.dangerColor),
+                    ),
+                  ),
+                TextButton(
+                  key: const Key('dl-refresh'),
+                  onPressed: _busy ? null : _refresh,
+                  child: Text(t('আবার দেখুন', 'Check again')),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

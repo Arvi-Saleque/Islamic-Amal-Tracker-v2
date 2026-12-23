@@ -89,7 +89,9 @@ class _QuranAudioDownloadSetupState
           widget.current ?? widget.range.start,
           widget.current ?? widget.range.start,
         ),
-        QuranAudioDownloadKind.range => widget.range,
+        // The sheet never offers a playlist (Playlist Phase 04).
+        QuranAudioDownloadKind.range ||
+        QuranAudioDownloadKind.playlist => widget.range,
         QuranAudioDownloadKind.surah => quranSurahRange(
           data,
           (widget.current ?? widget.range.start).surah,
@@ -203,7 +205,7 @@ class _QuranAudioDownloadSetupState
       QuranAudioDownloadKind.ayah => l10n.quranDlOnlyAyah(
         context.qn(r.start.ayah),
       ),
-      QuranAudioDownloadKind.range =>
+      QuranAudioDownloadKind.range || QuranAudioDownloadKind.playlist =>
         widget.range.isOneSurah
             ? l10n.quranDlThisRange(
                 context.qn(r.start.ayah),

@@ -18310,4 +18310,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranListenAyahOnly => 'Listen to this ayah';
+
+  @override
+  String get quranDlPlaylist => 'Playlist';
 }

@@ -7851,5 +7851,6 @@
   "quranListenThisSurah": "Listen to this surah",
   "quranListenThisRange": "Listen to this range",
   "quranListenFromHere": "Listen from here",
-  "quranListenAyahOnly": "Listen to this ayah"
+  "quranListenAyahOnly": "Listen to this ayah",
+  "quranDlPlaylist": "Playlist"
 }

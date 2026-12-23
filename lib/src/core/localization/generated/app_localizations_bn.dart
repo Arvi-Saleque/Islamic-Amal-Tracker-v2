@@ -18275,4 +18275,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranListenAyahOnly => 'আয়াতটি শুনুন';
+
+  @override
+  String get quranDlPlaylist => 'প্লেলিস্ট';
 }

@@ -12,6 +12,7 @@ import '../data/quran_audio_library.dart';
 import '../data/quran_audio_prefs.dart';
 import '../data/quran_audio_saved.dart';
 import '../data/quran_audio_service.dart';
+import '../data/quran_playlist_downloads.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_audio.dart';
 import '../domain/quran_audio_files.dart';
@@ -59,6 +60,8 @@ String quranAudioRangeTitle(
 ) {
   final l10n = AppLocalizations.of(context);
   if (kind == QuranAudioDownloadKind.quran) return l10n.quranDlWholeQuran;
+  // A playlist's files (Playlist Phase 04): never its name.
+  if (kind == QuranAudioDownloadKind.playlist) return l10n.quranDlPlaylist;
   if (!range.isOneSurah) return context.rangeLabel(range);
   final s = range.start.surah;
   final whole =
@@ -1167,16 +1170,23 @@ Future<void> confirmQuranAudioDelete(
   final data = ref.read(quranDataProvider).value;
   if (lib == null || data == null) return;
   final host = ref.read(quranAudioHostProvider);
-  final busy = {
+  // Files another owner needs: a download under way, or a downloaded
+  // playlist (Playlist Phase 04), which is protected here too.
+  Future<Set<QuranAudioFileKey>> needed() async => {
     for (final j in lib.downloads.jobs)
       if (j.status != QuranAudioJobStatus.done) ...j.keys,
+    ...await quranPlaylistOwnedFiles(
+      ref.read(quranPlaylistDownloadStoreProvider),
+      () => ref.read(quranPlaylistDownloadsProvider.future),
+    ),
   };
   final plan = quranAudioDeletePlan(
     entry,
     state.entries,
     state.files,
-    alsoNeeded: busy,
+    alsoNeeded: await needed(),
   );
+  if (!context.mounted) return;
   final playing = _playingKeys(host).intersection(plan.remove).isNotEmpty;
   final ok = await showQuranAudioSheet<bool>(
     context,
@@ -1191,8 +1201,16 @@ Future<void> confirmQuranAudioDelete(
   final messenger = ScaffoldMessenger.maybeOf(context);
   try {
     if (playing) await host.current?.stop();
+    // The owners are read again right before deleting: something may
+    // have started to need these files while the sheet was open.
+    final fresh = quranAudioDeletePlan(
+      entry,
+      state.entries,
+      state.files,
+      alsoNeeded: await needed(),
+    );
     await quranAudioDelete(
-      plan,
+      fresh,
       storage: lib.storage,
       downloads: lib.downloads,
       store: ref.read(quranAudioSavedStoreProvider),
