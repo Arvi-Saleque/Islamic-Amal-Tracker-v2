@@ -10,6 +10,8 @@ import 'quran_audio_library.dart';
 import 'quran_audio_player.dart';
 import 'quran_audio_prefs.dart';
 import 'quran_audio_service.dart';
+import 'quran_playlist_import.dart' show quranAccountKeyProvider;
+import 'quran_playlist_resume.dart';
 import 'quran_repository.dart';
 
 /// Why a playlist did not start.
@@ -38,11 +40,21 @@ class QuranPlaylistPlayer {
     required Future<QuranAudioChoice> Function() usualChoice,
     Future<QuranAudioLibrary> Function()? library,
     List<QuranAudioSource> sources = quranAudioSources,
+    QuranPlaylistResumeSaver? resume,
+    String? Function()? accountKey,
   }) : _host = host,
        _data = data,
        _usualChoice = usualChoice,
        _library = library,
-       _sources = sources;
+       _sources = sources,
+       _resume = resume,
+       _accountKey = accountKey ?? (() => null);
+
+  /// Where each saved playlist stopped (Phase 05); null keeps nothing.
+  final QuranPlaylistResumeSaver? _resume;
+  final String? Function() _accountKey;
+
+  QuranPlaylistResumeStore? get resumeStore => _resume?.store;
 
   final QuranAudioHost _host;
   final Future<QuranData> Function() _data;
@@ -73,14 +85,17 @@ class QuranPlaylistPlayer {
     );
   }
 
-  /// Plays [playlist] from its first entry, from the entry at
-  /// [entryIndex], or from [ayah] inside that entry. The playlist is
-  /// copied now: later edits to the saved one change nothing that plays.
-  /// Null when it started, else why not.
+  /// Plays [playlist] from the entry at [entryIndex], or from [ayah]
+  /// inside that entry. With neither, it starts as its own settings say
+  /// (Phase 05): where it stopped last time on this phone, or from its
+  /// first entry. Its settings (repeats, pauses, playlist repeats, speed)
+  /// are used by themselves. The playlist is copied now: later edits to
+  /// the saved one change nothing that plays. Null when it started, else
+  /// why not.
   Future<QuranPlaylistPlayError?> play(
     QuranPlaylist playlist,
     QuranAudioLabels labels, {
-    int entryIndex = 0,
+    int? entryIndex,
     QuranRef? ayah,
     QuranAudioQueueSource source = QuranAudioQueueSource.playlist,
   }) async {
@@ -92,17 +107,32 @@ class QuranPlaylistPlayer {
           : QuranPlaylistPlayError.cannotPlan;
     }
     final queue = plan.queue!;
-    final e = entryIndex.clamp(0, queue.entries.length - 1);
-    final from =
-        (ayah == null ? null : quranPlaylistClipOf(plan, e, ayah)) ??
-        queue.entries[e].firstClip;
+    final account = _accountKey();
+    var from = 0;
+    var position = Duration.zero;
+    if (entryIndex != null || ayah != null) {
+      final e = (entryIndex ?? 0).clamp(0, queue.entries.length - 1);
+      from =
+          (ayah == null ? null : quranPlaylistClipOf(plan, e, ayah)) ??
+          queue.entries[e].firstClip;
+    } else if (!source.isTransient &&
+        playlist.listening?.start == QuranPlaylistStart.lastPlace) {
+      final point = await _resume?.store.pointOf(playlist.id, account);
+      final place = point?.placeIn(plan);
+      if (place != null) {
+        from = place.clip;
+        position = place.position;
+      }
+    }
     final QuranAudioController controller;
     try {
       controller = await _host.obtain(labels);
     } on Object {
       return QuranPlaylistPlayError.player;
     }
-    await controller.start(await _resolved(plan), fromClip: from);
+    final resolved = await _resolved(plan);
+    _resume?.follow(controller, resolved.queue!, account);
+    await controller.start(resolved, fromClip: from, position: position);
     return null;
   }
 
@@ -131,10 +161,12 @@ class QuranPlaylistPlayer {
     );
     if (!plan.isValid) return false;
     final at = quranPlaylistSamePlace(old, s.index, plan);
+    final resolved = await _resolved(plan);
+    _resume?.follow(controller, resolved.queue!, _accountKey());
     final sameClip =
         old.clips[s.index].isBismillah == plan.clips[at].isBismillah;
     await controller.start(
-      await _resolved(plan),
+      resolved,
       fromClip: at,
       position: sameClip ? s.position : Duration.zero,
       play:
@@ -142,6 +174,7 @@ class QuranPlaylistPlayer {
           s.status == QuranAudioStatus.buffering ||
           s.status == QuranAudioStatus.loading,
       keepSleepTimer: true,
+      keepOptions: true,
       heard: {
         for (final c in s.heard)
           if (c < old.clips.length && !old.clips[c].isBismillah)
@@ -198,9 +231,19 @@ class QuranPlaylistPlayer {
   static QuranPlaylist _snapshotOf(QuranAudioPlan plan, QuranData data) {
     final queue = plan.queue!;
     final at = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+    final o = queue.options;
     return QuranPlaylist(
       id: queue.playlistId,
       name: queue.name,
+      // Its settings go with it, so another recording repeats the same.
+      listening: o == null
+          ? null
+          : QuranPlaylistListening(
+              ayahPlays: o.ayahPlays,
+              gap: o.gap,
+              playlistPlays: o.rangePlays,
+              speed: queue.ownSpeed ? o.speed : null,
+            ),
       createdAt: at,
       updatedAt: at,
       entries: [
@@ -220,11 +263,17 @@ QuranPlaylistProgress? quranPlaylistProgress(QuranAudioState s) =>
       skipped: s.skipped,
     );
 
-final quranPlaylistPlayerProvider = Provider<QuranPlaylistPlayer>(
-  (ref) => QuranPlaylistPlayer(
+final quranPlaylistPlayerProvider = Provider<QuranPlaylistPlayer>((ref) {
+  final resume = QuranPlaylistResumeSaver(
+    ref.watch(quranPlaylistResumeStoreProvider),
+  );
+  ref.onDispose(resume.dispose);
+  return QuranPlaylistPlayer(
     host: ref.watch(quranAudioHostProvider),
     data: () => ref.read(quranDataProvider.future),
     usualChoice: () => ref.read(quranAudioChoiceStoreProvider).load(),
     library: () => ref.read(quranAudioLibraryProvider.future),
-  ),
-);
+    resume: resume,
+    accountKey: () => ref.read(quranAccountKeyProvider),
+  );
+});

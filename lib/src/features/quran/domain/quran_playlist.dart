@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'quran_audio.dart';
+import 'quran_audio_playback.dart';
 import 'quran_models.dart';
 
 /// Audio playlists, Phase 01 (docs/notes/quran-playlist.md): the data
@@ -66,6 +67,9 @@ enum QuranPlaylistError {
   /// Another account signed in while the change was being made; nothing
   /// was written (Phase 03).
   accountChanged,
+
+  /// Listening settings outside the choices offered (Phase 05).
+  invalidSettings,
 }
 
 class QuranPlaylistException implements Exception {
@@ -302,6 +306,134 @@ class QuranPlaylistEntry {
 
 /// A named, ordered list of entries, with an optional reciter and
 /// quality to play it in (else the listener's usual choice).
+/// Where a playlist starts when its Play is pressed (Phase 05).
+enum QuranPlaylistStart {
+  /// Always from its first entry.
+  beginning('start'),
+
+  /// Where it stopped last time on this phone; from the start once it was
+  /// played to its end.
+  lastPlace('last');
+
+  const QuranPlaylistStart(this.id);
+
+  /// Stored; never change one.
+  final String id;
+
+  static QuranPlaylistStart? byId(Object? id) {
+    for (final v in values) {
+      if (v.id == id) return v;
+    }
+    return null;
+  }
+}
+
+/// A playlist's own way of being listened to (Playlist Phase 05,
+/// docs/notes/quran-playlist.md): used by itself every time the playlist
+/// plays, so nothing has to be set again. A playlist without these plays
+/// as before: the player's current options, once, from the start.
+class QuranPlaylistListening {
+  const QuranPlaylistListening({
+    this.ayahPlays = 1,
+    this.gap = QuranGapMode.off,
+    this.playlistPlays = 1,
+    this.speed,
+    this.start = QuranPlaylistStart.beginning,
+  });
+
+  /// How many times each ayah is recited (one of [quranRepeatChoices];
+  /// 0 = until Next).
+  final int ayahPlays;
+
+  /// Silence after each recitation.
+  final QuranGapMode gap;
+
+  /// How many times the whole playlist is played (one of
+  /// [quranRepeatChoices]; 0 = without end).
+  final int playlistPlays;
+
+  /// One of [quranSpeedChoices]; null keeps the player's speed.
+  final double? speed;
+  final QuranPlaylistStart start;
+
+  bool get isValid =>
+      quranRepeatChoices.contains(ayahPlays) &&
+      quranRepeatChoices.contains(playlistPlays) &&
+      (speed == null || quranSpeedChoices.contains(speed));
+
+  /// The player's options for this playlist; [currentSpeed] when it has
+  /// no speed of its own.
+  QuranPlaybackOptions optionsWith(double currentSpeed) => QuranPlaybackOptions(
+    ayahPlays: ayahPlays,
+    rangePlays: playlistPlays,
+    gap: gap,
+    speed: speed ?? currentSpeed,
+  );
+
+  QuranPlaylistListening copyWith({
+    int? ayahPlays,
+    QuranGapMode? gap,
+    int? playlistPlays,
+    double? speed,
+    bool clearSpeed = false,
+    QuranPlaylistStart? start,
+  }) => QuranPlaylistListening(
+    ayahPlays: ayahPlays ?? this.ayahPlays,
+    gap: gap ?? this.gap,
+    playlistPlays: playlistPlays ?? this.playlistPlays,
+    speed: clearSpeed ? null : (speed ?? this.speed),
+    start: start ?? this.start,
+  );
+
+  Map<String, Object?> toJson() => {
+    'ap': ayahPlays,
+    'g': gap.name,
+    'pp': playlistPlays,
+    'sp': ?speed,
+    'st': start.id,
+  };
+
+  /// Null for anything that is not valid settings (the playlist then
+  /// plays as one without settings).
+  static QuranPlaylistListening? fromMap(Object? value) {
+    if (value is! Map) return null;
+    final ap = value['ap'];
+    final pp = value['pp'];
+    final sp = value['sp'];
+    final gap = QuranGapMode.values
+        .where((g) => g.name == value['g'])
+        .firstOrNull;
+    final start = QuranPlaylistStart.byId(value['st']);
+    if (ap is! int || pp is! int || gap == null || start == null) return null;
+    if (sp != null && sp is! num) return null;
+    final l = QuranPlaylistListening(
+      ayahPlays: ap,
+      gap: gap,
+      playlistPlays: pp,
+      speed: (sp as num?)?.toDouble(),
+      start: start,
+    );
+    return l.isValid ? l : null;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is QuranPlaylistListening &&
+      other.ayahPlays == ayahPlays &&
+      other.gap == gap &&
+      other.playlistPlays == playlistPlays &&
+      other.speed == speed &&
+      other.start == start;
+
+  @override
+  int get hashCode => Object.hash(ayahPlays, gap, playlistPlays, speed, start);
+
+  @override
+  String toString() =>
+      'ayah×$ayahPlays gap ${gap.name} playlist×$playlistPlays '
+      'speed ${speed ?? '-'} ${start.id}';
+}
+
 class QuranPlaylist {
   const QuranPlaylist({
     required this.id,
@@ -311,10 +443,14 @@ class QuranPlaylist {
     this.entries = const [],
     this.reciterId,
     this.quality,
+    this.listening,
   });
 
   final String id;
   final String name;
+
+  /// Its own way of being listened to (Phase 05); null plays as before.
+  final QuranPlaylistListening? listening;
 
   /// In the user's own order, repeats included.
   final List<QuranPlaylistEntry> entries;
@@ -341,6 +477,8 @@ class QuranPlaylist {
     String? reciterId,
     QuranAudioQuality? quality,
     bool clearAudio = false,
+    QuranPlaylistListening? listening,
+    bool clearListening = false,
     DateTime? updatedAt,
   }) => QuranPlaylist(
     id: id,
@@ -348,6 +486,7 @@ class QuranPlaylist {
     entries: entries ?? this.entries,
     reciterId: clearAudio ? null : (reciterId ?? this.reciterId),
     quality: clearAudio ? null : (quality ?? this.quality),
+    listening: clearListening ? null : (listening ?? this.listening),
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -358,6 +497,7 @@ class QuranPlaylist {
     'entries': [for (final e in entries) e.toJson()],
     'reciter': ?reciterId,
     'kbps': ?quality?.kbps,
+    'listen': ?listening?.toJson(),
     'created': createdAt.toUtc().toIso8601String(),
     'updated': updatedAt.toUtc().toIso8601String(),
   };
@@ -390,6 +530,7 @@ class QuranPlaylist {
       quality: QuranAudioQuality.values
           .where((q) => q.kbps == kbps)
           .firstOrNull,
+      listening: QuranPlaylistListening.fromMap(value['listen']),
       createdAt: _date(value['created']),
       updatedAt: _date(value['updated']),
     );

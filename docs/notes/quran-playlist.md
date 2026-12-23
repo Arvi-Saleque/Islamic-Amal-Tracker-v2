@@ -1,6 +1,6 @@
 # Quran audio playlists
 
-The owner's plan (2026-12-23): as with the audio engine, the core logic comes first and the screens' design last. One phase at a time; Phases 01 to 04 are built so far.
+The owner's plan (2026-12-23): as with the audio engine, the core logic comes first and the screens' design last. One phase at a time; Phases 01 to 05 are built so far (Phase 05 without reminders, which wait on the owner's decision).
 
 ## Roadmap
 
@@ -9,8 +9,8 @@ The owner's plan (2026-12-23): as with the audio engine, the core logic comes fi
 | 01 | Playlist data model and management | Built (`feat/quran-playlist-foundation`, PR #315) |
 | 02 | Multi-range audio playback engine | Built (`feat/quran-playlist-playback`, PR #317) |
 | 03 | Bookmark and collection integration | Built (`feat/quran-playlist-collection-integration`, PR #318) |
-| 04 | Playlist offline download | Built (`feat/quran-playlist-offline-download`) |
-| 05 | Resume, repeat and reminder | Not started |
+| 04 | Playlist offline download | Built (`feat/quran-playlist-offline-download`, PR #319) |
+| 05 | Resume, repeat and reminder | Settings, repeat and resume built (`feat/quran-playlist-listening-settings`); reminders wait on a decision |
 | 06 | Production UI/UX design | Not started |
 
 Phase 02, the owner's words: in one playlist, finish all of Al-Mulk, then go straight to Baqarah 255, then 285–286, then Ikhlas, and so on, playing on without a mistake, with background, lock screen and offline playback.
@@ -363,3 +363,90 @@ The panel refreshes when the job's state or count changes, not on every byte.
 ### Still to test on a phone
 
 Large downloads over real Wi-Fi and mobile data, a full phone, and killing the app mid-download then reopening it. Also playing a downloaded playlist fully offline with the screen off.
+
+## Phase 05: the owner's words (2026-12-23)
+
+The full text is in the spec folder (`quran-specs/audio-playlist/phase-05.md`). Each playlist has its own listening settings, used by themselves whenever it plays, so nothing has to be changed each time. The owner's examples:
+
+| Playlist | Its settings |
+|---|---|
+| ঘুমানোর আগে | Played once; a reminder at 10 PM |
+| সকালের আমল | A reminder after Fajr |
+| মুখস্থ অনুশীলন | Each ayah 5 times, with a pause as long as the ayah |
+| দৈনিক তিলাওয়াত | Starts where it stopped yesterday |
+
+## What Phase 05 built
+
+### The settings
+
+`QuranPlaylistListening`, in `domain/quran_playlist.dart`, is kept on the playlist as `listening`. A playlist without it plays as before: the player's options, once, from the start.
+
+| Setting | Choices | Stored as |
+|---|---|---|
+| Each ayah | 1, 2, 3, 5, 10 times, or until Next | `ap` |
+| Pause after an ayah | none, 2, 3, 5, 10 seconds, or as long as the ayah | `g` |
+| Whole playlist | 1, 2, 3, 5, 10 times, or without end | `pp` |
+| Speed | the player's speed, or 0.75–1.5x | `sp` (left out for the player's) |
+| Start | from the start, or where it stopped | `st` |
+
+- It is stored in the playlist's JSON under `listen`, in the same synced setting, so it is per account. A value that isn't offered is refused (`invalidSettings`), and broken saved settings read as none.
+- The format stays `v: 1` because the field is optional. A build older than this one drops it if it rewrites the playlists, which is acceptable before release.
+- Rename, add, reorder and the recording change keep it, and a copy gets it too. `setListening(id, null)` removes it.
+
+### Playing with them
+
+- `planQuranPlaylist` puts the settings on the queue (`QuranAudioQueue.options`, `ownSpeed`). A collection or bookmarks played directly never get any.
+- The controller uses them by itself when the playlist starts. The listener's own options are kept aside and given back when anything else starts, or when the player is stopped.
+  - With no speed of its own, the playlist keeps the listener's speed.
+  - A change made while the playlist plays is for that session only.
+- "Whole playlist" repeats the playlist, as range repeats do for a range. The sleep timer's "end of range" stops at the end of a pass.
+- A playlist without settings still stops after its last entry, whatever the range-repeat option says (the Phase 02 rule).
+- Another reciter (`changeRecording`) keeps the settings, the pass and the session's options.
+
+### Where it stopped
+
+`data/quran_playlist_resume.dart`
+
+- `QuranPlaylistResumeSaver` saves where a saved playlist stands while it plays: on each ayah or status change and every 5 seconds, the way the last range is saved.
+  - It saves the entry by id and place, the ayah or bismillah, the second, the recording, and whether it was played to its end.
+  - A collection or bookmarks played directly are never saved.
+- `QuranPlaylistResumeStore` keeps one place per playlist and account, the newest 50, on this phone only (`quran_audio_playlist_resume_v1`).
+- With "where it stopped", Play starts at the saved place:
+  - At the same second when the recording is the same; at the start of that ayah in another recording.
+  - From the start once it was played to its end.
+  - When entries were added or moved, the same entry is found by its id. When that entry was removed, what now stands in its place plays.
+  - Another account's place is never used.
+- Playing from a chosen entry or ayah always wins. With "from the start", the saved place is ignored.
+
+### Reminders: not built
+
+The owner's examples include a 10 PM reminder and one after Fajr. The owner said on 2026-12-22 that the Quran ayah reminder must work exactly like the app's other reminder module, with the same screens, and that it isn't to be fixed until they say.
+
+That module (`features/reminders`) keeps its reminders in the database, tied to tracker items, and already does fixed times and times after a prayer. Making playlist reminders work the same way means a new kind of reminder there, which touches the alarm data. Building a separate scheduler, as the ayah reminder has, would repeat the problem the owner raised. So reminders wait on the owner's decision, together with the ayah reminder fix.
+
+### Developer page
+
+On a playlist's page:
+
+- A line shows its settings (or "নিজের সেটিং নেই").
+- "শোনার সেটিং" opens a dialog with the five settings, Save, and "সেটিং মুছুন".
+- A line shows where it stopped last time, with a refresh.
+- ▶ starts as the settings say. Tapping an entry still starts there.
+- The player panel adds the ayah repeat count, the playlist pass, the pause and the speed, and "নিজের সেটিং" when the playlist's settings are in use.
+
+### Tests
+
+`test/features/quran/quran_playlist_listening_test.dart` (17) covers:
+
+- Settings saved and read, bad values dropped, the store keeping, copying and removing them, and the plan carrying them (not for a collection).
+- Ayah repeats with pauses, whole-playlist repeats with and without ayah repeats, and no repeat without settings.
+- The listener's options coming back, its own speed, stop, two playlists in a row, and another reciter.
+- Where it stopped: the same second, from the start after the end, "from the start" and a chosen entry, edited playlists, another recording, per account and playlist, collections never saved, and the store's limit and serial saves.
+
+`quran_playlist_test_screen_test.dart` adds a test of the settings dialog.
+
+### Still to test on a phone
+
+- "মুখস্থ অনুশীলন" with each ayah 5 times and a pause as long as the ayah, with the screen off.
+- A whole playlist repeated, then a range played afterwards with your own options.
+- Stopping in the middle, closing the app, and opening and playing the playlist the next day from the same place.
