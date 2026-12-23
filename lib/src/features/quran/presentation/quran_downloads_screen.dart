@@ -9,6 +9,7 @@ import '../domain/quran_download.dart';
 import 'quran_audio_downloads_screen.dart';
 import 'quran_audio_test_screen.dart';
 import 'quran_l10n.dart';
+import 'quran_playlist_test_screen.dart';
 import 'widgets/quran_look.dart';
 
 /// Opens the downloads page over the whole app.
@@ -100,6 +101,21 @@ class QuranDownloadsScreen extends ConsumerWidget {
               context.isBangla ? 'তিলাওয়াত (পরীক্ষা)' : 'Recitation (test)',
             ),
           ),
+          // Playlist Phase 01 developer page (quran-playlist.md); hidden in
+          // normal release builds.
+          if (quranPlaylistTestVisible) ...[
+            const SizedBox(height: AppSpacing.sm),
+            OutlinedButton.icon(
+              key: const Key('quran-playlist-test'),
+              onPressed: () => openQuranPlaylistTest(context),
+              icon: const Icon(Icons.queue_music_rounded),
+              label: Text(
+                context.isBangla
+                    ? 'প্লেলিস্ট (ডেভ পরীক্ষা)'
+                    : 'Playlists (dev test)',
+              ),
+            ),
+          ],
           // Phase 2: downloaded recitation files (quran-audio-phase2.md).
           const SizedBox(height: AppSpacing.sm),
           OutlinedButton.icon(
