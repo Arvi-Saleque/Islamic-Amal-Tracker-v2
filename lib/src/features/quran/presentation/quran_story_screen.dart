@@ -14,6 +14,7 @@ import '../domain/quran_display.dart';
 import '../domain/quran_models.dart';
 import 'quran_l10n.dart';
 import 'quran_share_image.dart';
+import 'widgets/quran_audio_mini_player.dart';
 import 'widgets/quran_bookmark_actions.dart';
 import 'widgets/quran_ayah_view.dart';
 import 'widgets/quran_look.dart';
@@ -426,6 +427,8 @@ class _StoryBottom extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Recitation playing: the mini player over the story's controls.
+          const QuranMiniPlayerSlot(safeBottom: false),
           if (!nav.onFinish)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),

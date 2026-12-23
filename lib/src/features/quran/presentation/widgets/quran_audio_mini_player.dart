@@ -146,16 +146,21 @@ class QuranMiniPlayerScaffold extends StatelessWidget {
 }
 
 /// The mini player on its own, for a full-screen page that has no bottom
-/// bar (the Quran reader). Takes no room while nothing plays.
+/// bar (the Quran reader in each of its modes). Takes no room while
+/// nothing plays. [safeBottom]: off where the page already keeps clear of
+/// the phone's bottom edge below it.
 class QuranMiniPlayerSlot extends StatelessWidget {
-  const QuranMiniPlayerSlot({super.key});
+  const QuranMiniPlayerSlot({this.safeBottom = true, super.key});
+
+  final bool safeBottom;
 
   @override
   Widget build(BuildContext context) => QuranMiniPlayerPresence(
     builder: (context, visible) => visible
-        ? const SafeArea(
+        ? SafeArea(
             top: false,
-            child: Padding(
+            bottom: safeBottom,
+            child: const Padding(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.md,
                 _gap,
