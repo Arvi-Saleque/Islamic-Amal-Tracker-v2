@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +12,13 @@ import 'core/supabase/supabase_config.dart';
 import 'core/utils/log_sanitizer.dart';
 import 'src/app/amal_tracker_app.dart';
 import 'src/core/onboarding/application/showcase_tour_providers.dart';
+import 'src/features/quran_journey/lock/quran_lock_flutter_app.dart';
+import 'src/features/quran_journey/lock/quran_lock_listen.dart';
+
+/// Entrypoint of the lock-screen Quran reader's own small engine
+/// (Android `QuranLockFlutterActivity`, Daily Quran Journey J0).
+@pragma('vm:entry-point')
+void quranLockMain() => runQuranLockApp();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -69,11 +78,16 @@ Future<void> main() async {
     PasswordRecoveryTracker.instance.useStorage(sharedPreferences);
   }
 
+  final container = ProviderContainer(
+    overrides: [sharedPreferencesProvider.overrideWithValue(sharedPreferences)],
+  );
+  // The lock-screen "listen" button may be what started the app, with no
+  // screen at all, so it attaches here and not from a widget.
+  unawaited(attachQuranLockBridge(container));
+
   runApp(
-    ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(sharedPreferences),
-      ],
+    UncontrolledProviderScope(
+      container: container,
       child: const AmalTrackerApp(),
     ),
   );

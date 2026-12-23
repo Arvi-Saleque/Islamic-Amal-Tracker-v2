@@ -283,6 +283,19 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
 
   final QuranAudioController controller;
   QuranAudioLabels labels;
+
+  /// Daily Quran Journey J0 (prototype C, developer page only): a picture
+  /// of the ayah being recited for the lock screen's media card. Null =
+  /// none, as before.
+  QuranMediaArtwork? get artwork => _artwork;
+  QuranMediaArtwork? _artwork;
+  set artwork(QuranMediaArtwork? value) {
+    _artwork?.onReady = null;
+    _artwork = value;
+    value?.onReady = _sync;
+    _sync();
+  }
+
   final QuranAudioSessionStore _store;
   final Duration _saveEvery;
 
@@ -306,12 +319,14 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
           ? labels.playlist(plan, s.index)
           : '${labels.range(plan.range!)} · ${labels.step(plan, s.index)}';
       final artist = labels.reciter(plan.reciterId);
+      final art = clip.isBismillah ? null : _artwork?.uriFor(clip.ref);
       final item = mediaItem.value;
       if (item == null ||
           item.title != title ||
           item.album != album ||
           item.artist != artist ||
-          item.duration != s.duration) {
+          item.duration != s.duration ||
+          item.artUri != art) {
         mediaItem.add(
           MediaItem(
             id: '${plan.reciterId}/${plan.quality.kbps}/$clip',
@@ -319,6 +334,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
             album: album,
             artist: artist,
             duration: s.duration,
+            artUri: art,
           ),
         );
       }
@@ -495,6 +511,14 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 }
 
+/// A picture for the media card of the ayah being recited (Daily Quran
+/// Journey J0); [uriFor] returns null until it is ready and then calls
+/// [onReady].
+abstract class QuranMediaArtwork {
+  Uri? uriFor(QuranRef ref);
+  VoidCallback? onReady;
+}
+
 /// What the Quran audio screens use; tests replace it.
 abstract class QuranAudioHost {
   /// The shared player, set up on first use (never at app launch).
@@ -526,6 +550,14 @@ class BackgroundQuranAudioHost implements QuranAudioHost {
 
   @override
   QuranAudioController? get current => _handler?.controller;
+
+  /// J0 prototype C: the ayah picture for the media card (developer page).
+  /// Kept until the handler exists.
+  QuranMediaArtwork? _artwork;
+  set artwork(QuranMediaArtwork? value) {
+    _artwork = value;
+    _handler?.artwork = value;
+  }
 
   final _controller = ValueNotifier<QuranAudioController?>(null);
 
@@ -584,6 +616,7 @@ class BackgroundQuranAudioHost implements QuranAudioHost {
       if (clicked) _onTap?.call();
     });
     _handler = handler;
+    handler.artwork = _artwork;
     _controller.value = handler.controller;
     return handler;
   }

@@ -62,6 +62,7 @@ class MainActivity : FlutterActivity() {
         val binaryMessenger = flutterEngine.dartExecutor.binaryMessenger
         // Screen time (phase 4): its own channel, read-only.
         ScreenTimeChannel.register(this, binaryMessenger)
+        QuranLockChannel.register(this, binaryMessenger)
         // Content filter: plan, VPN consent, status.
         contentFilterChannel = ContentFilterChannel(this, binaryMessenger)
         channel = MethodChannel(binaryMessenger, CHANNEL)
