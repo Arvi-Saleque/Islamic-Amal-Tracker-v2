@@ -23,6 +23,7 @@ import '../domain/quran_reading_time.dart';
 import '../domain/quran_translation.dart';
 import '../domain/quran_word_meanings.dart';
 import 'quran_downloads_screen.dart';
+import 'quran_audio_entry.dart';
 import 'quran_l10n.dart';
 import 'quran_note_editor_screen.dart';
 import 'quran_page_screen.dart';
@@ -622,6 +623,23 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
                     }
                   },
                   onBookmarks: () => _showBookmarks(data),
+                  // Audio from the reader (Scene 01): the open range, else
+                  // the surah on screen, from its start.
+                  onListen: () {
+                    final open = _range;
+                    final at = data.refAt(_current.value ?? anchor);
+                    unawaited(
+                      listenQuranRange(
+                        context,
+                        range: open == null
+                            ? quranSurahRange(data, at.surah)
+                            : QuranRange(
+                                data.refAt(open.first),
+                                data.refAt(open.last),
+                              ),
+                      ),
+                    );
+                  },
                   onPreviousSurah: () {
                     final surah = data.surahAt(_current.value ?? anchor).number;
                     if (surah > 1) {
@@ -1203,6 +1221,7 @@ class _ReaderTopBar extends StatelessWidget {
     required this.onStory,
     required this.onGoToPage,
     required this.onBookmarks,
+    required this.onListen,
     required this.onPreviousSurah,
     required this.onNextSurah,
   });
@@ -1216,6 +1235,7 @@ class _ReaderTopBar extends StatelessWidget {
   final VoidCallback onStory;
   final VoidCallback onGoToPage;
   final VoidCallback onBookmarks;
+  final VoidCallback onListen;
   final VoidCallback onPreviousSurah;
   final VoidCallback onNextSurah;
 
@@ -1354,6 +1374,13 @@ class _ReaderTopBar extends StatelessWidget {
                       ),
                       onSelected: (action) => action(),
                       itemBuilder: (context) => [
+                        menuItem(
+                          onListen,
+                          Icons.headphones_rounded,
+                          range != null
+                              ? l10n.quranListenThisRange
+                              : l10n.quranListenThisSurah,
+                        ),
                         if (surah.number > 1)
                           menuItem(
                             onPreviousSurah,

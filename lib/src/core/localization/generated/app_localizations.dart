@@ -31054,6 +31054,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get quranDoneClose;
+
+  /// No description provided for @quranListenThisSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to this surah'**
+  String get quranListenThisSurah;
+
+  /// No description provided for @quranListenThisRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to this range'**
+  String get quranListenThisRange;
+
+  /// No description provided for @quranListenFromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen from here'**
+  String get quranListenFromHere;
+
+  /// No description provided for @quranListenAyahOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to this ayah'**
+  String get quranListenAyahOnly;
 }
 
 class _AppLocalizationsDelegate

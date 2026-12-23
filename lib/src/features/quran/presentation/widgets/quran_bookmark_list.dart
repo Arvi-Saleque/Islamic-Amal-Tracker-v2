@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,6 +7,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../data/quran_reader_store.dart';
 import '../../domain/quran_models.dart';
+import '../quran_audio_entry.dart';
 import '../quran_l10n.dart';
 import 'quran_bookmark_actions.dart';
 import 'quran_sheets.dart';
@@ -61,13 +64,19 @@ class QuranBookmarkList extends ConsumerWidget {
           trailing: PopupMenuButton<String>(
             icon: Icon(Icons.more_vert_rounded, color: tokens.textSecondary),
             onSelected: (action) {
-              if (action == 'edit') {
+              if (action == 'listen') {
+                unawaited(listenQuranAyah(context, b.ref));
+              } else if (action == 'edit') {
                 showQuranBookmarkEditor(context: context, bookmark: b);
               } else {
                 quranConfirmRemoveBookmark(context, ref, b.ref);
               }
             },
             itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'listen',
+                child: Text(l10n.quranListenAyahOnly),
+              ),
               PopupMenuItem(value: 'edit', child: Text(l10n.quranBookmarkEdit)),
               PopupMenuItem(
                 value: 'remove',

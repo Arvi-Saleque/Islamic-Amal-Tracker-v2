@@ -6715,5 +6715,9 @@
   "quranDoneNext": "পরের {count}টি আয়াত শুনুন ({from}–{to})",
   "quranDoneOther": "অন্য রেঞ্জ বেছে নিন",
   "quranDoneRemaining": "বাকি {count}টি আয়াত শুনুন",
-  "quranDoneClose": "বন্ধ করুন"
+  "quranDoneClose": "বন্ধ করুন",
+  "quranListenThisSurah": "এই সূরা শুনুন",
+  "quranListenThisRange": "এই রেঞ্জ শুনুন",
+  "quranListenFromHere": "এখান থেকে শুনুন",
+  "quranListenAyahOnly": "আয়াতটি শুনুন"
 }

@@ -18298,4 +18298,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranDoneClose => 'Close';
+
+  @override
+  String get quranListenThisSurah => 'Listen to this surah';
+
+  @override
+  String get quranListenThisRange => 'Listen to this range';
+
+  @override
+  String get quranListenFromHere => 'Listen from here';
+
+  @override
+  String get quranListenAyahOnly => 'Listen to this ayah';
 }

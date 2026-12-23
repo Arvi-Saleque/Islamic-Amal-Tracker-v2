@@ -18263,4 +18263,16 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranDoneClose => 'বন্ধ করুন';
+
+  @override
+  String get quranListenThisSurah => 'এই সূরা শুনুন';
+
+  @override
+  String get quranListenThisRange => 'এই রেঞ্জ শুনুন';
+
+  @override
+  String get quranListenFromHere => 'এখান থেকে শুনুন';
+
+  @override
+  String get quranListenAyahOnly => 'আয়াতটি শুনুন';
 }
