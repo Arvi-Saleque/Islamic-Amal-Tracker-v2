@@ -31570,6 +31570,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The phone’s storage couldn’t be read'**
   String get quranPlaylistDlNoStorage;
+
+  /// No description provided for @quranPlaylistAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to a playlist'**
+  String get quranPlaylistAddTo;
+
+  /// No description provided for @quranPlaylistOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get quranPlaylistOpen;
+
+  /// No description provided for @quranPlaylistAddSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this surah to a playlist'**
+  String get quranPlaylistAddSurah;
+
+  /// No description provided for @quranPlaylistAddRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Add these ayahs to a playlist'**
+  String get quranPlaylistAddRange;
+
+  /// No description provided for @quranPlaylistListenAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to all'**
+  String get quranPlaylistListenAll;
+
+  /// No description provided for @quranPlaylistAddShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to playlist'**
+  String get quranPlaylistAddShort;
+
+  /// No description provided for @quranPlaylistLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left out (not an ayah, or no longer here)'**
+  String quranPlaylistLeftOut(String count);
 }
 
 class _AppLocalizationsDelegate

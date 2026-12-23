@@ -7952,5 +7952,13 @@
   "@quranPlaylistDlRemoveKeep": {"placeholders": {"keep": {"type": "String"}}},
   "quranPlaylistDlRemoveNothing": "Every file is used by something else, so nothing will be removed.",
   "quranPlaylistDlRemoved": "Download removed. The playlist stays.",
-  "quranPlaylistDlNoStorage": "The phone’s storage couldn’t be read"
+  "quranPlaylistDlNoStorage": "The phone’s storage couldn’t be read",
+  "quranPlaylistAddTo": "Add to a playlist",
+  "quranPlaylistOpen": "Open",
+  "quranPlaylistAddSurah": "Add this surah to a playlist",
+  "quranPlaylistAddRange": "Add these ayahs to a playlist",
+  "quranPlaylistListenAll": "Listen to all",
+  "quranPlaylistAddShort": "Add to playlist",
+  "quranPlaylistLeftOut": "{count} left out (not an ayah, or no longer here)",
+  "@quranPlaylistLeftOut": {"placeholders": {"count": {"type": "String"}}}
 }
