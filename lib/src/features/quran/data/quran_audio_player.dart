@@ -255,6 +255,7 @@ class QuranAudioState {
     this.gapTotal,
     this.gapNextClip,
     this.gapNextPlay,
+    this.completion,
   });
 
   final QuranAudioPlan? plan;
@@ -305,6 +306,11 @@ class QuranAudioState {
   /// stopped half-way is never in it.
   final Set<int> heard;
 
+  /// Set (a new number each time) when the range and all its repeats
+  /// played to their natural end (audio UI Scene 20). Never set by a stop,
+  /// the sleep timer, an interruption, an error or a new session.
+  final int? completion;
+
   /// The whole length of the pause under way (the practice countdown's
   /// ring), and what plays after it: which clip, which recitation of it.
   final Duration? gapTotal;
@@ -353,6 +359,8 @@ class QuranAudioState {
     int? gapNextClip,
     int? gapNextPlay,
     bool clearGapNext = false,
+    int? completion,
+    bool clearCompletion = false,
   }) => QuranAudioState(
     plan: plan ?? this.plan,
     status: status ?? this.status,
@@ -379,6 +387,7 @@ class QuranAudioState {
     gapTotal: clearGapNext ? null : (gapTotal ?? this.gapTotal),
     gapNextClip: clearGapNext ? null : (gapNextClip ?? this.gapNextClip),
     gapNextPlay: clearGapNext ? null : (gapNextPlay ?? this.gapNextPlay),
+    completion: clearCompletion ? null : (completion ?? this.completion),
   );
 }
 
@@ -473,12 +482,16 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
 
   /// Loads [plan] and plays from its first clip, or from [fromClip] at
   /// [position] when the listener resumes a saved session.
+  ///
+  /// [skip]: clips left out from the start (the "listen to the remaining
+  /// ayahs" of a partial completion, Scene 20), in the range's own order.
   Future<void> start(
     QuranAudioPlan plan, {
     int fromClip = 0,
     Duration position = Duration.zero,
     bool play = true,
     bool keepSleepTimer = false,
+    Set<int> skip = const {},
   }) async {
     if (!plan.isValid || plan.clips.isEmpty) return;
     // A new session never takes over an old sleep timer; the same session
@@ -492,6 +505,10 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
       plan: plan,
       status: QuranAudioStatus.loading,
       sourceOf: List.filled(plan.clips.length, 0),
+      skipped: {
+        for (final c in skip)
+          if (c >= 0 && c < plan.clips.length) c,
+      },
       log: value.log,
       options: value.options,
       sleep: value.sleep,
@@ -619,11 +636,10 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
         final lastPass = !o.rangeForever && value.rangeCycle >= o.rangePlays;
         if (!_stepped && !_gapLoaded && !_inTimedGap && lastPass) {
           // The playlist (the whole range) is done and no pass is left.
-          if (value.sleep?.endOfRange == true) {
-            value = value.copyWith(clearSleep: true);
-          }
+          final bySleep = value.sleep?.endOfRange == true;
+          if (bySleep) value = value.copyWith(clearSleep: true);
           _markHeard(value.index);
-          _ended();
+          _ended(complete: !bySleep);
         } else {
           unawaited(_onFinished(_loadGen));
         }
@@ -746,11 +762,12 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
       return;
     }
     if (next == null || (next.wrap && value.sleep?.endOfRange == true)) {
+      final bySleep = value.sleep?.endOfRange == true;
       if (next != null) {
         _log('sleep timer: end of range');
         value = value.copyWith(clearSleep: true);
       }
-      _ended();
+      _ended(complete: next == null && !bySleep);
       return;
     }
     final gapOn =
@@ -762,12 +779,18 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     }
   }
 
-  void _ended() {
+  static int _completions = 0;
+
+  /// [complete]: the range and its repeats played to their natural end
+  /// (not cut by the sleep timer), so the completion sheet may show.
+  void _ended({bool complete = false}) {
     value = value.copyWith(
       status: QuranAudioStatus.ended,
       inGap: false,
       clearGapLeft: true,
       clearGapNext: true,
+      completion: complete ? ++_completions : null,
+      clearCompletion: !complete,
     );
     _log('end of range');
     // Nothing past the range is loaded; pause so the engine stays put on
@@ -1058,7 +1081,8 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
   /// After an error: try the failed clip again from its first source.
   Future<void> retry() async {
     final clip = value.errorIndex;
-    if (clip == null) return;
+    // Only from the error itself: a second tap while it loads does nothing.
+    if (clip == null || value.status != QuranAudioStatus.error) return;
     final sources = [...value.sourceOf]..[clip] = 0;
     value = value.copyWith(sourceOf: sources);
     _log('${_clipName(clip)} retry');
@@ -1066,10 +1090,19 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
   }
 
   /// After an error: the person chose to go on without the failed clip.
+  /// Whether the failed clip has another clip after it in this pass to
+  /// go on with (never past the range's end).
+  bool get canSkipFailed {
+    final clip = value.errorIndex;
+    if (clip == null || value.plan == null) return false;
+    return _resumeClip != clip || _nextClip(clip) != null;
+  }
+
   Future<void> skipFailed() async {
     final clip = value.errorIndex;
     final plan = value.plan;
     if (clip == null || plan == null) return;
+    if (value.status != QuranAudioStatus.error || !canSkipFailed) return;
     value = value.copyWith(skipped: {...value.skipped, clip});
     _log('${_clipName(clip)} skipped by the listener');
     if (_resumeClip != clip) {
@@ -1235,6 +1268,7 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
       index: 0,
       position: Duration.zero,
       clearError: true,
+      clearCompletion: true,
       pauseReason: QuranPauseReason.none,
     );
   }

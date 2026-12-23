@@ -30910,6 +30910,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What you downloaded to listen offline.'**
   String get quranStorageDownloadsHelp;
+
+  /// No description provided for @quranRecoverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{ayah} can\'t be played'**
+  String quranRecoverTitle(String ayah);
+
+  /// No description provided for @quranRecoverWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah} · {range}'**
+  String quranRecoverWhere(String surah, String range);
+
+  /// No description provided for @quranRecoverOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no internet and this ayah isn\'t on the phone.'**
+  String get quranRecoverOffline;
+
+  /// No description provided for @quranRecoverLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file for this ayah is missing or can\'t be opened.'**
+  String get quranRecoverLocal;
+
+  /// No description provided for @quranRecoverNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection broke while loading.'**
+  String get quranRecoverNetwork;
+
+  /// No description provided for @quranRecoverServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The recitation server isn\'t answering right now.'**
+  String get quranRecoverServer;
+
+  /// No description provided for @quranRecoverMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This reciter\'s recording of this ayah wasn\'t found.'**
+  String get quranRecoverMissing;
+
+  /// No description provided for @quranRecoverCorrupt.
+  ///
+  /// In en, this message translates to:
+  /// **'The audio file is damaged.'**
+  String get quranRecoverCorrupt;
+
+  /// No description provided for @quranRecoverUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can\'t play this audio file.'**
+  String get quranRecoverUnsupported;
+
+  /// No description provided for @quranRecoverOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while playing.'**
+  String get quranRecoverOther;
+
+  /// No description provided for @quranRecoverTried.
+  ///
+  /// In en, this message translates to:
+  /// **'I tried every source for this ayah. Nothing was skipped.'**
+  String get quranRecoverTried;
+
+  /// No description provided for @quranRecoverRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get quranRecoverRetry;
+
+  /// No description provided for @quranRecoverSkipTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from {ayah}'**
+  String quranRecoverSkipTo(String ayah);
+
+  /// No description provided for @quranRecoverStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop here'**
+  String get quranRecoverStop;
+
+  /// No description provided for @quranRecoverSkipNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The skipped ayah won\'t count as heard.'**
+  String get quranRecoverSkipNote;
+
+  /// No description provided for @quranDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening complete'**
+  String get quranDoneTitle;
+
+  /// No description provided for @quranDonePartialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the range was heard'**
+  String get quranDonePartialTitle;
+
+  /// No description provided for @quranDoneHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'You heard {count} ayahs'**
+  String quranDoneHeard(String count);
+
+  /// No description provided for @quranDonePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{heard} of {total} ayahs heard · {left} left'**
+  String quranDonePartial(String heard, String total, String left);
+
+  /// No description provided for @quranDoneAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen again'**
+  String get quranDoneAgain;
+
+  /// No description provided for @quranDoneNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {count} ayahs ({from}–{to})'**
+  String quranDoneNext(String count, String from, String to);
+
+  /// No description provided for @quranDoneOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another range'**
+  String get quranDoneOther;
+
+  /// No description provided for @quranDoneRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the remaining {count} ayahs'**
+  String quranDoneRemaining(String count);
+
+  /// No description provided for @quranDoneClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get quranDoneClose;
 }
 
 class _AppLocalizationsDelegate

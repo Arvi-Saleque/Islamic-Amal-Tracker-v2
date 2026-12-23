@@ -51,6 +51,7 @@ Future<bool> startQuranAudioRange(
   WidgetRef ref,
   QuranAudioPlan plan, {
   int fromClip = 0,
+  Set<int> skip = const {},
 }) async {
   if (!plan.isValid) return false;
   final host = ref.read(quranAudioHostProvider);
@@ -67,7 +68,7 @@ Future<bool> startQuranAudioRange(
     } on Object {
       resolved = plan;
     }
-    await controller.start(resolved, fromClip: fromClip);
+    await controller.start(resolved, fromClip: fromClip, skip: skip);
   } on Object {
     return false;
   }
@@ -804,10 +805,11 @@ class _ErrorLine extends StatelessWidget {
             onPressed: () => unawaited(controller.retry()),
             child: Text(l10n.quranPlayerRetry),
           ),
-          TextButton(
-            onPressed: () => unawaited(controller.skipFailed()),
-            child: Text(l10n.quranPlayerSkip),
-          ),
+          if (controller.canSkipFailed)
+            TextButton(
+              onPressed: () => unawaited(controller.skipFailed()),
+              child: Text(l10n.quranPlayerSkip),
+            ),
         ],
       ),
     );

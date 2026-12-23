@@ -18206,4 +18206,96 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quranStorageDownloadsHelp =>
       'What you downloaded to listen offline.';
+
+  @override
+  String quranRecoverTitle(String ayah) {
+    return '$ayah can\'t be played';
+  }
+
+  @override
+  String quranRecoverWhere(String surah, String range) {
+    return '$surah · $range';
+  }
+
+  @override
+  String get quranRecoverOffline =>
+      'There\'s no internet and this ayah isn\'t on the phone.';
+
+  @override
+  String get quranRecoverLocal =>
+      'The downloaded file for this ayah is missing or can\'t be opened.';
+
+  @override
+  String get quranRecoverNetwork => 'The connection broke while loading.';
+
+  @override
+  String get quranRecoverServer =>
+      'The recitation server isn\'t answering right now.';
+
+  @override
+  String get quranRecoverMissing =>
+      'This reciter\'s recording of this ayah wasn\'t found.';
+
+  @override
+  String get quranRecoverCorrupt => 'The audio file is damaged.';
+
+  @override
+  String get quranRecoverUnsupported =>
+      'This phone can\'t play this audio file.';
+
+  @override
+  String get quranRecoverOther => 'Something went wrong while playing.';
+
+  @override
+  String get quranRecoverTried =>
+      'I tried every source for this ayah. Nothing was skipped.';
+
+  @override
+  String get quranRecoverRetry => 'Try again';
+
+  @override
+  String quranRecoverSkipTo(String ayah) {
+    return 'Play from $ayah';
+  }
+
+  @override
+  String get quranRecoverStop => 'Stop here';
+
+  @override
+  String get quranRecoverSkipNote => 'The skipped ayah won\'t count as heard.';
+
+  @override
+  String get quranDoneTitle => 'Listening complete';
+
+  @override
+  String get quranDonePartialTitle => 'Part of the range was heard';
+
+  @override
+  String quranDoneHeard(String count) {
+    return 'You heard $count ayahs';
+  }
+
+  @override
+  String quranDonePartial(String heard, String total, String left) {
+    return '$heard of $total ayahs heard · $left left';
+  }
+
+  @override
+  String get quranDoneAgain => 'Listen again';
+
+  @override
+  String quranDoneNext(String count, String from, String to) {
+    return 'Next $count ayahs ($from–$to)';
+  }
+
+  @override
+  String get quranDoneOther => 'Choose another range';
+
+  @override
+  String quranDoneRemaining(String count) {
+    return 'Listen to the remaining $count ayahs';
+  }
+
+  @override
+  String get quranDoneClose => 'Close';
 }
