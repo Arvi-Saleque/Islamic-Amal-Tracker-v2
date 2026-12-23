@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
+import 'package:islamic_amal_tracker_v2/src/core/feature_flags.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations_bn.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations_en.dart';
@@ -177,7 +178,10 @@ void main() {
       expect(find.byKey(const ValueKey('whats-new-leaderboard')), findsOne);
       expect(find.byKey(const ValueKey('whats-new-rijalul-fajr')), findsOne);
       expect(find.byKey(const ValueKey('whats-new-trusted-circle')), findsOne);
-      expect(find.byKey(const ValueKey('whats-new-strict-alarm')), findsOne);
+      expect(
+        find.byKey(const ValueKey('whats-new-strict-alarm')),
+        FeatureFlags.strictAlarm ? findsOne : findsNothing,
+      );
       expect(find.textContaining('১৫ রজব'), findsOne);
       expect(await whatsNewDue(), isFalse);
 
