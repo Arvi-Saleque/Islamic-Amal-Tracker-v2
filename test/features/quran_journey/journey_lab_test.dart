@@ -9,6 +9,7 @@ import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_translatio
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/text_reading_settings_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran_journey/data/journey_store.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran_journey/application/journey_controller.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran_journey/application/journey_reminder_sync.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran_journey/presentation/journey_engine_lab_section.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran_journey/presentation/quran_journey_lab_screen.dart';
 
@@ -80,6 +81,9 @@ void main() {
             (ref) => Stream.value(ArabicFontSettings.defaults),
           ),
           quranShownTranslationsProvider.overrideWithValue(const []),
+          journeyReminderPlanProvider.overrideWith(
+            (ref) async => const JourneyReminderSchedule([], {}),
+          ),
         ],
         child: MaterialApp(
           theme: AppTheme.fromPreset(AppThemePreset.iamDark),
@@ -99,6 +103,12 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('J3 · listening & listen-along'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('J4 · reminders'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('J4 · reminders'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

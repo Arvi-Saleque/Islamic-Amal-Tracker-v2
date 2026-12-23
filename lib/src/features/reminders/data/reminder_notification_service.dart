@@ -42,6 +42,7 @@ import 'reminder_schedule_time_resolver.dart';
 import 'reminder_snooze_utils.dart';
 import 'routine_nudge_notifications.dart';
 import 'quran_ayah_reminder_notifications.dart';
+import 'quran_journey_reminder_notifications.dart';
 import 'weekly_review_notifications.dart';
 import '../../focus/data/focus_timer_notifications.dart';
 import 'smart_reminder_event_repository.dart';
@@ -234,6 +235,13 @@ Future<void> _handleBackgroundNotificationResponse(
   }
   // A weekly review tap only opens the app (handled in the foreground).
   if (response.payload?.startsWith(weeklyReviewPayloadPrefix) ?? false) {
+    return;
+  }
+  if (await handleQuranJourneyReminderResponse(
+    ReminderNotificationService.sharedPlugin,
+    response,
+    background: true,
+  )) {
     return;
   }
   // An ayah reminder tap only opens the app at the ayah (foreground).
@@ -940,6 +948,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     if (await handleRoutineNudgeResponse(_plugin, response)) return;
     if (handleWeeklyReviewResponse(response)) return;
     if (handleQuranAyahReminderResponse(response)) return;
+    if (await handleQuranJourneyReminderResponse(_plugin, response)) return;
     if (await handleFocusTimerResponse(_plugin, response)) return;
     final request = NotificationActionRequest.fromResponse(response);
     if (request == null) return;
