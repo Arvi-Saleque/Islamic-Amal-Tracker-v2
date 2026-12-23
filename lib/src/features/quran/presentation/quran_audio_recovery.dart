@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../data/quran_audio_downloads.dart';
+import '../data/quran_audio_library.dart';
 import '../data/quran_audio_player.dart';
 import '../data/quran_audio_service.dart';
 import '../data/quran_repository.dart';
@@ -36,42 +39,82 @@ enum QuranAudioFailure {
   other,
 }
 
-/// Reads the cause from the player's message and the source it last
-/// tried (a file on the phone or an address).
-QuranAudioFailure quranAudioFailureOf(QuranAudioState s) {
-  final m = (s.errorMessage ?? '').toLowerCase();
+/// The sources tried for the failed clip, in order (all of them: the
+/// player moves to the next source only after one fails).
+List<Uri> quranAudioTriedSources(QuranAudioState s) {
   final plan = s.plan;
   final clip = s.errorIndex;
-  Uri? url;
-  if (plan != null && clip != null && clip < plan.clips.length) {
-    final c = plan.clips[clip].candidates;
-    final i = clip < s.sourceOf.length ? s.sourceOf[clip] : 0;
-    if (c.isNotEmpty) url = c[i.clamp(0, c.length - 1)].url;
-  }
+  if (plan == null || clip == null || clip >= plan.clips.length) return [];
+  final c = plan.clips[clip].candidates;
+  if (c.isEmpty) return [];
+  final last = (clip < s.sourceOf.length ? s.sourceOf[clip] : 0).clamp(
+    0,
+    c.length - 1,
+  );
+  return [for (var i = 0; i <= last; i++) c[i].url];
+}
+
+/// The cause, from the most reliable facts first: whether the phone is
+/// online ([network], from the download manager's connectivity watch),
+/// whether a file on the phone that was tried is missing ([missingFiles]),
+/// the player's error type (just_audio sends ExoPlayer's type on Android:
+/// 0 source, 1 renderer), and only then words in its message.
+QuranAudioFailure quranAudioFailureOf(
+  QuranAudioState s, {
+  QuranNetKind? network,
+  bool missingFiles = false,
+}) {
+  final m = (s.errorMessage ?? '').toLowerCase();
+  final tried = quranAudioTriedSources(s);
+  final last = tried.isEmpty ? null : tried.last;
+  final triedRemote = tried.any((u) => u.scheme != 'file');
+  final code = int.tryParse(m.split(':').first.trim());
   bool has(List<String> words) => words.any(m.contains);
+
+  if (network == QuranNetKind.none && triedRemote) {
+    return QuranAudioFailure.offline;
+  }
   if (has(['failed host lookup', 'network is unreachable', 'no address'])) {
     return QuranAudioFailure.offline;
   }
-  if (has(['404', 'not found']) && url?.scheme != 'file') {
+  if (last?.scheme != 'file' &&
+      (has(['response code: 404', 'http 404', ' 404']) ||
+          m.startsWith('404'))) {
     return QuranAudioFailure.missingRecording;
   }
   if (RegExp(r'\b5\d\d\b').hasMatch(m) || has(['server error'])) {
     return QuranAudioFailure.server;
   }
-  if (has(['unsupported', 'unrecognized', 'codec', 'no decoder'])) {
-    return QuranAudioFailure.unsupported;
+  if (code == 1 || has(['unsupported', 'unrecognized', 'codec', 'decoder'])) {
+    return last?.scheme == 'file'
+        ? QuranAudioFailure.corrupt
+        : QuranAudioFailure.unsupported;
   }
   if (has(['corrupt', 'malformed', 'invalid data', 'parser'])) {
     return QuranAudioFailure.corrupt;
   }
-  if (url?.scheme == 'file' ||
-      has(['no such file', 'enoent', 'filenotfound', 'file not found'])) {
+  if (missingFiles ||
+      has(['no such file', 'enoent', 'filenotfound', 'file not found']) ||
+      (!triedRemote && last?.scheme == 'file')) {
     return QuranAudioFailure.localFile;
   }
   if (has(['socket', 'connection', 'timed out', 'timeout', 'reset'])) {
     return QuranAudioFailure.network;
   }
   return QuranAudioFailure.other;
+}
+
+/// Whether a file on the phone that was tried for the failed clip is gone.
+bool quranAudioMissingFiles(QuranAudioState s) {
+  for (final u in quranAudioTriedSources(s)) {
+    if (u.scheme != 'file') continue;
+    try {
+      if (!File(u.toFilePath()).existsSync()) return true;
+    } on Object {
+      return true;
+    }
+  }
+  return false;
 }
 
 String quranAudioFailureText(BuildContext context, QuranAudioFailure f) {
@@ -152,11 +195,23 @@ class QuranAudioRecoveryPanel extends StatefulWidget {
 class _QuranAudioRecoveryPanelState extends State<QuranAudioRecoveryPanel> {
   bool _busy = false;
   late final QuranAudioState _shown = widget.controller.value;
+  late final bool _missingFiles = quranAudioMissingFiles(_shown);
+  QuranNetKind? _network;
 
   @override
   void initState() {
     super.initState();
     widget.controller.addListener(_changed);
+    // The download manager watches connectivity; use it when it's there.
+    try {
+      final lib = ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(quranAudioLibraryProvider).value;
+      _network = lib?.downloads.network;
+    } on Object {
+      _network = null;
+    }
   }
 
   @override
@@ -232,7 +287,14 @@ class _QuranAudioRecoveryPanelState extends State<QuranAudioRecoveryPanel> {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  quranAudioFailureText(context, quranAudioFailureOf(s)),
+                  quranAudioFailureText(
+                    context,
+                    quranAudioFailureOf(
+                      s,
+                      network: _network,
+                      missingFiles: _missingFiles,
+                    ),
+                  ),
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: tokens.textPrimary,
                   ),
@@ -712,6 +774,12 @@ class _QuranAudioRecoveryWatcherState
           again,
           fromClip: from,
           skip: skip,
+          // Same range, same clips: what was heard stays heard, so the
+          // completion after this counts the whole range.
+          heard: {
+            for (final i in s.heard)
+              if (i < again.clips.length) i,
+          },
         );
       case QuranDoneOther():
         nav.popUntil(

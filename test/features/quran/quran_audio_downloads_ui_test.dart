@@ -10,6 +10,7 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_audio_downloads.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_audio_library.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_audio_player.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_audio_saved.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_audio_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_audio_storage.dart';
@@ -679,6 +680,43 @@ void main() {
       );
       final left = await tester.runAsync(() => storage.downloadFiles());
       expect(left!.keys.toSet(), ayahs(2, 35, 50).toSet());
+    });
+
+    testWidgets('deleting the range that is playing stops it first', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640) * 3;
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() async {
+        await put(ayahs(2, 30, 32));
+        await QuranAudioSavedStore().add(rec(2, 30, 32));
+      });
+      final (l, host) = await setUpPage(tester);
+      final c = await host.obtain(const QuranAudioLabels(bangla: true));
+      await c.start(plan(2, 30, 2, 32));
+      await tester.pumpWidget(
+        app(
+          const QuranAudioDownloadsScreen(saved: true),
+          overrides: over(l, host),
+        ),
+      );
+      const row = Key('dl-saved-alafasy-64-2:30-2:32');
+      await waitFor(tester, find.byKey(row));
+      await tester.tap(find.byKey(row));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('dl-saved-delete')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('dl-saved-delete')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('dl-delete-playing')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('dl-delete-yes')));
+      await tester.pump();
+      await waitFor(tester, find.byKey(row), gone: true);
+      expect(c.value.status, QuranAudioStatus.idle);
+      final left = await tester.runAsync(() => storage.downloadFiles());
+      expect(left, isEmpty);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('storage page: clearing the cache keeps downloads', (
