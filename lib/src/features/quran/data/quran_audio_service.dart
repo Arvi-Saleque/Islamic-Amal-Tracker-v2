@@ -206,6 +206,13 @@ class QuranAudioLabels {
     for (var i = entry.firstClip; i <= index; i++) {
       if (!plan.clips[i].isBismillah) n++;
     }
+    // A collection or bookmarks played directly show only what kind they
+    // are, never the collection's name.
+    final title = switch (queue.source) {
+      QuranAudioQueueSource.playlist => queue.name,
+      QuranAudioQueueSource.collection => bangla ? 'কালেকশন' : 'Collection',
+      QuranAudioQueueSource.bookmarks => bangla ? 'বুকমার্ক' : 'Bookmarks',
+    };
     final part = bangla
         ? 'অংশ ${_n(e + 1)}/${_n(queue.entries.length)}'
         : 'item ${e + 1}/${queue.entries.length}';
@@ -214,7 +221,7 @@ class QuranAudioLabels {
         : (bangla
               ? 'আয়াত ${_n(n)}/${_n(entry.ayahCount)}'
               : 'ayah $n/${entry.ayahCount}');
-    return '${queue.name} · $part · $ayah';
+    return '$title · $part · $ayah';
   }
 
   String get channelName => bangla ? 'কুরআন তিলাওয়াত' : 'Quran recitation';

@@ -237,6 +237,84 @@ class QuranPlaylistStore {
     return ([...list]..[i] = next, entry);
   });
 
+  /// Adds every one of [targets] at the end, in their order, in one
+  /// write: all of them or none. A repeat of the same [requestId] adds
+  /// nothing and returns the entries the first one added. References the
+  /// playlist already has are added again (repeats are allowed).
+  ///
+  /// [stillSameAccount] is asked just before writing; false (another
+  /// account signed in meanwhile) writes nothing.
+  Future<List<QuranPlaylistEntry>> addEntries(
+    String playlistId,
+    List<QuranPlaylistTarget> targets, {
+    String? requestId,
+    bool Function()? stillSameAccount,
+  }) => _change((list, data) {
+    if (stillSameAccount != null && !stillSameAccount()) {
+      _fail(QuranPlaylistError.accountChanged);
+    }
+    final i = list.indexWhere((p) => p.id == playlistId);
+    if (i < 0) _fail(QuranPlaylistError.notFound);
+    final p = list[i];
+    if (requestId != null) {
+      final earlier = [
+        for (final e in p.entries)
+          if (e.requestId == requestId) e,
+      ];
+      if (earlier.isNotEmpty) return (null, earlier);
+    }
+    if (targets.isEmpty) _fail(QuranPlaylistError.emptySelection);
+    final at = _clock();
+    final added = [
+      for (final t in targets)
+        t.toEntry(id: _newId(), addedAt: at, requestId: requestId),
+    ];
+    if (!added.every((e) => e.isValidIn(data))) {
+      _fail(QuranPlaylistError.invalidReference);
+    }
+    final next = p.copyWith(entries: [...p.entries, ...added], updatedAt: at);
+    return ([...list]..[i] = next, added);
+  });
+
+  /// A new playlist already holding [targets], in one write. With a
+  /// [requestId] seen before (one tap sent twice), the playlist that
+  /// request made is returned and nothing is added.
+  Future<QuranPlaylist> createPlaylistWith(
+    String name,
+    List<QuranPlaylistTarget> targets, {
+    String? requestId,
+    bool Function()? stillSameAccount,
+  }) => _change((list, data) {
+    if (stillSameAccount != null && !stillSameAccount()) {
+      _fail(QuranPlaylistError.accountChanged);
+    }
+    if (requestId != null) {
+      for (final p in list) {
+        if (p.entries.isNotEmpty && p.entries.first.requestId == requestId) {
+          return (null, p);
+        }
+      }
+    }
+    if (targets.isEmpty) _fail(QuranPlaylistError.emptySelection);
+    final clean = _checkedName(list, name);
+    final at = _clock();
+    final entries = [
+      for (final t in targets)
+        t.toEntry(id: _newId(), addedAt: at, requestId: requestId),
+    ];
+    if (!entries.every((e) => e.isValidIn(data))) {
+      _fail(QuranPlaylistError.invalidReference);
+    }
+    final p = QuranPlaylist(
+      id: _newId(),
+      name: clean,
+      entries: entries,
+      createdAt: at,
+      updatedAt: at,
+    );
+    return ([...list, p], p);
+  });
+
   Future<QuranPlaylistEntry> addSurah(
     String playlistId,
     int surah, {

@@ -17,6 +17,7 @@ QuranAudioPlan planQuranPlaylist({
   required QuranAudioQuality quality,
   List<QuranAudioSource> sources = quranAudioSources,
   bool withBismillah = true,
+  QuranAudioQueueSource source = QuranAudioQueueSource.playlist,
 }) {
   final parts = <QuranAudioPlan>[];
   final entries = <QuranAudioQueueEntry>[];
@@ -54,8 +55,9 @@ QuranAudioPlan planQuranPlaylist({
     parts,
     queue: QuranAudioQueue(
       playlistId: playlist.id,
-      name: playlist.name,
+      name: source.isTransient ? '' : playlist.name,
       entries: entries,
+      source: source,
     ),
   );
 }
