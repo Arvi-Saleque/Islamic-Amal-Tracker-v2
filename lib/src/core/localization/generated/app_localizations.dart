@@ -31084,6 +31084,492 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Playlist'**
   String get quranDlPlaylist;
+
+  /// No description provided for @quranPlaylistsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My playlists'**
+  String get quranPlaylistsTitle;
+
+  /// No description provided for @quranPlaylistsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} playlists'**
+  String quranPlaylistsCount(String count);
+
+  /// No description provided for @quranPlaylistsOpenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own order of surahs and ayahs'**
+  String get quranPlaylistsOpenHint;
+
+  /// No description provided for @quranPlaylistNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New playlist'**
+  String get quranPlaylistNew;
+
+  /// No description provided for @quranPlaylistsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No playlists yet'**
+  String get quranPlaylistsEmptyTitle;
+
+  /// No description provided for @quranPlaylistsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Put surahs and ayahs in your own order and listen with one tap.'**
+  String get quranPlaylistsEmptyBody;
+
+  /// No description provided for @quranPlaylistMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{entries} items · {ayahs} ayahs'**
+  String quranPlaylistMeta(String entries, String ayahs);
+
+  /// No description provided for @quranPlaylistMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'about {minutes} min'**
+  String quranPlaylistMinutes(String minutes);
+
+  /// No description provided for @quranPlaylistNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No items yet'**
+  String get quranPlaylistNoItems;
+
+  /// No description provided for @quranPlaylistNoItemsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a surah, an ayah or a range of ayahs.'**
+  String get quranPlaylistNoItemsBody;
+
+  /// No description provided for @quranPlaylistPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the playlist'**
+  String get quranPlaylistPlay;
+
+  /// No description provided for @quranPlaylistContinueFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue from item {item}'**
+  String quranPlaylistContinueFrom(String item);
+
+  /// No description provided for @quranPlaylistPlayingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing now'**
+  String get quranPlaylistPlayingNow;
+
+  /// No description provided for @quranPlaylistItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get quranPlaylistItems;
+
+  /// No description provided for @quranPlaylistAddItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get quranPlaylistAddItem;
+
+  /// No description provided for @quranPlaylistEditItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Change item'**
+  String get quranPlaylistEditItem;
+
+  /// No description provided for @quranPlaylistAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get quranPlaylistAddButton;
+
+  /// No description provided for @quranPlaylistItemAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to “{name}”'**
+  String quranPlaylistItemAdded(String name);
+
+  /// No description provided for @quranPlaylistItemRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Item removed'**
+  String get quranPlaylistItemRemoved;
+
+  /// No description provided for @quranPlaylistRemoveItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from playlist'**
+  String get quranPlaylistRemoveItem;
+
+  /// No description provided for @quranPlaylistPlayFromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen from here'**
+  String get quranPlaylistPlayFromHere;
+
+  /// No description provided for @quranPlaylistRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get quranPlaylistRename;
+
+  /// No description provided for @quranPlaylistDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a copy'**
+  String get quranPlaylistDuplicate;
+
+  /// No description provided for @quranPlaylistDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete playlist'**
+  String get quranPlaylistDelete;
+
+  /// No description provided for @quranPlaylistManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist options'**
+  String get quranPlaylistManage;
+
+  /// No description provided for @quranPlaylistDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String quranPlaylistDeleteTitle(String name);
+
+  /// No description provided for @quranPlaylistDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the playlist goes. Downloaded recitations, bookmarks and collections stay.'**
+  String get quranPlaylistDeleteBody;
+
+  /// No description provided for @quranPlaylistDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist deleted'**
+  String get quranPlaylistDeleted;
+
+  /// No description provided for @quranPlaylistCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” created'**
+  String quranPlaylistCreated(String name);
+
+  /// No description provided for @quranPlaylistNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist name'**
+  String get quranPlaylistNameTitle;
+
+  /// No description provided for @quranPlaylistNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Before sleeping'**
+  String get quranPlaylistNameHint;
+
+  /// No description provided for @quranPlaylistErrNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the playlist a name'**
+  String get quranPlaylistErrNameEmpty;
+
+  /// No description provided for @quranPlaylistErrNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Another playlist has this name'**
+  String get quranPlaylistErrNameTaken;
+
+  /// No description provided for @quranPlaylistErrNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved by a newer version of the app. Update the app to change it.'**
+  String get quranPlaylistErrNewer;
+
+  /// No description provided for @quranPlaylistErrAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account changed, so nothing was saved.'**
+  String get quranPlaylistErrAccount;
+
+  /// No description provided for @quranPlaylistErrGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save. Please try again.'**
+  String get quranPlaylistErrGeneric;
+
+  /// No description provided for @quranPlaylistPlayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an item first'**
+  String get quranPlaylistPlayEmpty;
+
+  /// No description provided for @quranPlaylistPlayNoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'This reciter’s recitation couldn’t be found'**
+  String get quranPlaylistPlayNoSource;
+
+  /// No description provided for @quranPlaylistPlayFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The player didn’t start. Please try again.'**
+  String get quranPlaylistPlayFailed;
+
+  /// No description provided for @quranPlaylistSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening settings'**
+  String get quranPlaylistSettings;
+
+  /// No description provided for @quranPlaylistSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Used by itself every time this playlist plays.'**
+  String get quranPlaylistSettingsHint;
+
+  /// No description provided for @quranPlaylistSettingsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays with the player’s settings, once, from the beginning'**
+  String get quranPlaylistSettingsNone;
+
+  /// No description provided for @quranPlaylistEachAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Each ayah'**
+  String get quranPlaylistEachAyah;
+
+  /// No description provided for @quranPlaylistGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause after each ayah'**
+  String get quranPlaylistGap;
+
+  /// No description provided for @quranPlaylistWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole playlist'**
+  String get quranPlaylistWhole;
+
+  /// No description provided for @quranPlaylistSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get quranPlaylistSpeed;
+
+  /// No description provided for @quranPlaylistSpeedPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'As the player'**
+  String get quranPlaylistSpeedPlayer;
+
+  /// No description provided for @quranPlaylistStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts from'**
+  String get quranPlaylistStart;
+
+  /// No description provided for @quranPlaylistStartBeginning.
+  ///
+  /// In en, this message translates to:
+  /// **'The beginning'**
+  String get quranPlaylistStartBeginning;
+
+  /// No description provided for @quranPlaylistStartLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it stopped'**
+  String get quranPlaylistStartLast;
+
+  /// No description provided for @quranPlaylistReciter.
+  ///
+  /// In en, this message translates to:
+  /// **'Reciter'**
+  String get quranPlaylistReciter;
+
+  /// No description provided for @quranPlaylistReciterUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'Your usual reciter'**
+  String get quranPlaylistReciterUsual;
+
+  /// No description provided for @quranPlaylistReciterOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'This playlist’s own reciter'**
+  String get quranPlaylistReciterOwn;
+
+  /// No description provided for @quranPlaylistUseUsualReciter.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my usual reciter'**
+  String get quranPlaylistUseUsualReciter;
+
+  /// No description provided for @quranPlaylistSettingsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save settings'**
+  String get quranPlaylistSettingsSave;
+
+  /// No description provided for @quranPlaylistSettingsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the player’s settings'**
+  String get quranPlaylistSettingsReset;
+
+  /// No description provided for @quranPlaylistSettingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening settings saved'**
+  String get quranPlaylistSettingsSaved;
+
+  /// No description provided for @quranPlaylistChipAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Each ayah {count}'**
+  String quranPlaylistChipAyah(String count);
+
+  /// No description provided for @quranPlaylistChipWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist {count}'**
+  String quranPlaylistChipWhole(String count);
+
+  /// No description provided for @quranPlaylistChipGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause: {gap}'**
+  String quranPlaylistChipGap(String gap);
+
+  /// No description provided for @quranPlaylistChipSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed {speed}x'**
+  String quranPlaylistChipSpeed(String speed);
+
+  /// No description provided for @quranPlaylistChipResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts where it stopped'**
+  String get quranPlaylistChipResume;
+
+  /// No description provided for @quranPlaylistOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen offline'**
+  String get quranPlaylistOffline;
+
+  /// No description provided for @quranPlaylistDlNot.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded yet. It plays over the internet.'**
+  String get quranPlaylistDlNot;
+
+  /// No description provided for @quranPlaylistDlPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{present} of {total} files are on the phone'**
+  String quranPlaylistDlPartial(String present, String total);
+
+  /// No description provided for @quranPlaylistDlReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to play without internet'**
+  String get quranPlaylistDlReady;
+
+  /// No description provided for @quranPlaylistDlQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to download'**
+  String get quranPlaylistDlQueued;
+
+  /// No description provided for @quranPlaylistDlDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading: {done} of {total}'**
+  String quranPlaylistDlDownloading(String done, String total);
+
+  /// No description provided for @quranPlaylistDlPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Download paused'**
+  String get quranPlaylistDlPaused;
+
+  /// No description provided for @quranPlaylistDlMissingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new files still to download'**
+  String quranPlaylistDlMissingNew(String count);
+
+  /// No description provided for @quranPlaylistDlFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some files didn’t download'**
+  String get quranPlaylistDlFailed;
+
+  /// No description provided for @quranPlaylistDlOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} on the phone'**
+  String quranPlaylistDlOnPhone(String size);
+
+  /// No description provided for @quranPlaylistDlShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Files already downloaded for other recitations are used, never copied.'**
+  String get quranPlaylistDlShared;
+
+  /// No description provided for @quranPlaylistDlDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download (about {size})'**
+  String quranPlaylistDlDownload(String size);
+
+  /// No description provided for @quranPlaylistDlDownloadRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the rest (about {size})'**
+  String quranPlaylistDlDownloadRest(String size);
+
+  /// No description provided for @quranPlaylistDlRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this playlist’s download?'**
+  String get quranPlaylistDlRemoveTitle;
+
+  /// No description provided for @quranPlaylistDlRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{remove} files will be removed, freeing about {size}.'**
+  String quranPlaylistDlRemoveBody(String remove, String size);
+
+  /// No description provided for @quranPlaylistDlRemoveKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'{keep} files stay, because other recitations or playlists use them.'**
+  String quranPlaylistDlRemoveKeep(String keep);
+
+  /// No description provided for @quranPlaylistDlRemoveNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Every file is used by something else, so nothing will be removed.'**
+  String get quranPlaylistDlRemoveNothing;
+
+  /// No description provided for @quranPlaylistDlRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Download removed. The playlist stays.'**
+  String get quranPlaylistDlRemoved;
+
+  /// No description provided for @quranPlaylistDlNoStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone’s storage couldn’t be read'**
+  String get quranPlaylistDlNoStorage;
 }
 
 class _AppLocalizationsDelegate

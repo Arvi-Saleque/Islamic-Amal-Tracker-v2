@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
@@ -19,8 +18,10 @@ import '../domain/quran_reading_time.dart';
 import 'quran_audio_player_screen.dart';
 import 'quran_audio_downloads_screen.dart';
 import 'quran_l10n.dart';
+import 'quran_playlists_screen.dart';
 import 'widgets/quran_audio_reciter_sheet.dart';
 import 'widgets/quran_audio_surah_sheet.dart';
+import 'widgets/quran_listen_fields.dart';
 import 'widgets/quran_look.dart';
 import 'widgets/quran_star_badge.dart';
 
@@ -383,8 +384,8 @@ class _QuranListenScreenState extends ConsumerState<QuranListenScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Label(l10n.quranListenSurah),
-                _FieldButton(
+                QuranFieldLabel(l10n.quranListenSurah),
+                QuranFieldButton(
                   key: const Key('audio-pick-surah'),
                   leading: QuranStarBadge(
                     label: context.qn(surah.number),
@@ -400,7 +401,7 @@ class _QuranListenScreenState extends ConsumerState<QuranListenScreen> {
                   onTap: () => unawaited(_pickSurah(data)),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                _RangeToggle(
+                QuranRangeToggle(
                   whole: _whole,
                   onChanged: (whole) => _setWhole(data, whole),
                 ),
@@ -409,7 +410,7 @@ class _QuranListenScreenState extends ConsumerState<QuranListenScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: _AyahInput(
+                        child: QuranAyahInput(
                           key: const Key('audio-from'),
                           label: l10n.quranListenFromAyah,
                           controller: _from,
@@ -418,7 +419,7 @@ class _QuranListenScreenState extends ConsumerState<QuranListenScreen> {
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
-                        child: _AyahInput(
+                        child: QuranAyahInput(
                           key: const Key('audio-to'),
                           label: l10n.quranListenToAyah,
                           controller: _to,
@@ -447,8 +448,8 @@ class _QuranListenScreenState extends ConsumerState<QuranListenScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                _Label(l10n.quranListenReciter),
-                _FieldButton(
+                QuranFieldLabel(l10n.quranListenReciter),
+                QuranFieldButton(
                   key: const Key('audio-pick-reciter'),
                   leading: Icon(Icons.mic_none_rounded, color: tokens.quranInk),
                   title: context.isBangla ? reciter.nameBn : reciter.nameEn,
@@ -497,7 +498,17 @@ class _QuranListenScreenState extends ConsumerState<QuranListenScreen> {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        _FieldButton(
+        QuranFieldButton(
+          key: const Key('audio-playlists'),
+          leading: Icon(Icons.queue_music_rounded, color: tokens.quranInk),
+          title: l10n.quranPlaylistsTitle,
+          subtitle: l10n.quranPlaylistsOpenHint,
+          trailing: Icons.chevron_right_rounded,
+          card: true,
+          onTap: () => unawaited(openQuranPlaylists(context)),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        QuranFieldButton(
           key: const Key('audio-downloads'),
           leading: Icon(Icons.download_rounded, color: tokens.quranInk),
           title: l10n.quranListenDownloaded,
@@ -546,278 +557,6 @@ class _QuranListenScreenState extends ConsumerState<QuranListenScreen> {
     final total = data.indexOf(last.end) - first + 1;
     if (total <= 0) return 0;
     return ((data.indexOf(last.ref) - first) / total).clamp(0.0, 1.0);
-  }
-}
-
-class _Label extends StatelessWidget {
-  const _Label(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    child: Text(
-      text,
-      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-        color: context.tokens.textPrimary,
-        fontWeight: FontWeight.w700,
-      ),
-    ),
-  );
-}
-
-/// A field that opens a sheet or a page: icon, divider, words, arrow.
-class _FieldButton extends StatelessWidget {
-  const _FieldButton({
-    required this.leading,
-    required this.title,
-    required this.onTap,
-    this.subtitle,
-    this.trailing = Icons.keyboard_arrow_down_rounded,
-    this.card = false,
-    super.key,
-  });
-
-  final Widget leading;
-  final String title;
-  final String? subtitle;
-  final IconData trailing;
-  final bool card;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-    final radius = BorderRadius.circular(card ? tokens.cardRadius : 16);
-    return Material(
-      color: tokens.cardBackground,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: BorderSide(
-          color: card
-              ? tokens.borderColor
-              : tokens.quranAccent.withValues(alpha: 0.45),
-        ),
-      ),
-      child: InkWell(
-        borderRadius: radius,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 60),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                SizedBox(width: 40, child: Center(child: leading)),
-                Container(
-                  width: 1,
-                  height: 32,
-                  margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                  color: tokens.quranAccent.withValues(alpha: 0.4),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: tokens.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      if (subtitle case final s?)
-                        Text(
-                          s,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: tokens.textSecondary,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Icon(trailing, color: tokens.quranInk),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// "সম্পূর্ণ সূরা" | "নির্দিষ্ট আয়াত".
-class _RangeToggle extends StatelessWidget {
-  const _RangeToggle({required this.whole, required this.onChanged});
-
-  final bool whole;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final l10n = AppLocalizations.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: tokens.cardBackgroundSoft,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: tokens.borderColor),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _ToggleHalf(
-              key: const Key('audio-whole'),
-              label: l10n.quranListenWholeSurah,
-              selected: whole,
-              onTap: () => onChanged(true),
-            ),
-          ),
-          Expanded(
-            child: _ToggleHalf(
-              key: const Key('audio-some'),
-              label: l10n.quranListenAyahRange,
-              selected: !whole,
-              onTap: () => onChanged(false),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ToggleHalf extends StatelessWidget {
-  const _ToggleHalf({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    super.key,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-    return Semantics(
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      button: true,
-      child: Material(
-        color: selected ? tokens.quranSoft : tokens.cardBackgroundSoft,
-        borderRadius: BorderRadius.circular(15),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(15),
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 50),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (selected) ...[
-                    Icon(Icons.check_rounded, size: 20, color: tokens.quranInk),
-                    const SizedBox(width: AppSpacing.xs),
-                  ],
-                  Flexible(
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: selected
-                            ? tokens.textPrimary
-                            : tokens.textSecondary,
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// An ayah number box that takes Bangla or English digits.
-class _AyahInput extends StatelessWidget {
-  const _AyahInput({
-    required this.label,
-    required this.controller,
-    required this.invalid,
-    super.key,
-  });
-
-  final String label;
-  final TextEditingController controller;
-  final bool invalid;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: BorderSide(color: c, width: w),
-    );
-    final edge = invalid
-        ? tokens.readableOn(tokens.dangerColor, tokens.cardBackground)
-        : tokens.quranAccent.withValues(alpha: 0.45);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: tokens.textSecondary,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        TextField(
-          controller: controller,
-          keyboardType: TextInputType.number,
-          textInputAction: TextInputAction.done,
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp('[0-9০-৯]')),
-            LengthLimitingTextInputFormatter(3),
-          ],
-          style: theme.textTheme.titleLarge?.copyWith(
-            color: tokens.textPrimary,
-            fontWeight: FontWeight.w700,
-          ),
-          decoration: InputDecoration(
-            semanticCounterText: label,
-            filled: true,
-            fillColor: tokens.cardBackground,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.md,
-            ),
-            border: border(edge),
-            enabledBorder: border(edge),
-            focusedBorder: border(invalid ? edge : tokens.quranAccent, 1.6),
-          ),
-        ),
-      ],
-    );
   }
 }
 

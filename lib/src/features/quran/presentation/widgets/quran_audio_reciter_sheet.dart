@@ -26,6 +26,7 @@ Future<QuranAudioChoice?> showQuranAudioReciterSheet(
   required int surah,
   required int from,
   required int to,
+  bool remember = true,
 }) {
   return showAppBottomSheet<QuranAudioChoice>(
     context: context,
@@ -37,6 +38,7 @@ Future<QuranAudioChoice?> showQuranAudioReciterSheet(
       surah: surah,
       from: from,
       to: to,
+      remember: remember,
     ),
   );
 }
@@ -47,6 +49,7 @@ class QuranAudioReciterSheet extends ConsumerStatefulWidget {
     required this.surah,
     required this.from,
     required this.to,
+    this.remember = true,
     super.key,
   });
 
@@ -54,6 +57,10 @@ class QuranAudioReciterSheet extends ConsumerStatefulWidget {
   final int surah;
   final int from;
   final int to;
+
+  /// Saves the choice as the listener's usual one; false for a choice of
+  /// its own (a playlist's reciter).
+  final bool remember;
 
   @override
   ConsumerState<QuranAudioReciterSheet> createState() =>
@@ -113,7 +120,9 @@ class _QuranAudioReciterSheetState
 
   Future<void> _confirm() async {
     await _sample?.stop();
-    unawaited(ref.read(quranAudioChoiceStoreProvider).save(_choice));
+    if (widget.remember) {
+      unawaited(ref.read(quranAudioChoiceStoreProvider).save(_choice));
+    }
     if (mounted) Navigator.of(context).pop(_choice);
   }
 
