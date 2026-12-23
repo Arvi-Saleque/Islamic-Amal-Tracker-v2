@@ -18629,4 +18629,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String quranPlaylistLeftOut(String count) {
     return '$count left out (not an ayah, or no longer here)';
   }
+
+  @override
+  String quranPlayerPlaylistItem(String item, String total) {
+    return 'Item $item of $total';
+  }
+
+  @override
+  String get quranPlayerPreviousItem => 'Previous item';
+
+  @override
+  String get quranPlayerNextItem => 'Next item';
+
+  @override
+  String get quranPlayerItemsTitle => 'The items';
+
+  @override
+  String get quranPlayerFromCollection => 'A collection';
+
+  @override
+  String get quranPlayerFromBookmarks => 'Bookmarks';
+
+  @override
+  String get quranPlayerOpenPlaylist => 'Open the playlist';
 }

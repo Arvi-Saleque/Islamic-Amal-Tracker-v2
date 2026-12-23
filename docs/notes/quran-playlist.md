@@ -547,3 +547,31 @@ Playlist reminders are not part of Phase 06. The owner decided on 2026-12-23 ("�
 **A fix on the way:** a collection's "আয়াত যোগ করুন" and sort row overflowed on narrow phones once the sort showed. Both now shorten instead.
 
 **Tests.** `test/features/quran/quran_playlist_add_test.dart` (3): adding to a playlist (order, then open it), a new playlist from the sheet, and a collection listened to directly and added whole (the collection unchanged).
+
+### Part 3: the players (`feat/quran-playlist-ui-player`)
+
+- `quranAudioActive` now counts a playlist (or a collection or bookmarks
+  played in order) as well as a single range, so the mini player and the
+  full player show it.
+- Mini player: the title stays "surah · ayah"; the second line is
+  "playlist name · অংশ n/N" in place of the reciter. A collection shows
+  "একটি কালেকশন", bookmarks "বুকমার্ক" (a collection's own name is never
+  shown, as on the lock screen).
+- Full player (`widgets/quran_playlist_player_parts.dart`):
+  - heading: the playlist's name, with the surah playing under it;
+  - "‹ আগের অংশ · অংশ n/N · পরের অংশ ›" under the controls
+    (`controller.previousEntry/nextEntry`);
+  - the ayah-list button opens the items sheet (`audio-items-list`,
+    `audio-item-<i>`): the item playing is marked, a tap plays from that
+    item;
+  - reciter: the reciter sheet with `remember: false`, then
+    `QuranPlaylistPlayer.changeRecording` (same item and ayah); the usual
+    choice stays as it is;
+  - download: a saved playlist opens its own page (shared files, one
+    offline card); a collection or bookmarks have no download button.
+- A notification tap now opens the full player for a playlist too (the
+  developer page is only reached from its own menu behind
+  `QURAN_DEV_TOOLS`).
+- The completion page stays for a single range only (a playlist has its
+  own end).
+- Tests: `test/features/quran/quran_playlist_player_ui_test.dart`.
