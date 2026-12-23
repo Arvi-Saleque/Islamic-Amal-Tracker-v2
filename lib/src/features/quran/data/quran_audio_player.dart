@@ -491,10 +491,12 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     Duration position = Duration.zero,
     bool play = true,
     bool keepSleepTimer = false,
+    bool keepOptions = false,
     Set<int> skip = const {},
     Set<int> heard = const {},
   }) async {
     if (!plan.isValid || plan.clips.isEmpty) return;
+    final options = _optionsFor(plan, keep: keepOptions);
     // A new session never takes over an old sleep timer; the same session
     // in another recording (a reciter change) keeps it.
     if (!keepSleepTimer && value.sleep != null) setSleepTimer(null);
@@ -517,7 +519,7 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
           if (c >= 0 && c < plan.clips.length) c,
       },
       log: value.log,
-      options: value.options,
+      options: options,
       sleep: value.sleep,
       sleepEndsAt: value.sleepEndsAt,
     );
@@ -530,6 +532,28 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     _resumeClip = clip;
     _resumeAt = position;
     await _loadFrom(clip, position, play: play);
+  }
+
+  /// The listener's own options, kept aside while a playlist with its own
+  /// settings plays (Playlist Phase 05) and given back when anything else
+  /// starts.
+  QuranPlaybackOptions? _listenerOptions;
+
+  /// The options [plan] plays with. A playlist with its own settings uses
+  /// them (the listener's speed unless it has its own); anything else
+  /// gets the listener's options back. [keep]: the same session again
+  /// (a reciter change), as it is now.
+  QuranPlaybackOptions _optionsFor(QuranAudioPlan plan, {required bool keep}) {
+    if (keep) return value.options;
+    final queue = plan.queue;
+    final own = queue?.options;
+    if (own != null) {
+      final mine = _listenerOptions ??= value.options;
+      return queue!.ownSpeed ? own : own.copyWith(speed: mine.speed);
+    }
+    final back = _listenerOptions ?? value.options;
+    _listenerOptions = null;
+    return back;
   }
 
   /// Marks [clip] as recited to its end.
@@ -743,9 +767,12 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
 
   /// Back to the start for another pass, if one is left.
   _Next? _wrap() {
-    // A playlist stops after its last entry (playlist repeat is a later
-    // phase).
-    if (value.plan?.isPlaylist ?? false) return null;
+    // A playlist stops after its last entry, unless its own settings
+    // (Phase 05) play it more than once.
+    final plan = value.plan;
+    if (plan != null && plan.isPlaylist && plan.queue!.options == null) {
+      return null;
+    }
     final o = value.options;
     if (!o.rangeForever && value.rangeCycle >= o.rangePlays) return null;
     final first = _nextClip(-1);
@@ -930,6 +957,9 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
   Future<void> setOptions(QuranPlaybackOptions options) async {
     final old = value.options;
     if (options == old) return;
+    // A change while a playlist with its own settings plays is for that
+    // session only; any other change is the listener's own choice.
+    if (value.plan?.queue?.options == null) _listenerOptions = null;
     final wasStepped = _stepped;
     value = value.copyWith(options: options);
     _log('options: $options');
@@ -1295,7 +1325,14 @@ class QuranAudioController extends ValueNotifier<QuranAudioState> {
     _forceStep = false;
     await _engine.stop();
     _log('stop');
+    // A playlist's own settings end with it.
+    final mine = _listenerOptions;
+    _listenerOptions = null;
+    if (mine != null && mine.speed != value.options.speed) {
+      await _engine.setSpeed(mine.speed);
+    }
     value = value.copyWith(
+      options: mine,
       status: QuranAudioStatus.idle,
       index: 0,
       position: Duration.zero,

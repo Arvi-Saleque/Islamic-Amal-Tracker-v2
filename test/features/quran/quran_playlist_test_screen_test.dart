@@ -208,6 +208,10 @@ void main() {
   testWidgets('a collection played directly and made into a playlist', (
     tester,
   ) async {
+    // A tall phone: the player panel and the list both fit.
+    tester.view.physicalSize = const Size(2400, 3000);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
     final settings = _MemorySettings();
     final at = DateTime.utc(2026, 12, 20);
@@ -303,6 +307,45 @@ void main() {
     await tester.pumpAndSettle();
     // Widget tests have no phone storage.
     expect(find.text('ফোনের স্টোরেজ পড়া যায়নি'), findsOneWidget);
+  });
+
+  testWidgets('a playlist\'s own listening settings are set and kept', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final settings = _MemorySettings();
+    await tester.pumpWidget(app(settings));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('playlist-sample')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ঘুমানোর আগে'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('নিজের সেটিং নেই'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('listen-edit')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('listen-ayah')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('৫').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('listen-start')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('যেখানে থেমেছিল').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('listen-save')));
+    await tester.pumpAndSettle();
+    final summary = tester
+        .widget<Text>(find.byKey(const Key('listen-summary')))
+        .data!;
+    expect(summary, contains('প্রতি আয়াত ৫ বার'));
+    expect(summary, contains('যেখানে থেমেছিল'));
+    // Saved with the playlist.
+    expect(await settings.getSettingValue('quran.audio_playlists'), contains('"listen"'));
+    // Removed again: plays as before.
+    await tester.tap(find.byKey(const Key('listen-edit')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('listen-clear')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('নিজের সেটিং নেই'), findsOneWidget);
   });
 }
 

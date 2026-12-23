@@ -153,9 +153,24 @@ class QuranPlaylistStore {
             entries: p.entries,
             reciterId: reciterId,
             quality: quality,
+            listening: p.listening,
             createdAt: p.createdAt,
             updatedAt: p.updatedAt,
           );
+  });
+
+  /// The playlist's own listening settings (Phase 05); null removes them,
+  /// so it plays as before.
+  Future<QuranPlaylist> setListening(
+    String id,
+    QuranPlaylistListening? listening,
+  ) => _changeOne(id, (p, _) {
+    if (listening != null && !listening.isValid) {
+      _fail(QuranPlaylistError.invalidSettings);
+    }
+    return listening == null
+        ? p.copyWith(clearListening: true)
+        : p.copyWith(listening: listening);
   });
 
   /// Removes the playlist and nothing else. Returns it with its place, so
@@ -183,6 +198,7 @@ class QuranPlaylistStore {
           entries: [for (final e in source.entries) e.withId(_newId())],
           reciterId: source.reciterId,
           quality: source.quality,
+          listening: source.listening,
           createdAt: at,
           updatedAt: at,
         );

@@ -16,6 +16,7 @@
 /// points): this file only builds play lists.
 library;
 
+import 'quran_audio_playback.dart';
 import 'quran_models.dart';
 
 enum QuranAudioQuality {
@@ -392,7 +393,19 @@ class QuranAudioQueue {
     required this.name,
     required this.entries,
     this.source = QuranAudioQueueSource.playlist,
+    this.options,
+    this.ownSpeed = false,
   });
+
+  /// The playlist's own listening settings (Phase 05), used while it
+  /// plays in place of the player's options; null plays it with the
+  /// player's options, once (the Phase 02 way). With [options] the
+  /// playlist is played [QuranPlaybackOptions.rangePlays] times.
+  final QuranPlaybackOptions? options;
+
+  /// [options] has the playlist's own speed; else the listener's speed is
+  /// kept.
+  final bool ownSpeed;
 
   /// The saved playlist's id; for a passing copy, the collection's id or
   /// a fixed word, never looked up in the saved playlists.

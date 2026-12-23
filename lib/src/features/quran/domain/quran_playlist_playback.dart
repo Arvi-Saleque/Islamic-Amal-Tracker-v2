@@ -58,6 +58,9 @@ QuranAudioPlan planQuranPlaylist({
       name: source.isTransient ? '' : playlist.name,
       entries: entries,
       source: source,
+      // A passing copy (a collection or bookmarks) has no settings.
+      options: source.isTransient ? null : playlist.listening?.optionsWith(1.0),
+      ownSpeed: playlist.listening?.speed != null,
     ),
   );
 }

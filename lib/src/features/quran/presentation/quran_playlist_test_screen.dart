@@ -16,7 +16,9 @@ import '../data/quran_playlist_player.dart';
 import '../data/quran_playlist_store.dart';
 import '../data/quran_reader_store.dart';
 import '../data/quran_repository.dart';
+import '../data/quran_playlist_resume.dart';
 import '../domain/quran_audio.dart';
+import '../domain/quran_audio_playback.dart';
 import '../domain/quran_collections.dart';
 import '../domain/quran_models.dart';
 import '../domain/quran_playlist.dart';
@@ -102,6 +104,8 @@ String _errorText(BuildContext context, Object error) {
       bn
           ? 'অ্যাকাউন্ট বদলেছে, কিছু সংরক্ষণ হয়নি'
           : 'Account changed; nothing saved',
+    QuranPlaylistError.invalidSettings =>
+      bn ? 'এই সেটিং দেওয়া যায় না' : 'Not a valid setting',
     QuranPlaylistError.newerData =>
       bn
           ? 'নতুন ভার্সনের অ্যাপে সংরক্ষিত, এখানে বদলানো যাবে না'
@@ -469,6 +473,7 @@ class _PlaylistTestDetail extends ConsumerWidget {
             queueId: p.id,
             onPlay: p.entries.isEmpty ? null : (ref) => _play(context, ref, p),
           ),
+          _ListeningPanel(playlist: p),
           _DownloadPanel(playlist: p),
           Expanded(
             child: _PlayingEntryBuilder(
@@ -656,7 +661,7 @@ Future<void> _play(
   BuildContext context,
   WidgetRef ref,
   QuranPlaylist p, {
-  int entryIndex = 0,
+  int? entryIndex,
   QuranRef? ayah,
 }) async {
   final bn = context.isBangla;
@@ -898,6 +903,20 @@ class _PlaybackPanel extends ConsumerWidget {
                       'source ${c.sourceIdOf(s.index) ?? '-'} · ${plan.reciterId} ${plan.quality.kbps}k',
                 ),
                 key: const Key('playlist-counts'),
+                style: style,
+              ),
+              Text(
+                t(
+                  'আয়াত ${context.qn(s.ayahPlay)}/${_times(context, s.options.ayahPlays)} · '
+                      'প্লেলিস্ট ${context.qn(s.rangeCycle)}/${_times(context, plan.queue?.options == null ? 1 : s.options.rangePlays)} · '
+                      'বিরতি ${_gapText(context, s.options.gap)} · গতি ${context.qn(s.options.speed)}x'
+                      '${plan.queue?.options == null ? '' : ' · নিজের সেটিং'}',
+                  'Ayah ${s.ayahPlay}/${_times(context, s.options.ayahPlays)} · '
+                      'playlist ${s.rangeCycle}/${_times(context, plan.queue?.options == null ? 1 : s.options.rangePlays)} · '
+                      'pause ${_gapText(context, s.options.gap)} · speed ${s.options.speed}x'
+                      '${plan.queue?.options == null ? '' : ' · own settings'}',
+                ),
+                key: const Key('playlist-options'),
                 style: style,
               ),
               TextButton.icon(
@@ -1667,6 +1686,313 @@ class _DownloadPanelState extends ConsumerState<_DownloadPanel> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A play count (0 = without end).
+String _times(BuildContext context, int n) => n == 0 ? '∞' : context.qn(n);
+
+String _gapText(BuildContext context, QuranGapMode g) {
+  final bn = context.isBangla;
+  return switch (g) {
+    QuranGapMode.off => bn ? 'নেই' : 'none',
+    QuranGapMode.adaptive => bn ? 'আয়াতের সমান' : 'as long as the ayah',
+    _ =>
+      bn
+          ? '${context.qn(g.fixed!.inSeconds)} সেকেন্ড'
+          : '${g.fixed!.inSeconds} s',
+  };
+}
+
+/// A playlist's own listening settings (Phase 05) and where it stopped
+/// last time.
+class _ListeningPanel extends ConsumerStatefulWidget {
+  const _ListeningPanel({required this.playlist});
+
+  final QuranPlaylist playlist;
+
+  @override
+  ConsumerState<_ListeningPanel> createState() => _ListeningPanelState();
+}
+
+class _ListeningPanelState extends ConsumerState<_ListeningPanel> {
+  QuranPlaylistResumePoint? _point;
+
+  String t(String b, String e) => context.isBangla ? b : e;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadPoint());
+  }
+
+  @override
+  void didUpdateWidget(covariant _ListeningPanel old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.playlist, widget.playlist)) unawaited(_loadPoint());
+  }
+
+  Future<void> _loadPoint() async {
+    final store = ref.read(quranPlaylistPlayerProvider).resumeStore;
+    final point = await store?.pointOf(
+      widget.playlist.id,
+      ref.read(quranAccountKeyProvider),
+    );
+    if (mounted) setState(() => _point = point);
+  }
+
+  String _summary(QuranPlaylistListening? l) {
+    if (l == null) {
+      return t(
+        'নিজের সেটিং নেই: প্লেয়ারের সেটিংয়ে একবার, শুরু থেকে',
+        'No own settings: the player\'s options, once, from the start',
+      );
+    }
+    final speed = l.speed == null
+        ? t('প্লেয়ারের গতি', 'player\'s speed')
+        : '${context.qn(l.speed!)}x';
+    final start = l.start == QuranPlaylistStart.lastPlace
+        ? t('যেখানে থেমেছিল', 'where it stopped')
+        : t('শুরু থেকে', 'from the start');
+    return t(
+      'প্রতি আয়াত ${_times(context, l.ayahPlays)} বার · বিরতি ${_gapText(context, l.gap)} · '
+          'পুরো প্লেলিস্ট ${_times(context, l.playlistPlays)} বার · $speed · $start',
+      'Each ayah ${_times(context, l.ayahPlays)}× · pause ${_gapText(context, l.gap)} · '
+          'playlist ${_times(context, l.playlistPlays)}× · $speed · $start',
+    );
+  }
+
+  String _pointText(QuranPlaylistResumePoint p) {
+    if (p.finished) {
+      return t(
+        'শেষবার পুরোটা শোনা হয়েছে',
+        'Last time it was played to the end',
+      );
+    }
+    final where = p.isBismillah
+        ? t(
+            'বিসমিল্লাহ · ${context.surahName(p.ayah.surah)}',
+            'Bismillah · ${context.surahName(p.ayah.surah)}',
+          )
+        : '${context.surahName(p.ayah.surah)} ${context.refLabel(p.ayah)}';
+    return t(
+      'শেষবার থেমেছিল: অংশ ${context.qn(p.entryIndex + 1)} · $where',
+      'Stopped last time: item ${p.entryIndex + 1} · $where',
+    );
+  }
+
+  Future<void> _edit() async {
+    final store = ref.read(quranPlaylistStoreProvider);
+    final result = await showDialog<_ListeningResult>(
+      context: context,
+      builder: (_) => _ListeningDialog(initial: widget.playlist.listening),
+    );
+    if (result == null || !mounted) return;
+    await _run(
+      context,
+      () => store.setListening(widget.playlist.id, result.listening),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l = widget.playlist.listening;
+    final point = _point;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _summary(l),
+                  key: const Key('listen-summary'),
+                  style: TextStyle(color: tokens.textSecondary),
+                ),
+              ),
+              TextButton(
+                key: const Key('listen-edit'),
+                onPressed: _edit,
+                child: Text(t('শোনার সেটিং', 'Listening settings')),
+              ),
+            ],
+          ),
+          if (point != null)
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _pointText(point),
+                    key: const Key('listen-point'),
+                    style: TextStyle(color: tokens.textSecondary),
+                  ),
+                ),
+                IconButton(
+                  key: const Key('listen-point-refresh'),
+                  tooltip: t('আবার দেখুন', 'Check again'),
+                  onPressed: _loadPoint,
+                  icon: Icon(Icons.refresh, color: tokens.textSecondary),
+                ),
+              ],
+            )
+          else
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                key: const Key('listen-point-refresh'),
+                onPressed: _loadPoint,
+                child: Text(
+                  t('কোথায় থেমেছিল দেখুন', 'Check where it stopped'),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The dialog's answer: settings, or none (removed).
+class _ListeningResult {
+  const _ListeningResult(this.listening);
+
+  final QuranPlaylistListening? listening;
+}
+
+class _ListeningDialog extends StatefulWidget {
+  const _ListeningDialog({required this.initial});
+
+  final QuranPlaylistListening? initial;
+
+  @override
+  State<_ListeningDialog> createState() => _ListeningDialogState();
+}
+
+class _ListeningDialogState extends State<_ListeningDialog> {
+  late QuranPlaylistListening _l =
+      widget.initial ?? const QuranPlaylistListening();
+
+  String t(String b, String e) => context.isBangla ? b : e;
+
+  Widget _row<T>(
+    String label,
+    Key key,
+    T value,
+    List<(T, String)> items,
+    ValueChanged<T> onChanged,
+  ) {
+    final tokens = context.tokens;
+    return Row(
+      children: [
+        Expanded(child: Text(label)),
+        DropdownButton<T>(
+          key: key,
+          value: value,
+          dropdownColor: tokens.bottomSheetBackground,
+          items: [
+            for (final (v, text) in items)
+              DropdownMenuItem<T>(value: v, child: Text(text)),
+          ],
+          onChanged: (v) {
+            if (v != null) onChanged(v);
+          },
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final times = [for (final n in quranRepeatChoices) (n, _times(context, n))];
+    return AlertDialog(
+      backgroundColor: tokens.bottomSheetBackground,
+      title: Text(t('শোনার সেটিং', 'Listening settings')),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _row(
+              t('প্রতি আয়াত (বার)', 'Each ayah (times)'),
+              const Key('listen-ayah'),
+              _l.ayahPlays,
+              times,
+              (v) => setState(() => _l = _l.copyWith(ayahPlays: v)),
+            ),
+            _row(
+              t('আয়াতের পর বিরতি', 'Pause after an ayah'),
+              const Key('listen-gap'),
+              _l.gap,
+              [for (final g in QuranGapMode.values) (g, _gapText(context, g))],
+              (v) => setState(() => _l = _l.copyWith(gap: v)),
+            ),
+            _row(
+              t('পুরো প্লেলিস্ট (বার)', 'Whole playlist (times)'),
+              const Key('listen-playlist'),
+              _l.playlistPlays,
+              times,
+              (v) => setState(() => _l = _l.copyWith(playlistPlays: v)),
+            ),
+            _row<double?>(
+              t('গতি', 'Speed'),
+              const Key('listen-speed'),
+              _l.speed,
+              [
+                (null, t('প্লেয়ারের মতো', 'As the player')),
+                for (final v in quranSpeedChoices) (v, '${context.qn(v)}x'),
+              ],
+              (v) => setState(
+                () => _l = v == null
+                    ? _l.copyWith(clearSpeed: true)
+                    : _l.copyWith(speed: v),
+              ),
+            ),
+            _row(
+              t('শুরু', 'Start'),
+              const Key('listen-start'),
+              _l.start,
+              [
+                (
+                  QuranPlaylistStart.beginning,
+                  t('শুরু থেকে', 'From the start'),
+                ),
+                (
+                  QuranPlaylistStart.lastPlace,
+                  t('যেখানে থেমেছিল', 'Where it stopped'),
+                ),
+              ],
+              (v) => setState(() => _l = _l.copyWith(start: v)),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        if (widget.initial != null)
+          TextButton(
+            key: const Key('listen-clear'),
+            onPressed: () =>
+                Navigator.pop(context, const _ListeningResult(null)),
+            child: Text(t('সেটিং মুছুন', 'Remove settings')),
+          ),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(t('বাতিল', 'Cancel')),
+        ),
+        TextButton(
+          key: const Key('listen-save'),
+          onPressed: () => Navigator.pop(context, _ListeningResult(_l)),
+          child: Text(t('সংরক্ষণ', 'Save')),
+        ),
+      ],
     );
   }
 }
