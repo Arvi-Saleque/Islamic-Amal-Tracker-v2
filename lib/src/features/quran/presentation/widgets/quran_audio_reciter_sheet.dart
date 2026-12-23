@@ -237,7 +237,7 @@ class _QuranAudioReciterSheetState
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            _OfflineStatus(have: have, count: count),
+            QuranAudioOfflineBanner(have: have, count: count),
             const SizedBox(height: AppSpacing.md),
             FilledButton(
               key: const Key('audio-reciter-confirm'),
@@ -499,8 +499,12 @@ class _QualityTile extends StatelessWidget {
 
 /// 🟢 all offline / 🟡 some / ☁️ needs the internet, for the chosen
 /// reciter and quality.
-class _OfflineStatus extends StatelessWidget {
-  const _OfflineStatus({required this.have, required this.count});
+class QuranAudioOfflineBanner extends StatelessWidget {
+  const QuranAudioOfflineBanner({
+    required this.have,
+    required this.count,
+    super.key,
+  });
 
   final int have;
   final int count;

@@ -17561,4 +17561,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranAudioConfirm => 'Confirm';
+
+  @override
+  String get quranPlayerPlaying => 'Reciting';
+
+  @override
+  String get quranPlayerPaused => 'Paused';
+
+  @override
+  String get quranPlayerLoading => 'Loading…';
+
+  @override
+  String get quranPlayerBuffering => 'Fetching from the internet…';
+
+  @override
+  String get quranPlayerEnded => 'Recitation finished';
+
+  @override
+  String get quranPlayerError => 'Couldn\'t play';
+
+  @override
+  String get quranPlayerNothing => 'Nothing is playing now.';
+
+  @override
+  String get quranPlayerMinimize => 'Minimize';
+
+  @override
+  String get quranPlayerDownload => 'Download this range';
+
+  @override
+  String get quranPlayerChangeReciter => 'Change reciter';
+
+  @override
+  String quranPlayerPositionOf(String position, String count) {
+    return '$position of $count';
+  }
+
+  @override
+  String get quranPlayerPrevious => 'Previous ayah';
+
+  @override
+  String get quranPlayerNext => 'Next ayah';
+
+  @override
+  String get quranPlayerRepeat => 'Repeat';
+
+  @override
+  String get quranPlayerSpeed => 'Speed';
+
+  @override
+  String get quranPlayerTimer => 'Timer';
+
+  @override
+  String get quranPlayerAyahs => 'Ayahs';
+
+  @override
+  String quranPlayerSpeedValue(String speed) {
+    return '$speed×';
+  }
+
+  @override
+  String get quranPlayerEndOfRange => 'End of range';
+
+  @override
+  String get quranPlayerSeek => 'Position in the ayah';
+
+  @override
+  String get quranPlayerReciterFailed =>
+      'That recording can\'t be played. The reciter wasn\'t changed.';
+
+  @override
+  String get quranPlayerRetry => 'Try again';
+
+  @override
+  String get quranPlayerSkip => 'Skip this ayah';
+
+  @override
+  String quranPlayerErrorAyah(String ayah) {
+    return 'Ayah $ayah couldn\'t be played.';
+  }
+
+  @override
+  String get quranQueueTitle => 'Ayah list';
+
+  @override
+  String get quranQueueHeard => 'Heard';
+
+  @override
+  String get quranQueuePlaying => 'Playing';
+
+  @override
+  String get quranQueuePaused => 'Paused';
+
+  @override
+  String get quranQueueLeft => 'Left';
+
+  @override
+  String get quranQueueSkipped => 'Skipped';
+
+  @override
+  String get quranQueueNotOffline => 'Not offline';
+
+  @override
+  String get quranQueueFind => 'Find an ayah number';
+
+  @override
+  String quranQueueNotInRange(String ayah) {
+    return 'Ayah $ayah isn\'t in this range';
+  }
+
+  @override
+  String quranQueuePlayAyah(String ayah) {
+    return 'Play ayah $ayah';
+  }
+
+  @override
+  String get quranMiniOpen => 'Open the player';
+
+  @override
+  String get quranMiniClose => 'Stop the recitation';
 }
