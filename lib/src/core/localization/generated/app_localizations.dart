@@ -30388,6 +30388,528 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stops after the last ayah of this range.'**
   String get quranSleepAtRangeEnd;
+
+  /// No description provided for @quranDlSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download recitation'**
+  String get quranDlSetupTitle;
+
+  /// No description provided for @quranDlOnlyAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Only ayah {ayah}'**
+  String quranDlOnlyAyah(String ayah);
+
+  /// No description provided for @quranDlThisRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayahs {from}–{to}'**
+  String quranDlThisRange(String from, String to);
+
+  /// No description provided for @quranDlWholeSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole surah {surah}'**
+  String quranDlWholeSurah(String surah);
+
+  /// No description provided for @quranDlWholeQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole Quran'**
+  String get quranDlWholeQuran;
+
+  /// No description provided for @quranDlSurahCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} surahs'**
+  String quranDlSurahCount(String count);
+
+  /// No description provided for @quranDlAyahs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ayahs'**
+  String quranDlAyahs(String count);
+
+  /// No description provided for @quranDlCounting.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking what is already on this phone…'**
+  String get quranDlCounting;
+
+  /// No description provided for @quranDlHaveNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Already here {have} · new {fresh}'**
+  String quranDlHaveNew(String have, String fresh);
+
+  /// No description provided for @quranDlAboutSize.
+  ///
+  /// In en, this message translates to:
+  /// **'About {size} needed (an estimate)'**
+  String quranDlAboutSize(String size);
+
+  /// No description provided for @quranDlAllHere.
+  ///
+  /// In en, this message translates to:
+  /// **'All of it is already on this phone'**
+  String get quranDlAllHere;
+
+  /// No description provided for @quranDlLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a large download. Wi-Fi is better.'**
+  String get quranDlLarge;
+
+  /// No description provided for @quranDlWifiOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads wait for Wi-Fi (you can change this in storage).'**
+  String get quranDlWifiOnly;
+
+  /// No description provided for @quranDlStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {count} ayahs'**
+  String quranDlStart(String count);
+
+  /// No description provided for @quranDlPlayOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen offline'**
+  String get quranDlPlayOffline;
+
+  /// No description provided for @quranDlStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Download started. See it in Downloads.'**
+  String get quranDlStarted;
+
+  /// No description provided for @quranDlSeeDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get quranDlSeeDownloads;
+
+  /// No description provided for @quranDlFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start the download. Try again.'**
+  String get quranDlFailed;
+
+  /// No description provided for @quranDlNoStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone\'s audio folder can\'t be opened, so downloads aren\'t available.'**
+  String get quranDlNoStorage;
+
+  /// No description provided for @quranDlQuranConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the whole Quran?'**
+  String get quranDlQuranConfirmTitle;
+
+  /// No description provided for @quranDlQuranConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files, about {size} (an estimate). It can take a long time and needs that much free space.'**
+  String quranDlQuranConfirmBody(String count, String size);
+
+  /// No description provided for @quranDlConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get quranDlConfirm;
+
+  /// No description provided for @quranDlCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get quranDlCancel;
+
+  /// No description provided for @quranDlMb.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String quranDlMb(String size);
+
+  /// No description provided for @quranDlGb.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} GB'**
+  String quranDlGb(String size);
+
+  /// No description provided for @quranDlPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get quranDlPageTitle;
+
+  /// No description provided for @quranDlTabActive.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get quranDlTabActive;
+
+  /// No description provided for @quranDlTabSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get quranDlTabSaved;
+
+  /// No description provided for @quranDlReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} ready'**
+  String quranDlReady(String done, String total);
+
+  /// No description provided for @quranDlPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get quranDlPause;
+
+  /// No description provided for @quranDlResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get quranDlResume;
+
+  /// No description provided for @quranDlRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get quranDlRetry;
+
+  /// No description provided for @quranDlWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get quranDlWaiting;
+
+  /// No description provided for @quranDlPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get quranDlPaused;
+
+  /// No description provided for @quranDlFailedSome.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files failed'**
+  String quranDlFailedSome(String count);
+
+  /// No description provided for @quranDlDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get quranDlDone;
+
+  /// No description provided for @quranDlClearDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear finished'**
+  String get quranDlClearDone;
+
+  /// No description provided for @quranDlOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Downloads go on when it\'s back.'**
+  String get quranDlOffline;
+
+  /// No description provided for @quranDlWaitWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Wi-Fi.'**
+  String get quranDlWaitWifi;
+
+  /// No description provided for @quranDlStorageFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone is full. Free some space, then resume.'**
+  String get quranDlStorageFull;
+
+  /// No description provided for @quranDlAppClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads stop if the app is fully closed. They go on when you open the audio pages again.'**
+  String get quranDlAppClosed;
+
+  /// No description provided for @quranDlNoActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is downloading.'**
+  String get quranDlNoActive;
+
+  /// No description provided for @quranDlStorageRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio storage'**
+  String get quranDlStorageRow;
+
+  /// No description provided for @quranDlSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a surah name or number'**
+  String get quranDlSearch;
+
+  /// No description provided for @quranDlNoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing saved yet. Download a surah or ayahs to listen without the internet.'**
+  String get quranDlNoSaved;
+
+  /// No description provided for @quranDlChooseToListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to listen to'**
+  String get quranDlChooseToListen;
+
+  /// No description provided for @quranDlOfflineFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'You can listen without the internet'**
+  String get quranDlOfflineFooter;
+
+  /// No description provided for @quranDlSavedPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{have}/{total} ayahs saved'**
+  String quranDlSavedPartial(String have, String total);
+
+  /// No description provided for @quranDlWholeSurahShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole surah'**
+  String get quranDlWholeSurahShort;
+
+  /// No description provided for @quranDlReadyOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready offline'**
+  String get quranDlReadyOffline;
+
+  /// No description provided for @quranDlPartOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'{have} of {total} offline'**
+  String quranDlPartOffline(String have, String total);
+
+  /// No description provided for @quranDlStartFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts from ayah {ayah}'**
+  String quranDlStartFrom(String ayah);
+
+  /// No description provided for @quranDlPickStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from'**
+  String get quranDlPickStart;
+
+  /// No description provided for @quranDlDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete download'**
+  String get quranDlDelete;
+
+  /// No description provided for @quranDlDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this download?'**
+  String get quranDlDeleteTitle;
+
+  /// No description provided for @quranDlDeleteFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files will be deleted'**
+  String quranDlDeleteFiles(String count);
+
+  /// No description provided for @quranDlDeleteKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'{keep} ayahs stay, another saved range needs them. {count} files go.'**
+  String quranDlDeleteKeep(String keep, String count);
+
+  /// No description provided for @quranDlDeleteNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Every file here is needed by another saved range, so nothing is deleted from the phone; only this entry goes.'**
+  String get quranDlDeleteNothing;
+
+  /// No description provided for @quranDlFrees.
+  ///
+  /// In en, this message translates to:
+  /// **'Frees about {size}'**
+  String quranDlFrees(String size);
+
+  /// No description provided for @quranDlDeleteYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get quranDlDeleteYes;
+
+  /// No description provided for @quranDlDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get quranDlDeleted;
+
+  /// No description provided for @quranDlDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some files couldn\'t be deleted. Try again.'**
+  String get quranDlDeleteFailed;
+
+  /// No description provided for @quranStorageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio storage'**
+  String get quranStorageTitle;
+
+  /// No description provided for @quranStorageTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'In all'**
+  String get quranStorageTotal;
+
+  /// No description provided for @quranStorageDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get quranStorageDownloads;
+
+  /// No description provided for @quranStorageCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary cache'**
+  String get quranStorageCache;
+
+  /// No description provided for @quranStorageUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Size unknown'**
+  String get quranStorageUnknown;
+
+  /// No description provided for @quranStorageFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free up space'**
+  String get quranStorageFree;
+
+  /// No description provided for @quranStorageClearCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cache'**
+  String get quranStorageClearCache;
+
+  /// No description provided for @quranStorageClearCacheHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads stay'**
+  String get quranStorageClearCacheHint;
+
+  /// No description provided for @quranStorageCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache cleared'**
+  String get quranStorageCleared;
+
+  /// No description provided for @quranStorageManage.
+  ///
+  /// In en, this message translates to:
+  /// **'See downloads'**
+  String get quranStorageManage;
+
+  /// No description provided for @quranStorageWifiOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Download on Wi-Fi only'**
+  String get quranStorageWifiOnly;
+
+  /// No description provided for @quranStorageCacheLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache limit'**
+  String get quranStorageCacheLimit;
+
+  /// No description provided for @quranStorageEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No recitation is stored on this phone.'**
+  String get quranStorageEmpty;
+
+  /// No description provided for @quranDlDeletePlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of it is playing now. Deleting stops the recitation.'**
+  String get quranDlDeletePlaying;
+
+  /// No description provided for @quranDlSavedRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{reciter} · {quality}'**
+  String quranDlSavedRow(String reciter, String quality);
+
+  /// No description provided for @quranDlPickAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {ayah}'**
+  String quranDlPickAyah(String ayah);
+
+  /// No description provided for @quranDlNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved recitation matches.'**
+  String get quranDlNoMatch;
+
+  /// No description provided for @quranDlLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get quranDlLoading;
+
+  /// No description provided for @quranDlCouldNotPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start it. Try again.'**
+  String get quranDlCouldNotPlay;
+
+  /// No description provided for @quranDlQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more waiting'**
+  String quranDlQueued(String count);
+
+  /// No description provided for @quranDlSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage settings'**
+  String get quranDlSettings;
+
+  /// No description provided for @quranDlCancelJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download'**
+  String get quranDlCancelJob;
+
+  /// No description provided for @quranDlCancelKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Files already downloaded stay.'**
+  String get quranDlCancelKeeps;
+
+  /// No description provided for @quranStorageCacheHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Recitation streamed recently, kept for a while. It goes by itself.'**
+  String get quranStorageCacheHelp;
+
+  /// No description provided for @quranStorageDownloadsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What you downloaded to listen offline.'**
+  String get quranStorageDownloadsHelp;
 }
 
 class _AppLocalizationsDelegate

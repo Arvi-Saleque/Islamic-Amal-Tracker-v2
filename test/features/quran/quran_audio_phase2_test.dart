@@ -722,43 +722,42 @@ void main() {
       expect(find.textContaining('নতুন নামবে ১১টা'), findsOneWidget);
       expect(find.textContaining('১১/১১'), findsOneWidget);
 
+      // Audio UI batch 4: the storage page, then the saved list.
+      Future<void> waitFor(Finder f, {bool gone = false}) async {
+        for (
+          var i = 0;
+          i < 80 && (f.evaluate().isEmpty != gone);
+          i++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          );
+          await tester.pump();
+        }
+      }
+
       await tester.tap(find.byKey(const Key('audio-open-storage')));
       await tester.pump(const Duration(milliseconds: 500));
-      // The page reads the folders with real file calls.
-      for (
-        var i = 0;
-        i < 50 && find.byKey(const Key('audio-surah-row-2')).evaluate().isEmpty;
-        i++
-      ) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)),
-        );
-        await tester.pump();
-      }
+      await waitFor(find.byKey(const Key('storage-chart')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('audio-surah-row-2')), findsOneWidget);
-      expect(find.textContaining('আংশিক · ১১/২৮৬'), findsOneWidget);
+      expect(find.byKey(const Key('storage-chart')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('storage-manage')));
+      await tester.pumpAndSettle();
+      const row = Key('dl-saved-alafasy-64-2:30-2:40');
+      await waitFor(find.byKey(row));
+      await tester.pumpAndSettle();
+      expect(find.byKey(row), findsOneWidget);
+      expect(find.text('অফলাইনে প্রস্তুত'), findsOneWidget);
 
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(const Key('audio-surah-row-2')),
-          matching: find.byIcon(Icons.delete_outline),
-        ),
-      );
+      await tester.tap(find.byKey(row));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('audio-confirm-yes')));
-      for (
-        var i = 0;
-        i < 50 &&
-            find.byKey(const Key('audio-surah-row-2')).evaluate().isNotEmpty;
-        i++
-      ) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)),
-        );
-        await tester.pump();
-      }
-      expect(find.byKey(const Key('audio-surah-row-2')), findsNothing);
+      await tester.tap(find.byKey(const Key('dl-saved-delete')));
+      await tester.pumpAndSettle();
+      expect(find.text('১১টি ফাইল মুছে যাবে'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('dl-delete-yes')));
+      await tester.pump();
+      await waitFor(find.byKey(row), gone: true);
+      expect(find.byKey(row), findsNothing);
       expect(
         await tester.runAsync(() => storage.hasDownload(key(2, 30))),
         isFalse,

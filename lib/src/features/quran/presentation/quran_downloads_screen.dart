@@ -6,7 +6,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_number_formatter.dart';
 import '../data/quran_download_store.dart';
 import '../domain/quran_download.dart';
-import 'quran_audio_storage_ui.dart';
+import 'quran_audio_downloads_screen.dart';
 import 'quran_audio_test_screen.dart';
 import 'quran_l10n.dart';
 import 'widgets/quran_look.dart';
@@ -104,7 +104,7 @@ class QuranDownloadsScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           OutlinedButton.icon(
             key: const Key('quran-audio-storage'),
-            onPressed: () => openQuranAudioStorage(context),
+            onPressed: () => openQuranAudioStoragePage(context),
             icon: const Icon(Icons.sd_storage_outlined),
             label: Text(
               context.isBangla

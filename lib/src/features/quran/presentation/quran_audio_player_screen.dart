@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
-import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../settings/data/text_reading_settings_repository.dart';
 import '../data/quran_audio_library.dart';
 import '../data/quran_audio_player.dart';
@@ -17,11 +16,12 @@ import '../data/quran_translation_repository.dart';
 import '../domain/quran_audio.dart';
 import '../domain/quran_display.dart';
 import '../domain/quran_models.dart';
-import 'quran_audio_storage_ui.dart';
+import 'quran_audio_downloads_screen.dart';
 import 'quran_audio_ui_common.dart';
 import 'quran_l10n.dart';
 import 'quran_story_screen.dart';
 import 'widgets/quran_audio_control_sheets.dart';
+import 'widgets/quran_audio_download_sheet.dart';
 import 'widgets/quran_audio_queue_sheet.dart';
 import 'widgets/quran_audio_reciter_sheet.dart';
 import 'widgets/quran_ayah_view.dart';
@@ -40,6 +40,39 @@ Future<void> openQuranAudioPlayer(BuildContext context) async {
       builder: (_) => const QuranAudioPlayerScreen(),
     ),
   );
+}
+
+/// Starts [plan] on the one shared player, with the phone's own files
+/// first (download > cache > stream), and opens the full player. Used by
+/// the saved recitations (batch 4) and the completion sheet (batch 5).
+/// False when it could not start.
+Future<bool> startQuranAudioRange(
+  BuildContext context,
+  WidgetRef ref,
+  QuranAudioPlan plan, {
+  int fromClip = 0,
+}) async {
+  if (!plan.isValid) return false;
+  final host = ref.read(quranAudioHostProvider);
+  final nav = Navigator.of(context, rootNavigator: true);
+  try {
+    final controller = await host.obtain(
+      QuranAudioLabels(bangla: context.isBangla),
+    );
+    quranAudioOpenPlayerOnNotificationTap(host, nav);
+    var resolved = plan;
+    try {
+      final lib = await ref.read(quranAudioLibraryProvider.future);
+      resolved = (await lib.resolve(plan)).plan;
+    } on Object {
+      resolved = plan;
+    }
+    await controller.start(resolved, fromClip: fromClip);
+  } on Object {
+    return false;
+  }
+  if (context.mounted) unawaited(openQuranAudioPlayer(context));
+  return true;
 }
 
 /// Makes a tap on the media notification open the full player.
@@ -224,25 +257,34 @@ class _PlayerBody extends ConsumerWidget {
   }
 
   Future<void> _openDownload(BuildContext context, WidgetRef ref) async {
-    final data = ref.read(quranDataProvider).value;
     final plan = state.plan;
-    if (data == null || plan == null) return;
-    await showAppBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: context.tokens.pageBackground,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(context.tokens.pagePadding),
-          child: QuranAudioDownloadPanel(
-            data: data,
-            reciterId: plan.reciterId,
-            quality: plan.quality,
-            plan: plan,
+    final range = plan?.range;
+    if (plan == null || range == null) return;
+    final clip = state.clip;
+    await showQuranAudioDownloadSheet(
+      context,
+      reciterId: plan.reciterId,
+      quality: plan.quality,
+      range: range,
+      current: clip == null || clip.isBismillah ? null : clip.ref,
+      onOpenDownloads: () => unawaited(openQuranAudioDownloads(context)),
+      onPlayOffline: (r, quality) {
+        final data = ref.read(quranDataProvider).value;
+        if (data == null) return;
+        unawaited(
+          startQuranAudioRange(
+            context,
+            ref,
+            planQuranAudio(
+              data: data,
+              start: r.start,
+              end: r.end,
+              reciterId: plan.reciterId,
+              quality: quality,
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 

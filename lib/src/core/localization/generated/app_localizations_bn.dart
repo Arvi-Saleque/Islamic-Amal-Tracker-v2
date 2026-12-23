@@ -17859,4 +17859,317 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranSleepAtRangeEnd => 'এই রেঞ্জের শেষ আয়াতের পর থামবে।';
+
+  @override
+  String get quranDlSetupTitle => 'তিলাওয়াত ডাউনলোড';
+
+  @override
+  String quranDlOnlyAyah(String ayah) {
+    return 'শুধু আয়াত $ayah';
+  }
+
+  @override
+  String quranDlThisRange(String from, String to) {
+    return 'আয়াত $from–$to';
+  }
+
+  @override
+  String quranDlWholeSurah(String surah) {
+    return 'সম্পূর্ণ সূরা $surah';
+  }
+
+  @override
+  String get quranDlWholeQuran => 'সম্পূর্ণ কুরআন';
+
+  @override
+  String quranDlSurahCount(String count) {
+    return '$count সূরা';
+  }
+
+  @override
+  String quranDlAyahs(String count) {
+    return '$countটি আয়াত';
+  }
+
+  @override
+  String get quranDlCounting => 'ফোনে কী আগেই আছে দেখছি…';
+
+  @override
+  String quranDlHaveNew(String have, String fresh) {
+    return 'আগেই আছে $haveটি · নতুন $freshটি';
+  }
+
+  @override
+  String quranDlAboutSize(String size) {
+    return 'প্রায় $size লাগবে (আনুমানিক)';
+  }
+
+  @override
+  String get quranDlAllHere => 'সবটাই আগে থেকে ফোনে আছে';
+
+  @override
+  String get quranDlLarge => 'বড় ডাউনলোড। Wi-Fi-তে নামানো ভালো।';
+
+  @override
+  String get quranDlWifiOnly =>
+      'ডাউনলোড Wi-Fi-র অপেক্ষা করবে (স্টোরেজে বদলানো যায়)।';
+
+  @override
+  String quranDlStart(String count) {
+    return '$countটি আয়াত ডাউনলোড করুন';
+  }
+
+  @override
+  String get quranDlPlayOffline => 'অফলাইনে শুনুন';
+
+  @override
+  String get quranDlStarted => 'ডাউনলোড শুরু হয়েছে। ডাউনলোড পাতায় দেখুন।';
+
+  @override
+  String get quranDlSeeDownloads => 'ডাউনলোড';
+
+  @override
+  String get quranDlFailed => 'ডাউনলোড শুরু করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get quranDlNoStorage =>
+      'ফোনের অডিও ফোল্ডার খোলা যাচ্ছে না, তাই ডাউনলোড করা যাচ্ছে না।';
+
+  @override
+  String get quranDlQuranConfirmTitle => 'পুরো কুরআন ডাউনলোড করবেন?';
+
+  @override
+  String quranDlQuranConfirmBody(String count, String size) {
+    return '$countটি ফাইল, প্রায় $size (আনুমানিক)। অনেক সময় লাগতে পারে, ফোনে এতটা জায়গা খালি থাকতে হবে।';
+  }
+
+  @override
+  String get quranDlConfirm => 'ডাউনলোড করুন';
+
+  @override
+  String get quranDlCancel => 'বাতিল';
+
+  @override
+  String quranDlMb(String size) {
+    return '$size এমবি';
+  }
+
+  @override
+  String quranDlGb(String size) {
+    return '$size জিবি';
+  }
+
+  @override
+  String get quranDlPageTitle => 'ডাউনলোড';
+
+  @override
+  String get quranDlTabActive => 'চলমান';
+
+  @override
+  String get quranDlTabSaved => 'সংরক্ষিত';
+
+  @override
+  String quranDlReady(String done, String total) {
+    return '$totalটির মধ্যে $doneটি প্রস্তুত';
+  }
+
+  @override
+  String get quranDlPause => 'বিরতি দিন';
+
+  @override
+  String get quranDlResume => 'আবার চালান';
+
+  @override
+  String get quranDlRetry => 'আবার চেষ্টা করুন';
+
+  @override
+  String get quranDlWaiting => 'অপেক্ষায়';
+
+  @override
+  String get quranDlPaused => 'থামানো';
+
+  @override
+  String quranDlFailedSome(String count) {
+    return '$countটি ফাইল আসেনি';
+  }
+
+  @override
+  String get quranDlDone => 'সম্পন্ন';
+
+  @override
+  String get quranDlClearDone => 'শেষগুলো সরান';
+
+  @override
+  String get quranDlOffline => 'ইন্টারনেট নেই। ফিরে এলে ডাউনলোড চলবে।';
+
+  @override
+  String get quranDlWaitWifi => 'Wi-Fi-র অপেক্ষায়।';
+
+  @override
+  String get quranDlStorageFull =>
+      'ফোনে জায়গা নেই। জায়গা খালি করে আবার চালান।';
+
+  @override
+  String get quranDlAppClosed =>
+      'অ্যাপ পুরো বন্ধ করলে ডাউনলোড থামবে। অডিও পেজ খুললে আবার চলবে।';
+
+  @override
+  String get quranDlNoActive => 'এখন কিছু ডাউনলোড হচ্ছে না।';
+
+  @override
+  String get quranDlStorageRow => 'অডিও স্টোরেজ';
+
+  @override
+  String get quranDlSearch => 'সূরার নাম বা নম্বর লিখুন';
+
+  @override
+  String get quranDlNoSaved =>
+      'এখনো কিছু সংরক্ষিত নেই। ইন্টারনেট ছাড়া শুনতে সূরা বা আয়াত ডাউনলোড করুন।';
+
+  @override
+  String get quranDlChooseToListen => 'শোনার জন্য বেছে নিন';
+
+  @override
+  String get quranDlOfflineFooter => 'ইন্টারনেট ছাড়াই শুনতে পারবেন';
+
+  @override
+  String quranDlSavedPartial(String have, String total) {
+    return '$have/$total আয়াত সংরক্ষিত';
+  }
+
+  @override
+  String get quranDlWholeSurahShort => 'সম্পূর্ণ সূরা';
+
+  @override
+  String get quranDlReadyOffline => 'অফলাইনে প্রস্তুত';
+
+  @override
+  String quranDlPartOffline(String have, String total) {
+    return '$totalটির মধ্যে $haveটি অফলাইনে';
+  }
+
+  @override
+  String quranDlStartFrom(String ayah) {
+    return 'আয়াত $ayah থেকে শুরু হবে';
+  }
+
+  @override
+  String get quranDlPickStart => 'কোথা থেকে শুরু';
+
+  @override
+  String get quranDlDelete => 'ডাউনলোড মুছুন';
+
+  @override
+  String get quranDlDeleteTitle => 'ডাউনলোড মুছবেন?';
+
+  @override
+  String quranDlDeleteFiles(String count) {
+    return '$countটি ফাইল মুছে যাবে';
+  }
+
+  @override
+  String quranDlDeleteKeep(String keep, String count) {
+    return 'অন্য রেঞ্জে থাকা $keepটি আয়াত রেখে $countটি ফাইল মুছবে।';
+  }
+
+  @override
+  String get quranDlDeleteNothing =>
+      'এখানকার সব ফাইল অন্য রেঞ্জে লাগে, তাই ফোন থেকে কিছু মুছবে না; শুধু এই তালিকা সরবে।';
+
+  @override
+  String quranDlFrees(String size) {
+    return 'প্রায় $size খালি হবে';
+  }
+
+  @override
+  String get quranDlDeleteYes => 'মুছে ফেলুন';
+
+  @override
+  String get quranDlDeleted => 'মুছে ফেলা হয়েছে';
+
+  @override
+  String get quranDlDeleteFailed => 'কিছু ফাইল মোছা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get quranStorageTitle => 'অডিও স্টোরেজ';
+
+  @override
+  String get quranStorageTotal => 'মোট';
+
+  @override
+  String get quranStorageDownloads => 'ডাউনলোড';
+
+  @override
+  String get quranStorageCache => 'অস্থায়ী ক্যাশ';
+
+  @override
+  String get quranStorageUnknown => 'আকার জানা যায়নি';
+
+  @override
+  String get quranStorageFree => 'জায়গা খালি করুন';
+
+  @override
+  String get quranStorageClearCache => 'ক্যাশ পরিষ্কার করুন';
+
+  @override
+  String get quranStorageClearCacheHint => 'ডাউনলোড থাকবে';
+
+  @override
+  String get quranStorageCleared => 'ক্যাশ পরিষ্কার হয়েছে';
+
+  @override
+  String get quranStorageManage => 'ডাউনলোড দেখুন';
+
+  @override
+  String get quranStorageWifiOnly => 'শুধু Wi-Fi-তে ডাউনলোড';
+
+  @override
+  String get quranStorageCacheLimit => 'ক্যাশের সীমা';
+
+  @override
+  String get quranStorageEmpty => 'এই ফোনে কোনো তিলাওয়াত রাখা নেই।';
+
+  @override
+  String get quranDlDeletePlaying =>
+      'এর কিছু অংশ এখন বাজছে। মুছলে তিলাওয়াত থামবে।';
+
+  @override
+  String quranDlSavedRow(String reciter, String quality) {
+    return '$reciter · $quality';
+  }
+
+  @override
+  String quranDlPickAyah(String ayah) {
+    return 'আয়াত $ayah';
+  }
+
+  @override
+  String get quranDlNoMatch => 'মিলে যায় এমন কিছু সংরক্ষিত নেই।';
+
+  @override
+  String get quranDlLoading => 'লোড হচ্ছে…';
+
+  @override
+  String get quranDlCouldNotPlay => 'চালু করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String quranDlQueued(String count) {
+    return 'আরও $countটি অপেক্ষায়';
+  }
+
+  @override
+  String get quranDlSettings => 'স্টোরেজ সেটিংস';
+
+  @override
+  String get quranDlCancelJob => 'ডাউনলোড বাতিল';
+
+  @override
+  String get quranDlCancelKeeps => 'যেগুলো নেমে গেছে সেগুলো থাকবে।';
+
+  @override
+  String get quranStorageCacheHelp =>
+      'সম্প্রতি অনলাইনে শোনা তিলাওয়াত, কিছুদিন রাখা হয়। নিজে থেকেই মুছে যায়।';
+
+  @override
+  String get quranStorageDownloadsHelp => 'অফলাইনে শুনতে যা ডাউনলোড করেছেন।';
 }
