@@ -342,10 +342,16 @@ class QuranAudioJob {
     required this.end,
     required this.keys,
     this.paused = false,
+    this.playlistId,
   });
 
   final String id;
   final QuranAudioDownloadKind kind;
+
+  /// For a playlist download (Playlist Phase 04): the playlist it was
+  /// asked for. [keys] are then the playlist's files when it was asked
+  /// (a fixed copy: later edits to the playlist don't change it).
+  final String? playlistId;
   final String reciterId;
   final QuranAudioQuality quality;
   final QuranRef start;
@@ -378,6 +384,10 @@ class QuranAudioJob {
     'start': '${start.surah}:${start.ayah}',
     'end': '${end.surah}:${end.ayah}',
     'paused': paused,
+    if (kind == QuranAudioDownloadKind.playlist) ...{
+      'playlist': ?playlistId,
+      'keys': [for (final k in keys) k.relativePath],
+    },
   };
 }
 
@@ -546,14 +556,28 @@ class QuranAudioDownloadManager extends ChangeNotifier {
       return null;
     }
     if (reciter is! String) return null;
-    final keys = quranAudioKeysFor(
-      data: data,
-      reciterId: reciter,
-      quality: quality,
-      start: start,
-      end: end,
-    );
+    final List<QuranAudioFileKey> keys;
+    if (kind == QuranAudioDownloadKind.playlist) {
+      // A playlist download keeps its own list of files (only of its
+      // recording; anything else saved there is dropped).
+      final raw = j['keys'];
+      keys = [
+        if (raw is List)
+          for (final r in raw)
+            if (QuranAudioFileKey.parse('$r') case final k?)
+              if (k.reciterId == reciter && k.quality == quality) k,
+      ];
+    } else {
+      keys = quranAudioKeysFor(
+        data: data,
+        reciterId: reciter,
+        quality: quality,
+        start: start,
+        end: end,
+      );
+    }
     if (keys.isEmpty) return null;
+    final playlist = j['playlist'];
     return QuranAudioJob(
       id: '${j['id']}',
       kind: kind,
@@ -563,6 +587,7 @@ class QuranAudioDownloadManager extends ChangeNotifier {
       end: end,
       keys: keys,
       paused: j['paused'] == true,
+      playlistId: playlist is String ? playlist : null,
     );
   }
 
@@ -675,6 +700,72 @@ class QuranAudioDownloadManager extends ChangeNotifier {
       job: job,
     );
   }
+
+  /// Asks for exactly [keys] (Playlist Phase 04: a playlist's unique
+  /// files, all of one recording). Files already on the phone or already
+  /// queued by any download are not fetched again; a file shared with
+  /// another download is fetched once for both. [playlistId] names the
+  /// playlist it is for.
+  Future<QuranAudioAddResult> addKeys({
+    required String reciterId,
+    required QuranAudioQuality quality,
+    required List<QuranAudioFileKey> keys,
+    required String playlistId,
+  }) async {
+    await open();
+    final unique = [
+      ...{
+        for (final k in keys)
+          if (k.reciterId == reciterId && k.quality == quality) k,
+      },
+    ];
+    var onPhone = 0, queued = 0;
+    for (final k in unique) {
+      if (await storage.hasDownload(k)) {
+        onPhone++;
+      } else if (_items.containsKey(k.id)) {
+        queued++;
+      }
+    }
+    if (unique.isEmpty || onPhone == unique.length) {
+      return QuranAudioAddResult(
+        total: unique.length,
+        alreadyOnPhone: onPhone,
+        alreadyQueued: 0,
+        newFiles: 0,
+      );
+    }
+    QuranRef refOf(QuranAudioFileKey k) =>
+        k.isBismillah ? QuranRef(k.surah, 1) : QuranRef(k.surah, k.ayah);
+    final sorted = [...unique]..sort();
+    final job = QuranAudioJob(
+      id: '${_now().microsecondsSinceEpoch}-${_seq++}',
+      kind: QuranAudioDownloadKind.playlist,
+      reciterId: reciterId,
+      quality: quality,
+      start: refOf(sorted.first),
+      end: refOf(sorted.last),
+      keys: unique,
+      playlistId: playlistId,
+    );
+    await _attach(job, save: true);
+    _pump();
+    return QuranAudioAddResult(
+      total: unique.length,
+      alreadyOnPhone: onPhone,
+      alreadyQueued: queued,
+      newFiles: unique.length - onPhone - queued,
+      job: job,
+    );
+  }
+
+  /// Where each file of [keys] stands in the queue (absent: not queued).
+  Map<QuranAudioFileKey, QuranAudioItemState> itemStates(
+    Iterable<QuranAudioFileKey> keys,
+  ) => {
+    for (final k in keys)
+      if (_items[k.id] case final item?) k: item.state,
+  };
 
   Future<void> _attach(QuranAudioJob job, {required bool save}) async {
     _jobs.add(job);

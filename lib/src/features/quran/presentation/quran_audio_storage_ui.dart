@@ -354,6 +354,7 @@ class _JobTile extends StatelessWidget {
     final who = _reciterName(context, job.reciterId);
     final range = switch (job.kind) {
       QuranAudioDownloadKind.quran => _t(context, 'পুরো কুরআন', 'Whole Quran'),
+      QuranAudioDownloadKind.playlist => _t(context, 'প্লেলিস্ট', 'Playlist'),
       QuranAudioDownloadKind.surah =>
         '${context.surahName(job.start.surah)} (${_t(context, 'পুরো', 'whole')})',
       _ when job.start == job.end =>

@@ -189,6 +189,12 @@ void main() {
     expect(find.textContaining('অংশ ২/৬'), findsOneWidget);
 
     // Tapping an item plays from it.
+    await tester.dragUntilVisible(
+      find.textContaining('আল-ইখলাস'),
+      find.byType(ReorderableListView),
+      const Offset(0, -80),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining('আল-ইখলাস'));
     await tester.pumpAndSettle();
     expect(find.textContaining('অংশ ৪/৬'), findsOneWidget);
@@ -281,6 +287,22 @@ void main() {
     final plan = host.current!.value.plan!;
     expect(plan.queue!.source.name, 'bookmarks');
     expect(plan.clips[host.current!.value.index].ref, const QuranRef(1, 1));
+  });
+
+  testWidgets('the offline panel opens only when asked', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final settings = _MemorySettings();
+    await tester.pumpWidget(app(settings));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('playlist-sample')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ঘুমানোর আগে'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('dl-panel')), findsNothing);
+    await tester.tap(find.byKey(const Key('dl-open')));
+    await tester.pumpAndSettle();
+    // Widget tests have no phone storage.
+    expect(find.text('ফোনের স্টোরেজ পড়া যায়নি'), findsOneWidget);
   });
 }
 

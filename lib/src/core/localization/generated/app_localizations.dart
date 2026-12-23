@@ -31078,6 +31078,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Listen to this ayah'**
   String get quranListenAyahOnly;
+
+  /// No description provided for @quranDlPlaylist.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist'**
+  String get quranDlPlaylist;
 }
 
 class _AppLocalizationsDelegate

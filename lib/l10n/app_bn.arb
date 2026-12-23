@@ -6719,5 +6719,6 @@
   "quranListenThisSurah": "এই সূরা শুনুন",
   "quranListenThisRange": "এই রেঞ্জ শুনুন",
   "quranListenFromHere": "এখান থেকে শুনুন",
-  "quranListenAyahOnly": "আয়াতটি শুনুন"
+  "quranListenAyahOnly": "আয়াতটি শুনুন",
+  "quranDlPlaylist": "প্লেলিস্ট"
 }
