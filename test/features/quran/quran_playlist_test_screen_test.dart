@@ -7,10 +7,13 @@ import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_loca
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_write_identity.dart';
+import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_audio_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_playlist_store.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/data/quran_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/quran/presentation/quran_playlist_test_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/settings_repository.dart';
+
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'quran_audio_fakes.dart';
 
@@ -20,10 +23,13 @@ void main() {
   Widget app(
     _MemorySettings settings, {
     AppThemePreset theme = AppThemePreset.iamLight,
+    FakeHost? host,
   }) => ProviderScope(
     overrides: [
       settingsRepositoryProvider.overrideWithValue(settings),
       quranDataProvider.overrideWith((ref) async => quran),
+      if (host != null) quranAudioHostProvider.overrideWithValue(host),
+      noAudioFiles,
     ],
     child: MaterialApp(
       locale: const Locale('bn'),
@@ -140,6 +146,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('কোনো প্লেলিস্ট নেই'), findsOneWidget);
     expect(await store.getPlaylists(), isEmpty);
+  });
+
+  testWidgets('play the playlist in order, move between items, stop', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final settings = _MemorySettings();
+    final engine = FakeEngine();
+    final host = FakeHost(engine);
+    await tester.pumpWidget(app(settings, host: host));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('playlist-sample')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ঘুমানোর আগে'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('playlist-play')));
+    await tester.pumpAndSettle();
+    expect(engine.loads.single.items, hasLength(52));
+    expect(find.byKey(const Key('playlist-panel')), findsOneWidget);
+    expect(find.textContaining('অংশ ১/৬'), findsOneWidget);
+    expect(find.textContaining('বিসমিল্লাহ · আল-মুলক'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('playlist-next-entry')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('অংশ ২/৬'), findsOneWidget);
+    expect(find.byIcon(Icons.graphic_eq_rounded), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('playlist-next')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('অংশ ৩/৬'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('playlist-prev-entry')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('অংশ ২/৬'), findsOneWidget);
+
+    // Tapping an item plays from it.
+    await tester.tap(find.textContaining('আল-ইখলাস'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('অংশ ৪/৬'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('playlist-stop')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('playlist-panel')), findsNothing);
+    expect(find.byKey(const Key('playlist-play')), findsOneWidget);
   });
 }
 

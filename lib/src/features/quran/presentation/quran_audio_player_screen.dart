@@ -19,6 +19,7 @@ import '../domain/quran_models.dart';
 import 'quran_audio_downloads_screen.dart';
 import 'quran_audio_ui_common.dart';
 import 'quran_l10n.dart';
+import 'quran_playlist_test_screen.dart';
 import 'quran_story_screen.dart';
 import 'widgets/quran_audio_control_sheets.dart';
 import 'widgets/quran_audio_download_sheet.dart';
@@ -88,7 +89,15 @@ void quranAudioOpenPlayerOnNotificationTap(
   NavigatorState rootNavigator,
 ) {
   host.onNotificationTap = () {
-    if (QuranAudioUi.fullPlayerOpen.value > 0 || !rootNavigator.mounted) return;
+    if (!rootNavigator.mounted) return;
+    if (host.current?.value.plan?.isPlaylist ?? false) {
+      // Playlist Phase 02: playlists play only from the developer page
+      // until their own screens come (Phase 06).
+      if (QuranPlaylistTestScreen.openCount > 0) return;
+      unawaited(openQuranPlaylistTest(rootNavigator.context));
+      return;
+    }
+    if (QuranAudioUi.fullPlayerOpen.value > 0) return;
     unawaited(
       rootNavigator.push(
         MaterialPageRoute<void>(

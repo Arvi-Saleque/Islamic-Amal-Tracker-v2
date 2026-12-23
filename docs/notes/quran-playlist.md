@@ -1,13 +1,13 @@
 # Quran audio playlists
 
-The owner's plan (2026-12-23): as with the audio engine, the core logic comes first and the screens' design last. One phase at a time; only Phase 01 is built so far.
+The owner's plan (2026-12-23): as with the audio engine, the core logic comes first and the screens' design last. One phase at a time; Phases 01 and 02 are built so far.
 
 ## Roadmap
 
 | Phase | Work | State |
 |---|---|---|
-| 01 | Playlist data model and management | Built (`feat/quran-playlist-foundation`) |
-| 02 | Multi-range audio playback engine | Not started |
+| 01 | Playlist data model and management | Built (`feat/quran-playlist-foundation`, PR #315) |
+| 02 | Multi-range audio playback engine | Built (`feat/quran-playlist-playback`) |
 | 03 | Bookmark and collection integration | Not started |
 | 04 | Playlist offline download | Not started |
 | 05 | Resume, repeat and reminder | Not started |
@@ -87,9 +87,13 @@ The full prompt is kept in the project's spec folder (`quran-specs/audio-playlis
 - **Reordering:** drag the handle on the right.
 - **No playback yet.**
 
+### Owner's note for Phase 06 (2026-12-23)
+
+The developer page's typed format (`2:255`) is only for testing. The production screens must use the app's usual surah picker with separate ayah fields, as elsewhere in the reader.
+
 ### Not built yet (later phases)
 
-- Playing a playlist (Phase 02), offline download of a playlist (Phase 04), resume, repeat and reminders (Phase 05), and the real screens (Phase 06).
+- Offline download of a playlist (Phase 04), resume, repeat and reminders (Phase 05), and the real screens (Phase 06).
 - Listening to a collection, and turning a collection or bookmarks into a playlist (Phase 03).
 - An undo for delete or remove. The store returns the removed item and its place, so a later screen can put it back.
 
@@ -97,3 +101,48 @@ The full prompt is kept in the project's spec folder (`quran-specs/audio-playlis
 
 - `test/features/quran/quran_playlist_test.dart` covers the model, the store and the developer page's input reader.
 - `test/features/quran/quran_playlist_test_screen_test.dart` covers the developer page: create, add, rename, duplicate, restart, the sample playlist, remove and delete.
+
+## Phase 02 spec (owner's prompt, in short)
+
+The full prompt is kept in the project's spec folder (`quran-specs/audio-playlist/phase-02.md`). One press of Play plays every entry in the user's order: whole surahs, single ayahs, ranges (also across surahs), non-contiguous ranges and repeats on purpose; never the ayahs between entries, never deduplicated. Reuse the one controller, just_audio engine and background service; offline first; fallback sources and bismillah rules per entry. A playlist-aware state tracked by occurrence (entry and position, not the Quran reference). Play from the start, an entry or an ayah in an entry; next/previous ayah and entry; seek; pause, resume, stop; stop after the last entry. One session: a playlist replaces a range and the other way round; a fixed copy plays, so edits don't change it; deletion and account change handled; nothing starts at launch. The playlist's own recording, else the usual; never mixed reciters; changing reciter keeps the place. Background, lock screen, interruptions, alarms as before. A failed ayah stops there with retry and skip; skipped is never heard. Low-end phones: no eager preparation of thousands of files, no copied files. Developer page extended. Not in this phase: production UI, bookmark and collection listening, playlist downloads, persistent resume, playlist repeat, reminders, more reciters, statistics.
+
+## What Phase 02 built
+
+**How it plays.** A playlist becomes one plan for the same `QuranAudioController` that plays single ranges, so nothing else in the audio stack changed.
+
+- `planQuranPlaylist` (`domain/quran_playlist_playback.dart`) plans every entry with the usual `planQuranAudio` and joins the clips in order with `QuranAudioPlan.joined`. Each entry keeps the normal bismillah rules for its own start, and the ayahs between entries are never in the plan.
+- A joined plan has `range == null` and a `queue` (`QuranAudioQueue`). The queue is a fixed copy of the playlist: its id, name, and for each entry its id, range, first clip, clip count and ayah count.
+- A repeated entry gets its own clips, so the controller's `heard` and `skipped` sets (by clip index) track each occurrence apart. The same ayah in two entries is two clips.
+- The engine gets one playlist of every clip, as for a long range. just_audio prepares lazily (`setAudioSources` with lazy preparation), so only the next items are opened. Repeats point at the same downloaded or cached file; nothing is copied.
+
+**Controller changes** (`data/quran_audio_player.dart`), kept small:
+
+- `_wrap()` returns null for a playlist, so it always stops after its last entry. The existing range-repeat option does not loop a playlist; playlist repeat is Phase 05. Ayah repeat, pauses, speed and the sleep timer work as for a range.
+- `nextEntry()` and `previousEntry()` jump to the first clip of the next or previous entry, and do nothing past either end. Next and previous ayah, seek, pause, retry, skip and stop are the existing methods.
+
+**Starting** (`data/quran_playlist_player.dart`, `quranPlaylistPlayerProvider`):
+
+- `play(playlist, labels, {entryIndex, ayah})` builds the plan in the playlist's own recording when it has one (`quranPlaylistRecording`), else the listener's usual choice. A quality the reciter lacks becomes one it has, and a reciter that no longer exists falls back to the usual one. All entries always use one recording.
+- It resolves the plan through `QuranAudioLibrary.resolve` (download > cache > stream > fallback), then calls `controller.start`. This replaces whatever was playing; nothing starts by itself.
+- `changeRecording(reciter, quality)` plans the playing copy again and starts at the same entry and ayah (`quranPlaylistSamePlace`). It keeps the position when the clip type matches, keeps what was heard, and keeps the sleep timer.
+- `stopIfGone(list)` stops playback when the playing playlist is no longer saved, after a delete or another account signing in. `QuranAudioRecoveryWatcher` listens to the saved playlists only while a playlist plays.
+
+**State.** `quranPlaylistProgress(state)` gives the entry index and id, the ayah in the entry, the occurrence number in the whole playlist, the totals, and heard and skipped occurrences (a skipped one never counts as heard). Status, position, source and errors are the controller's own state.
+
+**Notification and lock screen.** The title is the ayah, as before. The album is "playlist name · অংশ ২/৭ · আয়াত ১/১" (`QuranAudioLabels.playlist`). Media buttons do next and previous ayah, across entries. A playlist session is not saved for resume (Phase 05).
+
+**What other screens do with a playlist.** They ignore it, because `range` is null. The mini player and full player screen show only ranges, and the completion sheet does not open. The error sheet works, with retry and skip. A notification tap opens the developer page while a playlist plays.
+
+**Developer page.**
+
+- ▶ plays the playlist. Tapping an entry plays from it, and a long press asks for an ayah in it.
+- A panel shows the status, the surah and ayah, item n/N, the ayah in the item, the overall occurrence, heard and skipped counts, and the source and recording.
+- Controls: previous and next item, previous and next ayah, play/pause, stop, a seek bar, retry and skip on an error, and a button that switches reciter at the same place.
+- The entry playing is marked in the list.
+
+**Tests.**
+
+- `test/features/quran/quran_playlist_playback_test.dart` (31): the plan (order, gaps, repeats, overlaps, single ayahs, bismillah, first and last ayah, empty, invalid, no source), the recording choice, progress by occurrence, the controller (continuous play, no wrap, start points, entry and ayah navigation, rapid taps, pause, stop, stale events, errors with retry and skip, failure on the last ayah, session replacement, the fixed copy, delete or account change, reciter change, notification words, single range unchanged) and offline resolution.
+- `quran_playlist_test_screen_test.dart` adds a playback test of the developer page.
+
+**Not in Phase 02.** Playlist screens in the real player and mini player (Phase 06), bookmark and collection listening (Phase 03), playlist downloads (Phase 04), resume, repeat and reminders (Phase 05).

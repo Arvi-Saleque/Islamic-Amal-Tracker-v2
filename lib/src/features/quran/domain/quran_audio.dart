@@ -333,6 +333,70 @@ enum QuranAudioPlanError {
 
   /// No source has this reciter at this quality.
   noSource,
+
+  /// A playlist with no entries: nothing to play.
+  empty,
+}
+
+/// One entry of a playlist as it plays (Playlist Phase 02): which clips of
+/// the joined plan are this entry's. The same ayah can be in two entries;
+/// each has its own clips, so they are played and counted apart.
+class QuranAudioQueueEntry {
+  const QuranAudioQueueEntry({
+    required this.id,
+    required this.range,
+    required this.firstClip,
+    required this.clipCount,
+    required this.ayahCount,
+  });
+
+  /// The playlist entry's id.
+  final String id;
+
+  /// The ayahs it plays.
+  final QuranRange range;
+
+  /// Its first clip in the joined plan (a bismillah if one is added).
+  final int firstClip;
+  final int clipCount;
+
+  /// Its ayahs (a bismillah is not counted).
+  final int ayahCount;
+
+  int get endClip => firstClip + clipCount;
+
+  bool holds(int clip) => clip >= firstClip && clip < endClip;
+}
+
+/// The playlist a joined plan was built from: a fixed copy taken when it
+/// started, so editing the saved playlist never changes what plays.
+class QuranAudioQueue {
+  const QuranAudioQueue({
+    required this.playlistId,
+    required this.name,
+    required this.entries,
+  });
+
+  final String playlistId;
+  final String name;
+  final List<QuranAudioQueueEntry> entries;
+
+  /// Every ayah occurrence (repeats each time, no bismillah).
+  int get ayahCount => entries.fold(0, (n, e) => n + e.ayahCount);
+
+  /// The entry (its place in [entries]) that [clip] belongs to.
+  int entryAt(int clip) {
+    var lo = 0, hi = entries.length - 1;
+    while (lo < hi) {
+      final mid = (lo + hi + 1) >> 1;
+      if (entries[mid].firstClip <= clip) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    return lo;
+  }
 }
 
 /// A range ready to play, or why it can't be.
@@ -345,9 +409,47 @@ class QuranAudioPlan {
     this.notes = const [],
     this.error,
     this.withBismillah = true,
+    this.queue,
   });
 
+  /// Entries played one after another (Playlist Phase 02): each entry is
+  /// planned as its own range, with the usual bismillah rules, and the
+  /// clips are joined in the playlist's order. [range] is null: the
+  /// ayahs between entries are never played. All parts must be one
+  /// recording (never mixed).
+  factory QuranAudioPlan.joined(
+    List<QuranAudioPlan> parts, {
+    required QuranAudioQueue queue,
+  }) {
+    if (parts.isEmpty) {
+      return const QuranAudioPlan._(error: QuranAudioPlanError.empty);
+    }
+    for (final p in parts) {
+      if (!p.isValid) return QuranAudioPlan._(error: p.error);
+    }
+    final first = parts.first;
+    assert(
+      parts.every(
+        (p) => p.reciterId == first.reciterId && p.quality == first.quality,
+      ),
+      'a playlist plays in one recording',
+    );
+    return QuranAudioPlan._(
+      reciterId: first.reciterId,
+      quality: first.quality,
+      clips: [for (final p in parts) ...p.clips],
+      notes: {for (final p in parts) ...p.notes}.toList(),
+      withBismillah: first.withBismillah,
+      queue: queue,
+    );
+  }
+
   final QuranRange? range;
+
+  /// The playlist this plan plays, or null for one range.
+  final QuranAudioQueue? queue;
+
+  bool get isPlaylist => queue != null;
   final String reciterId;
   final QuranAudioQuality quality;
   final List<QuranAudioClip> clips;
@@ -368,6 +470,7 @@ class QuranAudioPlan {
     notes: notes,
     error: error,
     withBismillah: withBismillah,
+    queue: queue,
   );
 
   /// How many ayahs the range has (the bismillah is not counted).

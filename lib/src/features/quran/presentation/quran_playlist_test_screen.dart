@@ -4,10 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/theme/app_theme_tokens.dart';
+import '../data/quran_audio_player.dart';
+import '../data/quran_audio_prefs.dart';
+import '../data/quran_audio_service.dart';
+import '../data/quran_playlist_player.dart';
 import '../data/quran_playlist_store.dart';
 import '../data/quran_repository.dart';
+import '../domain/quran_audio.dart';
 import '../domain/quran_models.dart';
 import '../domain/quran_playlist.dart';
+import 'quran_audio_player_screen.dart';
 import 'quran_l10n.dart';
 import 'widgets/quran_surah_picker.dart';
 
@@ -88,11 +94,43 @@ String _errorText(BuildContext context, Object error) {
   };
 }
 
-class QuranPlaylistTestScreen extends ConsumerWidget {
+class QuranPlaylistTestScreen extends ConsumerStatefulWidget {
   const QuranPlaylistTestScreen({super.key});
 
+  /// How many copies are open (a notification tap opens one only when
+  /// none is).
+  static int openCount = 0;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<QuranPlaylistTestScreen> createState() =>
+      _QuranPlaylistTestScreenState();
+}
+
+class _QuranPlaylistTestScreenState
+    extends ConsumerState<QuranPlaylistTestScreen> {
+  @override
+  void initState() {
+    super.initState();
+    QuranPlaylistTestScreen.openCount++;
+  }
+
+  @override
+  void dispose() {
+    QuranPlaylistTestScreen.openCount--;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _PlaylistTestHome(ref: ref);
+}
+
+class _PlaylistTestHome extends StatelessWidget {
+  const _PlaylistTestHome({required this.ref});
+
+  final WidgetRef ref;
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final bn = context.isBangla;
     final playlists = ref.watch(quranPlaylistsProvider);
@@ -125,8 +163,8 @@ class QuranPlaylistTestScreen extends ConsumerWidget {
           children: [
             Text(
               bn
-                  ? 'অ্যাপ বন্ধ করে আবার খুললেও প্লেলিস্ট থাকা উচিত। শোনা পরের ধাপে।'
-                  : 'Playlists should stay after a restart. Listening comes in the next phase.',
+                  ? 'অ্যাপ বন্ধ করে আবার খুললেও প্লেলিস্ট থাকা উচিত। প্লেলিস্ট খুলে ▶ চাপলে সব অংশ ক্রমমতো বাজবে।'
+                  : 'Playlists should stay after a restart. Open one and press ▶ to hear every item in order.',
               style: TextStyle(color: tokens.textSecondary),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -397,64 +435,109 @@ class _PlaylistTestDetail extends ConsumerWidget {
               ],
             ),
           ),
+          _PlaybackPanel(playlist: p),
           Expanded(
-            child: ReorderableListView.builder(
-              padding: const EdgeInsets.only(bottom: 96),
-              itemCount: p.entries.length,
-              onReorder: (from, to) => _run(
-                context,
-                () => store.moveEntry(p.id, from, to > from ? to - 1 : to),
+            child: _PlayingEntryBuilder(
+              playlistId: p.id,
+              builder: (playingEntryId) => ReorderableListView.builder(
+                padding: const EdgeInsets.only(bottom: 96),
+                itemCount: p.entries.length,
+                onReorder: (from, to) => _run(
+                  context,
+                  () => store.moveEntry(p.id, from, to > from ? to - 1 : to),
+                ),
+                itemBuilder: (_, i) {
+                  final e = p.entries[i];
+                  final now = playingEntryId == e.id;
+                  return ListTile(
+                    key: Key('entry-${e.id}'),
+                    selected: now,
+                    selectedTileColor: tokens.cardBackgroundSoft,
+                    onTap: () => _play(context, ref, p, entryIndex: i),
+                    onLongPress: () => _playFromAyah(context, ref, p, i, e),
+                    leading: now
+                        ? Icon(
+                            Icons.graphic_eq_rounded,
+                            color: tokens.primaryAccent,
+                          )
+                        : Text(
+                            context.qn(i + 1),
+                            style: TextStyle(color: tokens.textMuted),
+                          ),
+                    title: Text(
+                      _entryLabel(context, e),
+                      style: TextStyle(color: tokens.textPrimary),
+                    ),
+                    subtitle: data == null
+                        ? null
+                        : Text(
+                            bn
+                                ? '${context.qn(e.ayahCountIn(data))} আয়াত'
+                                : '${e.ayahCountIn(data)} ayahs',
+                            style: TextStyle(color: tokens.textSecondary),
+                          ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          key: Key('entry-edit-${e.id}'),
+                          icon: Icon(
+                            Icons.edit_outlined,
+                            color: tokens.textMuted,
+                          ),
+                          onPressed: () => _edit(context, store, p, e),
+                        ),
+                        IconButton(
+                          key: Key('entry-remove-${e.id}'),
+                          icon: Icon(
+                            Icons.remove_circle_outline,
+                            color: tokens.dangerColor,
+                          ),
+                          onPressed: () => _run(
+                            context,
+                            () => store.removeEntry(p.id, e.id),
+                          ),
+                        ),
+                        const SizedBox(width: 32),
+                      ],
+                    ),
+                  );
+                },
               ),
-              itemBuilder: (_, i) {
-                final e = p.entries[i];
-                return ListTile(
-                  key: Key('entry-${e.id}'),
-                  leading: Text(
-                    context.qn(i + 1),
-                    style: TextStyle(color: tokens.textMuted),
-                  ),
-                  title: Text(
-                    _entryLabel(context, e),
-                    style: TextStyle(color: tokens.textPrimary),
-                  ),
-                  subtitle: data == null
-                      ? null
-                      : Text(
-                          bn
-                              ? '${context.qn(e.ayahCountIn(data))} আয়াত'
-                              : '${e.ayahCountIn(data)} ayahs',
-                          style: TextStyle(color: tokens.textSecondary),
-                        ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        key: Key('entry-edit-${e.id}'),
-                        icon: Icon(
-                          Icons.edit_outlined,
-                          color: tokens.textMuted,
-                        ),
-                        onPressed: () => _edit(context, store, p, e),
-                      ),
-                      IconButton(
-                        key: Key('entry-remove-${e.id}'),
-                        icon: Icon(
-                          Icons.remove_circle_outline,
-                          color: tokens.dangerColor,
-                        ),
-                        onPressed: () =>
-                            _run(context, () => store.removeEntry(p.id, e.id)),
-                      ),
-                      const SizedBox(width: 32),
-                    ],
-                  ),
-                );
-              },
             ),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _playFromAyah(
+    BuildContext context,
+    WidgetRef ref,
+    QuranPlaylist p,
+    int entryIndex,
+    QuranPlaylistEntry e,
+  ) async {
+    final text = await _askText(
+      context,
+      title: context.isBangla
+          ? 'এই অংশের কোন আয়াত থেকে?'
+          : 'From which ayah of this item?',
+      initial: '${e.start.surah}:${e.start.ayah}',
+      hint: '2:285',
+    );
+    if (text == null || !context.mounted) return;
+    final target = quranPlaylistParseTarget(text);
+    if (target == null || target.kind != QuranPlaylistEntryKind.ayah) {
+      await _run(
+        context,
+        () => throw const QuranPlaylistException(
+          QuranPlaylistError.invalidReference,
+        ),
+      );
+      return;
+    }
+    await _play(context, ref, p, entryIndex: entryIndex, ayah: target.start);
   }
 
   Future<void> _add(
@@ -532,4 +615,368 @@ class _PlaylistTestDetail extends ConsumerWidget {
         if (context.mounted) Navigator.of(context).pop();
     }
   }
+}
+
+/// Plays [p] on the shared player (from an entry, or an ayah in it).
+Future<void> _play(
+  BuildContext context,
+  WidgetRef ref,
+  QuranPlaylist p, {
+  int entryIndex = 0,
+  QuranRef? ayah,
+}) async {
+  final bn = context.isBangla;
+  final messenger = ScaffoldMessenger.of(context);
+  final host = ref.read(quranAudioHostProvider);
+  quranAudioOpenPlayerOnNotificationTap(
+    host,
+    Navigator.of(context, rootNavigator: true),
+  );
+  final error = await ref
+      .read(quranPlaylistPlayerProvider)
+      .play(
+        p,
+        QuranAudioLabels(bangla: bn),
+        entryIndex: entryIndex,
+        ayah: ayah,
+      );
+  if (error == null) return;
+  messenger.showSnackBar(
+    SnackBar(
+      content: Text(switch (error) {
+        QuranPlaylistPlayError.empty =>
+          bn ? 'প্লেলিস্টে কোনো অংশ নেই' : 'The playlist is empty',
+        QuranPlaylistPlayError.cannotPlan =>
+          bn ? 'এই কারির ফাইল পাওয়া যায়নি' : 'No source for this recording',
+        QuranPlaylistPlayError.player =>
+          bn ? 'প্লেয়ার চালু হয়নি' : 'The player did not start',
+      }),
+    ),
+  );
+}
+
+/// Rebuilds [builder] with the shared player and its state.
+class _AudioBuilder extends ConsumerWidget {
+  const _AudioBuilder({required this.builder});
+
+  final Widget Function(QuranAudioController? c, QuranAudioState? s) builder;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final host = ref.watch(quranAudioHostProvider);
+    return ValueListenableBuilder<QuranAudioController?>(
+      valueListenable: host.controllerListenable,
+      builder: (_, controller, _) {
+        final c = controller ?? host.current;
+        if (c == null) return builder(null, null);
+        return ValueListenableBuilder<QuranAudioState>(
+          valueListenable: c,
+          builder: (_, s, _) => builder(c, s),
+        );
+      },
+    );
+  }
+}
+
+/// Rebuilds the entry list only when the entry playing changes (not on
+/// every position tick).
+class _PlayingEntryBuilder extends ConsumerStatefulWidget {
+  const _PlayingEntryBuilder({required this.playlistId, required this.builder});
+
+  final String playlistId;
+  final Widget Function(String? playingEntryId) builder;
+
+  @override
+  ConsumerState<_PlayingEntryBuilder> createState() =>
+      _PlayingEntryBuilderState();
+}
+
+class _PlayingEntryBuilderState extends ConsumerState<_PlayingEntryBuilder> {
+  late final QuranAudioHost _host = ref.read(quranAudioHostProvider);
+  QuranAudioController? _c;
+  String? _entry;
+
+  @override
+  void initState() {
+    super.initState();
+    _host.controllerListenable.addListener(_attach);
+    _attach();
+  }
+
+  @override
+  void dispose() {
+    _host.controllerListenable.removeListener(_attach);
+    _c?.removeListener(_update);
+    super.dispose();
+  }
+
+  void _attach() {
+    final c = _host.controllerListenable.value ?? _host.current;
+    if (c == _c) return;
+    _c?.removeListener(_update);
+    _c = c;
+    c?.addListener(_update);
+    _update();
+  }
+
+  void _update() {
+    final s = _c?.value;
+    String? entry;
+    if (s != null &&
+        s.status != QuranAudioStatus.idle &&
+        s.plan?.queue?.playlistId == widget.playlistId) {
+      entry = quranPlaylistProgress(s)?.entryId;
+    }
+    if (entry != _entry && mounted) setState(() => _entry = entry);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_entry);
+}
+
+/// Play, where it stands and the controls, for the playlist on the page.
+class _PlaybackPanel extends ConsumerWidget {
+  const _PlaybackPanel({required this.playlist});
+
+  final QuranPlaylist playlist;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => _AudioBuilder(
+    builder: (c, s) {
+      final tokens = context.tokens;
+      final bn = context.isBangla;
+      String t(String b, String e) => bn ? b : e;
+      final ours =
+          c != null &&
+          s != null &&
+          s.status != QuranAudioStatus.idle &&
+          s.plan?.queue?.playlistId == playlist.id;
+      final style = TextStyle(color: tokens.textSecondary);
+      if (!ours) {
+        final other = s != null && s.status != QuranAudioStatus.idle;
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FilledButton.icon(
+                key: const Key('playlist-play'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: tokens.primaryAccent,
+                  foregroundColor: tokens.textInverse,
+                ),
+                onPressed: playlist.entries.isEmpty
+                    ? null
+                    : () => _play(context, ref, playlist),
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: Text(t('প্লেলিস্ট বাজান', 'Play playlist')),
+              ),
+              if (other)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: Text(
+                    t(
+                      'অন্য কিছু বাজছে; ▶ চাপলে সেটা থেমে এটা শুরু হবে।',
+                      'Something else is playing; ▶ replaces it.',
+                    ),
+                    style: style,
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Text(
+                  t(
+                    'কোনো অংশে চাপলে সেখান থেকে, চেপে ধরলে নির্দিষ্ট আয়াত থেকে।',
+                    'Tap an item to start there; long press for an ayah.',
+                  ),
+                  style: TextStyle(color: tokens.textMuted),
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+      final plan = s.plan!;
+      final progress = quranPlaylistProgress(s)!;
+      final clip = plan.clips[s.index];
+      final playing =
+          s.status == QuranAudioStatus.playing ||
+          s.status == QuranAudioStatus.buffering;
+      final statusText = switch (s.status) {
+        QuranAudioStatus.idle => t('থামানো', 'Stopped'),
+        QuranAudioStatus.loading => t('লোড হচ্ছে', 'Loading'),
+        QuranAudioStatus.buffering => t('বাফার হচ্ছে', 'Buffering'),
+        QuranAudioStatus.playing => t('বাজছে', 'Playing'),
+        QuranAudioStatus.paused => t('বিরতি', 'Paused'),
+        QuranAudioStatus.ended => t('শেষ', 'Completed'),
+        QuranAudioStatus.error => t('ভুল', 'Error'),
+      };
+      final where = clip.isBismillah
+          ? t(
+              'বিসমিল্লাহ · ${context.surahName(clip.ref.surah)}',
+              'Bismillah · ${context.surahName(clip.ref.surah)}',
+            )
+          : '${context.surahName(clip.ref.surah)} ${context.refLabel(clip.ref)}';
+      final dur = s.duration ?? Duration.zero;
+      return Card(
+        key: const Key('playlist-panel'),
+        color: tokens.cardBackground,
+        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '$statusText · $where',
+                key: const Key('playlist-now'),
+                style: TextStyle(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                t(
+                  'অংশ ${context.qn(progress.entryIndex + 1)}/${context.qn(progress.entryCount)}'
+                      '${progress.ayahInEntry == null ? '' : ' · অংশের আয়াত ${context.qn(progress.ayahInEntry!)}/${context.qn(progress.entry.ayahCount)}'}'
+                      '${progress.ayahOccurrence == null ? '' : ' · মোট ${context.qn(progress.ayahOccurrence!)}/${context.qn(progress.ayahCount)}'}',
+                  'Item ${progress.entryIndex + 1}/${progress.entryCount}'
+                      '${progress.ayahInEntry == null ? '' : ' · ayah ${progress.ayahInEntry}/${progress.entry.ayahCount} of item'}'
+                      '${progress.ayahOccurrence == null ? '' : ' · ${progress.ayahOccurrence}/${progress.ayahCount} overall'}',
+                ),
+                key: const Key('playlist-progress'),
+                style: style,
+              ),
+              Text(
+                t(
+                  'শোনা ${context.qn(progress.heardAyahs)} · বাদ ${context.qn(progress.skippedAyahs)} · '
+                      'উৎস ${c.sourceIdOf(s.index) ?? '-'} · ${plan.reciterId} ${context.qn(plan.quality.kbps)}k',
+                  'Heard ${progress.heardAyahs} · skipped ${progress.skippedAyahs} · '
+                      'source ${c.sourceIdOf(s.index) ?? '-'} · ${plan.reciterId} ${plan.quality.kbps}k',
+                ),
+                key: const Key('playlist-counts'),
+                style: style,
+              ),
+              TextButton.icon(
+                key: const Key('playlist-reciter'),
+                onPressed: () => _nextReciter(context, ref, plan.reciterId),
+                icon: Icon(
+                  Icons.record_voice_over_outlined,
+                  color: tokens.textSecondary,
+                ),
+                label: Text(
+                  t(
+                    'অন্য কারিতে শুনুন (একই জায়গা থেকে)',
+                    'Switch reciter (same place)',
+                  ),
+                ),
+              ),
+              if (dur > Duration.zero)
+                Slider(
+                  activeColor: tokens.primaryAccent,
+                  inactiveColor: tokens.progressTrack,
+                  value: s.position.inMilliseconds
+                      .clamp(0, dur.inMilliseconds)
+                      .toDouble(),
+                  max: dur.inMilliseconds.toDouble(),
+                  onChanged: (v) => c.seek(Duration(milliseconds: v.round())),
+                ),
+              if (s.status == QuranAudioStatus.error) ...[
+                Text(
+                  s.errorMessage ?? '',
+                  style: TextStyle(color: tokens.dangerColor),
+                ),
+                Row(
+                  children: [
+                    TextButton(
+                      key: const Key('playlist-retry'),
+                      onPressed: c.retry,
+                      child: Text(t('আবার চেষ্টা', 'Retry')),
+                    ),
+                    TextButton(
+                      key: const Key('playlist-skip'),
+                      onPressed: c.canSkipFailed ? c.skipFailed : null,
+                      child: Text(t('এটা বাদ দিয়ে চলুন', 'Skip this ayah')),
+                    ),
+                  ],
+                ),
+              ],
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  IconButton(
+                    key: const Key('playlist-prev-entry'),
+                    tooltip: t('আগের অংশ', 'Previous item'),
+                    onPressed: progress.isFirstEntry ? null : c.previousEntry,
+                    icon: Icon(
+                      Icons.skip_previous_rounded,
+                      color: tokens.textPrimary,
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('playlist-prev'),
+                    tooltip: t('আগের আয়াত', 'Previous ayah'),
+                    onPressed: c.hasPrevious ? c.previous : null,
+                    icon: Icon(
+                      Icons.fast_rewind_rounded,
+                      color: tokens.textPrimary,
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('playlist-playpause'),
+                    tooltip: playing ? t('বিরতি', 'Pause') : t('চালান', 'Play'),
+                    onPressed: c.playPause,
+                    icon: Icon(
+                      playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                      color: tokens.primaryAccent,
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('playlist-next'),
+                    tooltip: t('পরের আয়াত', 'Next ayah'),
+                    onPressed: c.hasNext ? c.next : null,
+                    icon: Icon(
+                      Icons.fast_forward_rounded,
+                      color: tokens.textPrimary,
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('playlist-next-entry'),
+                    tooltip: t('পরের অংশ', 'Next item'),
+                    onPressed: progress.isLastEntry ? null : c.nextEntry,
+                    icon: Icon(
+                      Icons.skip_next_rounded,
+                      color: tokens.textPrimary,
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('playlist-stop'),
+                    tooltip: t('থামান', 'Stop'),
+                    onPressed: c.stop,
+                    icon: Icon(Icons.stop_rounded, color: tokens.dangerColor),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// The next reciter in the app's list, in a quality it has, from the same
+/// entry and ayah.
+Future<void> _nextReciter(
+  BuildContext context,
+  WidgetRef ref,
+  String current,
+) async {
+  final i = quranAudioReciters.indexWhere((r) => r.id == current);
+  final next = quranAudioReciters[(i + 1) % quranAudioReciters.length];
+  final qualities = quranAudioQualitiesFor(next.id);
+  if (qualities.isEmpty) return;
+  await ref
+      .read(quranPlaylistPlayerProvider)
+      .changeRecording(next.id, qualities.first);
 }

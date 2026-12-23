@@ -194,6 +194,29 @@ class QuranAudioLabels {
         : 'ayah $n/${plan.ayahCount}';
   }
 
+  /// For a playlist: "ঘুমানোর আগে · অংশ ২/৭ · আয়াত ১/১"; the step is
+  /// counted inside the entry playing.
+  String playlist(QuranAudioPlan plan, int index) {
+    final queue = plan.queue!;
+    if (queue.entries.isEmpty) return queue.name;
+    final e = queue.entryAt(index);
+    final entry = queue.entries[e];
+    var n = 0;
+    final bismillah = plan.clips[index].isBismillah;
+    for (var i = entry.firstClip; i <= index; i++) {
+      if (!plan.clips[i].isBismillah) n++;
+    }
+    final part = bangla
+        ? 'অংশ ${_n(e + 1)}/${_n(queue.entries.length)}'
+        : 'item ${e + 1}/${queue.entries.length}';
+    final ayah = bismillah
+        ? (bangla ? 'বিসমিল্লাহ' : 'Bismillah')
+        : (bangla
+              ? 'আয়াত ${_n(n)}/${_n(entry.ayahCount)}'
+              : 'ayah $n/${entry.ayahCount}');
+    return '${queue.name} · $part · $ayah';
+  }
+
   String get channelName => bangla ? 'কুরআন তিলাওয়াত' : 'Quran recitation';
 }
 
@@ -272,8 +295,9 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     final clip = s.clip;
     if (plan != null && clip != null) {
       final title = labels.clip(clip);
-      final album =
-          '${labels.range(plan.range!)} · ${labels.step(plan, s.index)}';
+      final album = plan.isPlaylist
+          ? labels.playlist(plan, s.index)
+          : '${labels.range(plan.range!)} · ${labels.step(plan, s.index)}';
       final artist = labels.reciter(plan.reciterId);
       final item = mediaItem.value;
       if (item == null ||
