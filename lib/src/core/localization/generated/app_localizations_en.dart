@@ -18313,4 +18313,297 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranDlPlaylist => 'Playlist';
+
+  @override
+  String get quranPlaylistsTitle => 'My playlists';
+
+  @override
+  String quranPlaylistsCount(String count) {
+    return '$count playlists';
+  }
+
+  @override
+  String get quranPlaylistsOpenHint => 'Your own order of surahs and ayahs';
+
+  @override
+  String get quranPlaylistNew => 'New playlist';
+
+  @override
+  String get quranPlaylistsEmptyTitle => 'No playlists yet';
+
+  @override
+  String get quranPlaylistsEmptyBody =>
+      'Put surahs and ayahs in your own order and listen with one tap.';
+
+  @override
+  String quranPlaylistMeta(String entries, String ayahs) {
+    return '$entries items · $ayahs ayahs';
+  }
+
+  @override
+  String quranPlaylistMinutes(String minutes) {
+    return 'about $minutes min';
+  }
+
+  @override
+  String get quranPlaylistNoItems => 'No items yet';
+
+  @override
+  String get quranPlaylistNoItemsBody =>
+      'Add a surah, an ayah or a range of ayahs.';
+
+  @override
+  String get quranPlaylistPlay => 'Listen to the playlist';
+
+  @override
+  String quranPlaylistContinueFrom(String item) {
+    return 'Continue from item $item';
+  }
+
+  @override
+  String get quranPlaylistPlayingNow => 'Playing now';
+
+  @override
+  String get quranPlaylistItems => 'Items';
+
+  @override
+  String get quranPlaylistAddItem => 'Add item';
+
+  @override
+  String get quranPlaylistEditItem => 'Change item';
+
+  @override
+  String get quranPlaylistAddButton => 'Add';
+
+  @override
+  String quranPlaylistItemAdded(String name) {
+    return 'Added to “$name”';
+  }
+
+  @override
+  String get quranPlaylistItemRemoved => 'Item removed';
+
+  @override
+  String get quranPlaylistRemoveItem => 'Remove from playlist';
+
+  @override
+  String get quranPlaylistPlayFromHere => 'Listen from here';
+
+  @override
+  String get quranPlaylistRename => 'Rename';
+
+  @override
+  String get quranPlaylistDuplicate => 'Make a copy';
+
+  @override
+  String get quranPlaylistDelete => 'Delete playlist';
+
+  @override
+  String get quranPlaylistManage => 'Playlist options';
+
+  @override
+  String quranPlaylistDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get quranPlaylistDeleteBody =>
+      'Only the playlist goes. Downloaded recitations, bookmarks and collections stay.';
+
+  @override
+  String get quranPlaylistDeleted => 'Playlist deleted';
+
+  @override
+  String quranPlaylistCreated(String name) {
+    return '“$name” created';
+  }
+
+  @override
+  String get quranPlaylistNameTitle => 'Playlist name';
+
+  @override
+  String get quranPlaylistNameHint => 'e.g. Before sleeping';
+
+  @override
+  String get quranPlaylistErrNameEmpty => 'Give the playlist a name';
+
+  @override
+  String get quranPlaylistErrNameTaken => 'Another playlist has this name';
+
+  @override
+  String get quranPlaylistErrNewer =>
+      'Saved by a newer version of the app. Update the app to change it.';
+
+  @override
+  String get quranPlaylistErrAccount =>
+      'Your account changed, so nothing was saved.';
+
+  @override
+  String get quranPlaylistErrGeneric => 'Couldn’t save. Please try again.';
+
+  @override
+  String get quranPlaylistPlayEmpty => 'Add an item first';
+
+  @override
+  String get quranPlaylistPlayNoSource =>
+      'This reciter’s recitation couldn’t be found';
+
+  @override
+  String get quranPlaylistPlayFailed =>
+      'The player didn’t start. Please try again.';
+
+  @override
+  String get quranPlaylistSettings => 'Listening settings';
+
+  @override
+  String get quranPlaylistSettingsHint =>
+      'Used by itself every time this playlist plays.';
+
+  @override
+  String get quranPlaylistSettingsNone =>
+      'Plays with the player’s settings, once, from the beginning';
+
+  @override
+  String get quranPlaylistEachAyah => 'Each ayah';
+
+  @override
+  String get quranPlaylistGap => 'Pause after each ayah';
+
+  @override
+  String get quranPlaylistWhole => 'The whole playlist';
+
+  @override
+  String get quranPlaylistSpeed => 'Speed';
+
+  @override
+  String get quranPlaylistSpeedPlayer => 'As the player';
+
+  @override
+  String get quranPlaylistStart => 'Starts from';
+
+  @override
+  String get quranPlaylistStartBeginning => 'The beginning';
+
+  @override
+  String get quranPlaylistStartLast => 'Where it stopped';
+
+  @override
+  String get quranPlaylistReciter => 'Reciter';
+
+  @override
+  String get quranPlaylistReciterUsual => 'Your usual reciter';
+
+  @override
+  String get quranPlaylistReciterOwn => 'This playlist’s own reciter';
+
+  @override
+  String get quranPlaylistUseUsualReciter => 'Use my usual reciter';
+
+  @override
+  String get quranPlaylistSettingsSave => 'Save settings';
+
+  @override
+  String get quranPlaylistSettingsReset => 'Use the player’s settings';
+
+  @override
+  String get quranPlaylistSettingsSaved => 'Listening settings saved';
+
+  @override
+  String quranPlaylistChipAyah(String count) {
+    return 'Each ayah $count';
+  }
+
+  @override
+  String quranPlaylistChipWhole(String count) {
+    return 'Playlist $count';
+  }
+
+  @override
+  String quranPlaylistChipGap(String gap) {
+    return 'Pause: $gap';
+  }
+
+  @override
+  String quranPlaylistChipSpeed(String speed) {
+    return 'Speed ${speed}x';
+  }
+
+  @override
+  String get quranPlaylistChipResume => 'Starts where it stopped';
+
+  @override
+  String get quranPlaylistOffline => 'Listen offline';
+
+  @override
+  String get quranPlaylistDlNot =>
+      'Not downloaded yet. It plays over the internet.';
+
+  @override
+  String quranPlaylistDlPartial(String present, String total) {
+    return '$present of $total files are on the phone';
+  }
+
+  @override
+  String get quranPlaylistDlReady => 'Ready to play without internet';
+
+  @override
+  String get quranPlaylistDlQueued => 'Waiting to download';
+
+  @override
+  String quranPlaylistDlDownloading(String done, String total) {
+    return 'Downloading: $done of $total';
+  }
+
+  @override
+  String get quranPlaylistDlPaused => 'Download paused';
+
+  @override
+  String quranPlaylistDlMissingNew(String count) {
+    return '$count new files still to download';
+  }
+
+  @override
+  String get quranPlaylistDlFailed => 'Some files didn’t download';
+
+  @override
+  String quranPlaylistDlOnPhone(String size) {
+    return '$size on the phone';
+  }
+
+  @override
+  String get quranPlaylistDlShared =>
+      'Files already downloaded for other recitations are used, never copied.';
+
+  @override
+  String quranPlaylistDlDownload(String size) {
+    return 'Download (about $size)';
+  }
+
+  @override
+  String quranPlaylistDlDownloadRest(String size) {
+    return 'Download the rest (about $size)';
+  }
+
+  @override
+  String get quranPlaylistDlRemoveTitle => 'Remove this playlist’s download?';
+
+  @override
+  String quranPlaylistDlRemoveBody(String remove, String size) {
+    return '$remove files will be removed, freeing about $size.';
+  }
+
+  @override
+  String quranPlaylistDlRemoveKeep(String keep) {
+    return '$keep files stay, because other recitations or playlists use them.';
+  }
+
+  @override
+  String get quranPlaylistDlRemoveNothing =>
+      'Every file is used by something else, so nothing will be removed.';
+
+  @override
+  String get quranPlaylistDlRemoved => 'Download removed. The playlist stays.';
+
+  @override
+  String get quranPlaylistDlNoStorage => 'The phone’s storage couldn’t be read';
 }

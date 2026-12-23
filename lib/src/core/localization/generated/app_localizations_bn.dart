@@ -18278,4 +18278,296 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranDlPlaylist => 'প্লেলিস্ট';
+
+  @override
+  String get quranPlaylistsTitle => 'আমার প্লেলিস্ট';
+
+  @override
+  String quranPlaylistsCount(String count) {
+    return '$countটি প্লেলিস্ট';
+  }
+
+  @override
+  String get quranPlaylistsOpenHint => 'নিজের সাজানো সূরা আর আয়াত';
+
+  @override
+  String get quranPlaylistNew => 'নতুন প্লেলিস্ট';
+
+  @override
+  String get quranPlaylistsEmptyTitle => 'এখনো কোনো প্লেলিস্ট নেই';
+
+  @override
+  String get quranPlaylistsEmptyBody =>
+      'নিজের পছন্দের ক্রমে সূরা আর আয়াত সাজিয়ে এক চাপে শুনুন।';
+
+  @override
+  String quranPlaylistMeta(String entries, String ayahs) {
+    return '$entriesটি অংশ · $ayahs আয়াত';
+  }
+
+  @override
+  String quranPlaylistMinutes(String minutes) {
+    return 'প্রায় $minutes মিনিট';
+  }
+
+  @override
+  String get quranPlaylistNoItems => 'এখনো কোনো অংশ নেই';
+
+  @override
+  String get quranPlaylistNoItemsBody =>
+      'একটা সূরা, একটা আয়াত বা কয়েকটা আয়াত যোগ করুন।';
+
+  @override
+  String get quranPlaylistPlay => 'প্লেলিস্ট শুনুন';
+
+  @override
+  String quranPlaylistContinueFrom(String item) {
+    return 'অংশ $item থেকে চালিয়ে যান';
+  }
+
+  @override
+  String get quranPlaylistPlayingNow => 'এখন বাজছে';
+
+  @override
+  String get quranPlaylistItems => 'অংশগুলো';
+
+  @override
+  String get quranPlaylistAddItem => 'অংশ যোগ করুন';
+
+  @override
+  String get quranPlaylistEditItem => 'অংশ বদলান';
+
+  @override
+  String get quranPlaylistAddButton => 'যোগ করুন';
+
+  @override
+  String quranPlaylistItemAdded(String name) {
+    return '“$name”-এ যোগ হয়েছে';
+  }
+
+  @override
+  String get quranPlaylistItemRemoved => 'অংশটি সরানো হয়েছে';
+
+  @override
+  String get quranPlaylistRemoveItem => 'প্লেলিস্ট থেকে সরান';
+
+  @override
+  String get quranPlaylistPlayFromHere => 'এখান থেকে শুনুন';
+
+  @override
+  String get quranPlaylistRename => 'নাম বদলান';
+
+  @override
+  String get quranPlaylistDuplicate => 'কপি করুন';
+
+  @override
+  String get quranPlaylistDelete => 'প্লেলিস্ট মুছুন';
+
+  @override
+  String get quranPlaylistManage => 'প্লেলিস্টের অপশন';
+
+  @override
+  String quranPlaylistDeleteTitle(String name) {
+    return '“$name” মুছবেন?';
+  }
+
+  @override
+  String get quranPlaylistDeleteBody =>
+      'শুধু প্লেলিস্টটি মুছবে। ডাউনলোড করা তিলাওয়াত, বুকমার্ক আর কালেকশন থাকবে।';
+
+  @override
+  String get quranPlaylistDeleted => 'প্লেলিস্ট মুছে ফেলা হয়েছে';
+
+  @override
+  String quranPlaylistCreated(String name) {
+    return '“$name” তৈরি হয়েছে';
+  }
+
+  @override
+  String get quranPlaylistNameTitle => 'প্লেলিস্টের নাম';
+
+  @override
+  String get quranPlaylistNameHint => 'যেমন: ঘুমানোর আগে';
+
+  @override
+  String get quranPlaylistErrNameEmpty => 'প্লেলিস্টের একটা নাম দিন';
+
+  @override
+  String get quranPlaylistErrNameTaken => 'এই নামে আরেকটি প্লেলিস্ট আছে';
+
+  @override
+  String get quranPlaylistErrNewer =>
+      'অ্যাপের নতুন সংস্করণে সংরক্ষিত। বদলাতে অ্যাপ আপডেট করুন।';
+
+  @override
+  String get quranPlaylistErrAccount =>
+      'অ্যাকাউন্ট বদলেছে, তাই কিছু সংরক্ষণ হয়নি।';
+
+  @override
+  String get quranPlaylistErrGeneric => 'সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get quranPlaylistPlayEmpty => 'আগে একটা অংশ যোগ করুন';
+
+  @override
+  String get quranPlaylistPlayNoSource => 'এই কারির তিলাওয়াত পাওয়া যায়নি';
+
+  @override
+  String get quranPlaylistPlayFailed =>
+      'প্লেয়ার চালু হয়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get quranPlaylistSettings => 'শোনার সেটিং';
+
+  @override
+  String get quranPlaylistSettingsHint =>
+      'এই প্লেলিস্ট বাজলে প্রতিবার নিজে থেকে চালু হবে।';
+
+  @override
+  String get quranPlaylistSettingsNone =>
+      'প্লেয়ারের সেটিংয়ে, একবার, শুরু থেকে বাজবে';
+
+  @override
+  String get quranPlaylistEachAyah => 'প্রতিটি আয়াত';
+
+  @override
+  String get quranPlaylistGap => 'প্রতি আয়াতের পর বিরতি';
+
+  @override
+  String get quranPlaylistWhole => 'পুরো প্লেলিস্ট';
+
+  @override
+  String get quranPlaylistSpeed => 'গতি';
+
+  @override
+  String get quranPlaylistSpeedPlayer => 'প্লেয়ারের মতো';
+
+  @override
+  String get quranPlaylistStart => 'শুরু হবে';
+
+  @override
+  String get quranPlaylistStartBeginning => 'শুরু থেকে';
+
+  @override
+  String get quranPlaylistStartLast => 'যেখানে থেমেছিল';
+
+  @override
+  String get quranPlaylistReciter => 'কারি';
+
+  @override
+  String get quranPlaylistReciterUsual => 'আপনার সাধারণ কারি';
+
+  @override
+  String get quranPlaylistReciterOwn => 'এই প্লেলিস্টের নিজের কারি';
+
+  @override
+  String get quranPlaylistUseUsualReciter => 'সাধারণ কারি ব্যবহার করুন';
+
+  @override
+  String get quranPlaylistSettingsSave => 'সেটিং সংরক্ষণ করুন';
+
+  @override
+  String get quranPlaylistSettingsReset => 'প্লেয়ারের সেটিং ব্যবহার করুন';
+
+  @override
+  String get quranPlaylistSettingsSaved => 'শোনার সেটিং সংরক্ষিত';
+
+  @override
+  String quranPlaylistChipAyah(String count) {
+    return 'প্রতি আয়াত $count';
+  }
+
+  @override
+  String quranPlaylistChipWhole(String count) {
+    return 'পুরো প্লেলিস্ট $count';
+  }
+
+  @override
+  String quranPlaylistChipGap(String gap) {
+    return 'বিরতি: $gap';
+  }
+
+  @override
+  String quranPlaylistChipSpeed(String speed) {
+    return 'গতি ${speed}x';
+  }
+
+  @override
+  String get quranPlaylistChipResume => 'যেখানে থেমেছিল সেখান থেকে';
+
+  @override
+  String get quranPlaylistOffline => 'অফলাইনে শোনা';
+
+  @override
+  String get quranPlaylistDlNot => 'এখনো ডাউনলোড করা হয়নি। ইন্টারনেটে বাজবে।';
+
+  @override
+  String quranPlaylistDlPartial(String present, String total) {
+    return '$totalটির মধ্যে $presentটি ফাইল ফোনে আছে';
+  }
+
+  @override
+  String get quranPlaylistDlReady => 'ইন্টারনেট ছাড়াই শোনার জন্য তৈরি';
+
+  @override
+  String get quranPlaylistDlQueued => 'ডাউনলোডের অপেক্ষায়';
+
+  @override
+  String quranPlaylistDlDownloading(String done, String total) {
+    return 'ডাউনলোড হচ্ছে: $totalটির মধ্যে $doneটি';
+  }
+
+  @override
+  String get quranPlaylistDlPaused => 'ডাউনলোড থেমে আছে';
+
+  @override
+  String quranPlaylistDlMissingNew(String count) {
+    return 'নতুন $countটি ফাইল নামানো বাকি';
+  }
+
+  @override
+  String get quranPlaylistDlFailed => 'কিছু ফাইল নামেনি';
+
+  @override
+  String quranPlaylistDlOnPhone(String size) {
+    return 'ফোনে $size';
+  }
+
+  @override
+  String get quranPlaylistDlShared =>
+      'অন্য তিলাওয়াতের জন্য নামানো ফাইলই ব্যবহার হয়, আলাদা কপি হয় না।';
+
+  @override
+  String quranPlaylistDlDownload(String size) {
+    return 'ডাউনলোড করুন (প্রায় $size)';
+  }
+
+  @override
+  String quranPlaylistDlDownloadRest(String size) {
+    return 'বাকিগুলো ডাউনলোড (প্রায় $size)';
+  }
+
+  @override
+  String get quranPlaylistDlRemoveTitle => 'এই প্লেলিস্টের ডাউনলোড মুছবেন?';
+
+  @override
+  String quranPlaylistDlRemoveBody(String remove, String size) {
+    return '$removeটি ফাইল মুছবে, প্রায় $size খালি হবে।';
+  }
+
+  @override
+  String quranPlaylistDlRemoveKeep(String keep) {
+    return '$keepটি ফাইল থাকবে, কারণ অন্য তিলাওয়াত বা প্লেলিস্টে লাগে।';
+  }
+
+  @override
+  String get quranPlaylistDlRemoveNothing =>
+      'সব ফাইল অন্য কিছুতে লাগে, তাই কিছুই মুছবে না।';
+
+  @override
+  String get quranPlaylistDlRemoved =>
+      'ডাউনলোড মুছে ফেলা হয়েছে। প্লেলিস্ট থাকছে।';
+
+  @override
+  String get quranPlaylistDlNoStorage => 'ফোনের স্টোরেজ পড়া যায়নি';
 }

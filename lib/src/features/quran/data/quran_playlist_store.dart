@@ -181,6 +181,26 @@ class QuranPlaylistStore {
     return ([...list]..removeAt(i), (list[i], i));
   });
 
+  /// Puts a deleted playlist back at [index] (an undo), as it was. Nothing
+  /// happens when a playlist with its id is there again; a name taken
+  /// since gets a copy's name.
+  Future<QuranPlaylist> restorePlaylist(
+    QuranPlaylist playlist,
+    int index,
+  ) => _change((list, _) {
+    final there = list.where((p) => p.id == playlist.id).firstOrNull;
+    if (there != null) return (list, there);
+    final taken = list.any(
+      (p) =>
+          quranPlaylistNameKey(p.name) == quranPlaylistNameKey(playlist.name),
+    );
+    final back = taken
+        ? playlist.copyWith(name: quranPlaylistCopyName(list, playlist.name))
+        : playlist;
+    final at = index.clamp(0, list.length);
+    return ([...list]..insert(at, back), back);
+  });
+
   /// A separate copy right after the original: new ids for the playlist
   /// and every entry, so changing one never changes the other.
   Future<QuranPlaylist> duplicatePlaylist(String id, {String? name}) =>
@@ -389,6 +409,19 @@ class QuranPlaylistStore {
     });
     return removed;
   }
+
+  /// Puts a removed entry back where it was (an undo): the same entry, id
+  /// included. Nothing happens when an entry with its id is there again.
+  Future<QuranPlaylist> restoreEntry(
+    String playlistId,
+    QuranPlaylistEntry entry,
+    int index,
+  ) => _changeOne(playlistId, (p, data) {
+    if (p.entries.any((e) => e.id == entry.id)) return p;
+    if (!entry.isValidIn(data)) _fail(QuranPlaylistError.invalidReference);
+    final at = index.clamp(0, p.entries.length);
+    return p.copyWith(entries: [...p.entries]..insert(at, entry));
+  });
 
   /// Moves the entry at [from] so that it ends up at [to].
   Future<QuranPlaylist> moveEntry(String playlistId, int from, int to) =>

@@ -11,7 +11,7 @@ The owner's plan (2026-12-23): as with the audio engine, the core logic comes fi
 | 03 | Bookmark and collection integration | Built (`feat/quran-playlist-collection-integration`, PR #318) |
 | 04 | Playlist offline download | Built (`feat/quran-playlist-offline-download`, PR #319) |
 | 05 | Resume, repeat and reminder | Settings, repeat and resume built (`feat/quran-playlist-listening-settings`, PR #320); reminders later, with the ayah reminder fix (owner's decision) |
-| 06 | Production UI/UX design | Not started |
+| 06 | Production UI/UX design | Being built in stacked PRs: pages (`feat/quran-playlist-ui`), adding from the reader, bookmarks and collections, the players |
 
 Phase 02, the owner's words: in one playlist, finish all of Al-Mulk, then go straight to Baqarah 255, then 285–286, then Ikhlas, and so on, playing on without a mistake, with background, lock screen and offline playback.
 
@@ -452,3 +452,76 @@ On a playlist's page:
 - "মুখস্থ অনুশীলন" with each ayah 5 times and a pause as long as the ayah, with the screen off.
 - A whole playlist repeated, then a range played afterwards with your own options.
 - Stopping in the middle, closing the app, and opening and playing the playlist the next day from the same place.
+
+## Phase 06: the owner's words (2026-12-23)
+
+There was no screen spec for this phase. The main chat asked: "তুমি কি এবারও স্ক্রিনগুলো দেবে, নাকি অ্যাপের বর্তমান ডিজাইন মিলিয়ে আমরা নিজেরাই বানিয়ে PR দেব?" The owner answered: "নিজেরাই বানাও".
+
+Their rules from earlier phases still hold:
+
+- The production screens use the app's surah picker with separate ayah boxes, never a typed "2:255".
+- Premium UI/UX is the top priority.
+- The screens follow the app's themes, with no colours of their own.
+- The developer page stays behind `QURAN_DEV_TOOLS`.
+
+Playlist reminders are not part of Phase 06. The owner decided on 2026-12-23 ("পরে একসাথে") that they come later, together with the ayah reminder fix, so that both work like the app's other reminder module.
+
+## What Phase 06 built
+
+### Part 1: the playlist pages (`feat/quran-playlist-ui`)
+
+**The way in.** "তিলাওয়াত শুনুন" now has a "আমার প্লেলিস্ট" row, above "ডাউনলোড করা".
+
+**"আমার প্লেলিস্ট"** (`quran_playlists_screen.dart`) follows the collections page:
+
+- A header with the number of playlists, and a "নতুন প্লেলিস্ট" pill button.
+- One card per playlist. Each card shows:
+  - its tile and name
+  - "৫টি অংশ · ৪৮ আয়াত · প্রায় ১২ মিনিট" (minutes as the listen page counts them, by words)
+  - its own settings as small chips
+  - a round ▶ that plays it (⏸ while it plays, and the card says "এখন বাজছে")
+  - ⋯ with rename, make a copy and delete
+- Delete asks first. It says that downloads, bookmarks and collections stay, and it can be undone (`restorePlaylist`).
+- The empty state says what a playlist is for and offers "নতুন প্লেলিস্ট".
+
+**A playlist's page** (`quran_playlist_screen.dart`):
+
+- The top card shows:
+  - the tile, name and counts
+  - "এখন বাজছে · item · ayah" with a progress bar while it plays
+  - the "শোনার সেটিং" row (chips, or "প্লেয়ারের সেটিংয়ে, একবার, শুরু থেকে বাজবে")
+  - one big button: "প্লেলিস্ট শুনুন", "অংশ ৩ থেকে চালিয়ে যান" (with "where it stopped" and a saved place), or pause and resume while it plays
+- "অফলাইনে শোনা" (`QuranPlaylistOfflineCard`) shows:
+  - the status in words and a progress bar
+  - the space it takes on the phone
+  - download with the estimated size, pause, resume, retry and cancel
+  - remove, with a confirmation that says how many files go, the room freed, and how many stay because something else uses them
+- It refreshes on the download's state and file count, never on every byte.
+- "অংশগুলো" lists the items in order:
+  - star badge, surah, and what of it ("সম্পূর্ণ সূরা · ৩০ আয়াত", "আয়াত ২৫৫", "আয়াত ২৮৫–২৮৬ · ২ আয়াত")
+  - the item playing is marked
+  - tap to listen from it, and drag the handle to reorder
+  - ⋯ has listen from here, change (single-surah items) and remove, which can be undone (`restoreEntry`, the same entry back in its place)
+- "অংশ যোগ করুন" opens the entry sheet. An empty playlist says what to add.
+
+**The entry sheet** (`QuranPlaylistEntrySheet`):
+
+- The app's surah list, then "সম্পূর্ণ সূরা" or "নির্দিষ্ট আয়াত" with "শুরু আয়াত" and "শেষ আয়াত" boxes (Bangla or English digits). These are the same fields as the listen page, now shared in `widgets/quran_listen_fields.dart`.
+- One ayah is saved as an ayah, more as a range.
+- Wrong numbers are explained under the boxes, and Add stays off until they're right.
+
+**The settings sheet** (`QuranPlaylistSettingsSheet`):
+
+- The playlist's own reciter and quality, chosen from the usual reciter sheet without changing the listener's usual choice (`remember: false`), or "সাধারণ কারি ব্যবহার করুন".
+- Chips for each ayah, the pause, the whole playlist, the speed and where it starts.
+- "সেটিং সংরক্ষণ করুন", and "প্লেয়ারের সেটিং ব্যবহার করুন" to remove them.
+
+**Words** are in the ARB files (`quranPlaylist…`), in Bangla and English, with the existing repeat, pause and download words reused. Colours come only from the theme (`QuranLook`). Buttons that wait show a spinner and turn off while working.
+
+**Tests.** `test/features/quran/quran_playlist_ui_test.dart` (5):
+
+- Make, fill (surah picker, separate ayah boxes, a refused reversed pair) and list.
+- Settings saved and shown, then removed.
+- Play from the card and from an item, the item playing marked, remove with undo, and reorder.
+- Rename, copy, and delete with undo.
+- The dark theme.
