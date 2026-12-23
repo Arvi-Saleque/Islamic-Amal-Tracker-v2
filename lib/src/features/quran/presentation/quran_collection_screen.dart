@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'quran_audio_entry.dart';
+import '../data/quran_playlist_import.dart';
+import 'widgets/quran_add_to_playlist_sheet.dart';
+import 'widgets/quran_playlist_parts.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/layout/app_bottom_sheet.dart';
@@ -367,6 +370,20 @@ class _QuranCollectionScreenState extends ConsumerState<QuranCollectionScreen> {
           ?.name ??
       '';
 
+  /// The whole collection, in the order shown, into a playlist (only its
+  /// ayahs; never its name).
+  Future<void> _addCollection(QuranCollection c) async {
+    final pick = await ref
+        .read(quranPlaylistImporterProvider)
+        .fromCollection(c.id, sort: _sort);
+    if (!mounted || pick.isEmpty) return;
+    await showQuranAddToPlaylistSheet(
+      context,
+      what: c.name,
+      targets: pick.targets,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -499,33 +516,62 @@ class _QuranCollectionScreenState extends ConsumerState<QuranCollectionScreen> {
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
-              TextButton.icon(
-                onPressed: () => _addAyahs(c),
-                style: TextButton.styleFrom(
-                  foregroundColor: tokens.textPrimary,
-                  minimumSize: const Size(48, 48),
-                  padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-                  textStyle: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+              Flexible(
+                child: TextButton.icon(
+                  onPressed: () => _addAyahs(c),
+                  style: TextButton.styleFrom(
+                    foregroundColor: tokens.textPrimary,
+                    minimumSize: const Size(48, 48),
+                    padding: const EdgeInsetsDirectional.only(
+                      end: AppSpacing.sm,
+                    ),
+                    textStyle: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  icon: Icon(
+                    Icons.add_rounded,
+                    color: tokens.quranInk,
+                    size: 28,
+                  ),
+                  label: Text(
+                    l10n.quranAddAyahs,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                icon: Icon(Icons.add_rounded, color: tokens.quranInk, size: 28),
-                label: Text(l10n.quranAddAyahs),
               ),
               const Spacer(),
               if (c.items.length > 1)
-                QuranSortButton<QuranSavedSort>(
-                  value: _sort,
-                  labels: {
-                    QuranSavedSort.newest: l10n.quranSortRecentlyAdded,
-                    QuranSavedSort.oldest: l10n.quranSortOldest,
-                    QuranSavedSort.mushaf: l10n.quranSortMushaf,
-                    QuranSavedSort.custom: l10n.quranSortCustom,
-                  },
-                  onChanged: (s) => setState(() => _sort = s),
+                Flexible(
+                  child: QuranSortButton<QuranSavedSort>(
+                    value: _sort,
+                    labels: {
+                      QuranSavedSort.newest: l10n.quranSortRecentlyAdded,
+                      QuranSavedSort.oldest: l10n.quranSortOldest,
+                      QuranSavedSort.mushaf: l10n.quranSortMushaf,
+                      QuranSavedSort.custom: l10n.quranSortCustom,
+                    },
+                    onChanged: (s) => setState(() => _sort = s),
+                  ),
                 ),
             ],
           ),
+          if (c.items.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            QuranListenAllRow(
+              onListen: () => unawaited(
+                quranPlayPicked(
+                  context,
+                  ref,
+                  (labels) => ref
+                      .read(quranPlaylistImporterProvider)
+                      .playCollection(c.id, labels, sort: _sort),
+                ),
+              ),
+              onAdd: () => unawaited(_addCollection(c)),
+            ),
+          ],
           if (dragging && c.items.length > 1)
             Text(
               l10n.quranReorderHint,
@@ -566,6 +612,11 @@ class _QuranCollectionScreenState extends ConsumerState<QuranCollectionScreen> {
             Icons.headphones_rounded,
             l10n.quranListenAyahOnly,
             () => unawaited(listenQuranAyah(context, i.ref)),
+          ),
+          QuranCardAction(
+            Icons.playlist_add_rounded,
+            l10n.quranPlaylistAddShort,
+            () => unawaited(showQuranAddAyahsToPlaylist(context, [i.ref])),
           ),
           ...quranMarkActions(context, ref, i.ref),
           QuranCardAction(

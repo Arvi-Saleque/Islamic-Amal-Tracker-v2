@@ -525,3 +525,25 @@ Playlist reminders are not part of Phase 06. The owner decided on 2026-12-23 ("�
 - Play from the card and from an item, the item playing marked, remove with undo, and reorder.
 - Rename, copy, and delete with undo.
 - The dark theme.
+
+### Part 2: adding from where the ayahs are (`feat/quran-playlist-ui-add`)
+
+**"প্লেলিস্টে যোগ করুন"** (`widgets/quran_add_to_playlist_sheet.dart`) says what is being added, then offers "নতুন প্লেলিস্ট" (named in the sheet) or any saved playlist.
+
+- Everything goes in at once, at the end, in its order. It uses the store's `addEntries` / `createPlaylistWith`, so one tap sent twice adds once, and nothing is written if the account changes meanwhile.
+- A snack bar says where it went, with "খুলুন" to open that playlist.
+- Only references are saved: never a bookmark's label, a note or a collection's name.
+
+**Where it is:**
+
+- **The ayah menu:** "প্লেলিস্টে যোগ করুন", under "এখান থেকে শুনুন" (that ayah).
+- **The reader's ⋯:** "এই সূরা প্লেলিস্টে যোগ করুন" (the surah on screen, as a whole-surah item), or "এই আয়াতগুলো প্লেলিস্টে যোগ করুন" when a range is open (one item).
+- **Saved ayah cards** on the bookmarks page and in a collection: "প্লেলিস্টে যোগ".
+- **A collection's page and the bookmarks list:** "সব শুনুন" and "প্লেলিস্টে যোগ" side by side.
+  - "সব শুনুন" plays them directly in the order shown, as a passing copy that is never saved (Phase 03). It says how many were left out.
+  - "প্লেলিস্টে যোগ" adds them all in that order.
+  - The bookmarks list uses what it shows, its sort and search included.
+
+**A fix on the way:** a collection's "আয়াত যোগ করুন" and sort row overflowed on narrow phones once the sort showed. Both now shorten instead.
+
+**Tests.** `test/features/quran/quran_playlist_add_test.dart` (3): adding to a playlist (order, then open it), a new playlist from the sheet, and a collection listened to directly and added whole (the collection unchanged).

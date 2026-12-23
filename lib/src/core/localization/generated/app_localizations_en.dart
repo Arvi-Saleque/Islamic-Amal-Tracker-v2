@@ -18606,4 +18606,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranPlaylistDlNoStorage => 'The phone’s storage couldn’t be read';
+
+  @override
+  String get quranPlaylistAddTo => 'Add to a playlist';
+
+  @override
+  String get quranPlaylistOpen => 'Open';
+
+  @override
+  String get quranPlaylistAddSurah => 'Add this surah to a playlist';
+
+  @override
+  String get quranPlaylistAddRange => 'Add these ayahs to a playlist';
+
+  @override
+  String get quranPlaylistListenAll => 'Listen to all';
+
+  @override
+  String get quranPlaylistAddShort => 'Add to playlist';
+
+  @override
+  String quranPlaylistLeftOut(String count) {
+    return '$count left out (not an ayah, or no longer here)';
+  }
 }

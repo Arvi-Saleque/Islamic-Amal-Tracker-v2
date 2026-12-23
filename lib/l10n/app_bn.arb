@@ -6801,5 +6801,12 @@
   "quranPlaylistDlRemoveKeep": "{keep}টি ফাইল থাকবে, কারণ অন্য তিলাওয়াত বা প্লেলিস্টে লাগে।",
   "quranPlaylistDlRemoveNothing": "সব ফাইল অন্য কিছুতে লাগে, তাই কিছুই মুছবে না।",
   "quranPlaylistDlRemoved": "ডাউনলোড মুছে ফেলা হয়েছে। প্লেলিস্ট থাকছে।",
-  "quranPlaylistDlNoStorage": "ফোনের স্টোরেজ পড়া যায়নি"
+  "quranPlaylistDlNoStorage": "ফোনের স্টোরেজ পড়া যায়নি",
+  "quranPlaylistAddTo": "প্লেলিস্টে যোগ করুন",
+  "quranPlaylistOpen": "খুলুন",
+  "quranPlaylistAddSurah": "এই সূরা প্লেলিস্টে যোগ করুন",
+  "quranPlaylistAddRange": "এই আয়াতগুলো প্লেলিস্টে যোগ করুন",
+  "quranPlaylistListenAll": "সব শুনুন",
+  "quranPlaylistAddShort": "প্লেলিস্টে যোগ",
+  "quranPlaylistLeftOut": "{count}টি বাদ পড়েছে (আয়াত নয়, বা আর নেই)"
 }
