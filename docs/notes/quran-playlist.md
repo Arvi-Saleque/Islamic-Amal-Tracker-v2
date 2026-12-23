@@ -1,6 +1,6 @@
 # Quran audio playlists
 
-The owner's plan (2026-12-23): as with the audio engine, the core logic comes first and the screens' design last. One phase at a time; Phases 01 to 05 are built so far (Phase 05 without reminders, which wait on the owner's decision).
+The owner's plan (2026-12-23): as with the audio engine, the core logic comes first and the screens' design last. One phase at a time; Phases 01 to 05 are built so far (Phase 05 without reminders, which come later with the ayah reminder fix).
 
 ## Roadmap
 
@@ -10,7 +10,7 @@ The owner's plan (2026-12-23): as with the audio engine, the core logic comes fi
 | 02 | Multi-range audio playback engine | Built (`feat/quran-playlist-playback`, PR #317) |
 | 03 | Bookmark and collection integration | Built (`feat/quran-playlist-collection-integration`, PR #318) |
 | 04 | Playlist offline download | Built (`feat/quran-playlist-offline-download`, PR #319) |
-| 05 | Resume, repeat and reminder | Settings, repeat and resume built (`feat/quran-playlist-listening-settings`); reminders wait on a decision |
+| 05 | Resume, repeat and reminder | Settings, repeat and resume built (`feat/quran-playlist-listening-settings`, PR #320); reminders later, with the ayah reminder fix (owner's decision) |
 | 06 | Production UI/UX design | Not started |
 
 Phase 02, the owner's words: in one playlist, finish all of Al-Mulk, then go straight to Baqarah 255, then 285–286, then Ikhlas, and so on, playing on without a mistake, with background, lock screen and offline playback.
@@ -423,6 +423,8 @@ The full text is in the spec folder (`quran-specs/audio-playlist/phase-05.md`). 
 The owner's examples include a 10 PM reminder and one after Fajr. The owner said on 2026-12-22 that the Quran ayah reminder must work exactly like the app's other reminder module, with the same screens, and that it isn't to be fixed until they say.
 
 That module (`features/reminders`) keeps its reminders in the database, tied to tracker items, and already does fixed times and times after a prayer. Making playlist reminders work the same way means a new kind of reminder there, which touches the alarm data. Building a separate scheduler, as the ayah reminder has, would repeat the problem the owner raised. So reminders wait on the owner's decision, together with the ayah reminder fix.
+
+**The owner's decision (2026-12-23): "পরে একসাথে".** Playlist reminders are built later, together with the ayah reminder fix, so both work like the app's other reminder module (the same screens, fixed times and times after a prayer). Nothing is built for them now.
 
 ### Developer page
 
