@@ -17651,4 +17651,212 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranMiniClose => 'তিলাওয়াত বন্ধ করুন';
+
+  @override
+  String get quranRepeatTitle => 'রিপিট ও বিরতি';
+
+  @override
+  String get quranRepeatAyahQuestion => 'প্রতিটি আয়াত কতবার শুনবেন?';
+
+  @override
+  String get quranRepeatRangeQuestion => 'পুরো রেঞ্জ কতবার শুনবেন?';
+
+  @override
+  String get quranRepeatGapQuestion => 'প্রতিবার শোনার পর বিরতি';
+
+  @override
+  String get quranRepeatGapOff => 'নেই';
+
+  @override
+  String quranRepeatGapSeconds(String seconds) {
+    return '$seconds সে.';
+  }
+
+  @override
+  String get quranRepeatGapAdaptive => 'আয়াতের সমান সময়';
+
+  @override
+  String get quranRepeatGapAdaptiveHint =>
+      'আয়াত যতক্ষণ ধরে বাজল, ততক্ষণ বিরতি (বেছে নেওয়া গতি ধরে)। নিজে পড়ে মুখস্থ করার জন্য ভালো।';
+
+  @override
+  String get quranRepeatForever => 'অসীম';
+
+  @override
+  String quranRepeatTimes(String count) {
+    return '$count বার';
+  }
+
+  @override
+  String get quranRepeatAyahForeverHint =>
+      'প্রতিটি আয়াত বাজতে থাকবে, যতক্ষণ না আপনি পরের আয়াতে যান। এর সঙ্গে রেঞ্জ রিপিট চলে না।';
+
+  @override
+  String get quranRepeatRangeForeverHint =>
+      'শেষ আয়াতের পর রেঞ্জ আবার শুরু হবে, যতক্ষণ না আপনি থামান।';
+
+  @override
+  String quranRepeatSummary(String ayah, String range) {
+    return 'প্রতি আয়াত $ayah · পুরো রেঞ্জ $range';
+  }
+
+  @override
+  String quranRepeatTotal(
+    String ayahs,
+    String ayahPlays,
+    String rangePlays,
+    String total,
+  ) {
+    return '$ayahs × $ayahPlays × $rangePlays = মোট $total বার আয়াত বাজবে';
+  }
+
+  @override
+  String get quranRepeatApply => 'প্রয়োগ করুন';
+
+  @override
+  String get quranRepeatReset => 'স্বাভাবিক করুন';
+
+  @override
+  String get quranPracticeTitle => 'মুখস্থ অনুশীলন';
+
+  @override
+  String quranPracticeHeard(String done, String total) {
+    return 'শুনেছেন $done/$total বার';
+  }
+
+  @override
+  String quranPracticeRange(String done, String total) {
+    return 'রেঞ্জ $done/$total';
+  }
+
+  @override
+  String get quranPracticeYourTurn => 'এবার আপনি পড়ুন';
+
+  @override
+  String quranPracticeNext(String ayah, String play) {
+    return 'এরপর আয়াত $ayah · $play বার';
+  }
+
+  @override
+  String get quranPracticeSeconds => 'সেকেন্ড';
+
+  @override
+  String quranPracticeSecondsLeft(String seconds) {
+    return 'আর $seconds সেকেন্ড';
+  }
+
+  @override
+  String get quranPracticePause => 'থামুন';
+
+  @override
+  String get quranPracticeResume => 'চালিয়ে যান';
+
+  @override
+  String get quranPracticeSkip => 'বিরতি এড়ান';
+
+  @override
+  String get quranSpeedTitle => 'তিলাওয়াতের গতি';
+
+  @override
+  String get quranSpeed075 => 'ধীরে ধীরে শেখার জন্য';
+
+  @override
+  String get quranSpeed085 => 'স্বাভাবিকের চেয়ে ধীরে';
+
+  @override
+  String get quranSpeed100 => 'স্বাভাবিক গতি';
+
+  @override
+  String get quranSpeed115 => 'সামান্য দ্রুত';
+
+  @override
+  String get quranSpeed125 => 'দ্রুত পুনরাবৃত্তি';
+
+  @override
+  String get quranSpeed150 => 'আরও দ্রুত';
+
+  @override
+  String get quranSpeedReset => 'স্বাভাবিক গতিতে ফিরুন';
+
+  @override
+  String get quranSpeedPitch => 'কণ্ঠের স্বাভাবিক স্বর বজায় থাকে।';
+
+  @override
+  String get quranSleepTitle => 'স্লিপ টাইমার';
+
+  @override
+  String quranSleepMinutes(String minutes) {
+    return '$minutes মিনিট';
+  }
+
+  @override
+  String get quranSleepCustom => 'নিজে সময় দিন';
+
+  @override
+  String get quranSleepHours => 'ঘণ্টা';
+
+  @override
+  String get quranSleepMins => 'মিনিট';
+
+  @override
+  String get quranSleepCustomInvalid => '০ মিনিটের বেশি সময় বেছে নিন';
+
+  @override
+  String get quranSleepEndOfRange => 'এই রেঞ্জ শেষে';
+
+  @override
+  String get quranSleepEndOfRangeHint =>
+      'এই চক্রের শেষ আয়াতের পর থামবে, আর নতুন চক্র শুরু হবে না।';
+
+  @override
+  String get quranSleepEndOfRangeOff => 'অসীম আয়াত রিপিটের সঙ্গে চলে না';
+
+  @override
+  String get quranSleepFinishAyah => 'চলমান আয়াত শেষ করে থামুন';
+
+  @override
+  String get quranSleepFinishAyahHint => 'বন্ধ থাকলে সময় শেষ হলেই থামবে।';
+
+  @override
+  String quranSleepStartMinutes(String time) {
+    return '$time পরে থামান';
+  }
+
+  @override
+  String get quranSleepStartEnd => 'রেঞ্জ শেষে থামান';
+
+  @override
+  String quranSleepDuration(String hours, String minutes) {
+    return '$hours ঘণ্টা $minutes মিনিট';
+  }
+
+  @override
+  String get quranSleepActiveTitle => 'স্লিপ টাইমার চালু';
+
+  @override
+  String get quranSleepLeft => 'বাকি';
+
+  @override
+  String get quranSleepWillFinishAyah => 'চলমান আয়াত শেষ করে থামবে';
+
+  @override
+  String get quranSleepWillStopAtOnce => 'সময় শেষ হলেই থামবে';
+
+  @override
+  String quranSleepAdd(String minutes) {
+    return '+ $minutes মিনিট';
+  }
+
+  @override
+  String get quranSleepChange => 'সময় পরিবর্তন করুন';
+
+  @override
+  String get quranSleepCancel => 'টাইমার বাতিল করুন';
+
+  @override
+  String get quranSleepTimeUp =>
+      'সময় শেষ হয়েছে। বর্তমান আয়াত শেষে তিলাওয়াত থামবে।';
+
+  @override
+  String get quranSleepAtRangeEnd => 'এই রেঞ্জের শেষ আয়াতের পর থামবে।';
 }

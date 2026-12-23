@@ -30035,6 +30035,359 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stop the recitation'**
   String get quranMiniClose;
+
+  /// No description provided for @quranRepeatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat and pause'**
+  String get quranRepeatTitle;
+
+  /// No description provided for @quranRepeatAyahQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How many times should each ayah play?'**
+  String get quranRepeatAyahQuestion;
+
+  /// No description provided for @quranRepeatRangeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How many times should the whole range play?'**
+  String get quranRepeatRangeQuestion;
+
+  /// No description provided for @quranRepeatGapQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause after each recitation'**
+  String get quranRepeatGapQuestion;
+
+  /// No description provided for @quranRepeatGapOff.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get quranRepeatGapOff;
+
+  /// No description provided for @quranRepeatGapSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String quranRepeatGapSeconds(String seconds);
+
+  /// No description provided for @quranRepeatGapAdaptive.
+  ///
+  /// In en, this message translates to:
+  /// **'As long as the ayah'**
+  String get quranRepeatGapAdaptive;
+
+  /// No description provided for @quranRepeatGapAdaptiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause for as long as the ayah took to recite, at the speed you chose. Good for reciting it back.'**
+  String get quranRepeatGapAdaptiveHint;
+
+  /// No description provided for @quranRepeatForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Without end'**
+  String get quranRepeatForever;
+
+  /// No description provided for @quranRepeatTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} times'**
+  String quranRepeatTimes(String count);
+
+  /// No description provided for @quranRepeatAyahForeverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each ayah plays until you press Next. Range repeat is off with this.'**
+  String get quranRepeatAyahForeverHint;
+
+  /// No description provided for @quranRepeatRangeForeverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The range starts again after its last ayah until you stop it.'**
+  String get quranRepeatRangeForeverHint;
+
+  /// No description provided for @quranRepeatSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Each ayah {ayah} · whole range {range}'**
+  String quranRepeatSummary(String ayah, String range);
+
+  /// No description provided for @quranRepeatTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{ayahs} × {ayahPlays} × {rangePlays} = {total} recitations'**
+  String quranRepeatTotal(
+    String ayahs,
+    String ayahPlays,
+    String rangePlays,
+    String total,
+  );
+
+  /// No description provided for @quranRepeatApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get quranRepeatApply;
+
+  /// No description provided for @quranRepeatReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get quranRepeatReset;
+
+  /// No description provided for @quranPracticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memorising practice'**
+  String get quranPracticeTitle;
+
+  /// No description provided for @quranPracticeHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard {done}/{total} times'**
+  String quranPracticeHeard(String done, String total);
+
+  /// No description provided for @quranPracticeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range {done}/{total}'**
+  String quranPracticeRange(String done, String total);
+
+  /// No description provided for @quranPracticeYourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Now you recite'**
+  String get quranPracticeYourTurn;
+
+  /// No description provided for @quranPracticeNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: ayah {ayah} · {play} time'**
+  String quranPracticeNext(String ayah, String play);
+
+  /// No description provided for @quranPracticeSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'seconds'**
+  String get quranPracticeSeconds;
+
+  /// No description provided for @quranPracticeSecondsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} seconds left'**
+  String quranPracticeSecondsLeft(String seconds);
+
+  /// No description provided for @quranPracticePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get quranPracticePause;
+
+  /// No description provided for @quranPracticeResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on'**
+  String get quranPracticeResume;
+
+  /// No description provided for @quranPracticeSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip the pause'**
+  String get quranPracticeSkip;
+
+  /// No description provided for @quranSpeedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recitation speed'**
+  String get quranSpeedTitle;
+
+  /// No description provided for @quranSpeed075.
+  ///
+  /// In en, this message translates to:
+  /// **'For learning slowly'**
+  String get quranSpeed075;
+
+  /// No description provided for @quranSpeed085.
+  ///
+  /// In en, this message translates to:
+  /// **'A little slower'**
+  String get quranSpeed085;
+
+  /// No description provided for @quranSpeed100.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal speed'**
+  String get quranSpeed100;
+
+  /// No description provided for @quranSpeed115.
+  ///
+  /// In en, this message translates to:
+  /// **'A little faster'**
+  String get quranSpeed115;
+
+  /// No description provided for @quranSpeed125.
+  ///
+  /// In en, this message translates to:
+  /// **'For quick repetition'**
+  String get quranSpeed125;
+
+  /// No description provided for @quranSpeed150.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster still'**
+  String get quranSpeed150;
+
+  /// No description provided for @quranSpeedReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to normal speed'**
+  String get quranSpeedReset;
+
+  /// No description provided for @quranSpeedPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice keeps its natural pitch.'**
+  String get quranSpeedPitch;
+
+  /// No description provided for @quranSleepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get quranSleepTitle;
+
+  /// No description provided for @quranSleepMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String quranSleepMinutes(String minutes);
+
+  /// No description provided for @quranSleepCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Set my own time'**
+  String get quranSleepCustom;
+
+  /// No description provided for @quranSleepHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get quranSleepHours;
+
+  /// No description provided for @quranSleepMins.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get quranSleepMins;
+
+  /// No description provided for @quranSleepCustomInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time longer than 0 minutes'**
+  String get quranSleepCustomInvalid;
+
+  /// No description provided for @quranSleepEndOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'At the end of this range'**
+  String get quranSleepEndOfRange;
+
+  /// No description provided for @quranSleepEndOfRangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops after the last ayah of this pass, without starting another.'**
+  String get quranSleepEndOfRangeHint;
+
+  /// No description provided for @quranSleepEndOfRangeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not with an ayah that repeats without end'**
+  String get quranSleepEndOfRangeOff;
+
+  /// No description provided for @quranSleepFinishAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the ayah before stopping'**
+  String get quranSleepFinishAyah;
+
+  /// No description provided for @quranSleepFinishAyahHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: stops the moment the time is up.'**
+  String get quranSleepFinishAyahHint;
+
+  /// No description provided for @quranSleepStartMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop after {time}'**
+  String quranSleepStartMinutes(String time);
+
+  /// No description provided for @quranSleepStartEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop at the end of the range'**
+  String get quranSleepStartEnd;
+
+  /// No description provided for @quranSleepDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String quranSleepDuration(String hours, String minutes);
+
+  /// No description provided for @quranSleepActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer is on'**
+  String get quranSleepActiveTitle;
+
+  /// No description provided for @quranSleepLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'left'**
+  String get quranSleepLeft;
+
+  /// No description provided for @quranSleepWillFinishAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishes the ayah before stopping'**
+  String get quranSleepWillFinishAyah;
+
+  /// No description provided for @quranSleepWillStopAtOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops as soon as the time is up'**
+  String get quranSleepWillStopAtOnce;
+
+  /// No description provided for @quranSleepAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {minutes} min'**
+  String quranSleepAdd(String minutes);
+
+  /// No description provided for @quranSleepChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the time'**
+  String get quranSleepChange;
+
+  /// No description provided for @quranSleepCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the timer'**
+  String get quranSleepCancel;
+
+  /// No description provided for @quranSleepTimeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is up. The recitation stops after this ayah.'**
+  String get quranSleepTimeUp;
+
+  /// No description provided for @quranSleepAtRangeEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops after the last ayah of this range.'**
+  String get quranSleepAtRangeEnd;
 }
 
 class _AppLocalizationsDelegate

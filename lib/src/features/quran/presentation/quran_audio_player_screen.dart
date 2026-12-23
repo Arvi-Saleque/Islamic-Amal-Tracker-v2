@@ -17,11 +17,11 @@ import '../data/quran_translation_repository.dart';
 import '../domain/quran_audio.dart';
 import '../domain/quran_display.dart';
 import '../domain/quran_models.dart';
-import 'quran_audio_playback_ui.dart';
 import 'quran_audio_storage_ui.dart';
 import 'quran_audio_ui_common.dart';
 import 'quran_l10n.dart';
 import 'quran_story_screen.dart';
+import 'widgets/quran_audio_control_sheets.dart';
 import 'widgets/quran_audio_queue_sheet.dart';
 import 'widgets/quran_audio_reciter_sheet.dart';
 import 'widgets/quran_ayah_view.dart';
@@ -218,6 +218,7 @@ class _PlayerBody extends ConsumerWidget {
     await controller.start(
       resolved,
       fromClip: at,
+      keepSleepTimer: true,
       play: quranAudioPlaying(fresh) || fresh.status == QuranAudioStatus.ended,
     );
   }
@@ -244,30 +245,6 @@ class _PlayerBody extends ConsumerWidget {
       ),
     );
   }
-
-  /// Repeat, speed and the timer use the existing controls until their own
-  /// sheets come (audio UI batch 3).
-  Future<void> _openPlayback(BuildContext context) => showAppBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useRootNavigator: true,
-    backgroundColor: context.tokens.pageBackground,
-    builder: (context) => SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.all(context.tokens.pagePadding),
-        child: ValueListenableBuilder<QuranAudioState>(
-          valueListenable: controller,
-          builder: (context, s, _) => QuranPlaybackPanel(
-            state: s,
-            options: s.options,
-            canSleep: s.plan != null,
-            onOptions: (o) => unawaited(controller.setOptions(o)),
-            onSleep: controller.setSleepTimer,
-          ),
-        ),
-      ),
-    ),
-  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -297,7 +274,9 @@ class _PlayerBody extends ConsumerWidget {
               ),
               Expanded(
                 child: Text(
-                  quranAudioStatusLabel(context, state),
+                  state.inGap
+                      ? l10n.quranPracticeTitle
+                      : quranAudioStatusLabel(context, state),
                   key: const Key('audio-player-status'),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleLarge?.copyWith(
@@ -344,8 +323,16 @@ class _PlayerBody extends ConsumerWidget {
         ),
         if (state.status == QuranAudioStatus.error)
           _ErrorLine(controller: controller, state: state),
-        _SeekBar(controller: controller, state: state),
-        _Controls(controller: controller, state: state),
+        if (state.options.ayahPlays != 1 || state.options.rangePlays != 1)
+          QuranRepeatProgress(state: state),
+        // In a pause between recitations: the practice countdown (07).
+        if (state.inGap) ...[
+          const SizedBox(height: AppSpacing.sm),
+          QuranPracticePanel(controller: controller, state: state),
+        ] else ...[
+          _SeekBar(controller: controller, state: state),
+          _Controls(controller: controller, state: state),
+        ],
         Padding(
           padding: EdgeInsets.fromLTRB(
             tokens.pagePadding,
@@ -355,9 +342,13 @@ class _PlayerBody extends ConsumerWidget {
           ),
           child: _Toolbar(
             state: state,
-            onRepeat: () => unawaited(_openPlayback(context)),
-            onSpeed: () => unawaited(_openPlayback(context)),
-            onTimer: () => unawaited(_openPlayback(context)),
+            onRepeat: () => unawaited(
+              showQuranRepeatSheet(context, controller: controller),
+            ),
+            onSpeed: () =>
+                unawaited(showQuranSpeedSheet(context, controller: controller)),
+            onTimer: () =>
+                unawaited(showQuranSleepSheet(context, controller: controller)),
             onAyahs: () => unawaited(
               showQuranAudioQueueSheet(context, controller: controller),
             ),
@@ -976,19 +967,6 @@ class _Toolbar extends StatelessWidget {
     final o = state.options;
     final repeating =
         o.ayahForever || o.rangeForever || o.ayahPlays > 1 || o.rangePlays > 1;
-    final speed = o.speed == o.speed.roundToDouble()
-        ? o.speed.toStringAsFixed(0)
-        : o.speed.toString();
-    final ends = state.sleepEndsAt;
-    final String timer;
-    if (state.sleep?.endOfRange == true) {
-      timer = l10n.quranPlayerEndOfRange;
-    } else if (ends != null) {
-      final left = ends.difference(DateTime.now());
-      timer = quranClock(context, left.isNegative ? Duration.zero : left);
-    } else {
-      timer = l10n.quranPlayerTimer;
-    }
     return DecoratedBox(
       decoration: BoxDecoration(
         color: tokens.quranSoft,
@@ -1012,7 +990,7 @@ class _Toolbar extends StatelessWidget {
             _ToolButton(
               key: const Key('audio-tool-speed'),
               icon: Text(
-                l10n.quranPlayerSpeedValue(context.qn(speed)),
+                quranSpeedText(context, o.speed),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: o.speed != 1 ? tokens.quranInk : tokens.textSecondary,
                   fontWeight: FontWeight.w700,
@@ -1031,7 +1009,7 @@ class _Toolbar extends StatelessWidget {
                     ? tokens.quranInk
                     : tokens.textSecondary,
               ),
-              label: timer,
+              label: _TimerLabel(state: state),
               active: state.sleep != null,
               onTap: onTimer,
             ),
@@ -1063,7 +1041,9 @@ class _ToolButton extends StatelessWidget {
   });
 
   final Widget icon;
-  final String label;
+
+  /// Its words, or a widget that writes them (the timer's time left).
+  final Object label;
   final bool active;
   final VoidCallback onTap;
 
@@ -1089,13 +1069,16 @@ class _ToolButton extends StatelessWidget {
                 children: [
                   SizedBox(height: 28, child: Center(child: icon)),
                   const SizedBox(height: 2),
-                  Text(
-                    label,
+                  DefaultTextStyle.merge(
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: active ? tokens.textPrimary : tokens.textSecondary,
                       fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                     ),
+                    child: switch (label) {
+                      final Widget w => w,
+                      _ => Text('$label'),
+                    },
                   ),
                 ],
               ),
@@ -1103,6 +1086,65 @@ class _ToolButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "টাইমার", "রেঞ্জ শেষে", or the time left, redrawn once a second while a
+/// timed sleep timer runs (paused playback sends no ticks).
+class _TimerLabel extends StatefulWidget {
+  const _TimerLabel({required this.state});
+
+  final QuranAudioState state;
+
+  @override
+  State<_TimerLabel> createState() => _TimerLabelState();
+}
+
+class _TimerLabelState extends State<_TimerLabel> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(covariant _TimerLabel old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    final needs = widget.state.sleepEndsAt != null;
+    if (needs && _tick == null) {
+      _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    } else if (!needs) {
+      _tick?.cancel();
+      _tick = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final s = widget.state;
+    final ends = s.sleepEndsAt;
+    if (s.sleep?.endOfRange == true) return Text(l10n.quranPlayerEndOfRange);
+    if (ends == null) return Text(l10n.quranPlayerTimer);
+    final left = ends.difference(DateTime.now());
+    return Text(
+      quranClock(context, left.isNegative ? Duration.zero : left),
+      key: const Key('audio-tool-timer-left'),
     );
   }
 }
