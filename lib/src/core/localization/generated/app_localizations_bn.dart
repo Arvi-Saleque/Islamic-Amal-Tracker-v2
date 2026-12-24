@@ -16535,4 +16535,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challengeWaqtDuaIsha => 'দোয়া-জিকির ১০ মিনিট (এশা)';
+
+  @override
+  String get challengeOneResults => 'চ্যালেঞ্জ ১-এর ফল দেখুন';
 }

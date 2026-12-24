@@ -28007,6 +28007,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dua and dhikr 10 min (Isha)'**
   String get challengeWaqtDuaIsha;
+
+  /// No description provided for @challengeOneResults.
+  ///
+  /// In en, this message translates to:
+  /// **'See challenge 1\'s results'**
+  String get challengeOneResults;
 }
 
 class _AppLocalizationsDelegate

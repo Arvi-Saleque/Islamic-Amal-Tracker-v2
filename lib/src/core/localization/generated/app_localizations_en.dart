@@ -16572,4 +16572,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challengeWaqtDuaIsha => 'Dua and dhikr 10 min (Isha)';
+
+  @override
+  String get challengeOneResults => 'See challenge 1\'s results';
 }

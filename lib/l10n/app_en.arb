@@ -7507,5 +7507,7 @@
   "challengeWaqtDuaMaghrib": "Dua and dhikr 10 min (Maghrib)",
   "@challengeWaqtDuaMaghrib": {},
   "challengeWaqtDuaIsha": "Dua and dhikr 10 min (Isha)",
-  "@challengeWaqtDuaIsha": {}
+  "@challengeWaqtDuaIsha": {},
+  "challengeOneResults": "See challenge 1's results",
+  "@challengeOneResults": {}
 }
