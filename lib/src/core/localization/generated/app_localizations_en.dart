@@ -16740,4 +16740,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challengeOneResults => 'See challenge 1\'s results';
+
+  @override
+  String get challenge2Now => 'Now';
+
+  @override
+  String challenge2WaqtDoneLine(String name) {
+    return '$name · done ✓';
+  }
+
+  @override
+  String get challenge2OutOf100 => 'of 100';
+
+  @override
+  String get challenge2DayFull => 'Alhamdulillah, today is complete';
+
+  @override
+  String get challenge2Undo => 'Undo';
+
+  @override
+  String get challenge2UndoSaved => 'Marked';
+
+  @override
+  String get challenge2UndoRemoved => 'Mark taken off';
+
+  @override
+  String get challenge2HundredPerWaqt =>
+      'Reading 100 at each prayer time makes 500 easily';
+
+  @override
+  String challenge2OpenWaqt(String name) {
+    return 'Open $name';
+  }
+
+  @override
+  String challenge2CloseWaqt(String name) {
+    return 'Fold $name';
+  }
 }

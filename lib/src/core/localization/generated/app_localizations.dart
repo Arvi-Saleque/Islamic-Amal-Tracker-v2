@@ -28283,6 +28283,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See challenge 1\'s results'**
   String get challengeOneResults;
+
+  /// No description provided for @challenge2Now.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get challenge2Now;
+
+  /// No description provided for @challenge2WaqtDoneLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · done ✓'**
+  String challenge2WaqtDoneLine(String name);
+
+  /// No description provided for @challenge2OutOf100.
+  ///
+  /// In en, this message translates to:
+  /// **'of 100'**
+  String get challenge2OutOf100;
+
+  /// No description provided for @challenge2DayFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Alhamdulillah, today is complete'**
+  String get challenge2DayFull;
+
+  /// No description provided for @challenge2Undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get challenge2Undo;
+
+  /// No description provided for @challenge2UndoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked'**
+  String get challenge2UndoSaved;
+
+  /// No description provided for @challenge2UndoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark taken off'**
+  String get challenge2UndoRemoved;
+
+  /// No description provided for @challenge2HundredPerWaqt.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading 100 at each prayer time makes 500 easily'**
+  String get challenge2HundredPerWaqt;
+
+  /// No description provided for @challenge2OpenWaqt.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {name}'**
+  String challenge2OpenWaqt(String name);
+
+  /// No description provided for @challenge2CloseWaqt.
+  ///
+  /// In en, this message translates to:
+  /// **'Fold {name}'**
+  String challenge2CloseWaqt(String name);
 }
 
 class _AppLocalizationsDelegate

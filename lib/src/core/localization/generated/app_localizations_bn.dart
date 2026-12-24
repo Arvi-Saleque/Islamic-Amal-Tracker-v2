@@ -16701,4 +16701,41 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challengeOneResults => 'চ্যালেঞ্জ ১-এর ফল দেখুন';
+
+  @override
+  String get challenge2Now => 'এখন';
+
+  @override
+  String challenge2WaqtDoneLine(String name) {
+    return '$name · হয়ে গেছে ✓';
+  }
+
+  @override
+  String get challenge2OutOf100 => '১০০-এর মধ্যে';
+
+  @override
+  String get challenge2DayFull => 'আলহামদুলিল্লাহ, আজকের দিন পূর্ণ';
+
+  @override
+  String get challenge2Undo => 'ফেরত নিন';
+
+  @override
+  String get challenge2UndoSaved => 'দাগ দেওয়া হয়েছে';
+
+  @override
+  String get challenge2UndoRemoved => 'দাগ তুলে নেওয়া হয়েছে';
+
+  @override
+  String get challenge2HundredPerWaqt =>
+      'প্রতি ওয়াক্তে ১০০ করে পড়লে সহজে ৫০০ হয়';
+
+  @override
+  String challenge2OpenWaqt(String name) {
+    return '$name খুলুন';
+  }
+
+  @override
+  String challenge2CloseWaqt(String name) {
+    return '$name গুটিয়ে রাখুন';
+  }
 }
