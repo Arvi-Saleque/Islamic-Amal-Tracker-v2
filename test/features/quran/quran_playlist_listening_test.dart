@@ -78,13 +78,21 @@ void main() {
         {'ap': 4, 'g': 'off', 'pp': 1, 'st': 'start'}, // 4 not offered
         {'ap': 1, 'g': 'nope', 'pp': 1, 'st': 'start'},
         {'ap': 1, 'g': 'off', 'pp': 1, 'sp': 3.0, 'st': 'start'},
-        {'ap': 1, 'g': 'off', 'pp': 1, 'st': 'tomorrow'},
         'x',
       ]) {
         final json = {...p.toJson(), 'listen': bad};
         final read = QuranPlaylist.fromMap(json);
         expect(read!.listening, isNull, reason: '$bad');
         expect(read.entries, hasLength(1));
+      }
+      // Where it starts is no longer a setting (2026-12-24): an old or
+      // missing value still reads.
+      for (final st in ['tomorrow', null]) {
+        final json = {
+          ...p.toJson(),
+          'listen': {'ap': 2, 'g': 'off', 'pp': 1, 'st': ?st},
+        };
+        expect(QuranPlaylist.fromMap(json)!.listening!.ayahPlays, 2);
       }
     });
 
@@ -387,17 +395,29 @@ void main() {
       });
 
       test('"from the start" ignores it; a chosen entry wins', () async {
-        var p = playlist([surah(67), ayah(2, 255)], listening: daily);
+        final p = playlist([surah(67), ayah(2, 255)], listening: daily);
         await player.play(p, labels);
         await stopAt(12, const Duration(seconds: 3));
-        p = p.copyWith(
-          listening: daily.copyWith(start: QuranPlaylistStart.beginning),
-        );
-        await player.play(p, labels);
+        await player.play(p, labels, fromStart: true);
         expect(engine.loads.last.at, 0);
-        p = p.copyWith(listening: daily);
         await player.play(p, labels, entryIndex: 1);
         expect(engine.loads.last.at, 31);
+      });
+
+      test('always where it stopped, with or without settings', () async {
+        // The old "from the start" setting and no settings at all.
+        for (final l in [
+          daily.copyWith(start: QuranPlaylistStart.beginning),
+          null,
+        ]) {
+          final p = playlist([surah(67), ayah(2, 255)], listening: l);
+          await player.play(p, labels);
+          await stopAt(9, const Duration(seconds: 2));
+          await c().stop();
+          await player.play(p, labels);
+          expect(engine.loads.last.at, 9, reason: '$l');
+          await c().stop();
+        }
       });
 
       test('edited since: same entry by id, or what stands there', () async {

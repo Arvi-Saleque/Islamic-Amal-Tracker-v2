@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/sync/sync_metadata_dao.dart';
 import '../../../core/database/database_enums.dart';
@@ -96,10 +97,32 @@ class _QuranLockLabSectionState extends ConsumerState<QuranLockLabSection> {
   bool _artwork = false;
   String? _message;
 
+  // The two switches are kept on the phone (J0 test: they were lost when
+  // leaving the page).
+  static const _fullScreenKey = 'quran.journey.lab.full_screen';
+  static const _artworkKey = 'quran.journey.lab.artwork';
+
   @override
   void initState() {
     super.initState();
     unawaited(_refresh());
+    unawaited(_loadSwitches());
+  }
+
+  Future<void> _loadSwitches() async {
+    final prefs = await SharedPreferences.getInstance();
+    final full = prefs.getBool(_fullScreenKey) ?? false;
+    final art = prefs.getBool(_artworkKey) ?? false;
+    if (!mounted) return;
+    setState(() => _fullScreen = full);
+    // The picture lives in the player while the app runs: set it again.
+    if (art) await _setArtwork(true);
+  }
+
+  Future<void> _setFullScreen(bool on) async {
+    setState(() => _fullScreen = on);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_fullScreenKey, on);
   }
 
   @override
@@ -174,6 +197,8 @@ class _QuranLockLabSectionState extends ConsumerState<QuranLockLabSection> {
 
   Future<void> _setArtwork(bool on) async {
     setState(() => _artwork = on);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_artworkKey, on);
     if (!on) {
       BackgroundQuranAudioHost.instance.artwork = null;
       return;
@@ -315,7 +340,7 @@ class _QuranLockLabSectionState extends ConsumerState<QuranLockLabSection> {
           title: const Text('Full-screen intent on the notification'),
           subtitle: const Text('Used only where Android allows it'),
           value: _fullScreen,
-          onChanged: (v) => setState(() => _fullScreen = v),
+          onChanged: (v) => unawaited(_setFullScreen(v)),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

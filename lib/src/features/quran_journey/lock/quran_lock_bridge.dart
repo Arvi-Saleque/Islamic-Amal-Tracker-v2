@@ -144,17 +144,30 @@ class QuranLockBridge {
   /// Starts answering Android's "listen" (from the lock-screen reader or the
   /// notification). Returns a listen request Android kept while the app was
   /// not running (the press that started it), if any.
+  ///
+  /// [onOpen]: "open in the app" at an ayah. [onToggle]: pause or play the
+  /// recitation the lock screen started.
   Future<({QuranRef ref, QuranRef? end, bool bangla})?> attach(
-    Future<void> Function(QuranRef from, QuranRef? end, bool bangla) onListen,
-  ) async {
+    Future<void> Function(QuranRef from, QuranRef? end, bool bangla) onListen, {
+    void Function(QuranRef ref)? onOpen,
+    Future<void> Function()? onToggle,
+  }) async {
     if (!_android) return null;
     _channel.setMethodCallHandler((call) async {
-      if (call.method == 'listen') {
-        final ref = _ref(call.arguments);
-        if (ref != null) {
-          await onListen(ref, _end(call.arguments), _bangla(call.arguments));
-        }
-        return true;
+      switch (call.method) {
+        case 'listen':
+          final ref = _ref(call.arguments);
+          if (ref != null) {
+            await onListen(ref, _end(call.arguments), _bangla(call.arguments));
+          }
+          return true;
+        case 'open':
+          final ref = _ref(call.arguments);
+          if (ref != null) onOpen?.call(ref);
+          return true;
+        case 'audioToggle':
+          await onToggle?.call();
+          return true;
       }
       return null;
     });
@@ -163,6 +176,24 @@ class QuranLockBridge {
     if (ref == null) return null;
     return (ref: ref, end: _end(pending), bangla: _bangla(pending));
   }
+
+  /// "Open in the app" pressed while the app was not running, if any (kept
+  /// for two minutes).
+  Future<QuranRef?> takePendingOpen() async =>
+      _ref(await _call<Map<Object?, Object?>>('takePendingOpen'));
+
+  /// Tells the lock-screen reader what the shared player does with the
+  /// recitation it started: [active] (still ours), [playing], the ayah.
+  Future<void> reportAudio({
+    required bool active,
+    required bool playing,
+    QuranRef? ref,
+  }) => _call<void>('audioState', {
+    'active': active,
+    'playing': playing,
+    's': ?ref?.surah,
+    'a': ?ref?.ayah,
+  });
 
   static bool _bangla(Object? args) => args is Map && args['bn'] != false;
 

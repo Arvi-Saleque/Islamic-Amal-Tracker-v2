@@ -31334,7 +31334,7 @@ abstract class AppLocalizations {
   /// No description provided for @quranPlaylistSettingsNone.
   ///
   /// In en, this message translates to:
-  /// **'Plays with the player’s settings, once, from the beginning'**
+  /// **'Plays once, with the player’s settings'**
   String get quranPlaylistSettingsNone;
 
   /// No description provided for @quranPlaylistEachAyah.
@@ -31366,24 +31366,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'As the player'**
   String get quranPlaylistSpeedPlayer;
-
-  /// No description provided for @quranPlaylistStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Starts from'**
-  String get quranPlaylistStart;
-
-  /// No description provided for @quranPlaylistStartBeginning.
-  ///
-  /// In en, this message translates to:
-  /// **'The beginning'**
-  String get quranPlaylistStartBeginning;
-
-  /// No description provided for @quranPlaylistStartLast.
-  ///
-  /// In en, this message translates to:
-  /// **'Where it stopped'**
-  String get quranPlaylistStartLast;
 
   /// No description provided for @quranPlaylistReciter.
   ///
@@ -31450,12 +31432,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Speed {speed}x'**
   String quranPlaylistChipSpeed(String speed);
-
-  /// No description provided for @quranPlaylistChipResume.
-  ///
-  /// In en, this message translates to:
-  /// **'Starts where it stopped'**
-  String get quranPlaylistChipResume;
 
   /// No description provided for @quranPlaylistOffline.
   ///
@@ -31570,6 +31546,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The phone’s storage couldn’t be read'**
   String get quranPlaylistDlNoStorage;
+
+  /// No description provided for @quranPlaylistAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to a playlist'**
+  String get quranPlaylistAddTo;
+
+  /// No description provided for @quranPlaylistOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get quranPlaylistOpen;
+
+  /// No description provided for @quranPlaylistAddSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this surah to a playlist'**
+  String get quranPlaylistAddSurah;
+
+  /// No description provided for @quranPlaylistAddRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Add these ayahs to a playlist'**
+  String get quranPlaylistAddRange;
+
+  /// No description provided for @quranPlaylistListenAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to all'**
+  String get quranPlaylistListenAll;
+
+  /// No description provided for @quranPlaylistAddShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to playlist'**
+  String get quranPlaylistAddShort;
+
+  /// No description provided for @quranPlaylistLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left out (not an ayah, or no longer here)'**
+  String quranPlaylistLeftOut(String count);
+
+  /// No description provided for @quranPlayerPlaylistItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item {item} of {total}'**
+  String quranPlayerPlaylistItem(String item, String total);
+
+  /// No description provided for @quranPlayerPreviousItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous item'**
+  String get quranPlayerPreviousItem;
+
+  /// No description provided for @quranPlayerNextItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Next item'**
+  String get quranPlayerNextItem;
+
+  /// No description provided for @quranPlayerItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The items'**
+  String get quranPlayerItemsTitle;
+
+  /// No description provided for @quranPlayerFromCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'A collection'**
+  String get quranPlayerFromCollection;
+
+  /// No description provided for @quranPlayerFromBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get quranPlayerFromBookmarks;
+
+  /// No description provided for @quranPlayerOpenPlaylist.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the playlist'**
+  String get quranPlayerOpenPlaylist;
+
+  /// No description provided for @quranPlaylistPlayFromStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen from the start'**
+  String get quranPlaylistPlayFromStart;
 }
 
 class _AppLocalizationsDelegate

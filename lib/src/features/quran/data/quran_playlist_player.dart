@@ -52,6 +52,9 @@ class QuranPlaylistPlayer {
 
   /// Where each saved playlist stopped (Phase 05); null keeps nothing.
   final QuranPlaylistResumeSaver? _resume;
+
+  /// What [play] found of the last place, for the player's log.
+  String? _resumeNote;
   final String? Function() _accountKey;
 
   QuranPlaylistResumeStore? get resumeStore => _resume?.store;
@@ -86,9 +89,10 @@ class QuranPlaylistPlayer {
   }
 
   /// Plays [playlist] from the entry at [entryIndex], or from [ayah]
-  /// inside that entry. With neither, it starts as its own settings say
-  /// (Phase 05): where it stopped last time on this phone, or from its
-  /// first entry. Its settings (repeats, pauses, playlist repeats, speed)
+  /// inside that entry. With neither, a saved playlist goes on where it
+  /// stopped last time on this phone, or starts from its first entry when
+  /// it was played to its end, was never played, or [fromStart] asks for
+  /// that (owner, 2026-12-24: always where it stopped). Its settings (repeats, pauses, playlist repeats, speed)
   /// are used by themselves. The playlist is copied now: later edits to
   /// the saved one change nothing that plays. Null when it started, else
   /// why not.
@@ -97,6 +101,7 @@ class QuranPlaylistPlayer {
     QuranAudioLabels labels, {
     int? entryIndex,
     QuranRef? ayah,
+    bool fromStart = false,
     QuranAudioQueueSource source = QuranAudioQueueSource.playlist,
   }) async {
     if (playlist.entries.isEmpty) return QuranPlaylistPlayError.empty;
@@ -115,14 +120,17 @@ class QuranPlaylistPlayer {
       from =
           (ayah == null ? null : quranPlaylistClipOf(plan, e, ayah)) ??
           queue.entries[e].firstClip;
-    } else if (!source.isTransient &&
-        playlist.listening?.start == QuranPlaylistStart.lastPlace) {
+    } else if (!source.isTransient && !fromStart) {
       final point = await _resume?.store.pointOf(playlist.id, account);
       final place = point?.placeIn(plan);
       if (place != null) {
         from = place.clip;
         position = place.position;
       }
+      _resumeNote =
+          'resume: ${point == null ? 'no place' : '${point.ayah} '
+                    '${point.finished ? '(ended)' : ''}'} '
+          '-> #$from ${position.inSeconds}s';
     }
     final QuranAudioController controller;
     try {
@@ -133,6 +141,8 @@ class QuranPlaylistPlayer {
     final resolved = await _resolved(plan);
     _resume?.follow(controller, resolved.queue!, account);
     await controller.start(resolved, fromClip: from, position: position);
+    if (_resumeNote case final note?) controller.note(note);
+    _resumeNote = null;
     return null;
   }
 
@@ -266,6 +276,7 @@ QuranPlaylistProgress? quranPlaylistProgress(QuranAudioState s) =>
 final quranPlaylistPlayerProvider = Provider<QuranPlaylistPlayer>((ref) {
   final resume = QuranPlaylistResumeSaver(
     ref.watch(quranPlaylistResumeStoreProvider),
+    accountKey: () => ref.read(quranAccountKeyProvider),
   );
   ref.onDispose(resume.dispose);
   return QuranPlaylistPlayer(

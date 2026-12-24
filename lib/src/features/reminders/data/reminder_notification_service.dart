@@ -3469,10 +3469,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final database = _database;
     if (database == null) return false;
     try {
-      final rows = await (database.select(database.appSettings)..where(
-            (setting) => setting.key.equals('prayer.jumuah_tracking_enabled'),
-          ))
-          .get();
+      final rows =
+          await (database.select(database.appSettings)..where(
+                (setting) =>
+                    setting.key.equals('prayer.jumuah_tracking_enabled'),
+              ))
+              .get();
       final row = rows.where((setting) => setting.deletedAt == null);
       return row.firstOrNull?.value == 'true';
     } catch (_) {

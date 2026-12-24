@@ -18,6 +18,7 @@ import '../../domain/quran_models.dart';
 import '../../domain/quran_translation.dart';
 import '../quran_downloads_screen.dart';
 import '../quran_audio_entry.dart';
+import 'quran_add_to_playlist_sheet.dart';
 import '../quran_l10n.dart';
 import '../quran_note_editor_screen.dart';
 import '../quran_share_image.dart';
@@ -324,6 +325,11 @@ class _AyahMenu extends ConsumerWidget {
           row(Icons.headphones_rounded, l10n.quranListenFromHere, () {
             close();
             unawaited(listenQuranFrom(parentContext, ayah, range: range));
+          }),
+          Divider(color: tokens.borderColor, height: 1, indent: AppSpacing.lg),
+          row(Icons.playlist_add_rounded, l10n.quranPlaylistAddTo, () {
+            close();
+            unawaited(showQuranAddAyahsToPlaylist(parentContext, [ayah]));
           }),
           Divider(color: tokens.borderColor, height: 1, indent: AppSpacing.lg),
           row(Icons.border_color_outlined, l10n.quranHighlightAction, () {

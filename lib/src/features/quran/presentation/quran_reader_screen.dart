@@ -19,11 +19,13 @@ import '../data/quran_translation_repository.dart';
 import '../data/quran_word_meanings_repository.dart';
 import '../domain/quran_display.dart';
 import '../domain/quran_models.dart';
+import '../domain/quran_playlist.dart';
 import '../domain/quran_reading_time.dart';
 import '../domain/quran_translation.dart';
 import '../domain/quran_word_meanings.dart';
 import 'quran_downloads_screen.dart';
 import 'quran_audio_entry.dart';
+import 'widgets/quran_add_to_playlist_sheet.dart';
 import 'quran_l10n.dart';
 import 'quran_note_editor_screen.dart';
 import 'quran_page_screen.dart';
@@ -644,6 +646,36 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
                       ),
                     );
                   },
+                  onAddToPlaylist: () {
+                    final open = _range;
+                    final at = data.refAt(_current.value ?? anchor);
+                    if (open == null) {
+                      unawaited(
+                        showQuranAddToPlaylistSheet(
+                          context,
+                          what: context.surahName(at.surah),
+                          targets: [QuranPlaylistTarget.surah(at.surah)],
+                        ),
+                      );
+                      return;
+                    }
+                    final r = QuranRange(
+                      data.refAt(open.first),
+                      data.refAt(open.last),
+                    );
+                    unawaited(
+                      showQuranAddToPlaylistSheet(
+                        context,
+                        what: context.rangeLabel(r),
+                        targets: [
+                          if (r.start == r.end)
+                            QuranPlaylistTarget.ayah(r.start)
+                          else
+                            QuranPlaylistTarget.range(r),
+                        ],
+                      ),
+                    );
+                  },
                   onPreviousSurah: () {
                     final surah = data.surahAt(_current.value ?? anchor).number;
                     if (surah > 1) {
@@ -1226,6 +1258,7 @@ class _ReaderTopBar extends StatelessWidget {
     required this.onGoToPage,
     required this.onBookmarks,
     required this.onListen,
+    required this.onAddToPlaylist,
     required this.onPreviousSurah,
     required this.onNextSurah,
   });
@@ -1240,6 +1273,7 @@ class _ReaderTopBar extends StatelessWidget {
   final VoidCallback onGoToPage;
   final VoidCallback onBookmarks;
   final VoidCallback onListen;
+  final VoidCallback onAddToPlaylist;
   final VoidCallback onPreviousSurah;
   final VoidCallback onNextSurah;
 
@@ -1384,6 +1418,13 @@ class _ReaderTopBar extends StatelessWidget {
                           range != null
                               ? l10n.quranListenThisRange
                               : l10n.quranListenThisSurah,
+                        ),
+                        menuItem(
+                          onAddToPlaylist,
+                          Icons.playlist_add_rounded,
+                          range != null
+                              ? l10n.quranPlaylistAddRange
+                              : l10n.quranPlaylistAddSurah,
                         ),
                         if (surah.number > 1)
                           menuItem(

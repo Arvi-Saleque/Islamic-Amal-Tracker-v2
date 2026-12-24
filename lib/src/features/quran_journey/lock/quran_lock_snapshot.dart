@@ -135,6 +135,10 @@ class QuranLockLabels {
     required this.targetReached,
     required this.minutesLeft,
     required this.digits,
+    this.pauseListening = 'Pause',
+    this.resumeListening = 'Resume',
+    this.later = 'In 10 min',
+    this.tapToRead = 'Tap to read',
   });
 
   /// Bangla or English labels.
@@ -152,6 +156,10 @@ class QuranLockLabels {
           targetReached: 'আজকের লক্ষ্য পূরণ হয়েছে। আয়াতটা শেষ করে থামুন।',
           minutesLeft: '{m} মিনিট বাকি',
           digits: '০১২৩৪৫৬৭৮৯',
+          pauseListening: 'শোনা থামান',
+          resumeListening: 'আবার শুনুন',
+          later: '১০ মিনিট পরে',
+          tapToRead: 'পড়তে কার্ডে চাপুন',
         )
       : const QuranLockLabels(
           title: "Today's Quran",
@@ -186,6 +194,16 @@ class QuranLockLabels {
   /// Ten digits, 0 to 9, of the app's language.
   final String digits;
 
+  /// The listen button while the reader's recitation plays, or is paused.
+  final String pauseListening;
+  final String resumeListening;
+
+  /// "Remind me in 10 minutes".
+  final String later;
+
+  /// On the notification: the card itself opens the reader.
+  final String tapToRead;
+
   Map<String, Object?> toJson() => {
     'title': title,
     'start': start,
@@ -199,6 +217,10 @@ class QuranLockLabels {
     'targetReached': targetReached,
     'minutesLeft': minutesLeft,
     'digits': digits,
+    'pauseListening': pauseListening,
+    'resumeListening': resumeListening,
+    'later': later,
+    'tapToRead': tapToRead,
   };
 
   static QuranLockLabels fromJson(Object? json, {bool bangla = false}) {
@@ -223,7 +245,18 @@ class QuranLockLabels {
       digits: s('digits', base.digits).length == 10
           ? s('digits', base.digits)
           : base.digits,
+      pauseListening: s('pauseListening', base.pauseListening),
+      resumeListening: s('resumeListening', base.resumeListening),
+      later: s('later', base.later),
+      tapToRead: s('tapToRead', base.tapToRead),
     );
+  }
+
+  /// Seconds as m:ss in the language's digits.
+  String clock(int seconds) {
+    final safe = seconds < 0 ? 0 : seconds;
+    final sec = safe % 60;
+    return '${number(safe ~/ 60)}:${sec < 10 ? number(0) : ''}${number(sec)}';
   }
 
   /// [value] in the language's digits.

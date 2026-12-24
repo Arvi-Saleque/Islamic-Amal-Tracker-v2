@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../quran_audio_entry.dart';
+import '../../data/quran_playlist_import.dart';
+import 'quran_add_to_playlist_sheet.dart';
+import 'quran_playlist_parts.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_mark_palette.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
@@ -384,6 +387,28 @@ class _QuranSavedHomeState extends ConsumerState<QuranSavedHome> {
               ),
             ],
           ),
+          if (shown.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            QuranListenAllRow(
+              onListen: () => unawaited(
+                quranPlayPicked(
+                  context,
+                  ref,
+                  (labels) => ref
+                      .read(quranPlaylistImporterProvider)
+                      .playBookmarks(
+                        labels,
+                        selected: [for (final b in shown) b.ref],
+                      ),
+                ),
+              ),
+              onAdd: () => unawaited(
+                showQuranAddAyahsToPlaylist(context, [
+                  for (final b in shown) b.ref,
+                ]),
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.sm),
           if (bookmarks.isEmpty)
             QuranStateCard(
@@ -410,6 +435,13 @@ class _QuranSavedHomeState extends ConsumerState<QuranSavedHome> {
                       Icons.headphones_rounded,
                       l10n.quranListenAyahOnly,
                       () => unawaited(listenQuranAyah(context, b.ref)),
+                    ),
+                    QuranCardAction(
+                      Icons.playlist_add_rounded,
+                      l10n.quranPlaylistAddShort,
+                      () => unawaited(
+                        showQuranAddAyahsToPlaylist(context, [b.ref]),
+                      ),
                     ),
                     QuranCardAction(
                       Icons.folder_outlined,
@@ -615,15 +647,17 @@ class QuranSortButton<T> extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 150),
-              child: Text(
-                labels[value] ?? '',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 150),
+                child: Text(
+                  labels[value] ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
+                ),
               ),
             ),
             Icon(Icons.expand_more_rounded, color: tokens.textSecondary),
