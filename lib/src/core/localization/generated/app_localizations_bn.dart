@@ -16738,4 +16738,37 @@ class AppLocalizationsBn extends AppLocalizations {
   String challenge2CloseWaqt(String name) {
     return '$name গুটিয়ে রাখুন';
   }
+
+  @override
+  String challenge2OverTarget(String count) {
+    return 'লক্ষ্যের পরে: $count বেশি';
+  }
+
+  @override
+  String get challenge2GoalReached => 'আলহামদুলিল্লাহ, আজকের লক্ষ্য হয়ে গেছে';
+
+  @override
+  String get challenge2TapForCounter =>
+      'কার্ডে চাপলে বড় কাউন্টার খুলবে; একটা হলে পরেরটা নিজে থেকে আসবে';
+
+  @override
+  String get challenge2TapForCounterAnyTime =>
+      'কার্ডে চাপলে বড় কাউন্টার খুলবে, সেখানে +১০, +৩৩, +১০০ আছে';
+
+  @override
+  String get challenge2CounterTitle => 'জিকির গুনুন';
+
+  @override
+  String challenge2CounterStep(String step, String total) {
+    return '$totalটির $step নম্বর';
+  }
+
+  @override
+  String get challenge2CounterAllDone => 'এখনকার সবগুলো হয়ে গেছে';
+
+  @override
+  String get challenge2CounterNext => 'পরেরটা';
+
+  @override
+  String get challenge2CounterPrevious => 'আগেরটা';
 }

@@ -16777,4 +16777,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String challenge2CloseWaqt(String name) {
     return 'Fold $name';
   }
+
+  @override
+  String challenge2OverTarget(String count) {
+    return 'Past the goal: $count more';
+  }
+
+  @override
+  String get challenge2GoalReached => 'Alhamdulillah, today\'s goal is done';
+
+  @override
+  String get challenge2TapForCounter =>
+      'Tap a card for the big counter; when one is done the next opens';
+
+  @override
+  String get challenge2TapForCounterAnyTime =>
+      'Tap a card for the big counter with +10, +33 and +100';
+
+  @override
+  String get challenge2CounterTitle => 'Count dhikr';
+
+  @override
+  String challenge2CounterStep(String step, String total) {
+    return '$step of $total';
+  }
+
+  @override
+  String get challenge2CounterAllDone => 'All of these are done for now';
+
+  @override
+  String get challenge2CounterNext => 'Next';
+
+  @override
+  String get challenge2CounterPrevious => 'Previous';
 }

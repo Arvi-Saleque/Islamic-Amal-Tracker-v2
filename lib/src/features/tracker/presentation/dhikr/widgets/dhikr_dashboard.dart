@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
@@ -941,10 +943,19 @@ class DhikrDashboard extends ConsumerWidget {
 /// "করেছিলাম"): the amal challenge's "আজকের জিকির" sheet on Home (the
 /// owner, 2026-12-11).
 class DhikrCardList extends ConsumerWidget {
-  const DhikrCardList({required this.date, required this.itemIds, super.key});
+  const DhikrCardList({
+    required this.date,
+    required this.itemIds,
+    this.onOpen,
+    super.key,
+  });
 
   final DateTime date;
   final List<String> itemIds;
+
+  /// A tap on a card (not its "+"): the amal challenge opens its big
+  /// counter there. Without it a tap does nothing.
+  final ValueChanged<TrackerItem>? onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -993,7 +1004,7 @@ class DhikrCardList extends ConsumerWidget {
                       ? null
                       : () =>
                             dashboard._markDone(ref, item, log, clock.markable),
-                  onSelected: () {},
+                  onSelected: onOpen == null ? () {} : () => onOpen!(item),
                   onIncrement: (amount) =>
                       dashboard._addTapped(context, ref, item, log, amount),
                 );
@@ -1003,6 +1014,316 @@ class DhikrCardList extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// What the focused counter shows for one dhikr: the running routine time's
+/// own count when it has one (morning, evening), else the day's.
+({int current, int target, RoutineTimeKey? slot, String? lockNote})
+_focusCounterOf(
+  AppLocalizations l10n,
+  TrackerItem item,
+  DhikrLog? log,
+  RoutineDayView? view,
+  DateTime date,
+  DateTime now,
+) {
+  final tap = dhikrTapTargetFor(
+    item: item,
+    log: log,
+    view: view,
+    date: date,
+    now: now,
+  );
+  final slot = tap.lastNight ? null : tap.slot;
+  if (slot != null) {
+    return (
+      current: DhikrLogCounts.of(log).sessionCounts[slot.value] ?? 0,
+      target: dhikrRoutineSlotTarget(item, slot),
+      slot: slot,
+      lockNote: null,
+    );
+  }
+  return (
+    current: log?.completedCount ?? 0,
+    target: dhikrTargetFor(item, log),
+    slot: null,
+    lockNote: tap.blocked == null ? null : dhikrTapBlockedMessage(l10n, tap),
+  );
+}
+
+/// One big counter for the dhikr [itemIds] of [date], starting at
+/// [initialId] (the amal challenge's counter, 2026-12-25): counted exactly
+/// as the Dhikr page counts (the clock's time, its lock, "করেছিলাম"), with
+/// "−১" always there and [quickAmounts] buttons (+10, +33, +100). With
+/// [advanceOnTarget] it moves to the next dhikr not yet full once the shown
+/// one reaches its target, so the four morning or evening dhikr are read
+/// in a row. [footer] adds lines under the counter (the challenge's
+/// "লক্ষ্যের পরে: N বেশি").
+class DhikrFocusCounter extends ConsumerStatefulWidget {
+  const DhikrFocusCounter({
+    required this.date,
+    required this.itemIds,
+    required this.initialId,
+    this.quickAmounts = const [],
+    this.advanceOnTarget = false,
+    this.advanceDelay = const Duration(milliseconds: 700),
+    this.footer,
+    super.key,
+  });
+
+  final DateTime date;
+  final List<String> itemIds;
+  final String initialId;
+  final List<int> quickAmounts;
+  final bool advanceOnTarget;
+  final Duration advanceDelay;
+  final Widget Function(
+    BuildContext context,
+    TrackerItem item,
+    int current,
+    int target,
+  )?
+  footer;
+
+  @override
+  ConsumerState<DhikrFocusCounter> createState() => _DhikrFocusCounterState();
+}
+
+class _DhikrFocusCounterState extends ConsumerState<DhikrFocusCounter> {
+  late int _index;
+
+  /// Whether the shown dhikr was full at the last build: moving on happens
+  /// only when it becomes full here, not when it opens full.
+  bool? _wasFull;
+  Timer? _advance;
+
+  @override
+  void initState() {
+    super.initState();
+    final at = widget.itemIds.indexOf(widget.initialId);
+    _index = at < 0 ? 0 : at;
+  }
+
+  @override
+  void dispose() {
+    _advance?.cancel();
+    super.dispose();
+  }
+
+  void _goTo(int index) {
+    _advance?.cancel();
+    setState(() {
+      _index = index;
+      _wasFull = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final date = widget.date;
+    final progress = ref.watch(dhikrDailyProgressProvider(date)).value;
+    final view = ref.watch(routineDayViewProvider(date)).value;
+    final now = ref.watch(minuteTickerProvider);
+    if (progress == null) {
+      return PremiumLoadingCard(accentColor: tokens.dhikrAccent);
+    }
+    final byId = {for (final item in progress.items) item.id: item};
+    final items = [
+      for (final id in widget.itemIds)
+        if (byId[id] != null) byId[id]!,
+    ];
+    if (items.isEmpty) return const SizedBox.shrink();
+    final index = _index.clamp(0, items.length - 1);
+    final item = items[index];
+    final log = progress.logsByItemId[item.id];
+    final counter = _focusCounterOf(l10n, item, log, view, date, now);
+    final noCap = dhikrHasNoCap(item);
+    final full = counter.target > 0 && counter.current >= counter.target;
+
+    bool fullAt(TrackerItem other) {
+      final shown = _focusCounterOf(
+        l10n,
+        other,
+        progress.logsByItemId[other.id],
+        view,
+        date,
+        now,
+      );
+      return shown.target > 0 && shown.current >= shown.target;
+    }
+
+    if (widget.advanceOnTarget && _wasFull == false && full) {
+      // Just became full: on to the next one that is not, after a moment
+      // to see the tick.
+      int? next;
+      for (var step = 1; step < items.length; step++) {
+        final at = (index + step) % items.length;
+        if (!fullAt(items[at])) {
+          next = at;
+          break;
+        }
+      }
+      if (next != null) {
+        final target = next;
+        _advance?.cancel();
+        _advance = Timer(widget.advanceDelay, () {
+          if (mounted) _goTo(target);
+        });
+      }
+    }
+    _wasFull = full;
+    final allFull = items.every(fullAt);
+
+    final dashboard = DhikrDashboard(
+      date: date,
+      categories: const [],
+      progress: progress,
+      reminders: const [],
+    );
+    final markable = dhikrMarkableTimes(
+      item: item,
+      log: log,
+      view: view,
+      date: date,
+      now: now,
+    );
+    String n(int value) =>
+        AppTimeFormatter.localizeDigits(value.toString(), l10n.localeName);
+    Future<void> add(int amount) =>
+        dashboard._addTapped(context, ref, item, log, amount);
+    Future<void> minus() => dashboard._addCount(
+      ref,
+      item,
+      log,
+      -1,
+      routineSlot: counter.slot,
+      limitToSlot: counter.slot != null,
+    );
+
+    Future<void> quick(int amount) async {
+      try {
+        await add(amount);
+      } on DhikrCountNotAdded catch (reason) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.maybeOf(context)
+          ?..clearSnackBars()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(reason.message),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+      }
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (items.length > 1)
+          Row(
+            children: [
+              IconButton(
+                key: const ValueKey('dhikr-focus-previous'),
+                tooltip: l10n.challenge2CounterPrevious,
+                onPressed: index > 0 ? () => _goTo(index - 1) : null,
+                icon: const Icon(Icons.chevron_left_rounded),
+              ),
+              Expanded(
+                child: Text(
+                  l10n.challenge2CounterStep(n(index + 1), n(items.length)),
+                  key: const ValueKey('dhikr-focus-step'),
+                  textAlign: TextAlign.center,
+                  style: text.labelLarge?.copyWith(
+                    color: tokens.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              IconButton(
+                key: const ValueKey('dhikr-focus-next'),
+                tooltip: l10n.challenge2CounterNext,
+                onPressed: index < items.length - 1
+                    ? () => _goTo(index + 1)
+                    : null,
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
+            ],
+          ),
+        DhikrTasbihCounter(
+          key: ValueKey(
+            'dhikr-focus-${item.id}-${counter.slot?.value ?? 'day'}',
+          ),
+          title: DhikrL10nHelper.localizeItemTitle(context, item.title),
+          subtitle: item.description,
+          completed: counter.current,
+          target: counter.target,
+          noCap: noCap,
+          isMissionMode: false,
+          lockNote: full ? null : counter.lockNote,
+          onMarkDone: markable.isEmpty
+              ? null
+              : () => dashboard._markDone(ref, item, log, markable),
+          onAdd: () => add(1),
+          onMinus: minus,
+          onPlusTen: () => quick(10),
+          onCustomAmount: add,
+          onReset: () =>
+              dashboard._resetCount(ref, item, log, routineSlot: counter.slot),
+          captureRestore: () => dashboard._captureRestore(ref, item, log),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            OutlinedButton(
+              key: const ValueKey('dhikr-focus-minus'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
+              onPressed: counter.current > 0 ? minus : null,
+              child: Text('−${n(1)}'),
+            ),
+            for (final amount in widget.quickAmounts)
+              FilledButton.tonal(
+                key: ValueKey('dhikr-focus-plus-$amount'),
+                style: FilledButton.styleFrom(minimumSize: const Size(72, 48)),
+                onPressed: counter.lockNote != null || (full && !noCap)
+                    ? null
+                    : () => quick(amount),
+                child: Text('+${n(amount)}'),
+              ),
+          ],
+        ),
+        if (widget.advanceOnTarget && allFull) ...[
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            key: const ValueKey('dhikr-focus-all-done'),
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.check_circle_rounded, color: tokens.success),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Text(
+                  l10n.challenge2CounterAllDone,
+                  style: text.titleSmall?.copyWith(
+                    color: tokens.success,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+        if (widget.footer case final footer?) ...[
+          const SizedBox(height: AppSpacing.md),
+          footer(context, item, counter.current, counter.target),
+        ],
+      ],
     );
   }
 }

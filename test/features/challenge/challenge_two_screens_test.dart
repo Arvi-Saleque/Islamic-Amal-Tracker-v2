@@ -17,6 +17,7 @@ import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/amal_challenge_service.dart';
+import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_cards.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_handle.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_leaderboard.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_server.dart';
@@ -33,6 +34,7 @@ import 'package:islamic_amal_tracker_v2/src/features/prayer/domain/prayer_gender
 import 'package:islamic_amal_tracker_v2/src/features/routine_times/data/routine_amal_set.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/settings_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/dhikr/widgets/dhikr_dashboard.dart';
 
 import '../../helpers/prayer_repository_test_factory.dart';
 import '../../helpers/tracker_repository_test_factory.dart';
@@ -391,6 +393,79 @@ void main() {
       find.byKey(const ValueKey('challenge-two-after_fajr-folded')),
       findsOne,
     );
+    expect(tester.takeException(), isNull);
+    await finish(tester);
+  });
+
+  testWidgets('the counter adds +100 and moves on once a dhikr is full', (
+    tester,
+  ) async {
+    final challenge = startingToday();
+    await tester.runAsync(
+      () =>
+          service.joinWithGroup(l10n, challenge, today, ChallengeGroup.brother),
+    );
+    final items = await tester.runAsync(
+      () => tracker.getItems(TrackerSection.dhikr),
+    );
+    final cards = challengeCards(items!, challenge);
+    final istighfar = cards['astaghfirullah']!;
+    final durood = cards['durood_shareef']!;
+    await tester.pumpWidget(
+      app(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: DhikrFocusCounter(
+              date: today,
+              itemIds: [istighfar.id, durood.id],
+              initialId: istighfar.id,
+              quickAmounts: const [10, 33, 100],
+              advanceOnTarget: true,
+              advanceDelay: Duration.zero,
+              footer: (context, item, current, target) => Text(
+                'over ${current - target}',
+                key: const ValueKey('footer'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, rounds: 30);
+    expect(find.byKey(const ValueKey('dhikr-focus-minus')), findsOne);
+    for (var i = 0; i < 5; i++) {
+      await tester.tap(find.byKey(const ValueKey('dhikr-focus-plus-100')));
+      await settle(tester);
+    }
+    var logs = await tester.runAsync(
+      () => tracker.watchDhikrLogsForDate(today).first,
+    );
+    expect(
+      logs!
+          .singleWhere((log) => log.trackerItemId == istighfar.id)
+          .completedCount,
+      500,
+    );
+    // Istighfar reached 500: the counter now shows Durood.
+    expect(
+      find.byKey(ValueKey('dhikr-focus-${durood.id}-day')),
+      findsOneWidget,
+    );
+    // Back to Istighfar: it still counts past the goal.
+    await tester.tap(find.byKey(const ValueKey('dhikr-focus-previous')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('dhikr-focus-plus-33')));
+    await settle(tester);
+    logs = await tester.runAsync(
+      () => tracker.watchDhikrLogsForDate(today).first,
+    );
+    expect(
+      logs!
+          .singleWhere((log) => log.trackerItemId == istighfar.id)
+          .completedCount,
+      533,
+    );
+    expect(find.text('over 33'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await finish(tester);
   });

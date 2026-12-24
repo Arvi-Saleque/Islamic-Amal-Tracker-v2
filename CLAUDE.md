@@ -45,6 +45,16 @@ gotchas.
     and Quran-minute tap shows "ফেরত নিন" for 5 seconds
     (`showChallengeUndo`, puts back exactly what was there). A line under
     the any-time heading: "প্রতি ওয়াক্তে ১০০ করে পড়লে সহজে ৫০০ হয়".
+  - **B, the counter**: a tap on a challenge dhikr card in the day sheet
+    (`DhikrCardList.onOpen`) opens `showChallengeCounter`, which hosts
+    `DhikrFocusCounter` (in `dhikr_dashboard.dart`, so it counts exactly
+    like the Dhikr page: the clock's time, lock, "করেছিলাম"; the running
+    routine time's own count for morning/evening). "−১" always; Istighfar
+    and Durood get +১০/+৩৩/+১০০, "আলহামদুলিল্লাহ, আজকের লক্ষ্য হয়ে গেছে"
+    at 500 and "লক্ষ্যের পরে: N বেশি" past it (counting never stops,
+    points stay at 15). The four morning or evening dhikr move on to the
+    next one not yet full by themselves (`advanceOnTarget`), with
+    previous/next arrows and "এখনকার সবগুলো হয়ে গেছে".
 
 ### Where things stand (2026-12-25, 4127)
 - **2.3.24+4127**, Amal Challenge 2's three extra features (the owner's
