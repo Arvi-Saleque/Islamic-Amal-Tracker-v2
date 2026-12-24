@@ -16226,7 +16226,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get challengeCountdownSeconds => 'sec';
 
   @override
-  String get challengeStartedUpdate => 'The challenge has started. Update the app from the Play Store to join.';
+  String get challengeStartedUpdate =>
+      'The challenge has started. Update the app from the Play Store to join.';
+
+  @override
+  String get challengeQuranItemTitle => 'Quran recitation (minutes)';
+
+  @override
+  String get challengeWaqtDuaTitle => 'Dua and dhikr at prayer time (10 min)';
 
   @override
   String get whatsNewTitle => 'What\'s new';

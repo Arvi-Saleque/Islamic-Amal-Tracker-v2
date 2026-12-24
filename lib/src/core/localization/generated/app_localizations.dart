@@ -27420,6 +27420,18 @@ abstract class AppLocalizations {
   /// **'The challenge has started. Update the app from the Play Store to join.'**
   String get challengeStartedUpdate;
 
+  /// No description provided for @challengeQuranItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran recitation (minutes)'**
+  String get challengeQuranItemTitle;
+
+  /// No description provided for @challengeWaqtDuaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua and dhikr at prayer time (10 min)'**
+  String get challengeWaqtDuaTitle;
+
   /// No description provided for @whatsNewTitle.
   ///
   /// In en, this message translates to:

@@ -76,12 +76,16 @@ class ChallengeServer {
 
   /// Joins the user on the server (needs a claimed name). Joining again is
   /// fine. Throws when the server cannot be reached.
-  Future<void> join(AmalChallenge challenge) async {
+  Future<void> join(AmalChallenge challenge, {ChallengeGroup? group}) async {
     final client = _client;
     if (client == null) throw StateError('no server');
     await client.rpc(
       'join_challenge',
-      params: {'p_challenge_id': challenge.id},
+      params: {
+        'p_challenge_id': challenge.id,
+        // A challenge with groups (0092) needs the group.
+        if (challenge.grouped && group != null) 'p_group': group.value,
+      },
     );
   }
 
@@ -97,8 +101,11 @@ class ChallengeServer {
       await send();
     } on PostgrestException catch (error) {
       // Joined on the phone but the server join was lost: join and retry.
-      if (!error.message.contains('not joined')) rethrow;
-      await join(challenge);
+      if (!error.message.contains('not joined') &&
+          !error.message.contains('no group')) {
+        rethrow;
+      }
+      await join(challenge, group: day.group);
       await send();
     }
   }
@@ -202,9 +209,19 @@ Map<String, Object?> challengeDayParams(
 ) => {
   'p_challenge_id': challenge.id,
   'p_day': _isoDay(day.date),
-  'p_counts': {
-    for (final dhikr in challenge.dhikr) dhikr.key: day.countOf(dhikr.key),
-  },
+  'p_counts': challenge.grouped
+      ? {
+          // Counts only: a sister's prayer time is one "waqt" count,
+          // never whether she prayed or made dua.
+          for (final part in challenge.partsOf(day.group!))
+            part.key: day.countOf(part.key),
+          for (final part in challenge.partsOf(day.group!))
+            if (part.altKey != null) part.altKey!: day.countOf(part.altKey!),
+        }
+      : {
+          for (final dhikr in challenge.dhikr)
+            dhikr.key: day.countOf(dhikr.key),
+        },
   'p_complete': day.complete,
 };
 
@@ -346,6 +363,8 @@ final challengeDayReporterProvider = Provider<void>((ref) {
   ref.listen(challengeDaysProvider(challenge.id), (_, next) {
     final days = next.value;
     if (days == null || days.isEmpty) return;
+    // A challenge with groups reports only once the group is known.
+    if (challenge.grouped && days.first.group == null) return;
     pending = days;
     timer?.cancel();
     timer = Timer(const Duration(seconds: 5), flush);

@@ -552,9 +552,7 @@ class _CountdownBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: tokens.cardBackground,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: tokens.primaryAccent.withValues(alpha: 0.35),
-        ),
+        border: Border.all(color: tokens.primaryAccent.withValues(alpha: 0.35)),
       ),
       child: Column(
         children: [

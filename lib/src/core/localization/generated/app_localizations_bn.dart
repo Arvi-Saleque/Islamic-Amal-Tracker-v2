@@ -16189,7 +16189,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get challengeCountdownSeconds => 'সেকেন্ড';
 
   @override
-  String get challengeStartedUpdate => 'চ্যালেঞ্জ শুরু হয়ে গেছে। যোগ দিতে Play Store থেকে অ্যাপটি আপডেট করুন।';
+  String get challengeStartedUpdate =>
+      'চ্যালেঞ্জ শুরু হয়ে গেছে। যোগ দিতে Play Store থেকে অ্যাপটি আপডেট করুন।';
+
+  @override
+  String get challengeQuranItemTitle => 'কুরআন তিলাওয়াত (মিনিট)';
+
+  @override
+  String get challengeWaqtDuaTitle => 'ওয়াক্তের দোয়া-জিকির (১০ মিনিট)';
 
   @override
   String get whatsNewTitle => 'নতুন কী এলো';

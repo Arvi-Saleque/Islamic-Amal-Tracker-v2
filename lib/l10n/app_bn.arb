@@ -6094,6 +6094,8 @@
   "challengeCountdownMinutes": "মিনিট",
   "challengeCountdownSeconds": "সেকেন্ড",
   "challengeStartedUpdate": "চ্যালেঞ্জ শুরু হয়ে গেছে। যোগ দিতে Play Store থেকে অ্যাপটি আপডেট করুন।",
+  "challengeQuranItemTitle": "কুরআন তিলাওয়াত (মিনিট)",
+  "challengeWaqtDuaTitle": "ওয়াক্তের দোয়া-জিকির (১০ মিনিট)",
   "whatsNewTitle": "নতুন কী এলো",
   "whatsNewSubtitle": "এই আপডেটে আপনার জন্য নতুন যা আছে",
   "whatsNewBadge": "নতুন",

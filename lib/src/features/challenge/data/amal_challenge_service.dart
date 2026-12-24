@@ -8,6 +8,8 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/database/routine_time_key.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
+import '../../prayer/data/prayer_repository.dart';
+import '../../prayer/domain/prayer_gender.dart';
 import '../../reminders/data/dhikr_interval_service.dart';
 import '../../routine_times/data/routine_amal_set.dart';
 import '../../settings/data/settings_repository.dart';
@@ -241,7 +243,8 @@ class AmalChallengeService {
     final before = await _amalSet.states(items, pageItemsOnly: true);
     await _amalSet.apply([
       ...items,
-      ...challengeExtraAmalItems(l10n),
+      // Challenge 2 has its own miswak, one amal per prayer time.
+      if (!challenge.grouped) ...challengeExtraAmalItems(l10n),
     ], pageItemsOnly: true);
     for (final (dhikr, amal) in pairs) {
       final (state, item) =
@@ -403,8 +406,7 @@ final challengeJoinedProvider = StreamProvider.family<String?, String>((
       .map((value) => value == null || value.isEmpty ? null : value);
 });
 
-AmalChallenge? _challengeById(String id) =>
-    niyamahChallenge.id == id ? niyamahChallenge : null;
+AmalChallenge? _challengeById(String id) => amalChallengeById(id);
 
 /// Tags the challenge's cards once per app run for a user who joined
 /// ([AmalChallengeCards.tagCards]; builds up to 4110 joined without tags).
@@ -415,9 +417,15 @@ final challengeCardTaggerProvider = FutureProvider.family<void, String>((
 ) async {
   final challenge = _challengeById(id);
   if (challenge == null || kChallengePreview) return;
-  await ref
-      .read(amalChallengeServiceProvider)
-      .tagCards(lookupAppLocalizations(const Locale('bn')), challenge);
+  final l10n = lookupAppLocalizations(const Locale('bn'));
+  final service = ref.read(amalChallengeServiceProvider);
+  await service.tagCards(l10n, challenge);
+  if (challenge.grouped) {
+    final group = await ref.read(challengeGroupProvider(id).future);
+    if (group != null) {
+      await service.ensureChallengeTwoItems(l10n, challenge, group);
+    }
+  }
   await refreshChallengeReminders(ref);
 });
 
@@ -452,6 +460,9 @@ final challengeDaysProvider =
         return AsyncValue.data(challengePreviewDays(challenge));
       }
       final today = ref.watch(todayDateProvider);
+      if (challenge.grouped) {
+        return ref.watch(_challengeTwoDaysProvider(id));
+      }
       final logs = ref.watch(_challengeDhikrLogsProvider(id));
       final items = ref.watch(_challengeDhikrItemsProvider);
       if (logs.hasError) return AsyncValue.error(logs.error!, logs.stackTrace!);
@@ -504,3 +515,413 @@ List<ChallengeDay> challengeDays({
 
 bool _sameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
+
+/// The synced setting with the group (brother / sister) of a challenge
+/// that has groups.
+String challengeGroupSettingKey(AmalChallenge challenge) =>
+    'challenge.${challenge.id}.group';
+
+/// The group chosen on join, or null.
+final challengeGroupProvider = StreamProvider.family<ChallengeGroup?, String>((
+  ref,
+  challengeId,
+) {
+  return ref
+      .watch(settingsRepositoryProvider)
+      .watchSettingValue('challenge.$challengeId.group')
+      .map(challengeGroupFromValue);
+});
+
+String _miswakTitle(AppLocalizations l10n, RoutineSlot slot) => switch (slot) {
+  RoutineSlot.afterFajr => l10n.presetMiswakFajr,
+  RoutineSlot.afterDhuhr => l10n.presetMiswakDhuhr,
+  RoutineSlot.afterAsr => l10n.presetMiswakAsr,
+  RoutineSlot.afterMaghrib => l10n.presetMiswakMaghrib,
+  _ => l10n.presetMiswakIsha,
+};
+
+/// Challenge 2's items besides its dhikr, by tag key: miswak at each of
+/// the five prayers (its own amal each, so each time's tick is its own),
+/// the Quran minutes, and for a sister the Quran listening minutes and her
+/// own dua and dhikr at each prayer time (one count = ten minutes).
+List<(String, RoutineAmalItem)> challengeTwoExtraItems(
+  AppLocalizations l10n,
+  ChallengeGroup group,
+) => [
+  for (final entry in challengeMiswakKeys.entries)
+    (
+      entry.value,
+      RoutineAmalItem(
+        key: entry.value,
+        section: TrackerSection.dailyAmal,
+        title: _miswakTitle(l10n, entry.key),
+        categoryName: 'Miswak',
+        categoryCreateName: l10n.presetCategoryMiswak,
+        iconKey: 'checklist',
+        slots: [entry.key],
+      ),
+    ),
+  (
+    challengeQuranKey,
+    RoutineAmalItem(
+      key: 'challenge_quran_minutes',
+      section: TrackerSection.reading,
+      title: l10n.challengeQuranItemTitle,
+      categoryName: 'Quran',
+      categoryCreateName: l10n.quran,
+      iconKey: 'menu_book',
+      targetValue: 5,
+      unit: 'minutes',
+      slots: const [],
+    ),
+  ),
+  if (group == ChallengeGroup.sister) ...[
+    (
+      challengeQuranListenKey,
+      RoutineAmalItem(
+        key: 'challenge_quran_listen',
+        section: TrackerSection.reading,
+        title: l10n.presetListenQuranRecitation,
+        categoryName: 'Quran',
+        categoryCreateName: l10n.quran,
+        iconKey: 'headphones',
+        targetValue: 10,
+        unit: 'minutes',
+        slots: const [],
+      ),
+    ),
+    (
+      challengeWaqtDuaKey,
+      RoutineAmalItem(
+        key: 'challenge_waqt_dua',
+        section: TrackerSection.dhikr,
+        title: l10n.challengeWaqtDuaTitle,
+        categoryName: 'Dua',
+        categoryCreateName: l10n.presetCategoryDua,
+        iconKey: 'favorite',
+        targetValue: 1,
+        unit: 'count',
+        slots: challengeWaqtSlots,
+      ),
+    ),
+  ],
+];
+
+/// The item tagged with [challenge]'s extra key [key] (challenge 2's
+/// miswak, Quran and dua items), oldest first.
+Map<String, TrackerItem> challengeExtraItems(
+  Iterable<TrackerItem> items,
+  AmalChallenge challenge,
+) {
+  final result = <String, TrackerItem>{};
+  final sorted = [
+    for (final item in items)
+      if (item.deletedAt == null && !item.isArchived) item,
+  ]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+  for (final item in sorted) {
+    final key = challengeTagOf(item, challenge);
+    if (key != null && !challenge.dhikr.any((dhikr) => dhikr.key == key)) {
+      result.putIfAbsent(key, () => item);
+    }
+  }
+  return result;
+}
+
+extension AmalChallengeGroups on AmalChallengeService {
+  /// Joins a challenge with groups: its dhikr as [join] adds them, then the
+  /// group's other items ([challengeTwoExtraItems]), each tagged; records
+  /// the group. The user's one "মিসওয়াক ব্যবহার" amal (five times, one
+  /// tick a day) is put away for the five per-prayer ones and tagged, so it
+  /// can come back after the challenge. Safe to run again.
+  Future<void> joinWithGroup(
+    AppLocalizations l10n,
+    AmalChallenge challenge,
+    DateTime today,
+    ChallengeGroup group,
+  ) async {
+    await _settings.setSettingValue(
+      challengeGroupSettingKey(challenge),
+      group.value,
+    );
+    await ensureChallengeTwoItems(l10n, challenge, group);
+    await join(l10n, challenge, today);
+  }
+
+  /// Makes or tags the group's extra items. Returns them by tag key.
+  Future<Map<String, TrackerItem>> ensureChallengeTwoItems(
+    AppLocalizations l10n,
+    AmalChallenge challenge,
+    ChallengeGroup group,
+  ) async {
+    Future<List<TrackerItem>> all() async => [
+      ...await _tracker.getItems(TrackerSection.dailyAmal),
+      ...await _tracker.getItems(TrackerSection.dhikr),
+      ...await _tracker.getItems(TrackerSection.reading),
+    ];
+    var items = await all();
+    final tagged = challengeExtraItems(items, challenge);
+    final extras = challengeTwoExtraItems(l10n, group);
+    final miswakKeys = challengeMiswakKeys.values.toSet();
+    final states = await _amalSet.states([
+      for (final (_, amal) in extras) amal,
+    ], pageItemsOnly: true);
+    for (final (key, amal) in extras) {
+      if (tagged.containsKey(key)) continue;
+      // An item the user already has (the five miswak amal of the amal
+      // page's older preset): it is tagged and gets its time.
+      final existing = states[amal.key]?.$2;
+      if (existing != null && miswakKeys.contains(key)) {
+        await _amalSet.apply([amal], pageItemsOnly: true);
+        await _tracker.setItemMetadataValues(existing.id, {
+          challengeTagKey: challenge.id,
+          challengeDhikrTagKey: key,
+        });
+        continue;
+      }
+      final categoryId = await _amalSet.categoryIdFor(amal);
+      final itemId = await _tracker.createTrackerItem(
+        section: amal.section,
+        categoryId: categoryId,
+        title: amal.title,
+        trackerType: amal.trackerType,
+        targetValue: amal.targetValue,
+        unit: amal.unit,
+        iconKey: amal.iconKey,
+        colorToken: amal.colorToken,
+        metadataJson: jsonEncode({
+          challengeTagKey: challenge.id,
+          challengeDhikrTagKey: key,
+        }),
+      );
+      if (amal.slots.isNotEmpty) {
+        await _tracker.setItemTimeKeys(
+          trackerItemId: itemId,
+          keys: [for (final slot in amal.slots) RoutineTimeKey.builtin(slot)],
+        );
+      }
+      if (amal.section == TrackerSection.dhikr) {
+        await _tracker.setDhikrPerTime(itemId, 1);
+      }
+    }
+    // The one-a-day miswak amal: put away while the five count.
+    items = await all();
+    for (final item in items) {
+      if (item.deletedAt != null || item.isArchived) continue;
+      if (item.section != TrackerSection.dailyAmal.value) continue;
+      if (routineAmalTitleKey(TrackerSection.dailyAmal, item.title) !=
+          'use_miswak') {
+        continue;
+      }
+      await _tracker.setItemMetadataValues(item.id, {
+        challengeSetAsideKey: challenge.id,
+      });
+      await _tracker.archiveTrackerItem(item.id);
+    }
+    return challengeExtraItems(await all(), challenge);
+  }
+}
+
+final _challengePrayerLogsProvider =
+    StreamProvider.family<List<PrayerLog>, String>((ref, id) {
+      final challenge = _challengeById(id)!;
+      return ref
+          .watch(prayerRepositoryProvider)
+          .watchPrayerLogsBetween(challenge.start, challenge.lastDay);
+    });
+
+final _challengeAmalLogsProvider =
+    StreamProvider.family<List<DailyAmalLog>, String>((ref, id) {
+      final challenge = _challengeById(id)!;
+      return ref
+          .watch(trackerRepositoryProvider)
+          .watchDailyAmalLogsBetween(challenge.start, challenge.lastDay);
+    });
+
+final _challengeReadingLogsProvider =
+    StreamProvider.family<List<ReadingLog>, String>((ref, id) {
+      final challenge = _challengeById(id)!;
+      return ref
+          .watch(trackerRepositoryProvider)
+          .watchReadingLogsBetween(challenge.start, challenge.lastDay);
+    });
+
+final _challengeAmalItemsProvider = StreamProvider<List<TrackerItem>>((ref) {
+  return ref
+      .watch(trackerRepositoryProvider)
+      .watchItems(TrackerSection.dailyAmal);
+});
+
+final _challengeReadingItemsProvider = StreamProvider<List<TrackerItem>>((ref) {
+  return ref
+      .watch(trackerRepositoryProvider)
+      .watchItems(TrackerSection.reading);
+});
+
+final _challengeTwoDaysProvider =
+    Provider.family<AsyncValue<List<ChallengeDay>>, String>((ref, id) {
+      final challenge = _challengeById(id)!;
+      final today = ref.watch(todayDateProvider);
+      final group = ref.watch(challengeGroupProvider(id));
+      final sources = [
+        ref.watch(_challengeDhikrLogsProvider(id)),
+        ref.watch(_challengePrayerLogsProvider(id)),
+        ref.watch(_challengeAmalLogsProvider(id)),
+        ref.watch(_challengeReadingLogsProvider(id)),
+        ref.watch(_challengeDhikrItemsProvider),
+        ref.watch(_challengeAmalItemsProvider),
+        ref.watch(_challengeReadingItemsProvider),
+        group,
+      ];
+      for (final source in sources) {
+        if (source.hasError) {
+          return AsyncValue.error(source.error!, source.stackTrace!);
+        }
+        if (!source.hasValue) return const AsyncValue.loading();
+      }
+      return AsyncValue.data(
+        challengeTwoDays(
+          challenge: challenge,
+          group: group.value,
+          today: today,
+          dhikrLogs: ref.watch(_challengeDhikrLogsProvider(id)).value!,
+          prayerLogs: ref.watch(_challengePrayerLogsProvider(id)).value!,
+          amalLogs: ref.watch(_challengeAmalLogsProvider(id)).value!,
+          readingLogs: ref.watch(_challengeReadingLogsProvider(id)).value!,
+          items: [
+            ...ref.watch(_challengeDhikrItemsProvider).value!,
+            ...ref.watch(_challengeAmalItemsProvider).value!,
+            ...ref.watch(_challengeReadingItemsProvider).value!,
+          ],
+        ),
+      );
+    });
+
+const _waqtPrayerNames = {
+  RoutineSlot.afterFajr: 'fajr',
+  RoutineSlot.afterDhuhr: 'dhuhr',
+  RoutineSlot.afterAsr: 'asr',
+  RoutineSlot.afterMaghrib: 'maghrib',
+  RoutineSlot.afterIsha: 'isha',
+};
+
+/// The prayer log name of a challenge 2 row's time.
+String challengeWaqtPrayerName(RoutineSlot slot) => _waqtPrayerNames[slot]!;
+
+/// Pure: challenge 2's days so far (up to today) with every part's count.
+/// Only the challenge's own (tagged) items count. A sister's prayer time
+/// counts when she prayed or did that time's dua and dhikr; the server
+/// gets only that one count ("waqt"), never which of the two.
+List<ChallengeDay> challengeTwoDays({
+  required AmalChallenge challenge,
+  required ChallengeGroup? group,
+  required DateTime today,
+  required List<DhikrLog> dhikrLogs,
+  required List<PrayerLog> prayerLogs,
+  required List<DailyAmalLog> amalLogs,
+  required List<ReadingLog> readingLogs,
+  required List<TrackerItem> items,
+}) {
+  final base = challengeDays(
+    challenge: challenge,
+    today: today,
+    logs: dhikrLogs,
+    items: items,
+  );
+  final extras = challengeExtraItems(items, challenge);
+  return [
+    for (final day in base)
+      ChallengeDay(
+        date: day.date,
+        challenge: challenge,
+        group: group,
+        dhikrCounts: {
+          ...day.dhikrCounts,
+          ...challengeTwoOtherCounts(
+            date: day.date,
+            extras: extras,
+            dhikrLogs: dhikrLogs,
+            prayerLogs: prayerLogs,
+            amalLogs: amalLogs,
+            readingLogs: readingLogs,
+          ),
+        },
+      ),
+  ];
+}
+
+/// Pure: one day's counts of challenge 2's parts besides its dhikr.
+Map<String, int> challengeTwoOtherCounts({
+  required DateTime date,
+  required Map<String, TrackerItem> extras,
+  required List<DhikrLog> dhikrLogs,
+  required List<PrayerLog> prayerLogs,
+  required List<DailyAmalLog> amalLogs,
+  required List<ReadingLog> readingLogs,
+}) {
+  final prayed = <String, PrayerLog>{};
+  for (final log in prayerLogs) {
+    if (!_sameDay(log.prayerDate, date)) continue;
+    if (log.fardStatus != FardStatus.prayed.value) continue;
+    prayed[log.prayerName] = log;
+  }
+  var fard = 0;
+  var jamaat = 0;
+  for (final name in _waqtPrayerNames.values) {
+    final log = prayed[name];
+    if (log == null) continue;
+    fard++;
+    if (isCongregationStatus(log.jamaatStatus)) jamaat++;
+  }
+
+  bool amalDone(String key) {
+    final item = extras[key];
+    if (item == null) return false;
+    return amalLogs.any(
+      (log) =>
+          log.trackerItemId == item.id &&
+          _sameDay(log.logDate, date) &&
+          log.isCompleted,
+    );
+  }
+
+  var miswak = 0;
+  for (final key in challengeMiswakKeys.values) {
+    if (amalDone(key)) miswak++;
+  }
+
+  final duaItem = extras[challengeWaqtDuaKey];
+  final duaSessions = <String, int>{};
+  if (duaItem != null) {
+    for (final log in dhikrLogs) {
+      if (log.trackerItemId == duaItem.id && _sameDay(log.logDate, date)) {
+        duaSessions.addAll(DhikrLogCounts.of(log).sessionCounts);
+      }
+    }
+  }
+  var waqt = 0;
+  for (final entry in _waqtPrayerNames.entries) {
+    final dua = duaSessions[RoutineTimeKey.builtin(entry.key).value] ?? 0;
+    if (prayed.containsKey(entry.value) || dua > 0) waqt++;
+  }
+
+  int minutesOf(String key) {
+    final item = extras[key];
+    if (item == null) return 0;
+    var minutes = 0.0;
+    for (final log in readingLogs) {
+      if (log.trackerItemId == item.id && _sameDay(log.logDate, date)) {
+        minutes += log.completedValue;
+      }
+    }
+    return minutes < 0 ? 0 : minutes.floor();
+  }
+
+  return {
+    'fard': fard,
+    'jamaat': jamaat,
+    'waqt': waqt,
+    'miswak': miswak,
+    challengeQuranKey: minutesOf(challengeQuranKey),
+    challengeQuranListenKey: minutesOf(challengeQuranListenKey),
+  };
+}
