@@ -9,11 +9,13 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../data/quran_audio_player.dart';
 import '../../data/quran_audio_service.dart';
+import '../../data/quran_playlist_player.dart';
 import '../quran_audio_player_screen.dart';
 import '../quran_audio_ui_common.dart';
 import '../quran_l10n.dart';
 import 'quran_audio_equalizer.dart';
 import 'quran_look.dart';
+import 'quran_playlist_player_parts.dart';
 
 /// The mini player's own height (audio UI Scene 12), without the gap.
 double quranMiniPlayerHeight(BuildContext context) =>
@@ -286,7 +288,12 @@ class _MiniBar extends StatelessWidget {
                                           ),
                                     ),
                                     Text(
-                                      quranReciterName(context, plan.reciterId),
+                                      plan.queue == null
+                                          ? quranReciterName(
+                                              context,
+                                              plan.reciterId,
+                                            )
+                                          : _queueLine(context, state),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: theme.textTheme.bodySmall
@@ -357,4 +364,15 @@ class _MiniBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "ঘুমানোর আগে · অংশ ২/৭" for a playlist (or a collection or bookmarks
+/// in order).
+String _queueLine(BuildContext context, QuranAudioState state) {
+  final queue = state.plan!.queue!;
+  final p = quranPlaylistProgress(state);
+  final l10n = AppLocalizations.of(context);
+  final title = quranQueueTitle(context, queue);
+  if (p == null) return title;
+  return '$title · ${l10n.quranPlayerPlaylistItem(context.qn(p.entryIndex + 1), context.qn(p.entryCount))}';
 }

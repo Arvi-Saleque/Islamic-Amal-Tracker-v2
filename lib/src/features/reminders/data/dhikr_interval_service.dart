@@ -704,7 +704,9 @@ bool isDhikrIntervalItem(DhikrIntervalKind kind, TrackerItem item) {
   final challengeKey = _challengeDhikrKeyOf(item);
   if (challengeKey != null) {
     return challengeKey ==
-        (kind == DhikrIntervalKind.durood ? 'durood_shareef' : 'astaghfirullah');
+        (kind == DhikrIntervalKind.durood
+            ? 'durood_shareef'
+            : 'astaghfirullah');
   }
   final key = dhikrItemMetadataKey(item);
   if (key != null && _dhikrIntervalItemKeys(kind).contains(key)) return true;
@@ -739,8 +741,7 @@ List<TrackerItem> dhikrIntervalItemsOf(
     for (final item in items)
       if (isDhikrIntervalItem(kind, item) || challengeCard(item)) item,
   ]..sort((a, b) {
-    final challenge =
-        (challengeCard(b) ? 1 : 0) - (challengeCard(a) ? 1 : 0);
+    final challenge = (challengeCard(b) ? 1 : 0) - (challengeCard(a) ? 1 : 0);
     if (challenge != 0) return challenge;
     final made = (reminderMade(a) ? 1 : 0) - (reminderMade(b) ? 1 : 0);
     if (made != 0) return made;
