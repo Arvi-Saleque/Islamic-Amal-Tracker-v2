@@ -28,6 +28,18 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
+### Where things stand (2026-12-25, later)
+- **2.3.24+4125**, the owner's fixes after the 4124 phone test:
+  a sister's prayer time is prayed OR its dua and dhikr, never both (the
+  sheet shows "অথবা" and greys out the other until the first is undone;
+  points already counted once). The sister's dua is now five amal on the
+  amal page (`challengeWaqtDuaKeys`, `waqt_dua_fajr` ...), a tick each,
+  not one dhikr card; the old card (`waqt_dua`, 4123-4124) is untagged and
+  archived by `ensureChallengeTwoItems`. All six challenge dhikr cards are
+  locked while it runs (`isLockedChallengeCard`), Istighfar and Durood
+  too. Join asks once more: "আপনি ভাই/বোন হিসেবে যোগ দিচ্ছেন। পরে আর
+  বদলানো যাবে না।" No server change. Next Play upload after it: **4126**.
+
 ### Where things stand (2026-12-25)
 - **2.3.24+4124**: tester account for Amal Challenge 2. Only the owner's
   own account (`challengeTesterEmail` in

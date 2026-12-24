@@ -16493,4 +16493,46 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get challenge2TesterFailed =>
       'হলো না, ইন্টারনেট দেখে আবার চেষ্টা করুন';
+
+  @override
+  String get challenge2WaqtOr => 'অথবা';
+
+  @override
+  String get challenge2WaqtOneOnly =>
+      'প্রতি ওয়াক্তে যেকোনো একটা গোনা হয়। অন্যটা দিতে চাইলে আগে এটার টিক তুলে দিন।';
+
+  @override
+  String get challenge2ConfirmGroupTitle => 'বোর্ড নিশ্চিত করুন';
+
+  @override
+  String get challenge2ConfirmGroupBrother =>
+      'আপনি ভাই হিসেবে যোগ দিচ্ছেন। পরে আর বদলানো যাবে না।';
+
+  @override
+  String get challenge2ConfirmGroupSister =>
+      'আপনি বোন হিসেবে যোগ দিচ্ছেন। পরে আর বদলানো যাবে না।';
+
+  @override
+  String get challenge2ConfirmGroupBack => 'ফিরে যান';
+
+  @override
+  String get challenge2ConfirmGroupYesBrother => 'হ্যাঁ, ভাই হিসেবে যোগ দিন';
+
+  @override
+  String get challenge2ConfirmGroupYesSister => 'হ্যাঁ, বোন হিসেবে যোগ দিন';
+
+  @override
+  String get challengeWaqtDuaFajr => 'দোয়া-জিকির ১০ মিনিট (ফজর)';
+
+  @override
+  String get challengeWaqtDuaDhuhr => 'দোয়া-জিকির ১০ মিনিট (জোহর)';
+
+  @override
+  String get challengeWaqtDuaAsr => 'দোয়া-জিকির ১০ মিনিট (আসর)';
+
+  @override
+  String get challengeWaqtDuaMaghrib => 'দোয়া-জিকির ১০ মিনিট (মাগরিব)';
+
+  @override
+  String get challengeWaqtDuaIsha => 'দোয়া-জিকির ১০ মিনিট (এশা)';
 }

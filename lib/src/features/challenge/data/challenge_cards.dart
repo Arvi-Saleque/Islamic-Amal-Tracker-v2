@@ -80,13 +80,13 @@ ChallengeDhikr? _runningChallengeDhikrOf(TrackerItem item, DateTime today) {
 bool isProtectedChallengeCard(TrackerItem item, DateTime today) =>
     _runningChallengeDhikrOf(item, today) != null;
 
-/// Whether [item] is a morning/evening card of the challenge running or
-/// about to run on [today], whose count and times are fixed ("3 is 3, 7 is
-/// 7"; the owner, 2026-12-11) until the challenge ends.
-bool isLockedChallengeCard(TrackerItem item, DateTime today) {
-  final dhikr = _runningChallengeDhikrOf(item, today);
-  return dhikr != null && !dhikr.anyTime;
-}
+/// Whether [item] is a card of the challenge running or about to run on
+/// [today], whose count and times are fixed until the challenge ends: the
+/// morning/evening cards ("3 is 3, 7 is 7"; the owner, 2026-12-11) and,
+/// since 2026-12-25, Istighfar and Durood too (the owner: the challenge's
+/// cards are not editable).
+bool isLockedChallengeCard(TrackerItem item, DateTime today) =>
+    _runningChallengeDhikrOf(item, today) != null;
 
 int _byAge(TrackerItem a, TrackerItem b) {
   final byDate = a.createdAt.compareTo(b.createdAt);

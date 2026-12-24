@@ -532,6 +532,14 @@ final challengeGroupProvider = StreamProvider.family<ChallengeGroup?, String>((
       .map(challengeGroupFromValue);
 });
 
+String _waqtDuaTitle(AppLocalizations l10n, RoutineSlot slot) => switch (slot) {
+  RoutineSlot.afterFajr => l10n.challengeWaqtDuaFajr,
+  RoutineSlot.afterDhuhr => l10n.challengeWaqtDuaDhuhr,
+  RoutineSlot.afterAsr => l10n.challengeWaqtDuaAsr,
+  RoutineSlot.afterMaghrib => l10n.challengeWaqtDuaMaghrib,
+  _ => l10n.challengeWaqtDuaIsha,
+};
+
 String _miswakTitle(AppLocalizations l10n, RoutineSlot slot) => switch (slot) {
   RoutineSlot.afterFajr => l10n.presetMiswakFajr,
   RoutineSlot.afterDhuhr => l10n.presetMiswakDhuhr,
@@ -590,20 +598,19 @@ List<(String, RoutineAmalItem)> challengeTwoExtraItems(
         slots: const [],
       ),
     ),
-    (
-      challengeWaqtDuaKey,
-      RoutineAmalItem(
-        key: 'challenge_waqt_dua',
-        section: TrackerSection.dhikr,
-        title: l10n.challengeWaqtDuaTitle,
-        categoryName: 'Dua',
-        categoryCreateName: l10n.presetCategoryDua,
-        iconKey: 'favorite',
-        targetValue: 1,
-        unit: 'count',
-        slots: challengeWaqtSlots,
+    for (final entry in challengeWaqtDuaKeys.entries)
+      (
+        entry.value,
+        RoutineAmalItem(
+          key: 'challenge_${entry.value}',
+          section: TrackerSection.dailyAmal,
+          title: _waqtDuaTitle(l10n, entry.key),
+          categoryName: 'Dua',
+          categoryCreateName: l10n.presetCategoryDua,
+          iconKey: 'favorite',
+          slots: [entry.key],
+        ),
       ),
-    ),
   ],
 ];
 
@@ -729,6 +736,18 @@ extension AmalChallengeGroups on AmalChallengeService {
       if (amal.section == TrackerSection.dhikr) {
         await _tracker.setDhikrPerTime(itemId, 1);
       }
+    }
+    // The old dhikr card of a sister's dua (4123, 4124): the five amal
+    // count now, so it is untagged and put away.
+    items = await all();
+    for (final item in items) {
+      if (item.deletedAt != null || item.isArchived) continue;
+      if (challengeTagOf(item, challenge) != challengeWaqtDuaKey) continue;
+      await _tracker.setItemMetadataValues(item.id, {
+        challengeTagKey: null,
+        challengeDhikrTagKey: null,
+      });
+      await _tracker.archiveTrackerItem(item.id);
     }
     // The one-a-day miswak amal: put away while the five count.
     items = await all();
@@ -916,19 +935,13 @@ Map<String, int> challengeTwoOtherCounts({
     if (amalDone(key)) miswak++;
   }
 
-  final duaItem = extras[challengeWaqtDuaKey];
-  final duaSessions = <String, int>{};
-  if (duaItem != null) {
-    for (final log in dhikrLogs) {
-      if (log.trackerItemId == duaItem.id && _sameDay(log.logDate, date)) {
-        duaSessions.addAll(DhikrLogCounts.of(log).sessionCounts);
-      }
-    }
-  }
+  // A sister's prayer time counts once: prayed OR its dua and dhikr.
   var waqt = 0;
   for (final entry in _waqtPrayerNames.entries) {
-    final dua = duaSessions[RoutineTimeKey.builtin(entry.key).value] ?? 0;
-    if (prayed.containsKey(entry.value) || dua > 0) waqt++;
+    final dua = challengeWaqtDuaKeys[entry.key];
+    if (prayed.containsKey(entry.value) || (dua != null && amalDone(dua))) {
+      waqt++;
+    }
   }
 
   int minutesOf(String key) {

@@ -16530,4 +16530,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get challenge2TesterFailed =>
       'That didn\'t work, check the internet and try again';
+
+  @override
+  String get challenge2WaqtOr => 'or';
+
+  @override
+  String get challenge2WaqtOneOnly =>
+      'Each prayer time counts one of the two. To pick the other, take this tick off first.';
+
+  @override
+  String get challenge2ConfirmGroupTitle => 'Confirm your board';
+
+  @override
+  String get challenge2ConfirmGroupBrother =>
+      'You\'re joining as a brother. This can\'t be changed later.';
+
+  @override
+  String get challenge2ConfirmGroupSister =>
+      'You\'re joining as a sister. This can\'t be changed later.';
+
+  @override
+  String get challenge2ConfirmGroupBack => 'Go back';
+
+  @override
+  String get challenge2ConfirmGroupYesBrother => 'Yes, join as a brother';
+
+  @override
+  String get challenge2ConfirmGroupYesSister => 'Yes, join as a sister';
+
+  @override
+  String get challengeWaqtDuaFajr => 'Dua and dhikr 10 min (Fajr)';
+
+  @override
+  String get challengeWaqtDuaDhuhr => 'Dua and dhikr 10 min (Dhuhr)';
+
+  @override
+  String get challengeWaqtDuaAsr => 'Dua and dhikr 10 min (Asr)';
+
+  @override
+  String get challengeWaqtDuaMaghrib => 'Dua and dhikr 10 min (Maghrib)';
+
+  @override
+  String get challengeWaqtDuaIsha => 'Dua and dhikr 10 min (Isha)';
 }

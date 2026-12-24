@@ -754,6 +754,12 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
       setState(() => _groupMissing = true);
       return;
     }
+    // The board is final: say it once more before joining (the owner,
+    // 2026-12-25).
+    if (widget.challenge.grouped && group != null) {
+      final sure = await _confirmGroup(l10n, group);
+      if (sure != true || !mounted) return;
+    }
     if (kChallengePreview) {
       // Video build: a real join on the phone (dhikr items, settings, synced
       // with the account like any other), but nothing goes to the challenge
@@ -816,6 +822,37 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
       if (mounted) setState(() => _busy = false);
       messenger.showSnackBar(SnackBar(content: Text(l10n.challengeJoinFailed)));
     }
+  }
+
+  Future<bool?> _confirmGroup(AppLocalizations l10n, ChallengeGroup group) {
+    final brother = group == ChallengeGroup.brother;
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const ValueKey('challenge-two-confirm-group'),
+        title: Text(l10n.challenge2ConfirmGroupTitle),
+        content: Text(
+          brother
+              ? l10n.challenge2ConfirmGroupBrother
+              : l10n.challenge2ConfirmGroupSister,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.challenge2ConfirmGroupBack),
+          ),
+          FilledButton(
+            key: const ValueKey('challenge-two-confirm-group-yes'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(
+              brother
+                  ? l10n.challenge2ConfirmGroupYesBrother
+                  : l10n.challenge2ConfirmGroupYesSister,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _joinOnPhone(AppLocalizations l10n, ChallengeGroup? group) {

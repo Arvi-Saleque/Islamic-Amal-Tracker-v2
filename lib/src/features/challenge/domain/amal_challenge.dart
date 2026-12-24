@@ -219,7 +219,20 @@ const challengeMiswakKeys = {
   RoutineSlot.afterIsha: 'miswak_isha',
 };
 
-/// Tag keys of challenge 2's items besides its dhikr.
+/// A sister's dua and dhikr (10 minutes) item key of each prayer time: one
+/// amal each on the amal page, a tick, like the miswak (the owner,
+/// 2026-12-25; it was one dhikr card before, [challengeWaqtDuaKey]).
+const challengeWaqtDuaKeys = {
+  RoutineSlot.afterFajr: 'waqt_dua_fajr',
+  RoutineSlot.afterDhuhr: 'waqt_dua_dhuhr',
+  RoutineSlot.afterAsr: 'waqt_dua_asr',
+  RoutineSlot.afterMaghrib: 'waqt_dua_maghrib',
+  RoutineSlot.afterIsha: 'waqt_dua_isha',
+};
+
+/// Tag keys of challenge 2's items besides its dhikr. [challengeWaqtDuaKey]
+/// is the old dhikr card of a sister's dua (build 4123 to 4124): put away
+/// on the next start, the five amal of [challengeWaqtDuaKeys] count now.
 const challengeWaqtDuaKey = 'waqt_dua';
 const challengeQuranKey = 'quran';
 const challengeQuranListenKey = 'quran_listen';
