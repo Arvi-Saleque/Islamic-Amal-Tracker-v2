@@ -575,3 +575,21 @@ Playlist reminders are not part of Phase 06. The owner decided on 2026-12-23 ("�
 - The completion page stays for a single range only (a playlist has its
   own end).
 - Tests: `test/features/quran/quran_playlist_player_ui_test.dart`.
+
+### Fix after phone test 1 (2026-12-24): "যেখানে থেমেছিল" after a cold start
+
+- Phone: paused a playlist set to start where it stopped, closed it, came
+  back later: no "অংশ N থেকে চালিয়ে যান", and it played from the start.
+- Cause: the last place is kept per account. For a few seconds after the
+  app starts, the account is not known yet (still signing in), so the
+  page looked for a place under "no account", found none, and never
+  looked again. A playlist started in those seconds also searched and
+  saved under "no account".
+- Fix: while the account is unknown, the playlist's own newest place is
+  used (a playlist's id is its own); the page reads the place again once
+  signed in; a play started then saves under the account as soon as it is
+  known. A paused player's second is no longer overwritten when it is
+  stopped. The player's log now says which place a playlist started from.
+- Settings changed while a playlist plays apply from its next play (owner:
+  fine as it is).
+- Tests: `test/features/quran/quran_playlist_resume_ui_test.dart`.
