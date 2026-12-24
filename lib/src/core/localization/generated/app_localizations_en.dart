@@ -16497,4 +16497,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsNewStrictAlarmOpen => 'Set up strict alarm';
+
+  @override
+  String get challenge2TesterButton => 'Tester';
+
+  @override
+  String get challenge2TesterTitle => 'For the tester';
+
+  @override
+  String get challenge2TesterBody =>
+      'Only your account sees this. Everyone else\'s board is final once they join.';
+
+  @override
+  String get challenge2TesterGroupChanged => 'Board changed';
+
+  @override
+  String get challenge2TesterReset => 'Reset challenge 2';
+
+  @override
+  String get challenge2TesterResetTitle => 'Reset challenge 2?';
+
+  @override
+  String get challenge2TesterResetBody =>
+      'Your join, board and daily points are removed from the server, then you can join again from the start. Your leaderboard name and your prayer, amal and dhikr ticks stay.';
+
+  @override
+  String get challenge2TesterResetConfirm => 'Reset';
+
+  @override
+  String get challenge2TesterResetDone => 'Reset done, you can join again';
+
+  @override
+  String get challenge2TesterFailed =>
+      'That didn\'t work, check the internet and try again';
 }

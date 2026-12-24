@@ -21,9 +21,11 @@ import '../data/amal_challenge_service.dart';
 import '../data/challenge_handle.dart';
 import '../data/challenge_preview.dart';
 import '../data/challenge_server.dart';
+import '../data/challenge_tester.dart';
 import '../domain/amal_challenge.dart';
 import 'challenge_detail_screen.dart';
 import 'challenge_dhikr_sheet.dart';
+import 'challenge_tester_sheet.dart';
 import 'challenge_two_rules.dart';
 import 'challenge_two_sheet.dart';
 import '../../prayer/data/prayer_gender_service.dart';
@@ -171,7 +173,15 @@ class AmalChallengeCard extends ConsumerWidget {
           const <ChallengeDay>[];
       final handle = ref.watch(challengeHandleProvider).value;
       children.addAll(
-        _joinedBody(context, challenge, days, today, handle, startText),
+        _joinedBody(
+          context,
+          challenge,
+          days,
+          today,
+          handle,
+          startText,
+          tester: isChallengeTester(user),
+        ),
       );
     }
 
@@ -196,8 +206,9 @@ class AmalChallengeCard extends ConsumerWidget {
     List<ChallengeDay> days,
     DateTime today,
     String? handle,
-    String startText,
-  ) {
+    String startText, {
+    bool tester = false,
+  }) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
@@ -301,6 +312,14 @@ class AmalChallengeCard extends ConsumerWidget {
             icon: const Icon(Icons.chevron_right_rounded, size: 18),
             label: Text(l10n.challengeSeeDetails),
           ),
+          // The owner's own account only, for testing (0093).
+          if (challenge.grouped && tester)
+            TextButton.icon(
+              key: const ValueKey('challenge-tester'),
+              onPressed: () => showChallengeTesterSheet(context, challenge),
+              icon: const Icon(Icons.science_outlined, size: 18),
+              label: Text(l10n.challenge2TesterButton),
+            ),
         ],
       ),
     ];

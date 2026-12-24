@@ -16460,4 +16460,37 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get whatsNewStrictAlarmOpen => 'কড়া অ্যালার্ম চালু করুন';
+
+  @override
+  String get challenge2TesterButton => 'টেস্টার';
+
+  @override
+  String get challenge2TesterTitle => 'টেস্টারের জন্য';
+
+  @override
+  String get challenge2TesterBody =>
+      'এটা শুধু আপনার অ্যাকাউন্টে দেখা যায়। অন্য সবার বোর্ড যোগ দেওয়ার সময়ই চূড়ান্ত।';
+
+  @override
+  String get challenge2TesterGroupChanged => 'বোর্ড বদলানো হলো';
+
+  @override
+  String get challenge2TesterReset => 'চ্যালেঞ্জ ২ রিসেট';
+
+  @override
+  String get challenge2TesterResetTitle => 'চ্যালেঞ্জ ২ রিসেট করবেন?';
+
+  @override
+  String get challenge2TesterResetBody =>
+      'সার্ভার থেকে আপনার যোগ দেওয়া, বোর্ড আর দিনের পয়েন্ট মুছে যাবে, তারপর শুরু থেকে আবার যোগ দিতে পারবেন। লিডারবোর্ডের নাম, নামাজ, আমল আর জিকিরের টিক থেকে যাবে।';
+
+  @override
+  String get challenge2TesterResetConfirm => 'রিসেট করুন';
+
+  @override
+  String get challenge2TesterResetDone => 'রিসেট হলো, এবার আবার যোগ দিন';
+
+  @override
+  String get challenge2TesterFailed =>
+      'হলো না, ইন্টারনেট দেখে আবার চেষ্টা করুন';
 }
