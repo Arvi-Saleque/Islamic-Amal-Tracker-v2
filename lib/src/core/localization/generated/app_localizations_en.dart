@@ -16203,12 +16203,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get challengeNextTitle => 'Amal Challenge';
+  String get challengeNextTitle => 'Amal Challenge 2';
 
   @override
   String challengeNextStart(String hijri, String date) {
-    return 'The next Amal Challenge starts on $hijri ($date), in sha Allah.';
+    return 'Amal Challenge 2 starts at Fajr on $hijri ($date), in sha Allah.';
   }
+
+  @override
+  String get challengeCountdownLabel => 'Starts in';
+
+  @override
+  String get challengeCountdownDays => 'days';
+
+  @override
+  String get challengeCountdownHours => 'hours';
+
+  @override
+  String get challengeCountdownMinutes => 'min';
+
+  @override
+  String get challengeCountdownSeconds => 'sec';
+
+  @override
+  String get challengeStartedUpdate => 'The challenge has started. Update the app from the Play Store to join.';
 
   @override
   String get whatsNewTitle => 'What\'s new';

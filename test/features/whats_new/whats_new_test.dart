@@ -32,6 +32,7 @@ Widget _app({
   DateTime? today,
   String locale = 'bn',
   double textScale = 1,
+  DateTime? fajr,
 }) {
   final day = today ?? DateTime(2026, 12, 20);
   return ProviderScope(
@@ -41,6 +42,7 @@ Widget _app({
       leaderboardEnabledProvider.overrideWithValue(true),
       todayDateProvider.overrideWithValue(day),
       challengeTodayProvider.overrideWithValue(day),
+      nextChallengeFajrProvider.overrideWith((ref) async => fajr),
     ],
     child: MaterialApp(
       locale: Locale(locale),
@@ -117,19 +119,20 @@ void main() {
     test('announced until its first day, then gone', () {
       expect(nextAmalChallengeAnnounced(DateTime(2026, 12, 20)), isTrue);
       expect(nextAmalChallengeAnnounced(DateTime(2026, 12, 24, 23)), isTrue);
-      expect(nextAmalChallengeAnnounced(DateTime(2026, 12, 25)), isFalse);
+      expect(nextAmalChallengeAnnounced(DateTime(2026, 12, 27, 23)), isTrue);
+      expect(nextAmalChallengeAnnounced(DateTime(2026, 12, 28)), isFalse);
     });
 
-    test('names 15 Rajab and 24 December', () async {
+    test('names 18 Rajab, 27 December and Fajr', () async {
       await initializeDateFormatting('bn');
       await initializeDateFormatting('en');
       expect(
         nextAmalChallengeText(AppLocalizationsBn()),
-        'পরের আমল চ্যালেঞ্জ শুরু ১৫ রজব, ২৪ ডিসেম্বর থেকে, ইনশাআল্লাহ।',
+        'আমল চ্যালেঞ্জ ২ শুরু ১৮ রজব, ২৭ ডিসেম্বর ফজর থেকে, ইনশাআল্লাহ।',
       );
       expect(
         nextAmalChallengeText(AppLocalizationsEn()),
-        contains('15 Rajab (24 December)'),
+        contains('Fajr on 18 Rajab (27 December)'),
       );
     });
 
@@ -141,16 +144,16 @@ void main() {
       );
       await tester.pump();
       expect(find.byKey(const ValueKey('challenge-next-start')), findsOne);
-      expect(find.textContaining('১৫ রজব'), findsOne);
+      expect(find.textContaining('১৮ রজব'), findsOne);
     });
 
-    testWidgets('after week 1 hides, a card still says it until 24 Dec', (
+    testWidgets('after week 1 hides, a card still says it until 27 Dec', (
       tester,
     ) async {
       await tester.pumpWidget(
         _app(
           home: const Scaffold(body: AmalChallengeCard()),
-          today: DateTime(2026, 12, 24),
+          today: DateTime(2026, 12, 27),
         ),
       );
       await tester.pump();
@@ -159,11 +162,94 @@ void main() {
       await tester.pumpWidget(
         _app(
           home: const Scaffold(body: AmalChallengeCard()),
-          today: DateTime(2026, 12, 25),
+          today: DateTime(2026, 12, 28),
         ),
       );
       await tester.pump();
       expect(find.byKey(const ValueKey('challenge-next-start')), findsNothing);
+    });
+
+    test('countdown parts until the start, none after it', () {
+      final start = DateTime(2026, 12, 27, 5, 15);
+      final parts = challengeCountdownParts(
+        DateTime(2026, 12, 24, 22, 10, 30),
+        start,
+      )!;
+      expect(parts.days, 2);
+      expect(parts.hours, 7);
+      expect(parts.minutes, 4);
+      expect(parts.seconds, 30);
+      expect(challengeCountdownParts(start, start), isNull);
+      expect(
+        challengeCountdownParts(start.add(const Duration(minutes: 1)), start),
+        isNull,
+      );
+    });
+
+    testWidgets('the card counts down to Fajr on 27 Dec', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          home: const Scaffold(
+            body: SingleChildScrollView(child: AmalChallengeCard()),
+          ),
+          today: DateTime(2026, 12, 24),
+          fajr: DateTime.now().add(const Duration(days: 2, hours: 5)),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('আমল চ্যালেঞ্জ ২'), findsOne);
+      expect(find.byKey(const ValueKey('challenge-countdown')), findsOne);
+      expect(find.text('দিন'), findsOne);
+      expect(find.text('০২'), findsOne);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(const ValueKey('challenge-countdown')), findsOne);
+    });
+
+    testWidgets('after Fajr the card asks to update the app', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          home: const Scaffold(body: AmalChallengeCard()),
+          today: DateTime(2026, 12, 27),
+          fajr: DateTime.now().subtract(const Duration(minutes: 1)),
+        ),
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('challenge-countdown')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('challenge-started-update')),
+        findsOne,
+      );
+    });
+
+    testWidgets('no countdown without prayer times', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          home: const Scaffold(body: AmalChallengeCard()),
+          today: DateTime(2026, 12, 24),
+        ),
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('challenge-next-start')), findsOne);
+      expect(find.byKey(const ValueKey('challenge-countdown')), findsNothing);
+    });
+
+    testWidgets('countdown fits a narrow phone at large text', (tester) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _app(
+          home: const Scaffold(
+            body: SingleChildScrollView(child: AmalChallengeCard()),
+          ),
+          today: DateTime(2026, 12, 24),
+          fajr: DateTime.now().add(const Duration(days: 2)),
+          textScale: 1.6,
+        ),
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('challenge-countdown')), findsOne);
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -182,7 +268,7 @@ void main() {
         find.byKey(const ValueKey('whats-new-strict-alarm')),
         FeatureFlags.strictAlarm ? findsOne : findsNothing,
       );
-      expect(find.textContaining('১৫ রজব'), findsOne);
+      expect(find.textContaining('১৮ রজব'), findsOne);
       expect(await whatsNewDue(), isFalse);
 
       await tester.tap(find.byKey(const ValueKey('whats-new-done')));

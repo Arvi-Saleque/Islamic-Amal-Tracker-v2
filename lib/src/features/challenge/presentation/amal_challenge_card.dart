@@ -13,6 +13,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_date_formatter.dart';
 import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
+import '../../prayer/data/prayer_time_service.dart';
 import '../../reminders/data/dhikr_interval_service.dart';
 import '../../routine_times/data/routine_amal_set.dart';
 import '../../settings/data/settings_repository.dart';
@@ -338,7 +339,7 @@ class _DayDot extends StatelessWidget {
   }
 }
 
-/// "পরের আমল চ্যালেঞ্জ শুরু ১৫ রজব, ২৪ ডিসেম্বর থেকে, ইনশাআল্লাহ।"
+/// "আমল চ্যালেঞ্জ ২ শুরু ১৮ রজব, ২৭ ডিসেম্বর ফজর থেকে, ইনশাআল্লাহ।"
 String nextAmalChallengeText(AppLocalizations l10n) {
   final bangla = l10n.localeName.startsWith('bn');
   final month = (bangla
@@ -426,11 +427,164 @@ class _NextChallengeCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const NextChallengeStartNote(),
+          const ChallengeCountdown(),
         ],
       ),
     );
   }
 }
+
+/// Fajr on the next challenge's first day, from the app's own prayer times
+/// (null when no prayer location is set up).
+final nextChallengeFajrProvider = FutureProvider<DateTime?>((ref) async {
+  final start = nextAmalChallengeStart;
+  final result = await ref.watch(prayerTimesProvider(start).future);
+  if (result == null) return null;
+  final fajr = result.times.fajr;
+  return DateTime(start.year, start.month, start.day, fajr.hour, fajr.minute);
+});
+
+/// Days, hours, minutes and seconds until the next challenge's Fajr; once
+/// it has passed, a line to update the app. Nothing without prayer times.
+class ChallengeCountdown extends ConsumerStatefulWidget {
+  const ChallengeCountdown({super.key, this.clock = DateTime.now});
+
+  final DateTime Function() clock;
+
+  @override
+  ConsumerState<ChallengeCountdown> createState() => _ChallengeCountdownState();
+}
+
+class _ChallengeCountdownState extends ConsumerState<ChallengeCountdown> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final start = ref.watch(nextChallengeFajrProvider).value;
+    if (start == null) return const SizedBox.shrink();
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final parts = challengeCountdownParts(widget.clock(), start);
+    if (parts == null) {
+      _ticker?.cancel();
+      return Padding(
+        key: const ValueKey('challenge-started-update'),
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(
+          l10n.challengeStartedUpdate,
+          style: text.bodyMedium?.copyWith(
+            color: tokens.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+    }
+    final units = [
+      (parts.days, l10n.challengeCountdownDays),
+      (parts.hours, l10n.challengeCountdownHours),
+      (parts.minutes, l10n.challengeCountdownMinutes),
+      (parts.seconds, l10n.challengeCountdownSeconds),
+    ];
+    final label = l10n.challengeCountdownLabel;
+    final spoken = units.map((u) => '${_digits(l10n, u.$1)} ${u.$2}');
+    return Semantics(
+      container: true,
+      label: '$label: ${spoken.join(', ')}',
+      excludeSemantics: true,
+      child: Padding(
+        key: const ValueKey('challenge-countdown'),
+        padding: const EdgeInsets.only(top: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: text.labelMedium?.copyWith(color: tokens.textSecondary),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                for (var i = 0; i < units.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: _CountdownBox(
+                      value: _twoDigits(l10n, units[i].$1),
+                      unit: units[i].$2,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CountdownBox extends StatelessWidget {
+  const _CountdownBox({required this.value, required this.unit});
+
+  final String value;
+  final String unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+      decoration: BoxDecoration(
+        color: tokens.cardBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: tokens.primaryAccent.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: text.titleLarge?.copyWith(
+                color: tokens.primaryAccent,
+                fontWeight: FontWeight.bold,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              unit,
+              style: text.labelSmall?.copyWith(color: tokens.textSecondary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "০৫" style: two digits in the app's language.
+String _twoDigits(AppLocalizations l10n, int value) =>
+    NumberFormat('00', l10n.localeName).format(value);
 
 String _digits(AppLocalizations l10n, int value) =>
     NumberFormat.decimalPattern(l10n.localeName).format(value);

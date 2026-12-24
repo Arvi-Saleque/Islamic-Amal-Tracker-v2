@@ -16166,12 +16166,30 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get challengeNextTitle => 'আমল চ্যালেঞ্জ';
+  String get challengeNextTitle => 'আমল চ্যালেঞ্জ ২';
 
   @override
   String challengeNextStart(String hijri, String date) {
-    return 'পরের আমল চ্যালেঞ্জ শুরু $hijri, $date থেকে, ইনশাআল্লাহ।';
+    return 'আমল চ্যালেঞ্জ ২ শুরু $hijri, $date ফজর থেকে, ইনশাআল্লাহ।';
   }
+
+  @override
+  String get challengeCountdownLabel => 'শুরু হতে বাকি';
+
+  @override
+  String get challengeCountdownDays => 'দিন';
+
+  @override
+  String get challengeCountdownHours => 'ঘণ্টা';
+
+  @override
+  String get challengeCountdownMinutes => 'মিনিট';
+
+  @override
+  String get challengeCountdownSeconds => 'সেকেন্ড';
+
+  @override
+  String get challengeStartedUpdate => 'চ্যালেঞ্জ শুরু হয়ে গেছে। যোগ দিতে Play Store থেকে অ্যাপটি আপডেট করুন।';
 
   @override
   String get whatsNewTitle => 'নতুন কী এলো';

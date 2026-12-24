@@ -120,17 +120,34 @@ const oldChallengeIds = ['niyamah_w1'];
 AmalChallenge? currentAmalChallenge(DateTime today) =>
     niyamahChallenge.showsOn(today) ? niyamahChallenge : null;
 
-/// The next challenge's start as the owner announced it (2026-12-20):
-/// 15 Rajab, 24 Dec 2026. Its rules come with the build that defines it;
-/// until then the Home card and the "what's new" popup only say when.
-final nextAmalChallengeStart = DateTime(2026, 12, 24);
+/// The next challenge's start: Amal Challenge 2 begins at Fajr on 18 Rajab,
+/// 27 Dec 2026 (the owner, 2026-12-24; first announced as 24 Dec). Its
+/// rules come with the build that defines it; until then the Home card and
+/// the "what's new" popup say when, with a countdown to that day's Fajr.
+final nextAmalChallengeStart = DateTime(2026, 12, 27);
 
-/// The Hijri day of [nextAmalChallengeStart] as announced (15 Rajab), kept
+/// The Hijri day of [nextAmalChallengeStart] as announced (18 Rajab), kept
 /// fixed so a phone's Hijri adjustment never shows another day.
-const nextAmalChallengeHijriDay = 15;
+const nextAmalChallengeHijriDay = 18;
 
 /// Rajab, 1-based like `AppDateFormatter.hijriMonthNamesBengali`.
 const nextAmalChallengeHijriMonth = 7;
+
+/// The time left until [start], split for the countdown (null once it has
+/// passed).
+({int days, int hours, int minutes, int seconds})? challengeCountdownParts(
+  DateTime now,
+  DateTime start,
+) {
+  final left = start.difference(now);
+  if (left <= Duration.zero) return null;
+  return (
+    days: left.inDays,
+    hours: left.inHours % 24,
+    minutes: left.inMinutes % 60,
+    seconds: left.inSeconds % 60,
+  );
+}
 
 /// Whether the next challenge's start is still to be announced on [today]
 /// (up to and on its first day).

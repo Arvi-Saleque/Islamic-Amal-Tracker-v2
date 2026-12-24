@@ -27375,14 +27375,50 @@ abstract class AppLocalizations {
   /// No description provided for @challengeNextTitle.
   ///
   /// In en, this message translates to:
-  /// **'Amal Challenge'**
+  /// **'Amal Challenge 2'**
   String get challengeNextTitle;
 
   /// No description provided for @challengeNextStart.
   ///
   /// In en, this message translates to:
-  /// **'The next Amal Challenge starts on {hijri} ({date}), in sha Allah.'**
+  /// **'Amal Challenge 2 starts at Fajr on {hijri} ({date}), in sha Allah.'**
   String challengeNextStart(String hijri, String date);
+
+  /// No description provided for @challengeCountdownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in'**
+  String get challengeCountdownLabel;
+
+  /// No description provided for @challengeCountdownDays.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get challengeCountdownDays;
+
+  /// No description provided for @challengeCountdownHours.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get challengeCountdownHours;
+
+  /// No description provided for @challengeCountdownMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get challengeCountdownMinutes;
+
+  /// No description provided for @challengeCountdownSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'sec'**
+  String get challengeCountdownSeconds;
+
+  /// No description provided for @challengeStartedUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'The challenge has started. Update the app from the Play Store to join.'**
+  String get challengeStartedUpdate;
 
   /// No description provided for @whatsNewTitle.
   ///
