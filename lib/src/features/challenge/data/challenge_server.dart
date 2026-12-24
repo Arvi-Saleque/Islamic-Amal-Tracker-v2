@@ -89,6 +89,19 @@ class ChallengeServer {
     );
   }
 
+  /// The tester account's fresh start (0093 `reset_my_challenge`): the
+  /// server forgets the user's join, days and report log of [challenge].
+  /// The server refuses anyone but the tester. Throws when it cannot be
+  /// reached or says no.
+  Future<void> resetMine(AmalChallenge challenge) async {
+    final client = _client;
+    if (client == null) throw StateError('no server');
+    await client.rpc(
+      'reset_my_challenge',
+      params: {'p_challenge_id': challenge.id},
+    );
+  }
+
   /// Sends one day's counts (the server sums them and keeps the latest).
   Future<void> reportDay(AmalChallenge challenge, ChallengeDay day) async {
     final client = _client;

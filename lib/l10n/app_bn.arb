@@ -6175,5 +6175,15 @@
   "whatsNewDone": "ঠিক আছে",
   "whatsNewStrictAlarmTitle": "কড়া অ্যালার্ম: অ্যালার্ম থেকে পালানো যাবে না",
   "whatsNewStrictAlarmBody": "মিশনসহ অ্যালার্ম বাজলে মিশন শেষ না করা পর্যন্ত বন্ধ হবে না: ভলিউম কমানো যাবে না, পাওয়ার মেনু খুললেই বন্ধ হয়ে যাবে, আর ফোন রিস্টার্ট করলেও আবার বাজবে। সেটিংস থেকে চালু করুন।",
-  "whatsNewStrictAlarmOpen": "কড়া অ্যালার্ম চালু করুন"
+  "whatsNewStrictAlarmOpen": "কড়া অ্যালার্ম চালু করুন",
+  "challenge2TesterButton": "টেস্টার",
+  "challenge2TesterTitle": "টেস্টারের জন্য",
+  "challenge2TesterBody": "এটা শুধু আপনার অ্যাকাউন্টে দেখা যায়। অন্য সবার বোর্ড যোগ দেওয়ার সময়ই চূড়ান্ত।",
+  "challenge2TesterGroupChanged": "বোর্ড বদলানো হলো",
+  "challenge2TesterReset": "চ্যালেঞ্জ ২ রিসেট",
+  "challenge2TesterResetTitle": "চ্যালেঞ্জ ২ রিসেট করবেন?",
+  "challenge2TesterResetBody": "সার্ভার থেকে আপনার যোগ দেওয়া, বোর্ড আর দিনের পয়েন্ট মুছে যাবে, তারপর শুরু থেকে আবার যোগ দিতে পারবেন। লিডারবোর্ডের নাম, নামাজ, আমল আর জিকিরের টিক থেকে যাবে।",
+  "challenge2TesterResetConfirm": "রিসেট করুন",
+  "challenge2TesterResetDone": "রিসেট হলো, এবার আবার যোগ দিন",
+  "challenge2TesterFailed": "হলো না, ইন্টারনেট দেখে আবার চেষ্টা করুন"
 }

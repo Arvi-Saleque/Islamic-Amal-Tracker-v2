@@ -27869,6 +27869,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set up strict alarm'**
   String get whatsNewStrictAlarmOpen;
+
+  /// No description provided for @challenge2TesterButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Tester'**
+  String get challenge2TesterButton;
+
+  /// No description provided for @challenge2TesterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For the tester'**
+  String get challenge2TesterTitle;
+
+  /// No description provided for @challenge2TesterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your account sees this. Everyone else\'s board is final once they join.'**
+  String get challenge2TesterBody;
+
+  /// No description provided for @challenge2TesterGroupChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Board changed'**
+  String get challenge2TesterGroupChanged;
+
+  /// No description provided for @challenge2TesterReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset challenge 2'**
+  String get challenge2TesterReset;
+
+  /// No description provided for @challenge2TesterResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset challenge 2?'**
+  String get challenge2TesterResetTitle;
+
+  /// No description provided for @challenge2TesterResetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your join, board and daily points are removed from the server, then you can join again from the start. Your leaderboard name and your prayer, amal and dhikr ticks stay.'**
+  String get challenge2TesterResetBody;
+
+  /// No description provided for @challenge2TesterResetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get challenge2TesterResetConfirm;
+
+  /// No description provided for @challenge2TesterResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset done, you can join again'**
+  String get challenge2TesterResetDone;
+
+  /// No description provided for @challenge2TesterFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work, check the internet and try again'**
+  String get challenge2TesterFailed;
 }
 
 class _AppLocalizationsDelegate

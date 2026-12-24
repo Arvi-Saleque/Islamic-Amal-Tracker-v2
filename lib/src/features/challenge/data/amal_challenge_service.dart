@@ -647,6 +647,33 @@ extension AmalChallengeGroups on AmalChallengeService {
     await join(l10n, challenge, today);
   }
 
+  /// The tester account only (see [isChallengeTester]): moves a joined
+  /// user to [group] (the server join comes first, 0093 lets the tester
+  /// change at any time). The new group's items are made or tagged; the
+  /// other group's stay, they just stop counting.
+  Future<void> changeGroup(
+    AppLocalizations l10n,
+    AmalChallenge challenge,
+    ChallengeGroup group,
+  ) async {
+    await _settings.setSettingValue(
+      challengeGroupSettingKey(challenge),
+      group.value,
+    );
+    await ensureChallengeTwoItems(l10n, challenge, group);
+  }
+
+  /// The tester account only: forgets the join and the group on the phone
+  /// (the server side is `ChallengeServer.resetMine`), so the Home card
+  /// asks to join again. Items, ticks and prayer marks stay: they are the
+  /// app's own data, and joining again uses the same items.
+  Future<void> resetJoin(AmalChallenge challenge) async {
+    await _settings.clearSettingValuesAtomic([
+      challengeGroupSettingKey(challenge),
+      challengeSettingKey(challenge),
+    ]);
+  }
+
   /// Makes or tags the group's extra items. Returns them by tag key.
   Future<Map<String, TrackerItem>> ensureChallengeTwoItems(
     AppLocalizations l10n,

@@ -28,6 +28,22 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
+### Where things stand (2026-12-25)
+- **2.3.24+4124**: tester account for Amal Challenge 2. Only the owner's
+  own account (`challengeTesterEmail` in
+  `lib/src/features/challenge/data/challenge_tester.dart`, same email in
+  migration 0093) sees a "টেস্টার" button on the joined Home card. Its sheet
+  (`challenge_tester_sheet.dart`) changes the board (brother / sister) at
+  any time (server join first, then `changeGroup`) and resets the
+  challenge (`ChallengeServer.resetMine` -> `reset_my_challenge`, then
+  `resetJoin` clears the join and group settings). Reset keeps the
+  leaderboard name, the items and all ticks/prayer marks. Everyone else's
+  board is unchanged (changeable only before the first day).
+- Server: migration **0093** (`challenge_is_tester`, `join_challenge(text,
+  text)` with the tester exception, `reset_my_challenge(text)`); check file
+  `supabase/challenge_tester_0093_check.sql`. Next migration: **0094**.
+  Next Play upload after 4124: **4125**.
+
 ### Where things stand (2026-12-24)
 - **2.3.24+4123** (branch `feat/amal-challenge-2`): Amal Challenge 2 in
   the app. `amalChallenge2` (`amal2_2026_12`, 27 Dec, 7 days) with
