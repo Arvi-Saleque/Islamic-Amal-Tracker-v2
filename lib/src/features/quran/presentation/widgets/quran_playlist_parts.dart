@@ -114,7 +114,6 @@ List<String> quranPlaylistSettingChips(
         quranRepeatCountLabel(context, l.playlistPlays),
       ),
     if (l.speed case final s?) l10n.quranPlaylistChipSpeed(context.qn(s)),
-    if (l.start == QuranPlaylistStart.lastPlace) l10n.quranPlaylistChipResume,
   ];
 }
 
@@ -158,8 +157,8 @@ Future<T?> quranPlaylistRun<T>(
   }
 }
 
-/// Plays [p] on the shared player, as its settings say (or from an entry
-/// or an ayah in it); a refusal shows as a snack bar. The media
+/// Plays [p] on the shared player where it stopped (or from an entry or
+/// an ayah in it, or from its start); a refusal shows as a snack bar. The media
 /// notification opens the full player.
 Future<bool> quranPlaylistPlay(
   BuildContext context,
@@ -167,6 +166,7 @@ Future<bool> quranPlaylistPlay(
   QuranPlaylist p, {
   int? entryIndex,
   QuranRef? ayah,
+  bool fromStart = false,
 }) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -182,6 +182,7 @@ Future<bool> quranPlaylistPlay(
         QuranAudioLabels(bangla: context.isBangla),
         entryIndex: entryIndex,
         ayah: ayah,
+        fromStart: fromStart,
       );
   if (error == null) return true;
   messenger

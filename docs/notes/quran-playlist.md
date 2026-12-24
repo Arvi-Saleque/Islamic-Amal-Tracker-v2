@@ -593,3 +593,25 @@ Playlist reminders are not part of Phase 06. The owner decided on 2026-12-23 ("�
 - Settings changed while a playlist plays apply from its next play (owner:
   fine as it is).
 - Tests: `test/features/quran/quran_playlist_resume_ui_test.dart`.
+
+### Always where it stopped (owner, 2026-12-24)
+
+Owner's words (Banglish, as written): "kintu start hobe start theke naki
+zekhane theme chilo etar ki dorkar ase? shunte shunte thamay dile or kete
+dile jau koruk oita sesh kora uchit na normally?" Then, to the proposal
+below: "হ্যাঁ, এভাবে করো".
+
+- The "শুরু হবে" setting (from the start / where it stopped) is gone. A
+  saved playlist always goes on where it stopped on this phone, with or
+  without its own settings.
+- When it was stopped part way, the page shows "অংশ N থেকে চালিয়ে যান"
+  and a small "শুরু থেকে শুনুন" under it (`playlist-play-start`,
+  `QuranPlaylistPlayer.play(fromStart: true)`).
+- Played to its end (or never played): the next play starts from the
+  first item.
+- Tapping an item still plays from that item.
+- Stored data: `QuranPlaylistListening.start` stays in the model and in
+  saved settings so older data reads (a missing or unknown value reads as
+  well); nothing uses it any more.
+- Tests: `quran_playlist_listening_test.dart`,
+  `quran_playlist_resume_ui_test.dart`.

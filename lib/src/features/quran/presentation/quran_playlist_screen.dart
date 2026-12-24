@@ -98,11 +98,21 @@ class _QuranPlaylistScreenState extends ConsumerState<QuranPlaylistScreen> {
     if (mounted) setState(() => _point = point);
   }
 
-  Future<void> _play(QuranPlaylist p, {int? entryIndex}) async {
+  Future<void> _play(
+    QuranPlaylist p, {
+    int? entryIndex,
+    bool fromStart = false,
+  }) async {
     if (_starting) return;
     setState(() => _starting = true);
     try {
-      await quranPlaylistPlay(context, ref, p, entryIndex: entryIndex);
+      await quranPlaylistPlay(
+        context,
+        ref,
+        p,
+        entryIndex: entryIndex,
+        fromStart: fromStart,
+      );
     } finally {
       if (mounted) setState(() => _starting = false);
     }
@@ -255,6 +265,7 @@ class _QuranPlaylistScreenState extends ConsumerState<QuranPlaylistScreen> {
                           unawaited(_play(p));
                         }
                       },
+                      onFromStart: () => unawaited(_play(p, fromStart: true)),
                       onSettings: () =>
                           unawaited(showQuranPlaylistSettingsSheet(context, p)),
                     ),
@@ -356,6 +367,7 @@ class _Hero extends ConsumerWidget {
     required this.point,
     required this.starting,
     required this.onPlay,
+    required this.onFromStart,
     required this.onSettings,
   });
 
@@ -365,6 +377,9 @@ class _Hero extends ConsumerWidget {
   final QuranPlaylistResumePoint? point;
   final bool starting;
   final VoidCallback onPlay;
+
+  /// "শুরু থেকে শুনুন" beside "অংশ N থেকে চালিয়ে যান".
+  final VoidCallback onFromStart;
   final VoidCallback onSettings;
 
   @override
@@ -382,7 +397,6 @@ class _Hero extends ConsumerWidget {
             s.status == QuranAudioStatus.loading);
     final resumable =
         s == null &&
-        p.listening?.start == QuranPlaylistStart.lastPlace &&
         point != null &&
         !point!.finished &&
         p.entries.any((e) => e.id == point!.entryId);
@@ -555,6 +569,28 @@ class _Hero extends ConsumerWidget {
               ),
             ),
           ),
+          if (resumable) ...[
+            const SizedBox(height: AppSpacing.sm),
+            TextButton.icon(
+              key: const Key('playlist-play-start'),
+              onPressed: starting ? null : onFromStart,
+              style: TextButton.styleFrom(
+                foregroundColor: tokens.quranInk,
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              icon: const Icon(Icons.replay_rounded),
+              label: Text(
+                l10n.quranPlaylistPlayFromStart,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: tokens.quranInk,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

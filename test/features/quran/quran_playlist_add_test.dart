@@ -81,7 +81,8 @@ void main() {
       builder: (context) => Center(
         child: TextButton(
           key: const Key('open-add'),
-          onPressed: () => unawaited(showQuranAddAyahsToPlaylist(context, refs)),
+          onPressed: () =>
+              unawaited(showQuranAddAyahsToPlaylist(context, refs)),
           child: const Text('add'),
         ),
       ),
@@ -138,11 +139,9 @@ void main() {
   ) async {
     final c = (await reader.createCollection(name: 'আমার প্রিয় আয়াত'))!;
     await reader.addToCollection(c.id, const [QuranRef(2, 255)]);
-    await reader.addToCollection(
-      c.id,
-      const [QuranRef(94, 5)],
-      now: DateTime.now().add(const Duration(minutes: 1)),
-    );
+    await reader.addToCollection(c.id, const [
+      QuranRef(94, 5),
+    ], now: DateTime.now().add(const Duration(minutes: 1)));
     await pump(tester, QuranCollectionScreen(id: c.id));
 
     await tester.tap(find.byKey(const Key('listen-all')));
