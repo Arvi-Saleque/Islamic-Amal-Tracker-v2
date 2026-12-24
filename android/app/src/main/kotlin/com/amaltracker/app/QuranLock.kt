@@ -65,6 +65,7 @@ internal object QuranLockStore {
     private const val KEY_EVENTS = "events"
     private const val KEY_PENDING_LISTEN = "pending_listen"
     private const val KEY_POSITION = "position"
+    private const val KEY_PENDING_OPEN = "pending_open"
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -124,6 +125,27 @@ internal object QuranLockStore {
         return try {
             val o = JSONObject(raw)
             // A press older than two minutes is not what the listener wants now.
+            if (System.currentTimeMillis() - o.optLong("at", 0) > 120_000L) null else o
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /** "Open in the app" at an ayah, kept until the app's Dart side reads it. */
+    fun setPendingOpen(context: Context, surah: Int, ayah: Int) {
+        val o = JSONObject()
+        o.put("s", surah)
+        o.put("a", ayah)
+        o.put("at", System.currentTimeMillis())
+        prefs(context).edit().putString(KEY_PENDING_OPEN, o.toString()).apply()
+    }
+
+    fun takePendingOpen(context: Context): JSONObject? {
+        val p = prefs(context)
+        val raw = p.getString(KEY_PENDING_OPEN, null) ?: return null
+        p.edit().remove(KEY_PENDING_OPEN).apply()
+        return try {
+            val o = JSONObject(raw)
             if (System.currentTimeMillis() - o.optLong("at", 0) > 120_000L) null else o
         } catch (_: Throwable) {
             null
@@ -273,6 +295,15 @@ internal object QuranLockPolicy {
         return sb.toString()
     }
 
+    /** Seconds as m:ss in the app's digits ("২:০৫"). */
+    fun clock(seconds: Long, digits: String): String {
+        val safe = if (seconds < 0) 0L else seconds
+        val m = (safe / 60).toInt()
+        val sec = (safe % 60).toInt()
+        val ss = if (sec < 10) localize(0, digits) + localize(sec, digits) else localize(sec, digits)
+        return localize(m, digits) + ":" + ss
+    }
+
     /** The listen request for an ayah: from it to the snapshot's last ayah. */
     fun listenArgs(snapshot: QuranLockSnapshot?, surah: Int, ayah: Int, source: String): JSONObject {
         val o = JSONObject()
@@ -308,6 +339,30 @@ internal object QuranLockChannel {
     /** The app's Dart side answers "listen" on [channel]. */
     @Volatile
     private var attached = false
+
+    /**
+     * What the app's one shared player does with a recitation the lock screen
+     * started (the app reports it): active (still ours), playing, and the
+     * ayah. The open reader shows it and follows the ayah.
+     */
+    @Volatile
+    var audioActive = false
+        private set
+
+    @Volatile
+    var audioPlaying = false
+        private set
+
+    @Volatile
+    var audioSurah = 0
+        private set
+
+    @Volatile
+    var audioAyah = 0
+        private set
+
+    /** The open reader, told on the main thread when [audioPlaying] or the ayah changes. */
+    var audioListener: (() -> Unit)? = null
 
     fun register(context: Context, binaryMessenger: BinaryMessenger) {
         val app = context.applicationContext
@@ -362,6 +417,18 @@ internal object QuranLockChannel {
                         val pending = QuranLockStore.takePendingListen(app)
                         result.success(pending?.let { jsonToMap(it) })
                     }
+                    "takePendingOpen" -> {
+                        val pending = QuranLockStore.takePendingOpen(app)
+                        result.success(pending?.let { jsonToMap(it) })
+                    }
+                    "audioState" -> {
+                        audioActive = call.argument<Boolean>("active") ?: false
+                        audioPlaying = call.argument<Boolean>("playing") ?: false
+                        audioSurah = call.argument<Int>("s") ?: 0
+                        audioAyah = call.argument<Int>("a") ?: 0
+                        audioListener?.invoke()
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             } catch (error: Throwable) {
@@ -395,6 +462,31 @@ internal object QuranLockChannel {
                 Log.w(TAG, "engine start for listen failed", error)
             }
         }
+    }
+
+    /** Pause or play the lock screen's recitation on the shared player. */
+    fun requestToggle() {
+        val ch = channel ?: return
+        if (!attached) return
+        Handler(Looper.getMainLooper()).post {
+            ch.invokeMethod("audioToggle", null)
+        }
+    }
+
+    /**
+     * "Open in the app" at an ayah: told to the running app now, else kept
+     * until the app starts and asks (takePendingOpen).
+     */
+    fun requestOpen(context: Context, surah: Int, ayah: Int) {
+        val ch = channel
+        if (ch != null && attached) {
+            val args = mapOf("s" to surah, "a" to ayah)
+            Handler(Looper.getMainLooper()).post {
+                ch.invokeMethod("open", args)
+            }
+            return
+        }
+        QuranLockStore.setPendingOpen(context.applicationContext, surah, ayah)
     }
 
     fun openReader(context: Context, variant: String, source: String): Boolean {
@@ -486,6 +578,12 @@ internal object QuranLockChannel {
 /** The journey notification (prototype B) and its full-screen variant (D). */
 internal object QuranLockNotifier {
     const val CHANNEL_ID = "iam_quran_journey_v1"
+
+    /**
+     * Full-screen intents open only from a high-importance channel, so the
+     * full-screen post has a channel of its own (J0 test 12).
+     */
+    const val CHANNEL_FULL_SCREEN_ID = "iam_quran_journey_fs_v1"
     const val NOTIFICATION_ID = 76200
     private const val REQ_READ = 76201
     private const val REQ_LISTEN = 76202
@@ -501,14 +599,20 @@ internal object QuranLockNotifier {
             true
         }
 
-    private fun ensureChannel(context: Context, bangla: Boolean) {
+    private fun ensureChannel(context: Context, bangla: Boolean, fullScreen: Boolean) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (nm.getNotificationChannel(CHANNEL_ID) != null) return
+        val id = if (fullScreen) CHANNEL_FULL_SCREEN_ID else CHANNEL_ID
+        if (nm.getNotificationChannel(id) != null) return
+        val name = if (fullScreen) {
+            if (bangla) "দৈনিক কুরআন জার্নি (পুরো পর্দা)" else "Daily Quran Journey (full screen)"
+        } else {
+            if (bangla) "দৈনিক কুরআন জার্নি" else "Daily Quran Journey"
+        }
         val ch = NotificationChannel(
-            CHANNEL_ID,
-            if (bangla) "দৈনিক কুরআন জার্নি" else "Daily Quran Journey",
-            NotificationManager.IMPORTANCE_DEFAULT,
+            id,
+            name,
+            if (fullScreen) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_DEFAULT,
         )
         ch.setShowBadge(false)
         // Quran text is nothing private: shown on the lock screen in full
@@ -522,8 +626,14 @@ internal object QuranLockNotifier {
     fun post(context: Context, fullScreen: Boolean): Boolean {
         val snap = QuranLockStore.snapshot(context) ?: return false
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
-        ensureChannel(context, snap.bangla)
+        val asFullScreen = fullScreen && canUseFullScreenIntent(context)
+        ensureChannel(context, snap.bangla, asFullScreen)
+        val channelId = if (asFullScreen) CHANNEL_FULL_SCREEN_ID else CHANNEL_ID
         val current = snap.ayahs[QuranLockPolicy.startIndex(snap, QuranLockStore.position(context))]
+        // A tap on the card opens the reader over the lock screen (no unlock):
+        // the system lets a content tap show a show-when-locked activity. A
+        // button that opens an activity always asks to unlock, so "read" is
+        // the card itself, not a button (J0 test 4).
         val read = PendingIntent.getActivity(
             context,
             REQ_READ,
@@ -549,25 +659,55 @@ internal object QuranLockNotifier {
         val title = snap.label("title", "Today's Quran") +
             if (minutes > 0) " · " + snap.label("minutesLeft", "{m} min left")
                 .replace("{m}", QuranLockPolicy.localize(minutes, snap.digits)) else ""
-        val body = current.label + (current.translation?.let { "\n" + it } ?: "")
-        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_notification)
-            .setContentTitle(title)
-            .setContentText(current.label)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setContentIntent(read)
-            .setAutoCancel(true)
-            .addAction(0, snap.label("start", "Read"), read)
-            .addAction(0, snap.label("listen", "Listen"), listen)
-            .addAction(0, if (snap.bangla) "১০ মিনিট পরে" else "In 10 min", later)
-        if (fullScreen && canUseFullScreenIntent(context)) {
-            builder.setFullScreenIntent(read, true)
-            builder.setPriority(NotificationCompat.PRIORITY_HIGH)
+        val tap = snap.label("tapToRead", if (snap.bangla) "পড়তে কার্ডে চাপুন" else "Tap to read")
+        val body = current.label + (current.translation?.let { "\n" + it } ?: "") + "\n" + tap
+        val listenLabel = snap.label("listen", "Listen")
+        val laterLabel = snap.label("later", if (snap.bangla) "১০ মিনিট পরে" else "In 10 min")
+        val notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Android 12+: buttons say outright that they need no unlock
+            // (a broadcast, nothing shown), where the phone honours it.
+            val icon = android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_stat_notification)
+            val b = android.app.Notification.Builder(context, channelId)
+                .setSmallIcon(R.drawable.ic_stat_notification)
+                .setContentTitle(title)
+                .setContentText(current.label)
+                .setStyle(android.app.Notification.BigTextStyle().bigText(body))
+                .setCategory(android.app.Notification.CATEGORY_REMINDER)
+                .setVisibility(android.app.Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(read)
+                .setAutoCancel(true)
+                .addAction(
+                    android.app.Notification.Action.Builder(icon, listenLabel, listen)
+                        .setAuthenticationRequired(false)
+                        .build(),
+                )
+                .addAction(
+                    android.app.Notification.Action.Builder(icon, laterLabel, later)
+                        .setAuthenticationRequired(false)
+                        .build(),
+                )
+            if (asFullScreen) b.setFullScreenIntent(read, true)
+            b.build()
+        } else {
+            val b = NotificationCompat.Builder(context, channelId)
+                .setSmallIcon(R.drawable.ic_stat_notification)
+                .setContentTitle(title)
+                .setContentText(current.label)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setContentIntent(read)
+                .setAutoCancel(true)
+                .addAction(0, listenLabel, listen)
+                .addAction(0, laterLabel, later)
+            if (asFullScreen) {
+                b.setFullScreenIntent(read, true)
+                b.setPriority(NotificationCompat.PRIORITY_HIGH)
+            }
+            b.build()
         }
         return try {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, builder.build())
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
             true
         } catch (error: SecurityException) {
             Log.w("IamQuranLock", "notify refused", error)
@@ -638,6 +778,7 @@ class QuranLockSessionActivity : Activity() {
     }
 
     private val handler = Handler(Looper.getMainLooper())
+    private val audioCallback: () -> Unit = { runOnUiThread { onAudio() } }
     private var snapshot: QuranLockSnapshot? = null
     private var index = 0
     private var running = false
@@ -653,6 +794,7 @@ class QuranLockSessionActivity : Activity() {
     private lateinit var translationView: TextView
     private lateinit var reachedView: TextView
     private lateinit var startButton: Button
+    private lateinit var listenButton: Button
     private lateinit var prevButton: Button
     private lateinit var nextButton: Button
     private lateinit var scroll: ScrollView
@@ -699,6 +841,10 @@ class QuranLockSessionActivity : Activity() {
         setContentView(buildViews(snap))
         applyInsets(snap)
         showAyah()
+        // The recitation this screen started plays on the app's one player;
+        // the app tells us what it does, and the reader follows the ayah.
+        QuranLockChannel.audioListener = audioCallback
+        updateListenButton()
         window.decorView.post {
             if (!firstFrameSent) {
                 firstFrameSent = true
@@ -829,11 +975,14 @@ class QuranLockSessionActivity : Activity() {
         startButton.background = rounded(p.accent, p.accent)
         startButton.setOnClickListener { if (running) pause() else start() }
         val listen = Button(this)
+        listenButton = listen
         listen.text = snap.label("listen", "Listen")
         listen.isAllCaps = false
         listen.setTextColor(p.text)
         listen.background = rounded(0, p.border)
-        listen.setOnClickListener { listen() }
+        listen.setOnClickListener {
+            if (QuranLockChannel.audioActive) QuranLockChannel.requestToggle() else listen()
+        }
         bar.addView(prevButton, LinearLayout.LayoutParams(dp(48f), dp(48f)))
         bar.addView(startButton, LinearLayout.LayoutParams(0, dp(48f), 1f))
         val gap = View(this)
@@ -841,13 +990,24 @@ class QuranLockSessionActivity : Activity() {
         bar.addView(listen, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48f)))
         bar.addView(nextButton, LinearLayout.LayoutParams(dp(48f), dp(48f)))
         root.addView(bar)
+        // "Later" and "open in the app", side by side.
+        val links = LinearLayout(this)
+        links.orientation = LinearLayout.HORIZONTAL
+        val later = Button(this)
+        later.text = snap.label("later", if (snap.bangla) "১০ মিনিট পরে" else "In 10 min")
+        later.isAllCaps = false
+        later.setTextColor(p.muted)
+        later.background = null
+        later.setOnClickListener { later() }
         val open = Button(this)
         open.text = snap.label("openApp", "Open in the app")
         open.isAllCaps = false
         open.setTextColor(p.muted)
         open.background = null
         open.setOnClickListener { openApp() }
-        root.addView(open, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48f)))
+        links.addView(later, LinearLayout.LayoutParams(0, dp(48f), 1f))
+        links.addView(open, LinearLayout.LayoutParams(0, dp(48f), 1f))
+        root.addView(links, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48f)))
         return root
     }
 
@@ -915,8 +1075,15 @@ class QuranLockSessionActivity : Activity() {
         val active = activeSeconds()
         val reached = QuranLockPolicy.targetReached(snap.targetSeconds, snap.doneSeconds, active)
         val minutes = QuranLockPolicy.minutesLeft(snap.targetSeconds, snap.doneSeconds, active)
-        leftView.text = if (reached) "✓" else snap.label("minutesLeft", "{m} min left")
+        val left = if (reached) "✓" else snap.label("minutesLeft", "{m} min left")
             .replace("{m}", QuranLockPolicy.localize(minutes, snap.digits))
+        // While reading (or after), this opening's own time, so a tap on
+        // "start" is seen at once (J0 test 2).
+        leftView.text = if (running || activeMillis > 0) {
+            QuranLockPolicy.clock(active, snap.digits) + " · " + left
+        } else {
+            left
+        }
         reachedView.visibility = if (reached) View.VISIBLE else View.GONE
         startButton.text = when {
             running -> snap.label("pause", "Pause")
@@ -972,8 +1139,42 @@ class QuranLockSessionActivity : Activity() {
         QuranLockChannel.requestListen(this, QuranLockPolicy.listenArgs(snap, a.surah, a.ayah, "reader"))
     }
 
+    private fun updateListenButton() {
+        val snap = snapshot ?: return
+        if (!::listenButton.isInitialized) return
+        listenButton.text = when {
+            QuranLockChannel.audioActive && QuranLockChannel.audioPlaying ->
+                snap.label("pauseListening", if (snap.bangla) "শোনা থামান" else "Pause")
+            QuranLockChannel.audioActive ->
+                snap.label("resumeListening", if (snap.bangla) "আবার শুনুন" else "Resume")
+            else -> snap.label("listen", "Listen")
+        }
+    }
+
+    private fun onAudio() {
+        updateListenButton()
+        val snap = snapshot ?: return
+        if (!QuranLockChannel.audioActive) return
+        val at = snap.ayahs.indexOfFirst {
+            it.surah == QuranLockChannel.audioSurah && it.ayah == QuranLockChannel.audioAyah
+        }
+        if (at >= 0 && at != index) {
+            index = at
+            QuranLockStore.setPosition(this, index)
+            showAyah()
+        }
+    }
+
+    private fun later() {
+        QuranLockStore.appendEvent(this, QuranLockPolicy.event("snoozed", "source" to "reader"))
+        QuranLockNotifier.schedule(this, QuranLockNotifier.SNOOZE_MILLIS, fullScreen = false)
+        close(reason = "later")
+    }
+
     private fun openApp() {
         pause()
+        val snap = snapshot
+        val current = snap?.ayahs?.getOrNull(index)
         val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
         val launch = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && km.isKeyguardLocked) {
@@ -982,12 +1183,17 @@ class QuranLockSessionActivity : Activity() {
                 this,
                 object : KeyguardManager.KeyguardDismissCallback() {
                     override fun onDismissSucceeded() {
+                        // The app opens the reader at this ayah (J0 test 9).
+                        if (current != null) {
+                            QuranLockChannel.requestOpen(this@QuranLockSessionActivity, current.surah, current.ayah)
+                        }
                         startActivity(launch)
                         close(reason = "open_app")
                     }
                 },
             )
         } else {
+            if (current != null) QuranLockChannel.requestOpen(this, current.surah, current.ayah)
             startActivity(launch)
             close(reason = "open_app")
         }
@@ -1010,6 +1216,7 @@ class QuranLockSessionActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (QuranLockChannel.audioListener === audioCallback) QuranLockChannel.audioListener = null
         handler.removeCallbacksAndMessages(null)
         try {
             unregisterReceiver(screenOff)

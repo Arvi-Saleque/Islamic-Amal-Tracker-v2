@@ -229,12 +229,10 @@ class _QuranLockFlutterAppState extends State<QuranLockFlutterApp>
                 ),
               ),
               Text(
-                reached
-                    ? '✓'
-                    : labels.minutesLeft.replaceAll(
-                        '{m}',
-                        labels.number(minutes),
-                      ),
+                // This opening's own time while reading, so "start" shows
+                // at once (J0 test 2), then what is left of the target.
+                '${_running || _active.elapsed > Duration.zero ? '${labels.clock(_active.elapsed.inSeconds)} · ' : ''}'
+                '${reached ? '✓' : labels.minutesLeft.replaceAll('{m}', labels.number(minutes))}',
                 style: TextStyle(color: accent, fontSize: 14),
               ),
               IconButton(
