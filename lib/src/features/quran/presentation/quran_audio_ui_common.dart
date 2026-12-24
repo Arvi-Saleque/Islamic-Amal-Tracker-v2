@@ -84,9 +84,13 @@ String quranAudioStatusLabel(BuildContext context, QuranAudioState s) {
   };
 }
 
-/// Whether [s] holds a range the listener can see and control.
+/// Whether [s] holds something the listener can see and control: a
+/// range, or a playlist, a collection or bookmarks in order (Playlist
+/// Phase 06).
 bool quranAudioActive(QuranAudioState s) =>
-    s.plan?.range != null && s.status != QuranAudioStatus.idle;
+    s.plan != null &&
+    (s.plan!.range != null || s.plan!.isPlaylist) &&
+    s.status != QuranAudioStatus.idle;
 
 bool quranAudioPlaying(QuranAudioState s) =>
     s.status == QuranAudioStatus.playing ||

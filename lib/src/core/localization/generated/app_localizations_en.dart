@@ -18461,7 +18461,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranPlaylistSettingsNone =>
-      'Plays with the player’s settings, once, from the beginning';
+      'Plays once, with the player’s settings';
 
   @override
   String get quranPlaylistEachAyah => 'Each ayah';
@@ -18477,15 +18477,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranPlaylistSpeedPlayer => 'As the player';
-
-  @override
-  String get quranPlaylistStart => 'Starts from';
-
-  @override
-  String get quranPlaylistStartBeginning => 'The beginning';
-
-  @override
-  String get quranPlaylistStartLast => 'Where it stopped';
 
   @override
   String get quranPlaylistReciter => 'Reciter';
@@ -18527,9 +18518,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String quranPlaylistChipSpeed(String speed) {
     return 'Speed ${speed}x';
   }
-
-  @override
-  String get quranPlaylistChipResume => 'Starts where it stopped';
 
   @override
   String get quranPlaylistOffline => 'Listen offline';
@@ -18606,4 +18594,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranPlaylistDlNoStorage => 'The phone’s storage couldn’t be read';
+
+  @override
+  String get quranPlaylistAddTo => 'Add to a playlist';
+
+  @override
+  String get quranPlaylistOpen => 'Open';
+
+  @override
+  String get quranPlaylistAddSurah => 'Add this surah to a playlist';
+
+  @override
+  String get quranPlaylistAddRange => 'Add these ayahs to a playlist';
+
+  @override
+  String get quranPlaylistListenAll => 'Listen to all';
+
+  @override
+  String get quranPlaylistAddShort => 'Add to playlist';
+
+  @override
+  String quranPlaylistLeftOut(String count) {
+    return '$count left out (not an ayah, or no longer here)';
+  }
+
+  @override
+  String quranPlayerPlaylistItem(String item, String total) {
+    return 'Item $item of $total';
+  }
+
+  @override
+  String get quranPlayerPreviousItem => 'Previous item';
+
+  @override
+  String get quranPlayerNextItem => 'Next item';
+
+  @override
+  String get quranPlayerItemsTitle => 'The items';
+
+  @override
+  String get quranPlayerFromCollection => 'A collection';
+
+  @override
+  String get quranPlayerFromBookmarks => 'Bookmarks';
+
+  @override
+  String get quranPlayerOpenPlaylist => 'Open the playlist';
+
+  @override
+  String get quranPlaylistPlayFromStart => 'Listen from the start';
 }

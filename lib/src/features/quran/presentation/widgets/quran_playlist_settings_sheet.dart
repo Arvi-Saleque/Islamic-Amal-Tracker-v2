@@ -211,23 +211,6 @@ class _QuranPlaylistSettingsSheetState
                           : _l.copyWith(speed: v),
                     ),
                   ),
-                  _Group<QuranPlaylistStart>(
-                    title: l10n.quranPlaylistStart,
-                    keyPrefix: 'playlist-set-start',
-                    value: _l.start,
-                    choices: [
-                      (
-                        QuranPlaylistStart.beginning,
-                        l10n.quranPlaylistStartBeginning,
-                      ),
-                      (
-                        QuranPlaylistStart.lastPlace,
-                        l10n.quranPlaylistStartLast,
-                      ),
-                    ],
-                    onChanged: (v) =>
-                        setState(() => _l = _l.copyWith(start: v)),
-                  ),
                 ],
               ),
             ),
