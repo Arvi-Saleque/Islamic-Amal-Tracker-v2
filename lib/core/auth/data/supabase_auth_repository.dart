@@ -210,7 +210,8 @@ class SupabaseAuthRepository implements AuthRepository {
       id: user.id,
       email: user.email ?? '',
       // Email sign-up stores display_name; Google gives full_name / name.
-      displayName: _metadataString(user, 'display_name') ??
+      displayName:
+          _metadataString(user, 'display_name') ??
           _metadataString(user, 'full_name') ??
           _metadataString(user, 'name'),
     );

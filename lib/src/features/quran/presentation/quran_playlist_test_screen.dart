@@ -1745,21 +1745,18 @@ class _ListeningPanelState extends ConsumerState<_ListeningPanel> {
   String _summary(QuranPlaylistListening? l) {
     if (l == null) {
       return t(
-        'নিজের সেটিং নেই: প্লেয়ারের সেটিংয়ে একবার, শুরু থেকে',
-        'No own settings: the player\'s options, once, from the start',
+        'নিজের সেটিং নেই: প্লেয়ারের সেটিংয়ে একবার',
+        'No own settings: the player\'s options, once',
       );
     }
     final speed = l.speed == null
         ? t('প্লেয়ারের গতি', 'player\'s speed')
         : '${context.qn(l.speed!)}x';
-    final start = l.start == QuranPlaylistStart.lastPlace
-        ? t('যেখানে থেমেছিল', 'where it stopped')
-        : t('শুরু থেকে', 'from the start');
     return t(
       'প্রতি আয়াত ${_times(context, l.ayahPlays)} বার · বিরতি ${_gapText(context, l.gap)} · '
-          'পুরো প্লেলিস্ট ${_times(context, l.playlistPlays)} বার · $speed · $start',
+          'পুরো প্লেলিস্ট ${_times(context, l.playlistPlays)} বার · $speed',
       'Each ayah ${_times(context, l.ayahPlays)}× · pause ${_gapText(context, l.gap)} · '
-          'playlist ${_times(context, l.playlistPlays)}× · $speed · $start',
+          'playlist ${_times(context, l.playlistPlays)}× · $speed',
     );
   }
 
@@ -1955,22 +1952,6 @@ class _ListeningDialogState extends State<_ListeningDialog> {
                     ? _l.copyWith(clearSpeed: true)
                     : _l.copyWith(speed: v),
               ),
-            ),
-            _row(
-              t('শুরু', 'Start'),
-              const Key('listen-start'),
-              _l.start,
-              [
-                (
-                  QuranPlaylistStart.beginning,
-                  t('শুরু থেকে', 'From the start'),
-                ),
-                (
-                  QuranPlaylistStart.lastPlace,
-                  t('যেখানে থেমেছিল', 'Where it stopped'),
-                ),
-              ],
-              (v) => setState(() => _l = _l.copyWith(start: v)),
             ),
           ],
         ),

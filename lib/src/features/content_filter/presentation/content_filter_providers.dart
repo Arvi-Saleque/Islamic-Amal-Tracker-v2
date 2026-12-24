@@ -28,9 +28,7 @@ final contentFilterSettingsProvider = StreamProvider<ContentFilterSettings>((
       .map(ContentFilterSettings.decode);
 });
 
-final contentFilterSettingsNowProvider = Provider<ContentFilterSettings>((
-  ref,
-) {
+final contentFilterSettingsNowProvider = Provider<ContentFilterSettings>((ref) {
   return ref.watch(contentFilterSettingsProvider).value ??
       const ContentFilterSettings();
 });

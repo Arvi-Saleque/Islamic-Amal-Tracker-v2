@@ -11,6 +11,7 @@ import '../../data/quran_playlist_player.dart';
 import '../../domain/quran_audio_playback.dart';
 import '../../domain/quran_models.dart';
 import '../../domain/quran_playlist.dart';
+import '../../domain/quran_playlist_sources.dart';
 import '../../domain/quran_reading_time.dart';
 import '../quran_audio_player_screen.dart';
 import '../quran_audio_ui_common.dart';
@@ -113,7 +114,6 @@ List<String> quranPlaylistSettingChips(
         quranRepeatCountLabel(context, l.playlistPlays),
       ),
     if (l.speed case final s?) l10n.quranPlaylistChipSpeed(context.qn(s)),
-    if (l.start == QuranPlaylistStart.lastPlace) l10n.quranPlaylistChipResume,
   ];
 }
 
@@ -157,8 +157,8 @@ Future<T?> quranPlaylistRun<T>(
   }
 }
 
-/// Plays [p] on the shared player, as its settings say (or from an entry
-/// or an ayah in it); a refusal shows as a snack bar. The media
+/// Plays [p] on the shared player where it stopped (or from an entry or
+/// an ayah in it, or from its start); a refusal shows as a snack bar. The media
 /// notification opens the full player.
 Future<bool> quranPlaylistPlay(
   BuildContext context,
@@ -166,6 +166,7 @@ Future<bool> quranPlaylistPlay(
   QuranPlaylist p, {
   int? entryIndex,
   QuranRef? ayah,
+  bool fromStart = false,
 }) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -181,6 +182,7 @@ Future<bool> quranPlaylistPlay(
         QuranAudioLabels(bangla: context.isBangla),
         entryIndex: entryIndex,
         ayah: ayah,
+        fromStart: fromStart,
       );
   if (error == null) return true;
   messenger
@@ -426,4 +428,95 @@ String? quranPlayingPlaylistId(QuranAudioState? s) {
   if (s == null || queue == null || queue.source.isTransient) return null;
   if (s.status == QuranAudioStatus.idle) return null;
   return queue.playlistId;
+}
+
+/// Plays a collection or bookmarks directly (never saved), from [start];
+/// says what was left out, or why it didn't start.
+Future<void> quranPlayPicked(
+  BuildContext context,
+  WidgetRef ref,
+  Future<(QuranPlaylistPick, QuranPlaylistPlayError?)> Function(
+    QuranAudioLabels labels,
+  )
+  start,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  quranAudioOpenPlayerOnNotificationTap(
+    ref.read(quranAudioHostProvider),
+    Navigator.of(context, rootNavigator: true),
+  );
+  final (pick, error) = await start(QuranAudioLabels(bangla: context.isBangla));
+  final text = switch (error) {
+    QuranPlaylistPlayError.empty => l10n.quranPlaylistPlayEmpty,
+    QuranPlaylistPlayError.cannotPlan => l10n.quranPlaylistPlayNoSource,
+    QuranPlaylistPlayError.player => l10n.quranPlaylistPlayFailed,
+    null when pick.excluded.isNotEmpty => l10n.quranPlaylistLeftOut(
+      context.qn(pick.excluded.length),
+    ),
+    null => null,
+  };
+  if (text == null) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+}
+
+/// "সব শুনুন" and "প্লেলিস্টে যোগ" side by side (a collection, the
+/// bookmarks).
+class QuranListenAllRow extends StatelessWidget {
+  const QuranListenAllRow({
+    required this.onListen,
+    required this.onAdd,
+    super.key,
+  });
+
+  final VoidCallback onListen;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+    ButtonStyle style({required bool primary}) => OutlinedButton.styleFrom(
+      minimumSize: const Size.fromHeight(48),
+      backgroundColor: primary ? tokens.quranSoft : tokens.cardBackground,
+      foregroundColor: tokens.textPrimary,
+      side: BorderSide(
+        color: primary
+            ? tokens.quranAccent
+            : tokens.quranAccent.withValues(alpha: 0.4),
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      textStyle: theme.textTheme.titleSmall?.copyWith(
+        fontWeight: FontWeight.w700,
+      ),
+    );
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            key: const Key('listen-all'),
+            onPressed: onListen,
+            style: style(primary: true),
+            icon: Icon(Icons.headphones_rounded, color: tokens.quranInk),
+            label: Text(l10n.quranPlaylistListenAll),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: OutlinedButton.icon(
+            key: const Key('listen-all-add'),
+            onPressed: onAdd,
+            style: style(primary: false),
+            icon: Icon(Icons.playlist_add_rounded, color: tokens.quranInk),
+            label: Text(l10n.quranPlaylistAddShort),
+          ),
+        ),
+      ],
+    );
+  }
 }

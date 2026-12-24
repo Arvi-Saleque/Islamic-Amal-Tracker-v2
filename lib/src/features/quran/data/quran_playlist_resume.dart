@@ -152,12 +152,20 @@ class QuranPlaylistResumeStore {
     }
   }
 
+  /// That playlist's last place for [account]. While the app is still
+  /// signing in ([account] null, as for a few seconds after a cold start)
+  /// the newest one for that playlist is used: a playlist's id is its
+  /// own, so its places come from the account that has it.
   Future<QuranPlaylistResumePoint?> pointOf(
     String playlistId,
     String? account,
   ) async {
     for (final p in await load()) {
-      if (p.isFor(playlistId, account)) return p;
+      if (account == null
+          ? p.playlistId == playlistId
+          : p.isFor(playlistId, account)) {
+        return p;
+      }
     }
     return null;
   }
@@ -201,9 +209,15 @@ class QuranPlaylistResumeSaver {
     this.store, {
     this.every = const Duration(seconds: 5),
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+    String? Function()? accountKey,
+  }) : _clock = clock ?? DateTime.now,
+       _accountKey = accountKey;
 
   final QuranPlaylistResumeStore store;
+
+  /// The account now, for a playlist started while the app was still
+  /// signing in.
+  final String? Function()? _accountKey;
   final Duration every;
   final DateTime Function() _clock;
 
@@ -251,14 +265,21 @@ class QuranPlaylistResumeSaver {
     }
     final now = _clock();
     final changed = s.status != _lastStatus || s.index != _lastIndex;
-    if (!changed && now.difference(_lastSave) < every) return;
+    // The second only moves while it plays; a position change otherwise
+    // (stopping resets it) must not overwrite where it was paused.
+    if (!changed &&
+        (s.status != QuranAudioStatus.playing ||
+            now.difference(_lastSave) < every)) {
+      return;
+    }
     _lastStatus = s.status;
     _lastIndex = s.index;
     _lastSave = now;
     final i = queue.entryAt(s.index);
+    final account = _account ??= _accountKey?.call();
     final point = QuranPlaylistResumePoint(
       playlistId: queue.playlistId,
-      account: _account,
+      account: account,
       entryId: queue.entries[i].id,
       entryIndex: i,
       ayah: clip.ref,

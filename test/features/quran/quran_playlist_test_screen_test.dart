@@ -327,19 +327,17 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('৫').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('listen-start')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('যেখানে থেমেছিল').last);
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('listen-save')));
     await tester.pumpAndSettle();
     final summary = tester
         .widget<Text>(find.byKey(const Key('listen-summary')))
         .data!;
     expect(summary, contains('প্রতি আয়াত ৫ বার'));
-    expect(summary, contains('যেখানে থেমেছিল'));
     // Saved with the playlist.
-    expect(await settings.getSettingValue('quran.audio_playlists'), contains('"listen"'));
+    expect(
+      await settings.getSettingValue('quran.audio_playlists'),
+      contains('"listen"'),
+    );
     // Removed again: plays as before.
     await tester.tap(find.byKey(const Key('listen-edit')));
     await tester.pumpAndSettle();

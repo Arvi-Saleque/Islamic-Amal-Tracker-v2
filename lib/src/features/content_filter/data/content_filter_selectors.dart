@@ -52,9 +52,7 @@ final shortsSelectorsProvider = FutureProvider<List<ShortsSelector>>((
   ref,
 ) async {
   final prefs = await SharedPreferences.getInstance();
-  final cached = parseShortsSelectors(
-    _decode(prefs.getString(_cacheKey)),
-  );
+  final cached = parseShortsSelectors(_decode(prefs.getString(_cacheKey)));
   final at = prefs.getInt(_cacheAtKey) ?? 0;
   final fresh =
       DateTime.now().millisecondsSinceEpoch - at < _refreshEvery.inMilliseconds;

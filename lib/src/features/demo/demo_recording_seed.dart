@@ -29,8 +29,7 @@ import 'demo_flag.dart';
 
 /// The screen-recording build ([kDemoDataFlag], set only by
 /// `aab-install.ps1 -Demo`). Never on for Play builds.
-const bool kDemoDataBuild =
-    kDemoDataFlag || bool.fromEnvironment('DEMO_DATA');
+const bool kDemoDataBuild = kDemoDataFlag || bool.fromEnvironment('DEMO_DATA');
 
 const _doneKey = 'demo_recording_seed_v1';
 
@@ -169,12 +168,13 @@ class _DemoSeeder {
     _gender = prayerGenderFromValue(
       await _deps.settings.getSettingValue(prayerGenderSettingKey),
     );
-    final jumuah = _gender != PrayerGender.female &&
+    final jumuah =
+        _gender != PrayerGender.female &&
         await _deps.prayerSettings.watchJumuahTrackingEnabled().first;
 
-    final items = await (_db.select(_db.trackerItems)
-          ..where((t) => t.isArchived.equals(false) & t.deletedAt.isNull()))
-        .get();
+    final items = await (_db.select(
+      _db.trackerItems,
+    )..where((t) => t.isArchived.equals(false) & t.deletedAt.isNull())).get();
     // Stats count an item only from the day it was made.
     final made = _today.subtract(const Duration(days: _days + 5));
     await (_db.update(_db.trackerItems)
@@ -188,10 +188,12 @@ class _DemoSeeder {
               i.section == TrackerSection.habit.value,
         )
         .toList();
-    final dhikr =
-        items.where((i) => i.section == TrackerSection.dhikr.value).toList();
-    final reading =
-        items.where((i) => i.section == TrackerSection.reading.value).toList();
+    final dhikr = items
+        .where((i) => i.section == TrackerSection.dhikr.value)
+        .toList();
+    final reading = items
+        .where((i) => i.section == TrackerSection.reading.value)
+        .toList();
 
     await _log.write(
       'items: ${amal.length} amal, ${dhikr.length} dhikr, '
@@ -228,7 +230,14 @@ class _DemoSeeder {
       final missed = q == 1 && (index == 2 || index == 4);
       final late = q == 2 && index == 2;
       final alone = q == 3 && index == (i % 5);
-      await _markPrayer(log, day, index, missed: missed, late: late, alone: alone);
+      await _markPrayer(
+        log,
+        day,
+        index,
+        missed: missed,
+        late: late,
+        alone: alone,
+      );
       if (missed) continue;
       final sunnahOk = q >= 3 || index != 1;
       if (log.sunnahBeforeRakat > 0) {
@@ -394,7 +403,10 @@ class _DemoSeeder {
     final minute = now.hour * 60 + now.minute;
     // Late enough that the window is over on any day in Bangladesh.
     const doneAfter = [7 * 60, 16 * 60, 17 * 60 + 50, 19 * 60 + 15, 23 * 60];
-    await _prayers.ensurePrayerLogsForDate(_today, jumuahTrackingEnabled: jumuah);
+    await _prayers.ensurePrayerLogsForDate(
+      _today,
+      jumuahTrackingEnabled: jumuah,
+    );
     final logs = await _prayers.getPrayerLogsForDate(_today);
     const order = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
     for (final log in logs) {
@@ -436,12 +448,36 @@ class _DemoSeeder {
     final itemId = await _reflectionItemId();
     if (itemId == null) return;
     const entries = [
-      ('grateful', 'আলহামদুলিল্লাহ, আজ পাঁচ ওয়াক্ত জামাতে পড়েছি।', 'কাল ফজরের পর সূরা ইয়াসিন পড়ব।'),
-      ('peaceful', 'সকালের আজকার নিয়মিত হচ্ছে, মন শান্ত লাগছে।', 'অফিসে যাওয়ার পথে ইস্তিগফার করব।'),
-      ('struggling', 'আসরের নামাজে দেরি হয়ে গেল, কাজে ডুবে ছিলাম।', 'আসরের আগে মোবাইলে রিমাইন্ডার রাখব।'),
-      ('motivated', 'তাহাজ্জুদে উঠতে পেরেছি, ইনশাআল্লাহ ধরে রাখব।', 'রাত ১১টার আগে ঘুমাব।'),
-      ('hopeful', 'আজ কুরআন তিলাওয়াত একটু বেশি হয়েছে।', 'মাগরিবের পর তাফসির ১০ মিনিট।'),
-      ('tired', 'সারাদিন ব্যস্ত, তবু ফরজ ছাড়িনি।', 'কাল দুপুরে একটু বিশ্রাম নেব।'),
+      (
+        'grateful',
+        'আলহামদুলিল্লাহ, আজ পাঁচ ওয়াক্ত জামাতে পড়েছি।',
+        'কাল ফজরের পর সূরা ইয়াসিন পড়ব।',
+      ),
+      (
+        'peaceful',
+        'সকালের আজকার নিয়মিত হচ্ছে, মন শান্ত লাগছে।',
+        'অফিসে যাওয়ার পথে ইস্তিগফার করব।',
+      ),
+      (
+        'struggling',
+        'আসরের নামাজে দেরি হয়ে গেল, কাজে ডুবে ছিলাম।',
+        'আসরের আগে মোবাইলে রিমাইন্ডার রাখব।',
+      ),
+      (
+        'motivated',
+        'তাহাজ্জুদে উঠতে পেরেছি, ইনশাআল্লাহ ধরে রাখব।',
+        'রাত ১১টার আগে ঘুমাব।',
+      ),
+      (
+        'hopeful',
+        'আজ কুরআন তিলাওয়াত একটু বেশি হয়েছে।',
+        'মাগরিবের পর তাফসির ১০ মিনিট।',
+      ),
+      (
+        'tired',
+        'সারাদিন ব্যস্ত, তবু ফরজ ছাড়িনি।',
+        'কাল দুপুরে একটু বিশ্রাম নেব।',
+      ),
       ('grateful', 'মায়ের সাথে অনেকক্ষণ কথা হলো, ভালো লাগল।', 'কাল সদকা দেব।'),
     ];
     var n = 0;
@@ -460,20 +496,20 @@ class _DemoSeeder {
   }
 
   Future<String?> _reflectionItemId() async {
-    final items = await (_db.select(_db.trackerItems)
-          ..where((t) => t.isArchived.equals(false) & t.deletedAt.isNull()))
-        .get();
+    final items = await (_db.select(
+      _db.trackerItems,
+    )..where((t) => t.isArchived.equals(false) & t.deletedAt.isNull())).get();
     for (final item in items) {
       if (item.title == 'Daily Reflection') return item.id;
     }
-    final categories = await (_db.select(_db.trackerCategories)
-          ..where(
-            (c) =>
-                c.section.equals(TrackerSection.gunah.value) &
-                c.isArchived.equals(false) &
-                c.deletedAt.isNull(),
-          ))
-        .get();
+    final categories =
+        await (_db.select(_db.trackerCategories)..where(
+              (c) =>
+                  c.section.equals(TrackerSection.gunah.value) &
+                  c.isArchived.equals(false) &
+                  c.deletedAt.isNull(),
+            ))
+            .get();
     if (categories.isEmpty) return null;
     final category = categories.firstWhere(
       (c) => c.name.toLowerCase() == 'custom',
@@ -553,12 +589,17 @@ class _DemoSeeder {
     }
   }
 
-  Future<void> _doneMilestones(GoalsRepository goals, String goalId, int n) async {
-    final rows = await (_db.select(_db.goalMilestones)
-          ..where((m) => m.goalId.equals(goalId))
-          ..orderBy([(m) => OrderingTerm(expression: m.sortOrder)])
-          ..limit(n))
-        .get();
+  Future<void> _doneMilestones(
+    GoalsRepository goals,
+    String goalId,
+    int n,
+  ) async {
+    final rows =
+        await (_db.select(_db.goalMilestones)
+              ..where((m) => m.goalId.equals(goalId))
+              ..orderBy([(m) => OrderingTerm(expression: m.sortOrder)])
+              ..limit(n))
+            .get();
     for (final row in rows) {
       await goals.setMilestoneDone(row.id, true);
     }
