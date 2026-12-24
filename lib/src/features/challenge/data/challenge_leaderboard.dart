@@ -132,8 +132,10 @@ class MemoryChallengeLeaderboardSource implements ChallengeLeaderboardSource {
 /// The leaderboard's source for a challenge id.
 final challengeLeaderboardSourceProvider =
     Provider.family<ChallengeLeaderboardSource, String>((ref, id) {
-      // One challenge so far (7-13 Dec 2026).
-      final challenge = niyamahChallenge;
+      // The board of the challenge asked for (challenge 2 has one board per
+      // group, the server picks the caller's). Builds up to 4125 always
+      // asked for challenge 1's board here.
+      final challenge = amalChallengeById(id) ?? niyamahChallenge;
       if (kChallengePreview) {
         final handle = ref.watch(challengeHandleProvider).value;
         final today = ref.watch(challengeTodayProvider);

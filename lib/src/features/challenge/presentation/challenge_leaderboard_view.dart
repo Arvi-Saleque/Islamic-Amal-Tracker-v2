@@ -696,7 +696,9 @@ class _SummaryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.challengeLeaderboardTitle,
+                      challenge.grouped
+                          ? l10n.challenge2Title
+                          : l10n.challengeLeaderboardTitle,
                       style: text.titleMedium?.copyWith(
                         color: foreground,
                         fontWeight: FontWeight.w700,

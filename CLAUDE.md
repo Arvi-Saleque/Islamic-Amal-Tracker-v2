@@ -28,6 +28,15 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
+### Where things stand (2026-12-25, 4126)
+- **2.3.24+4126**: the leaderboard tab read challenge 1's board on
+  challenge 2's page (`challengeLeaderboardSourceProvider` ignored its id
+  and always used `niyamahChallenge`), so brothers and sisters saw the same
+  old board. It now uses `amalChallengeById(id)`; the board's title says
+  "আমল চ্যালেঞ্জ ২" for a challenge with groups. No server change (0092's
+  `challenge_board_rows` already lists only the caller's group). Next Play
+  upload after it: **4127**.
+
 ### Where things stand (2026-12-25, later)
 - **2.3.24+4125**, the owner's fixes after the 4124 phone test:
   a sister's prayer time is prayed OR its dua and dhikr, never both (the
