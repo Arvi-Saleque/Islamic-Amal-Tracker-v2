@@ -103,6 +103,16 @@ void main() {
       expect(quranLockPlainTranslation('  '), isNull);
     });
 
+    test('new labels survive the JSON, clock in the language', () {
+      final bn = QuranLockLabels.forLanguage(bangla: true);
+      final back = QuranLockLabels.fromJson(bn.toJson());
+      expect(back.pauseListening, 'শোনা থামান');
+      expect(back.later, '১০ মিনিট পরে');
+      expect(back.tapToRead, bn.tapToRead);
+      expect(bn.clock(125), '২:০৫');
+      expect(QuranLockLabels.forLanguage(bangla: false).clock(9), '0:09');
+    });
+
     test('labels in the app language, digits too', () {
       final bn = QuranLockLabels.forLanguage(bangla: true);
       expect(bn.number(25), '২৫');
@@ -193,6 +203,51 @@ void main() {
       expect(pending.bangla, isFalse);
     });
 
+    test('open and pause from the reader reach the app', () async {
+      final calls = <MethodCall>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        if (call.method == 'takePendingOpen') return {'s': 18, 'a': 10};
+        return null;
+      });
+      QuranRef? opened;
+      var toggled = 0;
+      final b = QuranLockBridge(isAndroid: true);
+      await b.attach(
+        (_, _, _) async {},
+        onOpen: (r) => opened = r,
+        onToggle: () async => toggled++,
+      );
+      expect(await b.takePendingOpen(), const QuranRef(18, 10));
+      Future<void> fromAndroid(String method, [Object? args]) =>
+          messenger.handlePlatformMessage(
+            name,
+            const StandardMethodCodec().encodeMethodCall(
+              MethodCall(method, args),
+            ),
+            (_) {},
+          );
+      await fromAndroid('open', {'s': 2, 'a': 255});
+      expect(opened, const QuranRef(2, 255));
+      await fromAndroid('audioToggle');
+      expect(toggled, 1);
+
+      await b.reportAudio(
+        active: true,
+        playing: true,
+        ref: const QuranRef(67, 2),
+      );
+      final state = calls.lastWhere((c) => c.method == 'audioState');
+      expect(state.arguments, {
+        'active': true,
+        'playing': true,
+        's': 67,
+        'a': 2,
+      });
+      await b.reportAudio(active: false, playing: false);
+      expect(calls.last.arguments, {'active': false, 'playing': false});
+    });
+
     test('a missing Android side is not an error', () async {
       final b = QuranLockBridge(isAndroid: true);
       expect(await b.openReader(QuranLockVariant.native), isFalse);
@@ -232,6 +287,46 @@ void main() {
       expect(host.current!.value.plan!.range!.end, const QuranRef(1, 7));
       expect(engine.loads, hasLength(2));
     });
+  });
+
+  test('the reader is told what its recitation does', () async {
+    SharedPreferences.setMockInitialValues({});
+    const channel = MethodChannel(QuranLockBridge.quranLockChannelName);
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final states = <Map<Object?, Object?>>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'audioState') {
+        states.add(call.arguments as Map<Object?, Object?>);
+      }
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final engine = FakeEngine();
+    final host = FakeHost(engine);
+    final container = ProviderContainer(
+      overrides: [
+        quranDataProvider.overrideWith((ref) async => quran),
+        quranAudioHostProvider.overrideWithValue(host),
+        noAudioFiles,
+      ],
+    );
+    addTearDown(container.dispose);
+    await startQuranLockListen(
+      container,
+      const QuranRef(67, 3),
+      null,
+      bangla: true,
+      bridge: QuranLockBridge(isAndroid: true),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(states, isNotEmpty);
+    expect(states.last['active'], isTrue);
+
+    // Something else on the player: the reader no longer owns it.
+    await host.current!.start(plan(1, 1, 1, 7));
+    await Future<void>.delayed(Duration.zero);
+    expect(states.last['active'], isFalse);
   });
 
   testWidgets('Flutter reader: shows the snapshot, moves, records, closes', (

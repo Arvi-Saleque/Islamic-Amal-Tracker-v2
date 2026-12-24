@@ -347,9 +347,11 @@ class PrayerWindowResolver {
     DailyPrayerTimes? tomorrowTimes,
     DailyPrayerTimes? yesterdayTimes,
   ]) {
-    final nights = resolveWindows(times, tomorrowTimes, yesterdayTimes)
-        .where((w) => w.type == PrayerWindowType.tahajjudNight)
-        .toList();
+    final nights = resolveWindows(
+      times,
+      tomorrowTimes,
+      yesterdayTimes,
+    ).where((w) => w.type == PrayerWindowType.tahajjudNight).toList();
     final early = nights.first;
     return now.isBefore(early.endTime) && !now.isBefore(early.startTime)
         ? early

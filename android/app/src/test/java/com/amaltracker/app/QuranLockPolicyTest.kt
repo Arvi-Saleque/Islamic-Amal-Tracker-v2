@@ -111,4 +111,11 @@ class QuranLockPolicyTest {
         val bare = QuranLockPolicy.listenArgs(null, 1, 1, "notification")
         assertFalse(bare.has("es"))
     }
+
+    @Test
+    fun clockShowsMinutesAndTwoDigitSeconds() {
+        assertEquals("২:০৫", QuranLockPolicy.clock(125, "০১২৩৪৫৬৭৮৯"))
+        assertEquals("0:09", QuranLockPolicy.clock(9, "0123456789"))
+        assertEquals("0:00", QuranLockPolicy.clock(-3, "0123456789"))
+    }
 }
