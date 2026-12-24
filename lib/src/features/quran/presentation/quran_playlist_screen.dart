@@ -155,6 +155,8 @@ class _QuranPlaylistScreenState extends ConsumerState<QuranPlaylistScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Signed in after the page opened (a cold start): read it again.
+    ref.listen(quranAccountKeyProvider, (_, _) => unawaited(_loadPoint()));
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final theme = Theme.of(context);

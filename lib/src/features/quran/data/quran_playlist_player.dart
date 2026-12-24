@@ -52,6 +52,9 @@ class QuranPlaylistPlayer {
 
   /// Where each saved playlist stopped (Phase 05); null keeps nothing.
   final QuranPlaylistResumeSaver? _resume;
+
+  /// What [play] found of the last place, for the player's log.
+  String? _resumeNote;
   final String? Function() _accountKey;
 
   QuranPlaylistResumeStore? get resumeStore => _resume?.store;
@@ -123,6 +126,10 @@ class QuranPlaylistPlayer {
         from = place.clip;
         position = place.position;
       }
+      _resumeNote =
+          'resume: ${point == null ? 'no place' : '${point.ayah} '
+                    '${point.finished ? '(ended)' : ''}'} '
+          '-> #$from ${position.inSeconds}s';
     }
     final QuranAudioController controller;
     try {
@@ -133,6 +140,8 @@ class QuranPlaylistPlayer {
     final resolved = await _resolved(plan);
     _resume?.follow(controller, resolved.queue!, account);
     await controller.start(resolved, fromClip: from, position: position);
+    if (_resumeNote case final note?) controller.note(note);
+    _resumeNote = null;
     return null;
   }
 
@@ -266,6 +275,7 @@ QuranPlaylistProgress? quranPlaylistProgress(QuranAudioState s) =>
 final quranPlaylistPlayerProvider = Provider<QuranPlaylistPlayer>((ref) {
   final resume = QuranPlaylistResumeSaver(
     ref.watch(quranPlaylistResumeStoreProvider),
+    accountKey: () => ref.read(quranAccountKeyProvider),
   );
   ref.onDispose(resume.dispose);
   return QuranPlaylistPlayer(
