@@ -55,6 +55,13 @@ gotchas.
     points stay at 15). The four morning or evening dhikr move on to the
     next one not yet full by themselves (`advanceOnTarget`), with
     previous/next arrows and "এখনকার সবগুলো হয়ে গেছে".
+  - **C, a sister's dua**: tapping her dua and dhikr button opens
+    `showChallengeDuaSuggestion`: one suggested line for that prayer time
+    (`challengeDuaSuggestion`, e.g. Asr: parents and family), "যেকোনো দোয়া
+    বা জিকির ১০ মিনিট করলেই হবে", and "করেছি" (ticks, with undo) or "এখন
+    না" (nothing). Taking a tick off needs no sheet. While her "ছাড়"
+    switch is on (`prayerExcusedPeriodStartProvider`) the dua button sits
+    above the prayer buttons; nothing on screen says why.
 
 ### Where things stand (2026-12-25, 4127)
 - **2.3.24+4127**, Amal Challenge 2's three extra features (the owner's

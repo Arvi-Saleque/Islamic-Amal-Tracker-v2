@@ -28397,6 +28397,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Previous'**
   String get challenge2CounterPrevious;
+
+  /// No description provided for @challenge2DuaSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: dua and dhikr'**
+  String challenge2DuaSheetTitle(String name);
+
+  /// No description provided for @challenge2DuaSuggestFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Allah for the good of the day and His protection, then the morning dhikr'**
+  String get challenge2DuaSuggestFajr;
+
+  /// No description provided for @challenge2DuaSuggestDhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar, and ask Allah for what you need'**
+  String get challenge2DuaSuggestDhuhr;
+
+  /// No description provided for @challenge2DuaSuggestAsr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua for your parents and family'**
+  String get challenge2DuaSuggestAsr;
+
+  /// No description provided for @challenge2DuaSuggestMaghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'The evening dhikr, and asking forgiveness for the day\'s mistakes'**
+  String get challenge2DuaSuggestMaghrib;
+
+  /// No description provided for @challenge2DuaSuggestIsha.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood, and dua for the whole ummah'**
+  String get challenge2DuaSuggestIsha;
+
+  /// No description provided for @challenge2DuaAnyTenMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Any dua or dhikr for 10 minutes counts; this is only a suggestion.'**
+  String get challenge2DuaAnyTenMinutes;
+
+  /// No description provided for @challenge2DuaDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get challenge2DuaDone;
+
+  /// No description provided for @challenge2DuaNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get challenge2DuaNotNow;
 }
 
 class _AppLocalizationsDelegate

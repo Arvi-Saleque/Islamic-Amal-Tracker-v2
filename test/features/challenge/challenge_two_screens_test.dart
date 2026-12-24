@@ -30,6 +30,7 @@ import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_gender_s
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_service.dart';
+import 'package:islamic_amal_tracker_v2/src/features/prayer/domain/excused_period.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/domain/prayer_gender.dart';
 import 'package:islamic_amal_tracker_v2/src/features/routine_times/data/routine_amal_set.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/settings_repository.dart';
@@ -362,6 +363,8 @@ void main() {
       find.byKey(const ValueKey('challenge-two-after_fajr-dua')),
     );
     await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('challenge-two-dua-done')));
+    await settle(tester);
     await tester.tap(
       find.byKey(const ValueKey('challenge-two-after_fajr-miswak')),
     );
@@ -488,10 +491,14 @@ void main() {
     await settle(tester, rounds: 30);
     expect(find.text(l10n.challenge2WaqtOr), findsWidgets);
 
-    // Dua at Fajr: the prayer buttons of Fajr can't be pressed now.
+    // Dua at Fajr: a suggestion first, the tick on "করেছি"; then the
+    // prayer buttons of Fajr can't be pressed.
     await tester.tap(
       find.byKey(const ValueKey('challenge-two-after_fajr-dua')),
     );
+    await settle(tester);
+    expect(find.text(l10n.challenge2DuaSuggestFajr), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('challenge-two-dua-done')));
     await settle(tester);
     expect(
       find.byKey(const ValueKey('challenge-two-after_fajr-one-only')),
@@ -522,6 +529,45 @@ void main() {
     await tester.tap(
       find.byKey(const ValueKey('challenge-two-after_fajr-dua')),
     );
+    await settle(tester);
+    final amal = await tester.runAsync(
+      () => tracker.watchDailyAmalLogsForDate(today).first,
+    );
+    expect(amal!.where((log) => log.isCompleted), isEmpty);
+    expect(tester.takeException(), isNull);
+    await finish(tester);
+  });
+
+  testWidgets('with the switch on, a sister sees dua first; "not now" ticks '
+      'nothing', (tester) async {
+    final challenge = startingToday();
+    await tester.runAsync(
+      () =>
+          service.joinWithGroup(l10n, challenge, today, ChallengeGroup.sister),
+    );
+    await tester.runAsync(
+      () => settings.setSettingValue(
+        prayerExcusedPeriodSettingKey,
+        today.toIso8601String(),
+      ),
+    );
+    await tester.pumpWidget(
+      app(Scaffold(body: ChallengeTwoSheet(challenge: challenge))),
+    );
+    await settle(tester, rounds: 30);
+    final dua = tester.getTopLeft(
+      find.byKey(const ValueKey('challenge-two-after_fajr-dua')),
+    );
+    final prayer = tester.getTopLeft(
+      find.byKey(const ValueKey('challenge-two-after_fajr-awal')),
+    );
+    expect(dua.dy, lessThan(prayer.dy));
+
+    await tester.tap(
+      find.byKey(const ValueKey('challenge-two-after_fajr-dua')),
+    );
+    await settle(tester);
+    await tester.tap(find.text(l10n.challenge2DuaNotNow));
     await settle(tester);
     final amal = await tester.runAsync(
       () => tracker.watchDailyAmalLogsForDate(today).first,

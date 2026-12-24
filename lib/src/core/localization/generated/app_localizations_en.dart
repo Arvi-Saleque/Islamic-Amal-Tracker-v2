@@ -16810,4 +16810,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challenge2CounterPrevious => 'Previous';
+
+  @override
+  String challenge2DuaSheetTitle(String name) {
+    return '$name: dua and dhikr';
+  }
+
+  @override
+  String get challenge2DuaSuggestFajr =>
+      'Ask Allah for the good of the day and His protection, then the morning dhikr';
+
+  @override
+  String get challenge2DuaSuggestDhuhr =>
+      'Istighfar, and ask Allah for what you need';
+
+  @override
+  String get challenge2DuaSuggestAsr => 'Dua for your parents and family';
+
+  @override
+  String get challenge2DuaSuggestMaghrib =>
+      'The evening dhikr, and asking forgiveness for the day\'s mistakes';
+
+  @override
+  String get challenge2DuaSuggestIsha => 'Durood, and dua for the whole ummah';
+
+  @override
+  String get challenge2DuaAnyTenMinutes =>
+      'Any dua or dhikr for 10 minutes counts; this is only a suggestion.';
+
+  @override
+  String get challenge2DuaDone => 'Done';
+
+  @override
+  String get challenge2DuaNotNow => 'Not now';
 }

@@ -16771,4 +16771,38 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challenge2CounterPrevious => 'আগেরটা';
+
+  @override
+  String challenge2DuaSheetTitle(String name) {
+    return '$name-এর দোয়া-জিকির';
+  }
+
+  @override
+  String get challenge2DuaSuggestFajr =>
+      'দিনের কল্যাণ আর হেফাজত চেয়ে আল্লাহর কাছে দোয়া, তারপর সকালের জিকির';
+
+  @override
+  String get challenge2DuaSuggestDhuhr =>
+      'ইস্তিগফার, আর নিজের যা দরকার তা আল্লাহর কাছে চেয়ে দোয়া';
+
+  @override
+  String get challenge2DuaSuggestAsr => 'বাবা-মা ও পরিবারের জন্য দোয়া';
+
+  @override
+  String get challenge2DuaSuggestMaghrib =>
+      'সন্ধ্যার জিকির, আর দিনের ভুলের জন্য ক্ষমা চাওয়া';
+
+  @override
+  String get challenge2DuaSuggestIsha =>
+      'দরুদ পড়া, আর পুরো উম্মাহর জন্য দোয়া';
+
+  @override
+  String get challenge2DuaAnyTenMinutes =>
+      'যেকোনো দোয়া বা জিকির ১০ মিনিট করলেই হবে; এটা শুধু একটা প্রস্তাব।';
+
+  @override
+  String get challenge2DuaDone => 'করেছি';
+
+  @override
+  String get challenge2DuaNotNow => 'এখন না';
 }
