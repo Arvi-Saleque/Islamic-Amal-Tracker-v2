@@ -31334,7 +31334,7 @@ abstract class AppLocalizations {
   /// No description provided for @quranPlaylistSettingsNone.
   ///
   /// In en, this message translates to:
-  /// **'Plays with the player’s settings, once, from the beginning'**
+  /// **'Plays once, with the player’s settings'**
   String get quranPlaylistSettingsNone;
 
   /// No description provided for @quranPlaylistEachAyah.
@@ -31366,24 +31366,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'As the player'**
   String get quranPlaylistSpeedPlayer;
-
-  /// No description provided for @quranPlaylistStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Starts from'**
-  String get quranPlaylistStart;
-
-  /// No description provided for @quranPlaylistStartBeginning.
-  ///
-  /// In en, this message translates to:
-  /// **'The beginning'**
-  String get quranPlaylistStartBeginning;
-
-  /// No description provided for @quranPlaylistStartLast.
-  ///
-  /// In en, this message translates to:
-  /// **'Where it stopped'**
-  String get quranPlaylistStartLast;
 
   /// No description provided for @quranPlaylistReciter.
   ///
@@ -31450,12 +31432,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Speed {speed}x'**
   String quranPlaylistChipSpeed(String speed);
-
-  /// No description provided for @quranPlaylistChipResume.
-  ///
-  /// In en, this message translates to:
-  /// **'Starts where it stopped'**
-  String get quranPlaylistChipResume;
 
   /// No description provided for @quranPlaylistOffline.
   ///
@@ -31654,6 +31630,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open the playlist'**
   String get quranPlayerOpenPlaylist;
+
+  /// No description provided for @quranPlaylistPlayFromStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen from the start'**
+  String get quranPlaylistPlayFromStart;
 }
 
 class _AppLocalizationsDelegate

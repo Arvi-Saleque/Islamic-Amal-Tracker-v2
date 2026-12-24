@@ -7901,15 +7901,12 @@
   "quranPlaylistPlayFailed": "The player didn’t start. Please try again.",
   "quranPlaylistSettings": "Listening settings",
   "quranPlaylistSettingsHint": "Used by itself every time this playlist plays.",
-  "quranPlaylistSettingsNone": "Plays with the player’s settings, once, from the beginning",
+  "quranPlaylistSettingsNone": "Plays once, with the player’s settings",
   "quranPlaylistEachAyah": "Each ayah",
   "quranPlaylistGap": "Pause after each ayah",
   "quranPlaylistWhole": "The whole playlist",
   "quranPlaylistSpeed": "Speed",
   "quranPlaylistSpeedPlayer": "As the player",
-  "quranPlaylistStart": "Starts from",
-  "quranPlaylistStartBeginning": "The beginning",
-  "quranPlaylistStartLast": "Where it stopped",
   "quranPlaylistReciter": "Reciter",
   "quranPlaylistReciterUsual": "Your usual reciter",
   "quranPlaylistReciterOwn": "This playlist’s own reciter",
@@ -7925,7 +7922,6 @@
   "@quranPlaylistChipGap": {"placeholders": {"gap": {"type": "String"}}},
   "quranPlaylistChipSpeed": "Speed {speed}x",
   "@quranPlaylistChipSpeed": {"placeholders": {"speed": {"type": "String"}}},
-  "quranPlaylistChipResume": "Starts where it stopped",
   "quranPlaylistOffline": "Listen offline",
   "quranPlaylistDlNot": "Not downloaded yet. It plays over the internet.",
   "quranPlaylistDlPartial": "{present} of {total} files are on the phone",
@@ -7968,5 +7964,6 @@
   "quranPlayerItemsTitle": "The items",
   "quranPlayerFromCollection": "A collection",
   "quranPlayerFromBookmarks": "Bookmarks",
-  "quranPlayerOpenPlaylist": "Open the playlist"
+  "quranPlayerOpenPlaylist": "Open the playlist",
+  "quranPlaylistPlayFromStart": "Listen from the start"
 }

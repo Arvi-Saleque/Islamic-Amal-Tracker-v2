@@ -164,6 +164,22 @@ void main() {
     expect(engine.loads.last.pos, const Duration(seconds: 6));
   });
 
+  testWidgets('"শুরু থেকে শুনুন" beside it starts from the first item', (
+    tester,
+  ) async {
+    final c = await pump(tester);
+    final p = await made(c);
+    await pauseAtSecondAndClose(tester, p);
+    await open(tester, p);
+    expect(find.byKey(const Key('playlist-play-start')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('playlist-play-start')));
+    await tester.pumpAndSettle();
+    expect(host.current!.value.clip!.ref.surah, 112);
+    expect(engine.loads.last.pos, Duration.zero);
+    // Playing now: only the one button.
+    expect(find.byKey(const Key('playlist-play-start')), findsNothing);
+  });
+
   testWidgets('while the app is still signing in, the place is there', (
     tester,
   ) async {

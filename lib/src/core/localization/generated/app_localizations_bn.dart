@@ -18424,8 +18424,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই প্লেলিস্ট বাজলে প্রতিবার নিজে থেকে চালু হবে।';
 
   @override
-  String get quranPlaylistSettingsNone =>
-      'প্লেয়ারের সেটিংয়ে, একবার, শুরু থেকে বাজবে';
+  String get quranPlaylistSettingsNone => 'প্লেয়ারের সেটিংয়ে একবার বাজবে';
 
   @override
   String get quranPlaylistEachAyah => 'প্রতিটি আয়াত';
@@ -18441,15 +18440,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranPlaylistSpeedPlayer => 'প্লেয়ারের মতো';
-
-  @override
-  String get quranPlaylistStart => 'শুরু হবে';
-
-  @override
-  String get quranPlaylistStartBeginning => 'শুরু থেকে';
-
-  @override
-  String get quranPlaylistStartLast => 'যেখানে থেমেছিল';
 
   @override
   String get quranPlaylistReciter => 'কারি';
@@ -18491,9 +18481,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String quranPlaylistChipSpeed(String speed) {
     return 'গতি ${speed}x';
   }
-
-  @override
-  String get quranPlaylistChipResume => 'যেখানে থেমেছিল সেখান থেকে';
 
   @override
   String get quranPlaylistOffline => 'অফলাইনে শোনা';
@@ -18616,4 +18603,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranPlayerOpenPlaylist => 'প্লেলিস্ট খুলুন';
+
+  @override
+  String get quranPlaylistPlayFromStart => 'শুরু থেকে শুনুন';
 }

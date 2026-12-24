@@ -6762,15 +6762,12 @@
   "quranPlaylistPlayFailed": "প্লেয়ার চালু হয়নি। আবার চেষ্টা করুন।",
   "quranPlaylistSettings": "শোনার সেটিং",
   "quranPlaylistSettingsHint": "এই প্লেলিস্ট বাজলে প্রতিবার নিজে থেকে চালু হবে।",
-  "quranPlaylistSettingsNone": "প্লেয়ারের সেটিংয়ে, একবার, শুরু থেকে বাজবে",
+  "quranPlaylistSettingsNone": "প্লেয়ারের সেটিংয়ে একবার বাজবে",
   "quranPlaylistEachAyah": "প্রতিটি আয়াত",
   "quranPlaylistGap": "প্রতি আয়াতের পর বিরতি",
   "quranPlaylistWhole": "পুরো প্লেলিস্ট",
   "quranPlaylistSpeed": "গতি",
   "quranPlaylistSpeedPlayer": "প্লেয়ারের মতো",
-  "quranPlaylistStart": "শুরু হবে",
-  "quranPlaylistStartBeginning": "শুরু থেকে",
-  "quranPlaylistStartLast": "যেখানে থেমেছিল",
   "quranPlaylistReciter": "কারি",
   "quranPlaylistReciterUsual": "আপনার সাধারণ কারি",
   "quranPlaylistReciterOwn": "এই প্লেলিস্টের নিজের কারি",
@@ -6782,7 +6779,6 @@
   "quranPlaylistChipWhole": "পুরো প্লেলিস্ট {count}",
   "quranPlaylistChipGap": "বিরতি: {gap}",
   "quranPlaylistChipSpeed": "গতি {speed}x",
-  "quranPlaylistChipResume": "যেখানে থেমেছিল সেখান থেকে",
   "quranPlaylistOffline": "অফলাইনে শোনা",
   "quranPlaylistDlNot": "এখনো ডাউনলোড করা হয়নি। ইন্টারনেটে বাজবে।",
   "quranPlaylistDlPartial": "{total}টির মধ্যে {present}টি ফাইল ফোনে আছে",
@@ -6815,5 +6811,6 @@
   "quranPlayerItemsTitle": "অংশগুলো",
   "quranPlayerFromCollection": "একটি কালেকশন",
   "quranPlayerFromBookmarks": "বুকমার্ক",
-  "quranPlayerOpenPlaylist": "প্লেলিস্ট খুলুন"
+  "quranPlayerOpenPlaylist": "প্লেলিস্ট খুলুন",
+  "quranPlaylistPlayFromStart": "শুরু থেকে শুনুন"
 }

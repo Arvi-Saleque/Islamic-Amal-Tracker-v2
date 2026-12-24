@@ -306,7 +306,9 @@ class QuranPlaylistEntry {
 
 /// A named, ordered list of entries, with an optional reciter and
 /// quality to play it in (else the listener's usual choice).
-/// Where a playlist starts when its Play is pressed (Phase 05).
+/// Where a playlist starts when its Play is pressed (Phase 05). No longer
+/// used (2026-12-24: a playlist always goes on where it stopped); kept so
+/// settings saved before still read.
 enum QuranPlaylistStart {
   /// Always from its first entry.
   beginning('start'),
@@ -403,8 +405,9 @@ class QuranPlaylistListening {
     final gap = QuranGapMode.values
         .where((g) => g.name == value['g'])
         .firstOrNull;
-    final start = QuranPlaylistStart.byId(value['st']);
-    if (ap is! int || pp is! int || gap == null || start == null) return null;
+    final start =
+        QuranPlaylistStart.byId(value['st']) ?? QuranPlaylistStart.beginning;
+    if (ap is! int || pp is! int || gap == null) return null;
     if (sp != null && sp is! num) return null;
     final l = QuranPlaylistListening(
       ayahPlays: ap,

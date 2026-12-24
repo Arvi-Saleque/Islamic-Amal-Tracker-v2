@@ -156,36 +156,24 @@ void main() {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     await create(tester, 'মুখস্থ অনুশীলন');
-    expect(
-      find.text('প্লেয়ারের সেটিংয়ে, একবার, শুরু থেকে বাজবে'),
-      findsOneWidget,
-    );
+    expect(find.text('প্লেয়ারের সেটিংয়ে একবার বাজবে'), findsOneWidget);
     await tester.tap(find.byKey(const Key('playlist-settings')));
     await tester.pumpAndSettle();
-    // Each ayah 5 times, a pause as long as the ayah, where it stopped.
+    // Each ayah 5 times, a pause as long as the ayah. Where it starts is
+    // no longer asked: always where it stopped.
+    expect(find.byKey(const Key('playlist-set-start-1')), findsNothing);
     await tester.tap(find.byKey(const Key('playlist-set-ayah-3')));
     await tester.tap(find.byKey(const Key('playlist-set-gap-5')));
-    await tester.dragUntilVisible(
-      find.byKey(const Key('playlist-set-start-1')),
-      find.byType(ListView).last,
-      const Offset(0, -200),
-    );
-    await tester.tap(find.byKey(const Key('playlist-set-start-1')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('playlist-set-save')));
     await tester.pumpAndSettle();
     final p = (await store(tester).getPlaylists()).single;
     expect(
       p.listening,
-      const QuranPlaylistListening(
-        ayahPlays: 5,
-        gap: QuranGapMode.adaptive,
-        start: QuranPlaylistStart.lastPlace,
-      ),
+      const QuranPlaylistListening(ayahPlays: 5, gap: QuranGapMode.adaptive),
     );
     expect(find.text('প্রতি আয়াত ৫ বার'), findsOneWidget);
     expect(find.text('বিরতি: আয়াতের সমান সময়'), findsOneWidget);
-    expect(find.text('যেখানে থেমেছিল সেখান থেকে'), findsOneWidget);
     await tester.tap(find.byTooltip('ফিরে যান').first);
     await tester.pumpAndSettle();
     expect(find.text('প্রতি আয়াত ৫ বার'), findsOneWidget);

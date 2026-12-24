@@ -18461,7 +18461,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranPlaylistSettingsNone =>
-      'Plays with the player’s settings, once, from the beginning';
+      'Plays once, with the player’s settings';
 
   @override
   String get quranPlaylistEachAyah => 'Each ayah';
@@ -18477,15 +18477,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranPlaylistSpeedPlayer => 'As the player';
-
-  @override
-  String get quranPlaylistStart => 'Starts from';
-
-  @override
-  String get quranPlaylistStartBeginning => 'The beginning';
-
-  @override
-  String get quranPlaylistStartLast => 'Where it stopped';
 
   @override
   String get quranPlaylistReciter => 'Reciter';
@@ -18527,9 +18518,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String quranPlaylistChipSpeed(String speed) {
     return 'Speed ${speed}x';
   }
-
-  @override
-  String get quranPlaylistChipResume => 'Starts where it stopped';
 
   @override
   String get quranPlaylistOffline => 'Listen offline';
@@ -18652,4 +18640,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranPlayerOpenPlaylist => 'Open the playlist';
+
+  @override
+  String get quranPlaylistPlayFromStart => 'Listen from the start';
 }

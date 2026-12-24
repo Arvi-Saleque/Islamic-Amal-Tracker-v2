@@ -724,11 +724,7 @@ void main() {
 
       // Audio UI batch 4: the storage page, then the saved list.
       Future<void> waitFor(Finder f, {bool gone = false}) async {
-        for (
-          var i = 0;
-          i < 80 && (f.evaluate().isEmpty != gone);
-          i++
-        ) {
+        for (var i = 0; i < 80 && (f.evaluate().isEmpty != gone); i++) {
           await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 10)),
           );

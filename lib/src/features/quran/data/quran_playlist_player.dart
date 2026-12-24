@@ -89,9 +89,10 @@ class QuranPlaylistPlayer {
   }
 
   /// Plays [playlist] from the entry at [entryIndex], or from [ayah]
-  /// inside that entry. With neither, it starts as its own settings say
-  /// (Phase 05): where it stopped last time on this phone, or from its
-  /// first entry. Its settings (repeats, pauses, playlist repeats, speed)
+  /// inside that entry. With neither, a saved playlist goes on where it
+  /// stopped last time on this phone, or starts from its first entry when
+  /// it was played to its end, was never played, or [fromStart] asks for
+  /// that (owner, 2026-12-24: always where it stopped). Its settings (repeats, pauses, playlist repeats, speed)
   /// are used by themselves. The playlist is copied now: later edits to
   /// the saved one change nothing that plays. Null when it started, else
   /// why not.
@@ -100,6 +101,7 @@ class QuranPlaylistPlayer {
     QuranAudioLabels labels, {
     int? entryIndex,
     QuranRef? ayah,
+    bool fromStart = false,
     QuranAudioQueueSource source = QuranAudioQueueSource.playlist,
   }) async {
     if (playlist.entries.isEmpty) return QuranPlaylistPlayError.empty;
@@ -118,8 +120,7 @@ class QuranPlaylistPlayer {
       from =
           (ayah == null ? null : quranPlaylistClipOf(plan, e, ayah)) ??
           queue.entries[e].firstClip;
-    } else if (!source.isTransient &&
-        playlist.listening?.start == QuranPlaylistStart.lastPlace) {
+    } else if (!source.isTransient && !fromStart) {
       final point = await _resume?.store.pointOf(playlist.id, account);
       final place = point?.placeIn(plan);
       if (place != null) {
