@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
-import '../../../core/database/routine_time_key.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/layout/app_bottom_sheet.dart';
@@ -51,12 +50,6 @@ final _todayAmalLogsProvider =
           .watch(trackerRepositoryProvider)
           .watchDailyAmalLogsForDate(date);
     });
-
-final _todayDhikrLogsProvider = StreamProvider.family<List<DhikrLog>, DateTime>(
-  (ref, date) {
-    return ref.watch(trackerRepositoryProvider).watchDhikrLogsForDate(date);
-  },
-);
 
 final _todayReadingLogsProvider =
     StreamProvider.family<List<ReadingLog>, DateTime>((ref, date) {
@@ -199,7 +192,7 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
                   group: group,
                   miswakItem: extras[challengeMiswakKeys[slot]],
                   duaItem: group == ChallengeGroup.sister
-                      ? extras[challengeWaqtDuaKey]
+                      ? extras[challengeWaqtDuaKeys[slot]]
                       : null,
                 ),
               heading(
@@ -345,13 +338,10 @@ class _WaqtRow extends ConsumerWidget {
           (log) => log.trackerItemId == miswak.id && log.isCompleted,
         );
     final dua = duaItem;
-    final duaKey = RoutineTimeKey.builtin(slot).value;
     final duaDone =
         dua != null &&
-        (ref.watch(_todayDhikrLogsProvider(date)).value ?? const []).any(
-          (log) =>
-              log.trackerItemId == dua.id &&
-              (DhikrLogCounts.of(log).sessionCounts[duaKey] ?? 0) > 0,
+        (ref.watch(_todayAmalLogsProvider(date)).value ?? const []).any(
+          (log) => log.trackerItemId == dua.id && log.isCompleted,
         );
 
     final brother = group == ChallengeGroup.brother;
@@ -397,6 +387,9 @@ class _WaqtRow extends ConsumerWidget {
     }
 
     final prayed = mark != null;
+    // A sister's prayer time counts once: prayed OR dua and dhikr.
+    final prayerLocked = dua != null && duaDone;
+    final duaLocked = dua != null && prayed;
     final complete = (prayed || duaDone) && (miswakDone || miswakItem == null);
     return Card(
       key: ValueKey('challenge-two-waqt-${slot.value}'),
@@ -440,27 +433,60 @@ class _WaqtRow extends ConsumerWidget {
                       ),
                       label: label(button),
                       selected: selected(button),
-                      onTap: log == null ? null : () => markPrayer(button),
+                      // A sister: prayer OR that time's dua and dhikr, not
+                      // both (the owner, 2026-12-25). A mark already there
+                      // can always be taken off.
+                      onTap: log == null || (prayerLocked && !prayed)
+                          ? null
+                          : () => markPrayer(button),
                     ),
                   ),
                 ],
               ],
             ),
             if (dua != null) ...[
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                children: [
+                  Expanded(child: Divider(color: tokens.borderColor)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                    ),
+                    child: Text(
+                      l10n.challenge2WaqtOr,
+                      style: text.bodySmall?.copyWith(
+                        color: tokens.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Expanded(child: Divider(color: tokens.borderColor)),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
               _BigToggle(
                 key: ValueKey('challenge-two-${slot.value}-dua'),
                 label: l10n.challenge2WaqtDua,
                 selected: duaDone,
                 icon: Icons.volunteer_activism_rounded,
-                onTap: () => ref
-                    .read(trackerRepositoryProvider)
-                    .setDhikrSlotCount(
-                      trackerItemId: dua.id,
-                      date: date,
-                      routineSlot: RoutineTimeKey.builtin(slot),
-                      count: duaDone ? 0 : 1,
-                    ),
+                onTap: duaLocked && !duaDone
+                    ? null
+                    : () => ref
+                          .read(trackerRepositoryProvider)
+                          .setDailyAmalCompletion(
+                            trackerItemId: dua.id,
+                            date: date,
+                            isCompleted: !duaDone,
+                          ),
+              ),
+            ],
+            if (dua != null && (prayed || duaDone)) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.challenge2WaqtOneOnly,
+                key: ValueKey('challenge-two-${slot.value}-one-only'),
+                style: text.bodySmall?.copyWith(color: tokens.textMuted),
               ),
             ],
             if (miswak != null) ...[
@@ -509,47 +535,53 @@ class _BigToggle extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      child: Material(
-        color: selected
-            ? tokens.primaryAccent.withValues(alpha: 0.14)
-            : tokens.cardBackgroundSoft,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
+      enabled: onTap != null,
+      child: Opacity(
+        opacity: onTap == null && !selected ? 0.45 : 1,
+        child: Material(
+          color: selected
+              ? tokens.primaryAccent.withValues(alpha: 0.14)
+              : tokens.cardBackgroundSoft,
           borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 52),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: selected ? tokens.primaryAccent : tokens.borderColor,
-                width: selected ? 2 : 1,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 52),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
               ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  selected
-                      ? Icons.check_circle_rounded
-                      : (icon ?? Icons.radio_button_unchecked_rounded),
-                  color: color,
-                  size: 22,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: selected ? tokens.primaryAccent : tokens.borderColor,
+                  width: selected ? 2 : 1,
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: text.bodyLarge?.copyWith(
-                      color: tokens.textPrimary,
-                      fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    selected
+                        ? Icons.check_circle_rounded
+                        : (icon ?? Icons.radio_button_unchecked_rounded),
+                    color: color,
+                    size: 22,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: text.bodyLarge?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: selected
+                            ? FontWeight.bold
+                            : FontWeight.w500,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

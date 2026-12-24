@@ -161,11 +161,11 @@ void main() {
       'sister',
     );
     final items = [
-      ...await tracker.getItems(TrackerSection.dhikr),
+      ...await tracker.getItems(TrackerSection.dailyAmal),
       ...await tracker.getItems(TrackerSection.reading),
     ];
     final tagged = challengeExtraItems(items, amalChallenge2);
-    expect(tagged.keys, contains(challengeWaqtDuaKey));
+    expect(tagged.keys, containsAll(challengeWaqtDuaKeys.values));
     expect(tagged.keys, contains(challengeQuranListenKey));
 
     await service.resetJoin(amalChallenge2);

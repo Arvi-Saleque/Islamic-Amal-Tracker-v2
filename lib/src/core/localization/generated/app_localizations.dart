@@ -27929,6 +27929,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That didn\'t work, check the internet and try again'**
   String get challenge2TesterFailed;
+
+  /// No description provided for @challenge2WaqtOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get challenge2WaqtOr;
+
+  /// No description provided for @challenge2WaqtOneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Each prayer time counts one of the two. To pick the other, take this tick off first.'**
+  String get challenge2WaqtOneOnly;
+
+  /// No description provided for @challenge2ConfirmGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your board'**
+  String get challenge2ConfirmGroupTitle;
+
+  /// No description provided for @challenge2ConfirmGroupBrother.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re joining as a brother. This can\'t be changed later.'**
+  String get challenge2ConfirmGroupBrother;
+
+  /// No description provided for @challenge2ConfirmGroupSister.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re joining as a sister. This can\'t be changed later.'**
+  String get challenge2ConfirmGroupSister;
+
+  /// No description provided for @challenge2ConfirmGroupBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get challenge2ConfirmGroupBack;
+
+  /// No description provided for @challenge2ConfirmGroupYesBrother.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, join as a brother'**
+  String get challenge2ConfirmGroupYesBrother;
+
+  /// No description provided for @challenge2ConfirmGroupYesSister.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, join as a sister'**
+  String get challenge2ConfirmGroupYesSister;
+
+  /// No description provided for @challengeWaqtDuaFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua and dhikr 10 min (Fajr)'**
+  String get challengeWaqtDuaFajr;
+
+  /// No description provided for @challengeWaqtDuaDhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua and dhikr 10 min (Dhuhr)'**
+  String get challengeWaqtDuaDhuhr;
+
+  /// No description provided for @challengeWaqtDuaAsr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua and dhikr 10 min (Asr)'**
+  String get challengeWaqtDuaAsr;
+
+  /// No description provided for @challengeWaqtDuaMaghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua and dhikr 10 min (Maghrib)'**
+  String get challengeWaqtDuaMaghrib;
+
+  /// No description provided for @challengeWaqtDuaIsha.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua and dhikr 10 min (Isha)'**
+  String get challengeWaqtDuaIsha;
 }
 
 class _AppLocalizationsDelegate

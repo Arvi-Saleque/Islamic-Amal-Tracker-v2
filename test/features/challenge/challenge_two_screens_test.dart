@@ -161,6 +161,18 @@ void main() {
     final join = find.widgetWithText(FilledButton, l10n.challengeJoin);
     await tester.ensureVisible(join);
     await tester.tap(join);
+    await settle(tester);
+    // The board is said once more before joining; going back joins nothing.
+    expect(find.text(l10n.challenge2ConfirmGroupSister), findsOneWidget);
+    await tester.tap(find.text(l10n.challenge2ConfirmGroupBack));
+    await settle(tester);
+    expect(server.joined, isEmpty);
+    await tester.ensureVisible(join);
+    await tester.tap(join);
+    await settle(tester);
+    await tester.tap(
+      find.byKey(const ValueKey('challenge-two-confirm-group-yes')),
+    );
     await settle(tester, rounds: 60);
     expect(server.joined, [(amalChallenge2.id, ChallengeGroup.sister)]);
     final group = await tester.runAsync(
@@ -212,6 +224,67 @@ void main() {
       () => tracker.watchDailyAmalLogsForDate(today).first,
     );
     expect(amal!.where((log) => log.isCompleted), hasLength(1));
+    expect(tester.takeException(), isNull);
+    await finish(tester);
+  });
+
+  testWidgets('a sister: prayer OR dua at a time, not both', (tester) async {
+    final challenge = AmalChallenge(
+      id: amalChallenge2.id,
+      start: today,
+      days: amalChallenge2.days,
+      dhikr: amalChallenge2.dhikr,
+      groupParts: amalChallenge2.groupParts,
+    );
+    await tester.runAsync(
+      () =>
+          service.joinWithGroup(l10n, challenge, today, ChallengeGroup.sister),
+    );
+    await tester.pumpWidget(
+      app(Scaffold(body: ChallengeTwoSheet(challenge: challenge))),
+    );
+    await settle(tester, rounds: 30);
+    expect(find.text(l10n.challenge2WaqtOr), findsWidgets);
+
+    // Dua at Fajr: the prayer buttons of Fajr can't be pressed now.
+    await tester.tap(
+      find.byKey(const ValueKey('challenge-two-after_fajr-dua')),
+    );
+    await settle(tester);
+    expect(
+      find.byKey(const ValueKey('challenge-two-after_fajr-one-only')),
+      findsOne,
+    );
+    await tester.tap(
+      find.byKey(const ValueKey('challenge-two-after_fajr-awal')),
+    );
+    await settle(tester);
+    var fajr = (await tester.runAsync(
+      () => prayers.getPrayerLogsForDate(today),
+    ))!.singleWhere((log) => log.prayerName == 'fajr');
+    expect(fajr.fardStatus, isNot(FardStatus.prayed.value));
+
+    // Dua off again: now the prayer can be marked, and the dua can't.
+    await tester.tap(
+      find.byKey(const ValueKey('challenge-two-after_fajr-dua')),
+    );
+    await settle(tester);
+    await tester.tap(
+      find.byKey(const ValueKey('challenge-two-after_fajr-awal')),
+    );
+    await settle(tester);
+    fajr = (await tester.runAsync(
+      () => prayers.getPrayerLogsForDate(today),
+    ))!.singleWhere((log) => log.prayerName == 'fajr');
+    expect(fajr.fardStatus, FardStatus.prayed.value);
+    await tester.tap(
+      find.byKey(const ValueKey('challenge-two-after_fajr-dua')),
+    );
+    await settle(tester);
+    final amal = await tester.runAsync(
+      () => tracker.watchDailyAmalLogsForDate(today).first,
+    );
+    expect(amal!.where((log) => log.isCompleted), isEmpty);
     expect(tester.takeException(), isNull);
     await finish(tester);
   });

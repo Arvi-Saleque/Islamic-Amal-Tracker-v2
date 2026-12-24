@@ -317,30 +317,25 @@ void main() {
       expect((await day()).countOf('allahumma_ajirni'), 14);
     });
 
-    test(
-      'the morning/evening cards are locked, Istighfar/Durood are not',
-      () async {
-        final cards = await join();
-        final running = DateTime(2026, 12, 13);
-        final real = challengeCards(await items(), niyamahChallenge);
-        // Tagged with the real challenge's id, so the real dates apply.
-        expect(real.keys, cards.keys);
-        for (final key in _timed) {
-          expect(isLockedChallengeCard(real[key]!, running), isTrue);
-          expect(
-            isLockedChallengeCard(real[key]!, DateTime(2026, 12, 17)),
-            isFalse,
-          );
-        }
+    test('all six challenge cards are locked while it runs', () async {
+      final cards = await join();
+      final running = DateTime(2026, 12, 13);
+      final real = challengeCards(await items(), niyamahChallenge);
+      // Tagged with the real challenge's id, so the real dates apply.
+      expect(real.keys, cards.keys);
+      for (final key in _timed) {
+        expect(isLockedChallengeCard(real[key]!, running), isTrue);
         expect(
-          isLockedChallengeCard(real['astaghfirullah']!, running),
+          isLockedChallengeCard(real[key]!, DateTime(2026, 12, 17)),
           isFalse,
         );
-        for (final item in real.values) {
-          expect(isCurrentChallengeCard(item, running), isTrue);
-        }
-      },
-    );
+      }
+      expect(isLockedChallengeCard(real['astaghfirullah']!, running), isTrue);
+      expect(isLockedChallengeCard(real['durood_shareef']!, running), isTrue);
+      for (final item in real.values) {
+        expect(isCurrentChallengeCard(item, running), isTrue);
+      }
+    });
   });
 
   group('Rule 3: Istighfar and Durood, 100 or more', () {

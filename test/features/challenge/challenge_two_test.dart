@@ -2,12 +2,13 @@
 // 100 points a day, partial points capped at the target. Checked with the
 // real join, the real repositories (in-memory database) and the real
 // counting code, and against the server's numbers (migration 0092).
+import 'dart:convert';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
-import 'package:islamic_amal_tracker_v2/src/core/database/routine_time_key.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations_bn.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
@@ -176,7 +177,9 @@ void main() {
         extras.keys,
         containsAll([...challengeMiswakKeys.values, 'quran']),
       );
-      expect(extras.containsKey(challengeWaqtDuaKey), isFalse);
+      for (final key in challengeWaqtDuaKeys.values) {
+        expect(extras.containsKey(key), isFalse);
+      }
 
       await prayers.ensurePrayerLogsForDate(today);
       final logs = await prayers.getPrayerLogsForDate(today);
@@ -225,7 +228,10 @@ void main() {
         ChallengeGroup.sister,
       );
       final extras = challengeExtraItems(await allItems(), challenge);
-      expect(extras.keys, containsAll(['quran_listen', challengeWaqtDuaKey]));
+      expect(
+        extras.keys,
+        containsAll(['quran_listen', ...challengeWaqtDuaKeys.values]),
+      );
 
       await prayers.ensurePrayerLogsForDate(today);
       final fajr = (await prayers.getPrayerLogsForDate(
@@ -237,12 +243,16 @@ void main() {
         punctualityStatus: PunctualityStatus.onTime,
         jamaatStatus: JamaatStatus.notApplicable,
       );
-      for (final slot in [RoutineSlot.afterDhuhr, RoutineSlot.afterAsr]) {
-        await tracker.setDhikrSlotCount(
-          trackerItemId: extras[challengeWaqtDuaKey]!.id,
+      // Fajr: prayed AND its dua still counts once.
+      for (final slot in [
+        RoutineSlot.afterFajr,
+        RoutineSlot.afterDhuhr,
+        RoutineSlot.afterAsr,
+      ]) {
+        await tracker.setDailyAmalCompletion(
+          trackerItemId: extras[challengeWaqtDuaKeys[slot]]!.id,
           date: today,
-          routineSlot: RoutineTimeKey.builtin(slot),
-          count: 1,
+          isCompleted: true,
         );
       }
       await tracker.setReadingProgress(
@@ -260,7 +270,9 @@ void main() {
       final counts = challengeDayParams(challenge, day)['p_counts']! as Map;
       expect(counts['waqt'], 3);
       expect(counts.keys, isNot(contains('fard')));
-      expect(counts.keys, isNot(contains(challengeWaqtDuaKey)));
+      for (final key in challengeWaqtDuaKeys.values) {
+        expect(counts.keys, isNot(contains(key)));
+      }
     });
 
     test('joining again makes no second copy', () async {
@@ -280,6 +292,45 @@ void main() {
       final keys = [for (final item in tagged) challengeTagOf(item, challenge)];
       expect(keys.toSet().length, keys.length);
     });
+
+    test(
+      'the old dua dhikr card (4123, 4124) is put away for five amal',
+      () async {
+        final categoryId = (await tracker.getCategories(
+          TrackerSection.dhikr,
+        )).first.id;
+        final oldId = await tracker.createTrackerItem(
+          section: TrackerSection.dhikr,
+          categoryId: categoryId,
+          title: l10n.challengeWaqtDuaTitle,
+          trackerType: TrackerType.counter,
+          targetValue: 1,
+          unit: 'count',
+          iconKey: 'favorite',
+          colorToken: 'dhikr',
+          metadataJson: jsonEncode({
+            challengeTagKey: challenge.id,
+            challengeDhikrTagKey: challengeWaqtDuaKey,
+          }),
+        );
+        await service.joinWithGroup(
+          l10n,
+          challenge,
+          today,
+          ChallengeGroup.sister,
+        );
+        final dhikr = await tracker.getItems(TrackerSection.dhikr);
+        expect(
+          dhikr.where((item) => item.id == oldId && !item.isArchived),
+          isEmpty,
+        );
+        final extras = challengeExtraItems(await allItems(), challenge);
+        expect(extras.containsKey(challengeWaqtDuaKey), isFalse);
+        for (final key in challengeWaqtDuaKeys.values) {
+          expect(extras[key]?.section, TrackerSection.dailyAmal.value);
+        }
+      },
+    );
 
     test('the one-a-day miswak amal is put away for the five', () async {
       await RoutineAmalSetService(tracker).apply([
