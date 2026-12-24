@@ -18570,4 +18570,50 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quranPlaylistDlNoStorage => 'ফোনের স্টোরেজ পড়া যায়নি';
+
+  @override
+  String get quranPlaylistAddTo => 'প্লেলিস্টে যোগ করুন';
+
+  @override
+  String get quranPlaylistOpen => 'খুলুন';
+
+  @override
+  String get quranPlaylistAddSurah => 'এই সূরা প্লেলিস্টে যোগ করুন';
+
+  @override
+  String get quranPlaylistAddRange => 'এই আয়াতগুলো প্লেলিস্টে যোগ করুন';
+
+  @override
+  String get quranPlaylistListenAll => 'সব শুনুন';
+
+  @override
+  String get quranPlaylistAddShort => 'প্লেলিস্টে যোগ';
+
+  @override
+  String quranPlaylistLeftOut(String count) {
+    return '$countটি বাদ পড়েছে (আয়াত নয়, বা আর নেই)';
+  }
+
+  @override
+  String quranPlayerPlaylistItem(String item, String total) {
+    return 'অংশ $item/$total';
+  }
+
+  @override
+  String get quranPlayerPreviousItem => 'আগের অংশ';
+
+  @override
+  String get quranPlayerNextItem => 'পরের অংশ';
+
+  @override
+  String get quranPlayerItemsTitle => 'অংশগুলো';
+
+  @override
+  String get quranPlayerFromCollection => 'একটি কালেকশন';
+
+  @override
+  String get quranPlayerFromBookmarks => 'বুকমার্ক';
+
+  @override
+  String get quranPlayerOpenPlaylist => 'প্লেলিস্ট খুলুন';
 }

@@ -10,6 +10,7 @@ import '../data/quran_audio_library.dart';
 import '../data/quran_audio_player.dart';
 import '../data/quran_audio_prefs.dart';
 import '../data/quran_audio_service.dart';
+import '../data/quran_playlist_player.dart';
 import '../data/quran_reader_store.dart';
 import '../data/quran_repository.dart';
 import '../data/quran_translation_repository.dart';
@@ -19,12 +20,13 @@ import '../domain/quran_models.dart';
 import 'quran_audio_downloads_screen.dart';
 import 'quran_audio_ui_common.dart';
 import 'quran_l10n.dart';
-import 'quran_playlist_test_screen.dart';
+import 'quran_playlist_screen.dart';
 import 'quran_story_screen.dart';
 import 'widgets/quran_audio_control_sheets.dart';
 import 'widgets/quran_audio_download_sheet.dart';
 import 'widgets/quran_audio_queue_sheet.dart';
 import 'widgets/quran_audio_reciter_sheet.dart';
+import 'widgets/quran_playlist_player_parts.dart';
 import 'widgets/quran_ayah_view.dart';
 import 'widgets/quran_look.dart';
 import 'widgets/quran_star_badge.dart';
@@ -90,13 +92,6 @@ void quranAudioOpenPlayerOnNotificationTap(
 ) {
   host.onNotificationTap = () {
     if (!rootNavigator.mounted) return;
-    if (host.current?.value.plan?.isPlaylist ?? false) {
-      // Playlist Phase 02: playlists play only from the developer page
-      // until their own screens come (Phase 06).
-      if (QuranPlaylistTestScreen.openCount > 0) return;
-      unawaited(openQuranPlaylistTest(rootNavigator.context));
-      return;
-    }
     if (QuranAudioUi.fullPlayerOpen.value > 0) return;
     unawaited(
       rootNavigator.push(
@@ -202,8 +197,42 @@ class _PlayerBody extends ConsumerWidget {
   final QuranAudioController controller;
   final QuranAudioState state;
 
+  /// A playlist (or a collection or bookmarks in order) in another
+  /// recording, at the same item and ayah; the listener's usual choice
+  /// stays as it is.
+  Future<void> _changeQueueReciter(BuildContext context, WidgetRef ref) async {
+    final plan = state.plan!;
+    final clip = state.clip ?? plan.clips.first;
+    final picked = await showQuranAudioReciterSheet(
+      context,
+      choice: QuranAudioChoice(
+        reciterId: plan.reciterId,
+        quality: plan.quality,
+      ),
+      surah: clip.ref.surah,
+      from: clip.ref.ayah,
+      to: clip.ref.ayah,
+      remember: false,
+    );
+    if (picked == null || !context.mounted) return;
+    if (picked.reciterId == plan.reciterId && picked.quality == plan.quality) {
+      return;
+    }
+    final ok = await ref
+        .read(quranPlaylistPlayerProvider)
+        .changeRecording(picked.reciterId, picked.quality);
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).quranPlayerReciterFailed),
+        ),
+      );
+    }
+  }
+
   Future<void> _changeReciter(BuildContext context, WidgetRef ref) async {
     final plan = state.plan!;
+    if (plan.isPlaylist) return _changeQueueReciter(context, ref);
     final range = plan.range!;
     final picked = await showQuranAudioReciterSheet(
       context,
@@ -274,6 +303,17 @@ class _PlayerBody extends ConsumerWidget {
 
   Future<void> _openDownload(BuildContext context, WidgetRef ref) async {
     final plan = state.plan;
+    final queue = plan?.queue;
+    // A saved playlist downloads on its own page (its shared files).
+    if (queue != null) {
+      if (queue.source.isTransient) return;
+      await Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          builder: (_) => QuranPlaylistScreen(id: queue.playlistId),
+        ),
+      );
+      return;
+    }
     final range = plan?.range;
     if (plan == null || range == null) return;
     final clip = state.clip;
@@ -310,8 +350,10 @@ class _PlayerBody extends ConsumerWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final plan = state.plan!;
-    final range = plan.range!;
+    final range = plan.range;
+    final queue = plan.queue;
     final data = ref.watch(quranDataProvider).value;
+    final clip = state.clip ?? plan.clips.first;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -343,31 +385,40 @@ class _PlayerBody extends ConsumerWidget {
                   ),
                 ),
               ),
-              IconButton(
-                key: const Key('audio-player-download'),
-                tooltip: l10n.quranPlayerDownload,
-                onPressed: () => unawaited(_openDownload(context, ref)),
-                icon: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: tokens.quranInk, width: 1.4),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(6),
-                    child: Icon(
-                      Icons.download_rounded,
-                      size: 22,
-                      color: tokens.quranInk,
+              if (queue == null || !queue.source.isTransient)
+                IconButton(
+                  key: const Key('audio-player-download'),
+                  tooltip: l10n.quranPlayerDownload,
+                  onPressed: () => unawaited(_openDownload(context, ref)),
+                  icon: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: tokens.quranInk, width: 1.4),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Icon(
+                        Icons.download_rounded,
+                        size: 22,
+                        color: tokens.quranInk,
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
         ),
         _Heading(
-          surah: range.start.surah,
-          range: range,
+          title: queue != null
+              ? quranQueueTitle(context, queue)
+              : range!.isOneSurah
+              ? context.surahName(range.start.surah)
+              : context.rangeLabel(range),
+          subtitle: queue != null
+              ? context.surahName(clip.ref.surah)
+              : range!.isOneSurah
+              ? quranAyahsLabel(context, range)
+              : null,
           reciterId: plan.reciterId,
           onReciter: () => unawaited(_changeReciter(context, ref)),
         ),
@@ -390,6 +441,8 @@ class _PlayerBody extends ConsumerWidget {
         ] else ...[
           _SeekBar(controller: controller, state: state),
           _Controls(controller: controller, state: state),
+          if (queue != null)
+            QuranPlaylistEntryNav(controller: controller, state: state),
         ],
         Padding(
           padding: EdgeInsets.fromLTRB(
@@ -408,7 +461,9 @@ class _PlayerBody extends ConsumerWidget {
             onTimer: () =>
                 unawaited(showQuranSleepSheet(context, controller: controller)),
             onAyahs: () => unawaited(
-              showQuranAudioQueueSheet(context, controller: controller),
+              queue != null
+                  ? showQuranPlaylistItemsSheet(context, controller: controller)
+                  : showQuranAudioQueueSheet(context, controller: controller),
             ),
           ),
         ),
@@ -420,14 +475,15 @@ class _PlayerBody extends ConsumerWidget {
 /// Surah, range and reciter, with the mosque picture faded in.
 class _Heading extends StatelessWidget {
   const _Heading({
-    required this.surah,
-    required this.range,
+    required this.title,
+    required this.subtitle,
     required this.reciterId,
     required this.onReciter,
   });
 
-  final int surah;
-  final QuranRange range;
+  /// The surah or range, or the playlist's name.
+  final String title;
+  final String? subtitle;
   final String reciterId;
   final VoidCallback onReciter;
 
@@ -480,17 +536,18 @@ class _Heading extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  range.isOneSurah
-                      ? context.surahName(surah)
-                      : context.rangeLabel(range),
+                  title,
+                  key: const Key('audio-player-title'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: tokens.textPrimary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                if (range.isOneSurah)
+                if (subtitle case final s?)
                   Text(
-                    quranAyahsLabel(context, range),
+                    s,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: tokens.textSecondary,
                     ),
