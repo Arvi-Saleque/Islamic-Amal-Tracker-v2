@@ -22,6 +22,7 @@ import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_le
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_server.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/domain/amal_challenge.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/presentation/amal_challenge_card.dart';
+import 'package:islamic_amal_tracker_v2/src/features/challenge/presentation/challenge_detail_screen.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/presentation/challenge_two_sheet.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/home_date_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_gender_service.dart';
@@ -316,6 +317,39 @@ void main() {
     );
     expect(amal!.where((log) => log.isCompleted), isEmpty);
     expect(tester.takeException(), isNull);
+    await finish(tester);
+  });
+
+  testWidgets('challenge 1 results open from challenge 2 for its people', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => settings.setSettingValue(
+        challengeSettingKey(niyamahChallenge),
+        '2026-12-07',
+      ),
+    );
+    await tester.pumpWidget(
+      app(ChallengeDetailScreen(challenge: amalChallenge2)),
+    );
+    await settle(tester);
+    final button = find.byKey(const ValueKey('challenge-one-results'));
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await settle(tester);
+    expect(find.text(l10n.challengeNiyamahWeek1), findsOneWidget);
+    expect(find.byKey(const ValueKey('challenge-one-results')), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets('no challenge 1 link for someone who did not join it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(ChallengeDetailScreen(challenge: amalChallenge2)),
+    );
+    await settle(tester);
+    expect(find.byKey(const ValueKey('challenge-one-results')), findsNothing);
     await finish(tester);
   });
 }

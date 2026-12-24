@@ -28277,6 +28277,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That didn\'t work, please try again'**
   String get challenge2HabitsFailed;
+
+  /// No description provided for @challengeOneResults.
+  ///
+  /// In en, this message translates to:
+  /// **'See challenge 1\'s results'**
+  String get challengeOneResults;
 }
 
 class _AppLocalizationsDelegate

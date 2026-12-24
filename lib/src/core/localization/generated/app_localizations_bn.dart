@@ -16698,4 +16698,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challenge2HabitsFailed => 'হলো না, আবার চেষ্টা করুন';
+
+  @override
+  String get challengeOneResults => 'চ্যালেঞ্জ ১-এর ফল দেখুন';
 }

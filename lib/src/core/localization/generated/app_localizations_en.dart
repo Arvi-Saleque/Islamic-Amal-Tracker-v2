@@ -16737,4 +16737,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challenge2HabitsFailed => 'That didn\'t work, please try again';
+
+  @override
+  String get challengeOneResults => 'See challenge 1\'s results';
 }

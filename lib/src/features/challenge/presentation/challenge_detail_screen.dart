@@ -44,6 +44,9 @@ class ChallengeDetailScreen extends ConsumerWidget {
         ref.watch(challengeDaysProvider(challenge.id)).value ??
         const <ChallengeDay>[];
     final completed = days.where((day) => day.complete).length;
+    final joinedChallengeOne =
+        challenge.grouped &&
+        ref.watch(challengeJoinedProvider(niyamahChallenge.id)).value != null;
     final todayIndex = challenge.indexOf(today);
     final runningDay =
         todayIndex != null &&
@@ -161,6 +164,21 @@ class ChallengeDetailScreen extends ConsumerWidget {
                     today: today,
                   ),
                 ),
+                // Challenge 1 stays as history: its record and board open
+                // from here for those who joined it (the owner, 2026-12-25).
+                if (challenge.grouped && joinedChallengeOne) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    key: const ValueKey('challenge-one-results'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    onPressed: () =>
+                        openChallengeDetail(context, niyamahChallenge),
+                    icon: const Icon(Icons.history_rounded),
+                    label: Text(l10n.challengeOneResults),
+                  ),
+                ],
               ],
             ),
             ChallengeLeaderboardView(challenge: challenge),

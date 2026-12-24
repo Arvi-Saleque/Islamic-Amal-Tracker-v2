@@ -7597,5 +7597,7 @@
   "challenge2HabitsOpen": "Keep the habits",
   "@challenge2HabitsOpen": {},
   "challenge2HabitsFailed": "That didn't work, please try again",
-  "@challenge2HabitsFailed": {}
+  "@challenge2HabitsFailed": {},
+  "challengeOneResults": "See challenge 1's results",
+  "@challengeOneResults": {}
 }
