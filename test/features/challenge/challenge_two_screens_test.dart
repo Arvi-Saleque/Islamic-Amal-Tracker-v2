@@ -18,6 +18,7 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/amal_challenge_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_handle.dart';
+import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_leaderboard.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_server.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/domain/amal_challenge.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/presentation/amal_challenge_card.dart';
@@ -51,6 +52,20 @@ class _FakeServer extends ChallengeServer {
   @override
   Future<void> join(AmalChallenge challenge, {ChallengeGroup? group}) async =>
       joined.add((challenge.id, group));
+
+  final boards = <String>[];
+
+  @override
+  Future<ChallengeLeaderboardSummary> leaderboardSummary(
+    AmalChallenge challenge,
+  ) async {
+    boards.add(challenge.id);
+    return const ChallengeLeaderboardSummary(
+      people: 0,
+      noMissPeople: 0,
+      total: 0,
+    );
+  }
 }
 
 void main() {
@@ -131,6 +146,21 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 1));
   }
+
+  test('the leaderboard asks for the challenge it shows', () async {
+    // 4125 asked for challenge 1's board on challenge 2's page.
+    final container = ProviderContainer(
+      overrides: [challengeServerProvider.overrideWithValue(server)],
+    );
+    addTearDown(container.dispose);
+    await container
+        .read(challengeLeaderboardSourceProvider(amalChallenge2.id))
+        .summary();
+    await container
+        .read(challengeLeaderboardSourceProvider(niyamahChallenge.id))
+        .summary();
+    expect(server.boards, [amalChallenge2.id, niyamahChallenge.id]);
+  });
 
   testWidgets('join sheet: a sister picks her board and joins with it', (
     tester,
