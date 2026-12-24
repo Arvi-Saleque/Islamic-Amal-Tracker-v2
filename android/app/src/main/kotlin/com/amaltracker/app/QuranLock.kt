@@ -788,6 +788,13 @@ class QuranLockSessionActivity : Activity() {
     private var createdAt = 0L
     private var firstFrameSent = false
 
+    /**
+     * The reader follows the recited ayah until the reader pages away on its
+     * own; "listen" then starts from the ayah on screen (the owner,
+     * 2026-12-24), and following starts again.
+     */
+    private var following = true
+
     private lateinit var surahView: TextView
     private lateinit var leftView: TextView
     private lateinit var arabicView: TextView
@@ -981,7 +988,14 @@ class QuranLockSessionActivity : Activity() {
         listen.setTextColor(p.text)
         listen.background = rounded(0, p.border)
         listen.setOnClickListener {
-            if (QuranLockChannel.audioActive) QuranLockChannel.requestToggle() else listen()
+            if (QuranLockChannel.audioActive && onRecitedAyah()) {
+                QuranLockChannel.requestToggle()
+            } else {
+                // Nothing of ours plays, or the reader is on another ayah:
+                // recite from the ayah on screen.
+                following = true
+                listen()
+            }
         }
         bar.addView(prevButton, LinearLayout.LayoutParams(dp(48f), dp(48f)))
         bar.addView(startButton, LinearLayout.LayoutParams(0, dp(48f), 1f))
@@ -1068,6 +1082,7 @@ class QuranLockSessionActivity : Activity() {
         nextButton.alpha = if (nextButton.isEnabled) 1f else 0.35f
         scroll.scrollTo(0, 0)
         updateHeader()
+        if (::listenButton.isInitialized) updateListenButton()
     }
 
     private fun updateHeader() {
@@ -1126,6 +1141,8 @@ class QuranLockSessionActivity : Activity() {
         val next = (index + step).coerceIn(0, snap.ayahs.size - 1)
         if (next == index) return
         index = next
+        // Paging by hand while something plays: stay on the reader's ayah.
+        if (QuranLockChannel.audioActive) following = false
         QuranLockStore.setPosition(this, index)
         val a = snap.ayahs[index]
         QuranLockStore.appendEvent(this, QuranLockPolicy.event("position", "s" to a.surah, "a" to a.ayah, "variant" to "native"))
@@ -1139,10 +1156,17 @@ class QuranLockSessionActivity : Activity() {
         QuranLockChannel.requestListen(this, QuranLockPolicy.listenArgs(snap, a.surah, a.ayah, "reader"))
     }
 
+    /** The ayah on screen is the one the recitation is at. */
+    private fun onRecitedAyah(): Boolean {
+        val a = snapshot?.ayahs?.getOrNull(index) ?: return false
+        return a.surah == QuranLockChannel.audioSurah && a.ayah == QuranLockChannel.audioAyah
+    }
+
     private fun updateListenButton() {
         val snap = snapshot ?: return
         if (!::listenButton.isInitialized) return
         listenButton.text = when {
+            QuranLockChannel.audioActive && !onRecitedAyah() -> snap.label("listen", "Listen")
             QuranLockChannel.audioActive && QuranLockChannel.audioPlaying ->
                 snap.label("pauseListening", if (snap.bangla) "শোনা থামান" else "Pause")
             QuranLockChannel.audioActive ->
@@ -1154,7 +1178,7 @@ class QuranLockSessionActivity : Activity() {
     private fun onAudio() {
         updateListenButton()
         val snap = snapshot ?: return
-        if (!QuranLockChannel.audioActive) return
+        if (!QuranLockChannel.audioActive || !following) return
         val at = snap.ayahs.indexOfFirst {
             it.surah == QuranLockChannel.audioSurah && it.ayah == QuranLockChannel.audioAyah
         }
