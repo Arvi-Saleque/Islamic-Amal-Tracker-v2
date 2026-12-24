@@ -28,6 +28,22 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
+### Where things stand (2026-12-24)
+- Amal Challenge 2 moved to **27 Dec 2026 from Fajr** (18 Rajab, 7 days,
+  to 2 Jan). Small release **2.3.23+4122** (branch
+  `feat/challenge-2-countdown`): the Home card between challenges says
+  "আমল চ্যালেঞ্জ ২ শুরু ১৮ রজব, ২৭ ডিসেম্বর ফজর থেকে" and counts down
+  (days, hours, minutes, seconds) to Fajr on 27 Dec from the app's own
+  prayer times (`nextChallengeFajrProvider`; no countdown without a prayer
+  location). After that Fajr it asks to update the app. 4122 because Quran
+  journey test builds already used 4120 and 4121; the next upload needs
+  **4123**.
+- Server for challenge 2: migration **0092** (branch
+  `feat/amal-challenge-2-server`): challenge `amal2_2026_12`, brother and
+  sister rules with points, `challenge_participants.grp`,
+  `join_challenge(text, text)`, a board per group. Not run on the live
+  database yet; next migration number is **0093**.
+
 ### Where things stand (2026-12-23)
 - Play rejected 4113 on 2026-12-23: "Accessibility API policy: Missing
   description in Play Listing". The owner asked to hold strict alarm back
