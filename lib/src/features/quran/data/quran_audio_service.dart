@@ -283,6 +283,40 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
 
   final QuranAudioController controller;
   QuranAudioLabels labels;
+
+  /// Daily Quran Journey J0 (prototype C, developer page only): a picture
+  /// of the ayah being recited for the lock screen's media card. Null =
+  /// none, as before.
+  QuranMediaArtwork? get artwork => _artwork;
+  QuranMediaArtwork? _artwork;
+  set artwork(QuranMediaArtwork? value) {
+    _artwork?.onReady = null;
+    _artwork = value;
+    value?.onReady = _sync;
+    _sync();
+  }
+
+  /// Daily Quran Journey J3: the media card's second line while the
+  /// journey's own range plays ("আজকের কুরআন · ২ মিনিট বাকি"). Any other
+  /// playback keeps its usual line.
+  ({QuranRange range, String reciterId, String text})? _journeyAlbum;
+
+  void setJourneyAlbum(QuranAudioPlan? plan, String? text) {
+    final range = plan?.range;
+    _journeyAlbum = plan == null || range == null || text == null
+        ? null
+        : (range: range, reciterId: plan.reciterId, text: text);
+    _sync();
+  }
+
+  String? _journeyAlbumFor(QuranAudioPlan plan) {
+    final j = _journeyAlbum;
+    if (j == null || plan.isPlaylist) return null;
+    return plan.range == j.range && plan.reciterId == j.reciterId
+        ? j.text
+        : null;
+  }
+
   final QuranAudioSessionStore _store;
   final Duration _saveEvery;
 
@@ -302,16 +336,21 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     final clip = s.clip;
     if (plan != null && clip != null) {
       final title = labels.clip(clip);
-      final album = plan.isPlaylist
-          ? labels.playlist(plan, s.index)
-          : '${labels.range(plan.range!)} · ${labels.step(plan, s.index)}';
+      final journeyAlbum = _journeyAlbumFor(plan);
+      final album =
+          journeyAlbum ??
+          (plan.isPlaylist
+              ? labels.playlist(plan, s.index)
+              : '${labels.range(plan.range!)} · ${labels.step(plan, s.index)}');
       final artist = labels.reciter(plan.reciterId);
+      final art = clip.isBismillah ? null : _artwork?.uriFor(clip.ref);
       final item = mediaItem.value;
       if (item == null ||
           item.title != title ||
           item.album != album ||
           item.artist != artist ||
-          item.duration != s.duration) {
+          item.duration != s.duration ||
+          item.artUri != art) {
         mediaItem.add(
           MediaItem(
             id: '${plan.reciterId}/${plan.quality.kbps}/$clip',
@@ -319,6 +358,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
             album: album,
             artist: artist,
             duration: s.duration,
+            artUri: art,
           ),
         );
       }
@@ -495,6 +535,14 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 }
 
+/// A picture for the media card of the ayah being recited (Daily Quran
+/// Journey J0); [uriFor] returns null until it is ready and then calls
+/// [onReady].
+abstract class QuranMediaArtwork {
+  Uri? uriFor(QuranRef ref);
+  VoidCallback? onReady;
+}
+
 /// What the Quran audio screens use; tests replace it.
 abstract class QuranAudioHost {
   /// The shared player, set up on first use (never at app launch).
@@ -526,6 +574,24 @@ class BackgroundQuranAudioHost implements QuranAudioHost {
 
   @override
   QuranAudioController? get current => _handler?.controller;
+
+  /// J0 prototype C: the ayah picture for the media card (developer page).
+  /// Kept until the handler exists.
+  QuranMediaArtwork? _artwork;
+  set artwork(QuranMediaArtwork? value) {
+    _artwork = value;
+    _handler?.artwork = value;
+  }
+
+  /// J3: the journey's line on the media card (see the handler's).
+  void setJourneyAlbum(QuranAudioPlan? plan, String? text) {
+    _journeyAlbumPlan = plan;
+    _journeyAlbumText = text;
+    _handler?.setJourneyAlbum(plan, text);
+  }
+
+  QuranAudioPlan? _journeyAlbumPlan;
+  String? _journeyAlbumText;
 
   final _controller = ValueNotifier<QuranAudioController?>(null);
 
@@ -584,6 +650,8 @@ class BackgroundQuranAudioHost implements QuranAudioHost {
       if (clicked) _onTap?.call();
     });
     _handler = handler;
+    handler.artwork = _artwork;
+    handler.setJourneyAlbum(_journeyAlbumPlan, _journeyAlbumText);
     _controller.value = handler.controller;
     return handler;
   }

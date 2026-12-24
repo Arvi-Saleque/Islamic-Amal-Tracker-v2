@@ -5,6 +5,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_number_formatter.dart';
 import '../data/quran_download_store.dart';
+import '../../quran_journey/presentation/quran_journey_lab_screen.dart';
 import '../domain/quran_download.dart';
 import 'quran_audio_downloads_screen.dart';
 import 'quran_audio_test_screen.dart';
@@ -113,6 +114,18 @@ class QuranDownloadsScreen extends ConsumerWidget {
                 context.isBangla
                     ? 'প্লেলিস্ট (ডেভ পরীক্ষা)'
                     : 'Playlists (dev test)',
+              ),
+            ),
+            // Daily Quran Journey developer page (quran-daily-journey.md).
+            const SizedBox(height: AppSpacing.sm),
+            OutlinedButton.icon(
+              key: const Key('quran-journey-lab'),
+              onPressed: () => openQuranJourneyLab(context),
+              icon: const Icon(Icons.auto_stories_outlined),
+              label: Text(
+                context.isBangla
+                    ? 'দৈনিক জার্নি (ডেভ পরীক্ষা)'
+                    : 'Daily journey (dev test)',
               ),
             ),
           ],

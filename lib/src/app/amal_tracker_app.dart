@@ -40,6 +40,8 @@ import '../features/routine_times/presentation/routine_sticky_sync.dart';
 import '../features/routine_times/presentation/routine_support_panel.dart';
 import '../features/goals/presentation/weekly_review_sync.dart';
 import '../features/quran/presentation/quran_ayah_reminder_sync.dart';
+import '../features/quran/presentation/quran_playlist_test_screen.dart';
+import '../features/quran_journey/application/journey_reminder_sync.dart';
 import '../features/mentor/presentation/mentor_providers.dart';
 import '../features/mentor/presentation/mentor_unlock.dart';
 import '../features/content_filter/presentation/content_filter_providers.dart';
@@ -355,6 +357,9 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
         ref.watch(weeklyReviewSyncProvider);
         // One-time Quran ayah reminders (quran-bookmarks.md).
         ref.watch(quranAyahReminderSyncProvider);
+        // Daily Quran Journey reminders: developer builds only until the
+        // journey has its screens (quran-daily-journey.md, J4).
+        if (quranPlaylistTestVisible) ref.watch(journeyReminderSyncProvider);
         // Mentor (held back, see FeatureFlags.mentor): summary upload and
         // the student's mentors' code seeds for hard mode.
         if (FeatureFlags.mentor) {

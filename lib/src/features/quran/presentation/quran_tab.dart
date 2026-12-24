@@ -5,6 +5,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/chips/premium_segmented_control.dart';
 import '../../../shared/widgets/navigation/premium_bottom_nav_bar.dart';
+import '../../quran_journey/presentation/journey_home_card.dart';
 import '../data/quran_reader_store.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
@@ -59,6 +60,16 @@ class _QuranTabState extends ConsumerState<QuranTab> {
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(child: _Header(dataReady: data != null)),
+        // Daily Quran Journey (J5): today's few minutes, on top.
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            tokens.pagePadding,
+            AppSpacing.lg,
+            tokens.pagePadding,
+            0,
+          ),
+          sliver: const SliverToBoxAdapter(child: JourneyHomeCard()),
+        ),
         SliverPadding(
           padding: EdgeInsets.fromLTRB(
             tokens.pagePadding,
