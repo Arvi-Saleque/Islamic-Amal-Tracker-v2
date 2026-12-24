@@ -24,6 +24,7 @@ import '../../whats_new/whats_new.dart';
 import '../../whats_new/whats_new_dialog.dart';
 import 'widgets/home_prayer_focus_card.dart';
 import 'widgets/home_quick_actions_row.dart';
+import '../../challenge/presentation/challenge_habits_screen.dart';
 
 /// Premium Islamic daily dashboard — the main Today screen.
 class HomeScreen extends ConsumerStatefulWidget {
@@ -104,6 +105,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
     // A newer version on Google Play: asked first, and nothing else today.
     if (await maybePromptAppUpdate(context)) return;
+    if (!mounted) return;
+    // Amal Challenge 2 is over: which amal to keep, once (the owner,
+    // 2026-12-25).
+    if (await maybeShowChallengeHabits(context, ref)) return;
     if (!mounted) return;
     if (whatsNew) {
       // Nothing else in the same start: the reliability prompt comes next

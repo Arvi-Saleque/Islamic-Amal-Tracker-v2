@@ -28,6 +28,35 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
+### Where things stand (2026-12-25, 4127)
+- **2.3.24+4127**, Amal Challenge 2's three extra features (the owner's
+  plan, part 10), on top of the challenge 1 results link (#340):
+  1. **আজকের বাকি আমল**: the joined Home card shows "আজকের আমল ৮২% সম্পন্ন",
+     "আর মাত্র ৩টি লক্ষ্য বাকি", up to four lines of what is left
+     ("ইস্তিগফার — ৭৫ বার", a sister's Quran "২ মিনিট পড়া, অথবা ৪ মিনিট
+     শোনা") and "বাকি আমল সম্পন্ন করুন" (opens the day sheet). Pure part:
+     `challengeLeftToday`; widget `challenge_remaining_card.dart`.
+  2. **সম্মিলিত অর্জন**: a card at the bottom of the day sheet with
+     everyone's totals (participants, Durood, Istighfar, Quran minutes
+     read and listened, full days), both groups together, nothing of any
+     one person. One RPC `challenge_community_totals` (migration **0094**,
+     check file `supabase/challenge_community_0094_check.sql`), asked when
+     the card shows and kept 5 minutes (`challenge_community.dart`).
+  3. **চ্যালেঞ্জ শেষে অভ্যাস ধরে রাখা**: from the day after the last day
+     (3 Jan) while the Home card shows, the end screen
+     (`challenge_habits_screen.dart`) opens once at app start
+     (`maybeShowChallengeHabits`, after the update prompt) and from a Home
+     card button until answered. "আমার দৈনিক রুটিনে রাখুন" keeps the ticked
+     amal as they are; of the rest, an item the challenge made
+     (`challenge_made`) is put away, an item the user had before gets its
+     target, times and metadata from before back (`challenge_before`,
+     kept on join from this build on), and the one-a-day miswak is made
+     again if the challenge had put it away. The answer goes in setting
+     `challenge.<id>.habits` ("saved" / "later") first; after "saved" the
+     day reporter sends nothing more (a put-away item would count zero on
+     past days).
+  Next migration: **0095**. Next Play upload after 4127: **4128**.
+
 ### Where things stand (2026-12-25, 4126)
 - **2.3.24+4126**: the leaderboard tab read challenge 1's board on
   challenge 2's page (`challengeLeaderboardSourceProvider` ignored its id

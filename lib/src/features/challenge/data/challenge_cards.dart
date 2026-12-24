@@ -38,6 +38,17 @@ Map<String, Object?> _metadata(TrackerItem item) {
 /// challenge's id, so it can come back.
 const challengeSetAsideKey = 'challenge_set_aside';
 
+/// Metadata on an item a challenge 2 made itself (the challenge's id): if
+/// the user does not keep that amal after the challenge, it is put away.
+/// An item the user had before is never put away.
+const challengeMadeKey = 'challenge_made';
+
+/// Metadata on an item the user had before joining a challenge 2: its day
+/// target, times and metadata from before ({"id", "target_value",
+/// "session_target", "routine_slot", "metadata"}), put back if the user
+/// does not keep that amal after the challenge.
+const challengeBeforeKey = 'challenge_before';
+
 /// Any key [item] carries for [challenge] (its dhikr's or an extra item's,
 /// such as challenge 2's miswak), or null.
 String? challengeTagOf(TrackerItem item, AmalChallenge challenge) {

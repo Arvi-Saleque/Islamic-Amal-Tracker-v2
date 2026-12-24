@@ -28007,6 +28007,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dua and dhikr 10 min (Isha)'**
   String get challengeWaqtDuaIsha;
+
+  /// No description provided for @challenge2LeftPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s amal {percent}% done'**
+  String challenge2LeftPercent(String percent);
+
+  /// No description provided for @challenge2LeftCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {count} goals left'**
+  String challenge2LeftCount(String count);
+
+  /// No description provided for @challenge2LeftAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Alhamdulillah! All of today\'s amal is done'**
+  String get challenge2LeftAllDone;
+
+  /// No description provided for @challenge2LeftTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} — {count} times'**
+  String challenge2LeftTimes(String name, String count);
+
+  /// No description provided for @challenge2LeftWaqt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} — {count} prayer times'**
+  String challenge2LeftWaqt(String name, String count);
+
+  /// No description provided for @challenge2LeftMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} — {count} min'**
+  String challenge2LeftMinutes(String name, String count);
+
+  /// No description provided for @challenge2LeftQuranEither.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} — {read} min reading, or {listen} min listening'**
+  String challenge2LeftQuranEither(String name, String read, String listen);
+
+  /// No description provided for @challenge2LeftMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more'**
+  String challenge2LeftMore(String count);
+
+  /// No description provided for @challenge2LeftButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the remaining amal'**
+  String get challenge2LeftButton;
+
+  /// No description provided for @challenge2LeftWaqtName.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer or dua and dhikr'**
+  String get challenge2LeftWaqtName;
+
+  /// No description provided for @challenge2LeftQuranName.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get challenge2LeftQuranName;
+
+  /// No description provided for @challenge2CommunityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Together so far'**
+  String get challenge2CommunityTitle;
+
+  /// No description provided for @challenge2CommunitySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What everyone in the challenge has done together'**
+  String get challenge2CommunitySubtitle;
+
+  /// No description provided for @challenge2CommunityPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Participants'**
+  String get challenge2CommunityPeople;
+
+  /// No description provided for @challenge2CommunityDurood.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Durood'**
+  String get challenge2CommunityDurood;
+
+  /// No description provided for @challenge2CommunityIstighfar.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Istighfar'**
+  String get challenge2CommunityIstighfar;
+
+  /// No description provided for @challenge2CommunityQuranRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Quran recitation'**
+  String get challenge2CommunityQuranRead;
+
+  /// No description provided for @challenge2CommunityQuranListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Quran listening'**
+  String get challenge2CommunityQuranListen;
+
+  /// No description provided for @challenge2CommunityFullDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Total full amal days'**
+  String get challenge2CommunityFullDays;
+
+  /// No description provided for @challenge2CommunityPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Only everyone\'s totals are shown. No names or personal details here.'**
+  String get challenge2CommunityPrivacy;
+
+  /// No description provided for @challenge2CommunityOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone\'s totals show once you\'re online.'**
+  String get challenge2CommunityOffline;
+
+  /// No description provided for @challenge2CommunityTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} times'**
+  String challenge2CommunityTimes(String count);
+
+  /// No description provided for @challenge2CommunityPeopleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} people'**
+  String challenge2CommunityPeopleCount(String count);
+
+  /// No description provided for @challenge2CommunityDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String challenge2CommunityDays(String count);
+
+  /// No description provided for @challenge2HoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String challenge2HoursMinutes(String hours, String minutes);
+
+  /// No description provided for @challenge2HabitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alhamdulillah! Your 7-day journey is complete.'**
+  String get challenge2HabitsTitle;
+
+  /// No description provided for @challenge2HabitsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Which amal would you like to keep doing?'**
+  String get challenge2HabitsQuestion;
+
+  /// No description provided for @challenge2HabitIstighfar.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar'**
+  String get challenge2HabitIstighfar;
+
+  /// No description provided for @challenge2HabitDurood.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood Shareef'**
+  String get challenge2HabitDurood;
+
+  /// No description provided for @challenge2HabitMorningEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning and evening amal'**
+  String get challenge2HabitMorningEvening;
+
+  /// No description provided for @challenge2HabitQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes of Quran every day'**
+  String get challenge2HabitQuran;
+
+  /// No description provided for @challenge2HabitMiswak.
+  ///
+  /// In en, this message translates to:
+  /// **'Miswak'**
+  String get challenge2HabitMiswak;
+
+  /// No description provided for @challenge2HabitWaqtDua.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua and dhikr at each prayer time'**
+  String get challenge2HabitWaqtDua;
+
+  /// No description provided for @challenge2HabitIstighfarNote.
+  ///
+  /// In en, this message translates to:
+  /// **'500 a day, any time'**
+  String get challenge2HabitIstighfarNote;
+
+  /// No description provided for @challenge2HabitDuroodNote.
+  ///
+  /// In en, this message translates to:
+  /// **'500 a day, any time'**
+  String get challenge2HabitDuroodNote;
+
+  /// No description provided for @challenge2HabitMorningEveningNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Four dhikr after Fajr and Maghrib'**
+  String get challenge2HabitMorningEveningNote;
+
+  /// No description provided for @challenge2HabitQuranNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The Quran minutes amal'**
+  String get challenge2HabitQuranNote;
+
+  /// No description provided for @challenge2HabitMiswakNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A tick at each of the five prayers'**
+  String get challenge2HabitMiswakNote;
+
+  /// No description provided for @challenge2HabitWaqtDuaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'10 minutes at prayer time'**
+  String get challenge2HabitWaqtDuaNote;
+
+  /// No description provided for @challenge2HabitsKeepButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep in my daily routine'**
+  String get challenge2HabitsKeepButton;
+
+  /// No description provided for @challenge2HabitsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticked amal stay in your daily routine. An amal made for the challenge that you don\'t tick is put away. Your own amal from before keep their goals and history.'**
+  String get challenge2HabitsNote;
+
+  /// No description provided for @challenge2HabitsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide later'**
+  String get challenge2HabitsLater;
+
+  /// No description provided for @challenge2HabitsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily routine is set'**
+  String get challenge2HabitsSaved;
+
+  /// No description provided for @challenge2HabitsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the habits'**
+  String get challenge2HabitsOpen;
+
+  /// No description provided for @challenge2HabitsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work, please try again'**
+  String get challenge2HabitsFailed;
 }
 
 class _AppLocalizationsDelegate

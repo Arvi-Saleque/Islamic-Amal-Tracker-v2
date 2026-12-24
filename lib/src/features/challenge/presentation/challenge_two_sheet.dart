@@ -17,6 +17,7 @@ import '../../tracker/presentation/dhikr/widgets/dhikr_dashboard.dart';
 import '../data/amal_challenge_service.dart';
 import '../data/challenge_cards.dart';
 import '../domain/amal_challenge.dart';
+import 'challenge_community_card.dart';
 import 'challenge_detail_screen.dart';
 import 'challenge_two_rules.dart';
 
@@ -224,6 +225,8 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
                     goal: 10,
                   ),
                 ],
+              heading(l10n.challenge2CommunityTitle, Icons.groups_rounded),
+              ChallengeCommunityCard(challenge: challenge),
               const SizedBox(height: AppSpacing.lg),
               Wrap(
                 spacing: AppSpacing.sm,

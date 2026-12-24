@@ -401,3 +401,84 @@ class ChallengeDay {
       ? points
       : challenge.dhikr.fold(0, (sum, dhikr) => sum + countOf(dhikr.key));
 }
+
+/// One part of a challenge 2 day that is not done yet, and how much is
+/// left of it ("ইস্তিগফার, ৭৫ বার"). [altLeft] is a sister's Quran:
+/// minutes still to read, or [altLeft] minutes still to listen.
+class ChallengeLeft {
+  const ChallengeLeft({required this.part, required this.left, this.altLeft});
+
+  final ChallengePart part;
+  final int left;
+  final int? altLeft;
+}
+
+/// Pure: the parts of a day still short of their target, in the parts'
+/// order, with what is left of each (the owner, 2026-12-25: "আজকের বাকি
+/// আমল", the app works it out itself).
+List<ChallengeLeft> challengeLeftToday(
+  List<ChallengePart> parts,
+  Map<String, int> counts,
+) {
+  int leftOf(int target, int count) =>
+      count >= target ? 0 : target - (count < 0 ? 0 : count);
+  return [
+    for (final part in parts)
+      if (!part.done(counts))
+        ChallengeLeft(
+          part: part,
+          left: leftOf(part.target, counts[part.key] ?? 0),
+          altLeft: part.altKey == null || part.altTarget == null
+              ? null
+              : leftOf(part.altTarget!, counts[part.altKey!] ?? 0),
+        ),
+  ];
+}
+
+/// The day after a challenge 2's last day on, until its card goes away,
+/// asks once which amal to keep (the owner, 2026-12-25: "চ্যালেঞ্জ শেষে
+/// অভ্যাস ধরে রাখা"). Pure.
+bool challengeHabitsWindow(AmalChallenge challenge, DateTime today) {
+  final day = DateTime(today.year, today.month, today.day);
+  return challenge.grouped &&
+      day.isAfter(challenge.lastDay) &&
+      challenge.showsOn(day);
+}
+
+/// The amal the end screen offers to keep in the daily routine.
+enum ChallengeHabit {
+  istighfar,
+  durood,
+  morningEvening,
+  quran,
+  miswak,
+
+  /// A sister's dua and dhikr at each prayer time (sisters only).
+  waqtDua,
+}
+
+/// What the end screen offers to [group], in its order.
+List<ChallengeHabit> challengeHabitsFor(ChallengeGroup group) => [
+  ChallengeHabit.istighfar,
+  ChallengeHabit.durood,
+  ChallengeHabit.morningEvening,
+  ChallengeHabit.quran,
+  ChallengeHabit.miswak,
+  if (group == ChallengeGroup.sister) ChallengeHabit.waqtDua,
+];
+
+/// The challenge item keys (dhikr keys and challenge 2's extra keys) a
+/// habit stands for.
+List<String> challengeHabitKeys(ChallengeHabit habit) => switch (habit) {
+  ChallengeHabit.istighfar => const ['astaghfirullah'],
+  ChallengeHabit.durood => const ['durood_shareef'],
+  ChallengeHabit.morningEvening => const [
+    'three_quls',
+    'allahumma_ajirni',
+    'bismillahilladhi',
+    'hasbiyallahu',
+  ],
+  ChallengeHabit.quran => const [challengeQuranKey, challengeQuranListenKey],
+  ChallengeHabit.miswak => challengeMiswakKeys.values.toList(),
+  ChallengeHabit.waqtDua => challengeWaqtDuaKeys.values.toList(),
+};

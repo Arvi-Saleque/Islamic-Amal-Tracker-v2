@@ -16535,4 +16535,167 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challengeWaqtDuaIsha => 'দোয়া-জিকির ১০ মিনিট (এশা)';
+
+  @override
+  String challenge2LeftPercent(String percent) {
+    return 'আজকের আমল $percent% সম্পন্ন';
+  }
+
+  @override
+  String challenge2LeftCount(String count) {
+    return 'আর মাত্র $countটি লক্ষ্য বাকি';
+  }
+
+  @override
+  String get challenge2LeftAllDone => 'আলহামদুলিল্লাহ! আজকের সব আমল হয়ে গেছে';
+
+  @override
+  String challenge2LeftTimes(String name, String count) {
+    return '$name — $count বার';
+  }
+
+  @override
+  String challenge2LeftWaqt(String name, String count) {
+    return '$name — $count ওয়াক্ত';
+  }
+
+  @override
+  String challenge2LeftMinutes(String name, String count) {
+    return '$name — $count মিনিট';
+  }
+
+  @override
+  String challenge2LeftQuranEither(String name, String read, String listen) {
+    return '$name — $read মিনিট পড়া, অথবা $listen মিনিট শোনা';
+  }
+
+  @override
+  String challenge2LeftMore(String count) {
+    return 'আরও $countটি';
+  }
+
+  @override
+  String get challenge2LeftButton => 'বাকি আমল সম্পন্ন করুন';
+
+  @override
+  String get challenge2LeftWaqtName => 'নামাজ বা দোয়া-জিকির';
+
+  @override
+  String get challenge2LeftQuranName => 'কুরআন';
+
+  @override
+  String get challenge2CommunityTitle => 'সম্মিলিত অর্জন';
+
+  @override
+  String get challenge2CommunitySubtitle => 'চ্যালেঞ্জে সবাই মিলে যা করেছেন';
+
+  @override
+  String get challenge2CommunityPeople => 'মোট অংশগ্রহণকারী';
+
+  @override
+  String get challenge2CommunityDurood => 'মোট দরুদ';
+
+  @override
+  String get challenge2CommunityIstighfar => 'মোট ইস্তিগফার';
+
+  @override
+  String get challenge2CommunityQuranRead => 'মোট কুরআন তিলাওয়াত';
+
+  @override
+  String get challenge2CommunityQuranListen => 'মোট কুরআন শোনা';
+
+  @override
+  String get challenge2CommunityFullDays => 'মোট পূর্ণ আমলের দিন';
+
+  @override
+  String get challenge2CommunityPrivacy =>
+      'শুধু সবার মোট দেখানো হয়। কারও নাম বা ব্যক্তিগত তথ্য এখানে নেই।';
+
+  @override
+  String get challenge2CommunityOffline =>
+      'ইন্টারনেট পেলে সবার হিসাব দেখা যাবে।';
+
+  @override
+  String challenge2CommunityTimes(String count) {
+    return '$count বার';
+  }
+
+  @override
+  String challenge2CommunityPeopleCount(String count) {
+    return '$count জন';
+  }
+
+  @override
+  String challenge2CommunityDays(String count) {
+    return '$count দিন';
+  }
+
+  @override
+  String challenge2HoursMinutes(String hours, String minutes) {
+    return '$hours ঘণ্টা $minutes মিনিট';
+  }
+
+  @override
+  String get challenge2HabitsTitle =>
+      'আলহামদুলিল্লাহ! আপনার ৭ দিনের যাত্রা শেষ হয়েছে।';
+
+  @override
+  String get challenge2HabitsQuestion =>
+      'কোন আমলগুলো নিয়মিত চালিয়ে যেতে চান?';
+
+  @override
+  String get challenge2HabitIstighfar => 'ইস্তিগফার';
+
+  @override
+  String get challenge2HabitDurood => 'দরুদ শরিফ';
+
+  @override
+  String get challenge2HabitMorningEvening => 'সকাল-সন্ধ্যার আমল';
+
+  @override
+  String get challenge2HabitQuran => 'প্রতিদিন ৫ মিনিট কুরআন';
+
+  @override
+  String get challenge2HabitMiswak => 'মিসওয়াক';
+
+  @override
+  String get challenge2HabitWaqtDua => 'প্রতি ওয়াক্তে দোয়া-জিকির';
+
+  @override
+  String get challenge2HabitIstighfarNote => 'প্রতিদিন ৫০০ বার, যেকোনো সময়';
+
+  @override
+  String get challenge2HabitDuroodNote => 'প্রতিদিন ৫০০ বার, যেকোনো সময়';
+
+  @override
+  String get challenge2HabitMorningEveningNote =>
+      'ফজর আর মাগরিবের পর চারটি জিকির';
+
+  @override
+  String get challenge2HabitQuranNote => 'কুরআনের মিনিট গোনার আমল';
+
+  @override
+  String get challenge2HabitMiswakNote => 'পাঁচ ওয়াক্তে আলাদা টিক';
+
+  @override
+  String get challenge2HabitWaqtDuaNote => 'নামাজের সময়ে ১০ মিনিট';
+
+  @override
+  String get challenge2HabitsKeepButton => 'আমার দৈনিক রুটিনে রাখুন';
+
+  @override
+  String get challenge2HabitsNote =>
+      'টিক দেওয়া আমল আপনার দৈনিক রুটিনে থেকে যাবে। টিক না দিলে চ্যালেঞ্জের জন্য বানানো আমলটা সরিয়ে রাখা হবে। আগে থেকে থাকা আপনার নিজের আমলের লক্ষ্য আর ইতিহাস ঠিক থাকবে।';
+
+  @override
+  String get challenge2HabitsLater => 'পরে ঠিক করব';
+
+  @override
+  String get challenge2HabitsSaved => 'আপনার দৈনিক রুটিন ঠিক করা হলো';
+
+  @override
+  String get challenge2HabitsOpen => 'অভ্যাস ধরে রাখুন';
+
+  @override
+  String get challenge2HabitsFailed => 'হলো না, আবার চেষ্টা করুন';
 }

@@ -342,6 +342,12 @@ final challengeDayReporterProvider = Provider<void>((ref) {
   if (ref.watch(authNotifierProvider) is! AuthAuthenticated) return;
   final joined = ref.watch(challengeJoinedProvider(challenge.id)).value;
   if (joined == null) return;
+  // After the end screen's answer nothing more is sent: an amal the user
+  // did not keep may be put away, and it would count zero on past days.
+  if (ref.watch(challengeHabitsStateProvider(challenge.id)).value ==
+      challengeHabitsSaved) {
+    return;
+  }
   // Builds up to 4110 joined without tagging the challenge's cards.
   ref.watch(challengeCardTaggerProvider(challenge.id));
   final server = ref.watch(challengeServerProvider);
