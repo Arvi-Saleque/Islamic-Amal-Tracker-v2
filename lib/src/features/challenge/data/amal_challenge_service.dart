@@ -925,3 +925,26 @@ Map<String, int> challengeTwoOtherCounts({
     challengeQuranListenKey: minutesOf(challengeQuranListenKey),
   };
 }
+
+/// Challenge 2's extra items (miswak, Quran, a sister's dua) by tag key.
+final challengeTwoItemsProvider =
+    Provider.family<AsyncValue<Map<String, TrackerItem>>, String>((ref, id) {
+      final challenge = _challengeById(id);
+      if (challenge == null) return const AsyncValue.data({});
+      final sources = [
+        ref.watch(_challengeDhikrItemsProvider),
+        ref.watch(_challengeAmalItemsProvider),
+        ref.watch(_challengeReadingItemsProvider),
+      ];
+      for (final source in sources) {
+        if (source.hasError) {
+          return AsyncValue.error(source.error!, source.stackTrace!);
+        }
+        if (!source.hasValue) return const AsyncValue.loading();
+      }
+      return AsyncValue.data(
+        challengeExtraItems([
+          for (final source in sources) ...source.value!,
+        ], challenge),
+      );
+    });

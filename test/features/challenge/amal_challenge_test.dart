@@ -55,8 +55,11 @@ void main() {
     test('card shows from 4 days before until a week after', () {
       expect(currentAmalChallenge(DateTime(2026, 12, 7)), isNull);
       expect(currentAmalChallenge(DateTime(2026, 12, 8)), niyamahChallenge);
-      expect(currentAmalChallenge(DateTime(2026, 12, 23)), niyamahChallenge);
-      expect(currentAmalChallenge(DateTime(2026, 12, 24)), isNull);
+      expect(currentAmalChallenge(DateTime(2026, 12, 22)), niyamahChallenge);
+      // Challenge 2 takes the card from 4 days before its start.
+      expect(currentAmalChallenge(DateTime(2026, 12, 23)), amalChallenge2);
+      expect(currentAmalChallenge(DateTime(2027, 1, 9)), amalChallenge2);
+      expect(currentAmalChallenge(DateTime(2027, 1, 10)), isNull);
     });
 
     test('the reminder item "দরুদ" / "Durood" counts as durood', () {

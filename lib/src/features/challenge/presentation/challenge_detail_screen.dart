@@ -10,6 +10,7 @@ import '../data/challenge_preview.dart';
 import '../domain/amal_challenge.dart';
 import 'challenge_leaderboard_view.dart';
 import 'challenge_rules_sheet.dart';
+import 'challenge_two_rules.dart';
 
 /// Opens the 7-day record of [challenge].
 Future<void> openChallengeDetail(
@@ -63,7 +64,12 @@ class ChallengeDetailScreen extends ConsumerWidget {
               IconButton(
                 key: const ValueKey('challenge-rules-info'),
                 tooltip: l10n.challengeRulesTooltip,
-                onPressed: () => showChallengeRulesSheet(context, challenge),
+                onPressed: () => challenge.grouped
+                    ? showChallengeTwoRules(
+                        context,
+                        days.firstOrNull?.group ?? ChallengeGroup.brother,
+                      )
+                    : showChallengeRulesSheet(context, challenge),
                 icon: Icon(
                   Icons.info_outline_rounded,
                   color: tokens.primaryAccent,
@@ -108,7 +114,9 @@ class ChallengeDetailScreen extends ConsumerWidget {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              l10n.challengeNiyamahWeek1,
+                              challenge.grouped
+                                  ? l10n.challenge2Title
+                                  : l10n.challengeNiyamahWeek1,
                               style: text.labelLarge?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: tokens.textPrimary,
@@ -199,6 +207,27 @@ class _ChallengeGrid extends StatelessWidget {
 
     String shortName(ChallengeDhikr dhikr) =>
         challengeDhikrShortName(l10n, dhikr.key);
+
+    final group = days.firstOrNull?.group;
+    final otherParts = [
+      if (group != null)
+        for (final part in challenge.partsOf(group))
+          if (!challenge.dhikr.any((dhikr) => dhikr.key == part.key)) part,
+    ];
+    String partName(ChallengePart part) => switch (part.key) {
+      'miswak' => l10n.challengeShortMiswak,
+      'fard' => l10n.challengeShortFard,
+      'jamaat' => l10n.challengeShortJamaat,
+      'waqt' => l10n.challengeShortWaqt,
+      _ => l10n.challengeShortQuran,
+    };
+    _Cell partCell(int index, ChallengePart part) {
+      final day = dayAt(index);
+      if (day == null) return ('', null);
+      if (part.done(day.dhikrCounts)) return ('✓', tokens.successColor);
+      final color = isPast(index) ? tokens.dangerColor : tokens.textPrimary;
+      return (n(day.countOf(part.key)), color);
+    }
 
     final cellStyle = text.labelMedium?.copyWith(fontWeight: FontWeight.w600);
     final labelStyle = text.bodySmall?.copyWith(color: tokens.textPrimary);
@@ -355,6 +384,19 @@ class _ChallengeGrid extends StatelessWidget {
             for (final dhikr in challenge.dhikr)
               row(label(shortName(dhikr), n(dhikr.dayTarget)), [
                 for (final i in columns) cell(dhikrCell(i, dhikr)),
+              ]),
+            // Challenge 2: the prayers, miswak and Quran, then the points.
+            for (final part in otherParts)
+              row(label(partName(part), n(part.target)), [
+                for (final i in columns) cell(partCell(i, part)),
+              ]),
+            if (challenge.grouped)
+              row(label(l10n.challenge2PointsRow, n(100)), [
+                for (final i in columns)
+                  cell((
+                    dayAt(i) == null ? '' : n(dayAt(i)!.points),
+                    tokens.textPrimary,
+                  )),
               ]),
           ],
         ),

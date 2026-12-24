@@ -27432,6 +27432,330 @@ abstract class AppLocalizations {
   /// **'Dua and dhikr at prayer time (10 min)'**
   String get challengeWaqtDuaTitle;
 
+  /// No description provided for @challenge2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal Challenge 2'**
+  String get challenge2Title;
+
+  /// No description provided for @challenge2Intro.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days, from Fajr on 27 December to 2 January. Prayers, dhikr, miswak and Quran, 100 points a day, all ticked in one place.'**
+  String get challenge2Intro;
+
+  /// No description provided for @challenge2RulesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get challenge2RulesButton;
+
+  /// No description provided for @challenge2TodayButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s amal'**
+  String get challenge2TodayButton;
+
+  /// No description provided for @challenge2TodayPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {points}/100 points'**
+  String challenge2TodayPoints(String points);
+
+  /// No description provided for @challenge2GroupQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Which board will you be on?'**
+  String get challenge2GroupQuestion;
+
+  /// No description provided for @challenge2Brother.
+  ///
+  /// In en, this message translates to:
+  /// **'Brother'**
+  String get challenge2Brother;
+
+  /// No description provided for @challenge2Sister.
+  ///
+  /// In en, this message translates to:
+  /// **'Sister'**
+  String get challenge2Sister;
+
+  /// No description provided for @challenge2GroupNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Brothers and sisters have their own amal and leaderboards. It can\'t change once the challenge starts.'**
+  String get challenge2GroupNote;
+
+  /// No description provided for @challenge2Everyone.
+  ///
+  /// In en, this message translates to:
+  /// **'For everyone (60 points)'**
+  String get challenge2Everyone;
+
+  /// No description provided for @challenge2BrothersPart.
+  ///
+  /// In en, this message translates to:
+  /// **'For brothers (40 points)'**
+  String get challenge2BrothersPart;
+
+  /// No description provided for @challenge2SistersPart.
+  ///
+  /// In en, this message translates to:
+  /// **'For sisters (40 points)'**
+  String get challenge2SistersPart;
+
+  /// No description provided for @challenge2PartAnyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {count} times, at any time of the day'**
+  String challenge2PartAnyTime(String name, String count);
+
+  /// No description provided for @challenge2PartMorningEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {count} times after Fajr, {count} times after Maghrib'**
+  String challenge2PartMorningEvening(String name, String count);
+
+  /// No description provided for @challenge2PartMiswak.
+  ///
+  /// In en, this message translates to:
+  /// **'Miswak at the five prayers'**
+  String get challenge2PartMiswak;
+
+  /// No description provided for @challenge2PartFard.
+  ///
+  /// In en, this message translates to:
+  /// **'The five fard prayers'**
+  String get challenge2PartFard;
+
+  /// No description provided for @challenge2PartJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 3 prayers in jamaat'**
+  String get challenge2PartJamaat;
+
+  /// No description provided for @challenge2PartQuranBrother.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes of Quran recitation'**
+  String get challenge2PartQuranBrother;
+
+  /// No description provided for @challenge2PartWaqt.
+  ///
+  /// In en, this message translates to:
+  /// **'Each prayer, or when you cannot pray, 10 minutes of your own dua and dhikr at that time'**
+  String get challenge2PartWaqt;
+
+  /// No description provided for @challenge2PartQuranSister.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes of Quran recitation, or 10 minutes of listening'**
+  String get challenge2PartQuranSister;
+
+  /// No description provided for @challenge2Points.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points'**
+  String challenge2Points(String points);
+
+  /// No description provided for @challenge2RulesDay.
+  ///
+  /// In en, this message translates to:
+  /// **'You get points for as much as you do. Doing more than the target adds no points. 100 is a full day.'**
+  String get challenge2RulesDay;
+
+  /// No description provided for @challenge2RulesRank.
+  ///
+  /// In en, this message translates to:
+  /// **'The leaderboard ranks full days first, then total points.'**
+  String get challenge2RulesRank;
+
+  /// No description provided for @challenge2RulesLate.
+  ///
+  /// In en, this message translates to:
+  /// **'If you forget, you can tick it until midnight that day.'**
+  String get challenge2RulesLate;
+
+  /// No description provided for @challenge2RulesPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Only counts go to the server. For sisters, whether it was a prayer or dua and dhikr doesn\'t.'**
+  String get challenge2RulesPrivacy;
+
+  /// No description provided for @challenge2SheetPrayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Five prayers'**
+  String get challenge2SheetPrayers;
+
+  /// No description provided for @challenge2SheetMorningEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning and evening dhikr'**
+  String get challenge2SheetMorningEvening;
+
+  /// No description provided for @challenge2SheetAnyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time of the day'**
+  String get challenge2SheetAnyTime;
+
+  /// No description provided for @challenge2SheetQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get challenge2SheetQuran;
+
+  /// No description provided for @challenge2PrayedJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed in jamaat'**
+  String get challenge2PrayedJamaat;
+
+  /// No description provided for @challenge2PrayedAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed alone'**
+  String get challenge2PrayedAlone;
+
+  /// No description provided for @challenge2PrayedAwal.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed on time'**
+  String get challenge2PrayedAwal;
+
+  /// No description provided for @challenge2PrayedLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed late'**
+  String get challenge2PrayedLate;
+
+  /// No description provided for @challenge2Miswak.
+  ///
+  /// In en, this message translates to:
+  /// **'Used miswak'**
+  String get challenge2Miswak;
+
+  /// No description provided for @challenge2WaqtDua.
+  ///
+  /// In en, this message translates to:
+  /// **'Did 10 minutes of dua and dhikr'**
+  String get challenge2WaqtDua;
+
+  /// No description provided for @challenge2QuranRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran recitation'**
+  String get challenge2QuranRead;
+
+  /// No description provided for @challenge2QuranListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening to recitation'**
+  String get challenge2QuranListen;
+
+  /// No description provided for @challenge2Minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String challenge2Minutes(String minutes);
+
+  /// No description provided for @challenge2MinutesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes done'**
+  String challenge2MinutesDone(String minutes);
+
+  /// No description provided for @challenge2LessMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'One minute less'**
+  String get challenge2LessMinute;
+
+  /// No description provided for @challenge2MoreMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'One minute more'**
+  String get challenge2MoreMinute;
+
+  /// No description provided for @challenge2BeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The challenge counts from Fajr on 27 December. Ticks before then go to your usual amal.'**
+  String get challenge2BeforeStart;
+
+  /// No description provided for @challenge2Leaderboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get challenge2Leaderboard;
+
+  /// No description provided for @challenge2NeedGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a board'**
+  String get challenge2NeedGroup;
+
+  /// No description provided for @challenge2Loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get challenge2Loading;
+
+  /// No description provided for @challenge2PointsRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get challenge2PointsRow;
+
+  /// No description provided for @challengeShortMiswak.
+  ///
+  /// In en, this message translates to:
+  /// **'Miswak'**
+  String get challengeShortMiswak;
+
+  /// No description provided for @challengeShortFard.
+  ///
+  /// In en, this message translates to:
+  /// **'Fard prayers'**
+  String get challengeShortFard;
+
+  /// No description provided for @challengeShortJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat'**
+  String get challengeShortJamaat;
+
+  /// No description provided for @challengeShortWaqt.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times'**
+  String get challengeShortWaqt;
+
+  /// No description provided for @challengeShortQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran (min)'**
+  String get challengeShortQuran;
+
+  /// No description provided for @challenge2LbTotalPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Total points'**
+  String get challenge2LbTotalPoints;
+
+  /// No description provided for @challenge2LbOrderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Most full days first; on a tie, total points. Brothers and sisters have their own boards. Pull down to refresh.'**
+  String get challenge2LbOrderNote;
+
+  /// No description provided for @challenge2LbMeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{days} days · {total} points'**
+  String challenge2LbMeLine(int done, int days, int total);
+
   /// No description provided for @whatsNewTitle.
   ///
   /// In en, this message translates to:

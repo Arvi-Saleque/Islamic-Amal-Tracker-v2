@@ -15,6 +15,7 @@ import 'package:islamic_amal_tracker_v2/src/features/challenge/domain/amal_chall
 import 'package:islamic_amal_tracker_v2/src/features/challenge/presentation/amal_challenge_card.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/home_date_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/features/leaderboard/application/leaderboard_providers.dart';
+import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_gender_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/domain/prayer_gender.dart';
 import 'package:islamic_amal_tracker_v2/src/features/whats_new/whats_new.dart';
 import 'package:islamic_amal_tracker_v2/src/features/whats_new/whats_new_dialog.dart';
@@ -43,6 +44,7 @@ Widget _app({
       todayDateProvider.overrideWithValue(day),
       challengeTodayProvider.overrideWithValue(day),
       nextChallengeFajrProvider.overrideWith((ref) async => fajr),
+      prayerGenderProvider.overrideWith((ref) => Stream.value(gender)),
     ],
     child: MaterialApp(
       locale: Locale(locale),
@@ -147,26 +149,27 @@ void main() {
       expect(find.textContaining('১৮ রজব'), findsOne);
     });
 
-    testWidgets('after week 1 hides, a card still says it until 27 Dec', (
+    testWidgets('from 23 Dec the card is challenge 2 with join and rules', (
       tester,
     ) async {
-      await tester.pumpWidget(
-        _app(
-          home: const Scaffold(body: AmalChallengeCard()),
-          today: DateTime(2026, 12, 27),
-        ),
-      );
-      await tester.pump();
-      expect(find.byKey(const ValueKey('challenge-next-start')), findsOne);
-
-      await tester.pumpWidget(
-        _app(
-          home: const Scaffold(body: AmalChallengeCard()),
-          today: DateTime(2026, 12, 28),
-        ),
-      );
-      await tester.pump();
-      expect(find.byKey(const ValueKey('challenge-next-start')), findsNothing);
+      for (final day in [DateTime(2026, 12, 24), DateTime(2026, 12, 28)]) {
+        await tester.pumpWidget(
+          _app(
+            home: const Scaffold(
+              body: SingleChildScrollView(child: AmalChallengeCard()),
+            ),
+            today: day,
+          ),
+        );
+        await tester.pump();
+        expect(find.text('আমল চ্যালেঞ্জ ২'), findsOne);
+        expect(find.byKey(const ValueKey('challenge-two-join')), findsOne);
+        expect(find.byKey(const ValueKey('challenge-two-info')), findsOne);
+        expect(
+          find.byKey(const ValueKey('challenge-next-start')),
+          findsNothing,
+        );
+      }
     });
 
     test('countdown parts until the start, none after it', () {
@@ -205,20 +208,19 @@ void main() {
       expect(find.byKey(const ValueKey('challenge-countdown')), findsOne);
     });
 
-    testWidgets('after Fajr the card asks to update the app', (tester) async {
+    testWidgets('no countdown once the first day has come', (tester) async {
       await tester.pumpWidget(
         _app(
-          home: const Scaffold(body: AmalChallengeCard()),
+          home: const Scaffold(
+            body: SingleChildScrollView(child: AmalChallengeCard()),
+          ),
           today: DateTime(2026, 12, 27),
           fajr: DateTime.now().subtract(const Duration(minutes: 1)),
         ),
       );
       await tester.pump();
       expect(find.byKey(const ValueKey('challenge-countdown')), findsNothing);
-      expect(
-        find.byKey(const ValueKey('challenge-started-update')),
-        findsOne,
-      );
+      expect(find.byKey(const ValueKey('challenge-two-join')), findsOne);
     });
 
     testWidgets('no countdown without prayer times', (tester) async {
@@ -229,7 +231,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.byKey(const ValueKey('challenge-next-start')), findsOne);
+      expect(find.byKey(const ValueKey('challenge-two-join')), findsOne);
       expect(find.byKey(const ValueKey('challenge-countdown')), findsNothing);
     });
 

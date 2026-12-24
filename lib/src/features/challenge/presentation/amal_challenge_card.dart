@@ -24,6 +24,10 @@ import '../data/challenge_server.dart';
 import '../domain/amal_challenge.dart';
 import 'challenge_detail_screen.dart';
 import 'challenge_dhikr_sheet.dart';
+import 'challenge_two_rules.dart';
+import 'challenge_two_sheet.dart';
+import '../../prayer/data/prayer_gender_service.dart';
+import '../../prayer/domain/prayer_gender.dart';
 
 /// Home card of the running amal challenge (Niyamah, 7-13 Dec 2026):
 /// sign in, join, then the days and what is left today. Shown from a few
@@ -59,7 +63,9 @@ class AmalChallengeCard extends ConsumerWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              l10n.challengeNiyamahWeek1,
+              challenge.grouped
+                  ? l10n.challenge2Title
+                  : l10n.challengeNiyamahWeek1,
               style: text.labelLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: tokens.textPrimary,
@@ -82,7 +88,52 @@ class AmalChallengeCard extends ConsumerWidget {
       DateFormat('d MMMM', l10n.localeName).format(challenge.start),
     );
 
-    if (user == null || joined == null) {
+    if ((user == null || joined == null) && challenge.grouped) {
+      final gender = ref.watch(prayerGenderProvider).value;
+      children.addAll([
+        Text(
+          l10n.challenge2Intro,
+          style: text.bodyMedium?.copyWith(color: tokens.textSecondary),
+        ),
+        if (today.isBefore(challenge.start)) const ChallengeCountdown(),
+        const SizedBox(height: 10),
+        if (!today.isAfter(challenge.lastDay))
+          Row(
+            children: [
+              OutlinedButton.icon(
+                key: const ValueKey('challenge-two-info'),
+                onPressed: () => showChallengeTwoRules(
+                  context,
+                  gender == PrayerGender.female
+                      ? ChallengeGroup.sister
+                      : ChallengeGroup.brother,
+                ),
+                icon: const Icon(Icons.info_outline_rounded),
+                label: Text(l10n.challenge2RulesButton),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton(
+                  key: const ValueKey('challenge-two-join'),
+                  onPressed: user == null
+                      ? () => context.push('/auth/signin')
+                      : () => showChallengeJoinSheet(context, challenge),
+                  child: Text(
+                    user == null
+                        ? l10n.challengeSignInToJoin
+                        : l10n.challengeJoin,
+                  ),
+                ),
+              ),
+            ],
+          )
+        else
+          Text(
+            l10n.challengeEndedNote,
+            style: text.bodySmall?.copyWith(color: tokens.textMuted),
+          ),
+      ]);
+    } else if (user == null || joined == null) {
       children.addAll([
         Text(
           l10n.challengeIntro,
@@ -156,7 +207,7 @@ class AmalChallengeCard extends ConsumerWidget {
         .firstOrNull;
 
     final left = <String>[];
-    if (todayDay != null) {
+    if (todayDay != null && !challenge.grouped) {
       for (final dhikr in challenge.dhikr) {
         if (todayDay.dhikrDone(dhikr)) continue;
         left.add(
@@ -175,12 +226,13 @@ class AmalChallengeCard extends ConsumerWidget {
       const SizedBox(height: 8),
       ChallengeDayDots(challenge: challenge, days: days, today: today),
       const SizedBox(height: 6),
-      if (today.isBefore(challenge.start))
+      if (today.isBefore(challenge.start)) ...[
         Text(
           startText,
           style: text.bodySmall?.copyWith(color: tokens.textMuted),
-        )
-      else ...[
+        ),
+        if (challenge.grouped) const ChallengeCountdown(),
+      ] else ...[
         Text(
           l10n.challengeDaysDone(completed, challenge.days),
           style: text.labelMedium?.copyWith(
@@ -188,7 +240,19 @@ class AmalChallengeCard extends ConsumerWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        if (todayDay != null) ...[
+        if (todayDay != null && challenge.grouped) ...[
+          const SizedBox(height: 4),
+          Text(
+            l10n.challenge2TodayPoints(_digits(l10n, todayDay.points)),
+            key: const ValueKey('challenge-two-card-points'),
+            style: text.bodyMedium?.copyWith(
+              color: todayDay.complete
+                  ? tokens.successColor
+                  : tokens.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ] else if (todayDay != null) ...[
           const SizedBox(height: 4),
           if (left.isEmpty)
             Text(
@@ -221,9 +285,15 @@ class AmalChallengeCard extends ConsumerWidget {
           if (!today.isAfter(challenge.lastDay))
             FilledButton.icon(
               key: const ValueKey('challenge-today-dhikr'),
-              onPressed: () => showChallengeDhikrSheet(context, challenge),
+              onPressed: () => challenge.grouped
+                  ? showChallengeTwoSheet(context, challenge)
+                  : showChallengeDhikrSheet(context, challenge),
               icon: const Icon(Icons.touch_app_rounded, size: 18),
-              label: Text(l10n.challengeTodayDhikrButton),
+              label: Text(
+                challenge.grouped
+                    ? l10n.challenge2TodayButton
+                    : l10n.challengeTodayDhikrButton,
+              ),
             ),
           TextButton.icon(
             key: const ValueKey('challenge-see-details'),
@@ -623,6 +693,11 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
   ChallengeHandleProblem? _problem;
   bool _busy = false;
 
+  /// Challenge 2: the board the user picks (preset from the prayer page's
+  /// brother / sister answer).
+  ChallengeGroup? _group;
+  bool _groupMissing = false;
+
   @override
   void dispose() {
     _handle.dispose();
@@ -655,6 +730,11 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
       setState(() => _problem = local);
       return;
     }
+    final group = _group;
+    if (widget.challenge.grouped && group == null) {
+      setState(() => _groupMissing = true);
+      return;
+    }
     if (kChallengePreview) {
       // Video build: a real join on the phone (dhikr items, settings, synced
       // with the account like any other), but nothing goes to the challenge
@@ -671,9 +751,7 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
             challengeHandleSettingKey,
             normalizeChallengeHandle(_handle.text),
           );
-      await ref
-          .read(amalChallengeServiceProvider)
-          .join(l10n, widget.challenge, ref.read(todayDateProvider));
+      await _joinOnPhone(l10n, group);
       // The reminders' plan on the new Istighfar/Durood cards right away.
       unawaited(
         ref
@@ -702,7 +780,7 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
         return;
       }
       try {
-        await server.join(widget.challenge);
+        await server.join(widget.challenge, group: group);
       } catch (_) {
         if (mounted) {
           setState(() {
@@ -712,15 +790,81 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
         }
         return;
       }
-      await ref
-          .read(amalChallengeServiceProvider)
-          .join(l10n, widget.challenge, ref.read(todayDateProvider));
+      await _joinOnPhone(l10n, group);
       navigator.pop();
       messenger.showSnackBar(SnackBar(content: Text(l10n.challengeJoined)));
     } catch (_) {
       if (mounted) setState(() => _busy = false);
       messenger.showSnackBar(SnackBar(content: Text(l10n.challengeJoinFailed)));
     }
+  }
+
+  Future<void> _joinOnPhone(AppLocalizations l10n, ChallengeGroup? group) {
+    final service = ref.read(amalChallengeServiceProvider);
+    final today = ref.read(todayDateProvider);
+    if (widget.challenge.grouped && group != null) {
+      return service.joinWithGroup(l10n, widget.challenge, today, group);
+    }
+    return service.join(l10n, widget.challenge, today);
+  }
+
+  Widget _groupChoice(AppLocalizations l10n) {
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final gender = ref.watch(prayerGenderProvider).value;
+    _group ??= switch (gender) {
+      PrayerGender.male => ChallengeGroup.brother,
+      PrayerGender.female => ChallengeGroup.sister,
+      _ => null,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.challenge2GroupQuestion,
+          style: text.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<ChallengeGroup>(
+            key: const ValueKey('challenge-two-group'),
+            emptySelectionAllowed: true,
+            showSelectedIcon: true,
+            segments: [
+              ButtonSegment(
+                value: ChallengeGroup.brother,
+                label: Text(l10n.challenge2Brother),
+              ),
+              ButtonSegment(
+                value: ChallengeGroup.sister,
+                label: Text(l10n.challenge2Sister),
+              ),
+            ],
+            selected: {?_group},
+            onSelectionChanged: _busy
+                ? null
+                : (picked) => setState(() {
+                    _group = picked.firstOrNull;
+                    _groupMissing = false;
+                  }),
+          ),
+        ),
+        if (_groupMissing) ...[
+          const SizedBox(height: 4),
+          Text(
+            l10n.challenge2NeedGroup,
+            style: text.bodySmall?.copyWith(color: tokens.dangerColor),
+          ),
+        ],
+        const SizedBox(height: 4),
+        Text(
+          l10n.challenge2GroupNote,
+          style: text.bodySmall?.copyWith(color: tokens.textMuted),
+        ),
+        if (_group case final group?) ChallengeTwoRulesList(group: group),
+      ],
+    );
   }
 
   @override
@@ -773,58 +917,61 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
                 onSubmitted: (_) => _busy ? null : _join(),
               ),
               const SizedBox(height: 8),
-              FutureBuilder(
-                future: _states,
-                builder: (context, snapshot) {
-                  final states = snapshot.data;
-                  return Column(
-                    children: [
-                      for (final (dhikr, item) in pairs)
-                        ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(challengeItemShortName(item)),
-                          subtitle: Text(
-                            dhikr.anyTime
-                                ? l10n.challengePerDay(dhikr.perTime)
-                                : l10n.challengePerMorningEvening(
-                                    dhikr.perTime,
+              if (widget.challenge.grouped)
+                _groupChoice(l10n)
+              else
+                FutureBuilder(
+                  future: _states,
+                  builder: (context, snapshot) {
+                    final states = snapshot.data;
+                    return Column(
+                      children: [
+                        for (final (dhikr, item) in pairs)
+                          ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(challengeItemShortName(item)),
+                            subtitle: Text(
+                              dhikr.anyTime
+                                  ? l10n.challengePerDay(dhikr.perTime)
+                                  : l10n.challengePerMorningEvening(
+                                      dhikr.perTime,
+                                    ),
+                            ),
+                            trailing: states == null
+                                ? null
+                                : Text(
+                                    states[dhikr.key]?.$1 ==
+                                            RoutineAmalState.missing
+                                        ? l10n.challengeItemAdd
+                                        : l10n.challengeItemPresent,
+                                    style: text.labelSmall?.copyWith(
+                                      color: tokens.textMuted,
+                                    ),
                                   ),
                           ),
-                          trailing: states == null
-                              ? null
-                              : Text(
-                                  states[dhikr.key]?.$1 ==
-                                          RoutineAmalState.missing
-                                      ? l10n.challengeItemAdd
-                                      : l10n.challengeItemPresent,
-                                  style: text.labelSmall?.copyWith(
-                                    color: tokens.textMuted,
+                        for (final item in challengeExtraAmalItems(l10n))
+                          ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(challengeItemShortName(item)),
+                            subtitle: Text(l10n.challengeAfterFivePrayers),
+                            trailing: states == null
+                                ? null
+                                : Text(
+                                    states[item.key]?.$1 ==
+                                            RoutineAmalState.missing
+                                        ? l10n.challengeItemAdd
+                                        : l10n.challengeItemPresent,
+                                    style: text.labelSmall?.copyWith(
+                                      color: tokens.textMuted,
+                                    ),
                                   ),
-                                ),
-                        ),
-                      for (final item in challengeExtraAmalItems(l10n))
-                        ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(challengeItemShortName(item)),
-                          subtitle: Text(l10n.challengeAfterFivePrayers),
-                          trailing: states == null
-                              ? null
-                              : Text(
-                                  states[item.key]?.$1 ==
-                                          RoutineAmalState.missing
-                                      ? l10n.challengeItemAdd
-                                      : l10n.challengeItemPresent,
-                                  style: text.labelSmall?.copyWith(
-                                    color: tokens.textMuted,
-                                  ),
-                                ),
-                        ),
-                    ],
-                  );
-                },
-              ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
               const SizedBox(height: 8),
               Text(
                 l10n.challengeConsent,
