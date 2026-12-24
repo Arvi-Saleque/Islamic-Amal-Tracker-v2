@@ -16,6 +16,26 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
     return query.watch();
   }
 
+  /// Non-deleted amal ticks from [from] to [to] (calendar days, both
+  /// included; the amal challenge's days).
+  Stream<List<DailyAmalLog>> watchDailyAmalLogsBetween(
+    DateTime from,
+    DateTime to,
+  ) {
+    final query = _database.select(_database.dailyAmalLogs)
+      ..where(
+        (log) =>
+            log.logDate.isBiggerOrEqualCalendarDayValue(
+              AppDateUtils.dateOnly(from),
+            ) &
+            log.logDate.isSmallerOrEqualCalendarDayValue(
+              AppDateUtils.dateOnly(to),
+            ) &
+            log.deletedAt.isNull(),
+      );
+    return query.watch();
+  }
+
   /// The day's ticks of amal and routine habits (the routine page and the
   /// routine widget).
   Stream<List<DailyAmalLog>> watchRoutineTickLogsForDate(DateTime date) {

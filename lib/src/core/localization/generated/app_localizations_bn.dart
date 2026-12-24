@@ -16189,7 +16189,212 @@ class AppLocalizationsBn extends AppLocalizations {
   String get challengeCountdownSeconds => 'সেকেন্ড';
 
   @override
-  String get challengeStartedUpdate => 'চ্যালেঞ্জ শুরু হয়ে গেছে। যোগ দিতে Play Store থেকে অ্যাপটি আপডেট করুন।';
+  String get challengeStartedUpdate =>
+      'চ্যালেঞ্জ শুরু হয়ে গেছে। যোগ দিতে Play Store থেকে অ্যাপটি আপডেট করুন।';
+
+  @override
+  String get challengeQuranItemTitle => 'কুরআন তিলাওয়াত (মিনিট)';
+
+  @override
+  String get challengeWaqtDuaTitle => 'ওয়াক্তের দোয়া-জিকির (১০ মিনিট)';
+
+  @override
+  String get challenge2Title => 'আমল চ্যালেঞ্জ ২';
+
+  @override
+  String get challenge2Intro =>
+      '৭ দিন, ২৭ ডিসেম্বর ফজর থেকে ২ জানুয়ারি। নামাজ, জিকির, মিসওয়াক আর কুরআন, দিনে ১০০ পয়েন্ট। সব এক জায়গা থেকে টিক দেওয়া যাবে।';
+
+  @override
+  String get challenge2RulesButton => 'নিয়ম';
+
+  @override
+  String get challenge2TodayButton => 'আজকের আমল';
+
+  @override
+  String challenge2TodayPoints(String points) {
+    return 'আজ $points/১০০ পয়েন্ট';
+  }
+
+  @override
+  String get challenge2GroupQuestion => 'আপনি কোন বোর্ডে থাকবেন?';
+
+  @override
+  String get challenge2Brother => 'ভাই';
+
+  @override
+  String get challenge2Sister => 'বোন';
+
+  @override
+  String get challenge2GroupNote =>
+      'ভাই আর বোনদের আমল আর লিডারবোর্ড আলাদা। চ্যালেঞ্জ শুরুর পর আর বদলানো যাবে না।';
+
+  @override
+  String get challenge2Everyone => 'সবার জন্য (৬০ পয়েন্ট)';
+
+  @override
+  String get challenge2BrothersPart => 'ভাইদের জন্য (৪০ পয়েন্ট)';
+
+  @override
+  String get challenge2SistersPart => 'বোনদের জন্য (৪০ পয়েন্ট)';
+
+  @override
+  String challenge2PartAnyTime(String name, String count) {
+    return '$name $count বার, দিনের যেকোনো সময়';
+  }
+
+  @override
+  String challenge2PartMorningEvening(String name, String count) {
+    return '$name ফজরের পর $count বার, মাগরিবের পর $count বার';
+  }
+
+  @override
+  String get challenge2PartMiswak => 'পাঁচ ওয়াক্তে মিসওয়াক';
+
+  @override
+  String get challenge2PartFard => 'পাঁচ ওয়াক্ত ফরজ নামাজ';
+
+  @override
+  String get challenge2PartJamaat => 'অন্তত ৩ ওয়াক্ত জামাতে';
+
+  @override
+  String get challenge2PartQuranBrother => '৫ মিনিট কুরআন তিলাওয়াত';
+
+  @override
+  String get challenge2PartWaqt =>
+      'প্রতি ওয়াক্তে নামাজ, না পারলে সেই সময়ে ১০ মিনিট নিজের মতো দোয়া-জিকির';
+
+  @override
+  String get challenge2PartQuranSister =>
+      '৫ মিনিট কুরআন তিলাওয়াত, অথবা ১০ মিনিট তিলাওয়াত শোনা';
+
+  @override
+  String challenge2Points(String points) {
+    return '$points পয়েন্ট';
+  }
+
+  @override
+  String get challenge2RulesDay =>
+      'যতটুকু করবেন ততটুকু পয়েন্ট পাবেন। লক্ষ্যের বেশি করলেও পয়েন্ট বাড়ে না। ১০০ হলে পুরো দিন।';
+
+  @override
+  String get challenge2RulesRank =>
+      'লিডারবোর্ডে আগে পুরো দিনের সংখ্যা, তারপর মোট পয়েন্ট।';
+
+  @override
+  String get challenge2RulesLate =>
+      'ভুলে গেলে সেদিন রাত ১২টা পর্যন্ত টিক দেওয়া যাবে।';
+
+  @override
+  String get challenge2RulesPrivacy =>
+      'সার্ভারে শুধু সংখ্যা যায়। বোনদের ক্ষেত্রে নামাজ নাকি দোয়া-জিকির, তা যায় না।';
+
+  @override
+  String get challenge2SheetPrayers => 'পাঁচ ওয়াক্ত';
+
+  @override
+  String get challenge2SheetMorningEvening => 'সকাল-সন্ধ্যার জিকির';
+
+  @override
+  String get challenge2SheetAnyTime => 'দিনের যেকোনো সময়';
+
+  @override
+  String get challenge2SheetQuran => 'কুরআন';
+
+  @override
+  String get challenge2PrayedJamaat => 'জামাতে পড়েছি';
+
+  @override
+  String get challenge2PrayedAlone => 'একা পড়েছি';
+
+  @override
+  String get challenge2PrayedAwal => 'আউয়াল ওয়াক্তে পড়েছি';
+
+  @override
+  String get challenge2PrayedLate => 'দেরিতে পড়েছি';
+
+  @override
+  String get challenge2Miswak => 'মিসওয়াক করেছি';
+
+  @override
+  String get challenge2WaqtDua => '১০ মিনিট দোয়া-জিকির করেছি';
+
+  @override
+  String get challenge2QuranRead => 'কুরআন তিলাওয়াত';
+
+  @override
+  String get challenge2QuranListen => 'তিলাওয়াত শোনা';
+
+  @override
+  String challenge2Minutes(String minutes) {
+    return '$minutes মিনিট';
+  }
+
+  @override
+  String challenge2MinutesDone(String minutes) {
+    return '$minutes মিনিট হয়ে গেছে';
+  }
+
+  @override
+  String get challenge2LessMinute => 'এক মিনিট কম';
+
+  @override
+  String get challenge2MoreMinute => 'এক মিনিট বেশি';
+
+  @override
+  String get challenge2BeforeStart =>
+      'চ্যালেঞ্জের হিসাব শুরু হবে ২৭ ডিসেম্বর ফজর থেকে। এখন টিক দিলে তা আপনার সাধারণ আমলে জমা হবে।';
+
+  @override
+  String get challenge2Leaderboard => 'লিডারবোর্ড';
+
+  @override
+  String get challenge2NeedGroup => 'একটা বোর্ড বেছে নিন';
+
+  @override
+  String get challenge2Loading => 'লোড হচ্ছে…';
+
+  @override
+  String get challenge2PointsRow => 'পয়েন্ট';
+
+  @override
+  String get challengeShortMiswak => 'মিসওয়াক';
+
+  @override
+  String get challengeShortFard => 'ফরজ নামাজ';
+
+  @override
+  String get challengeShortJamaat => 'জামাত';
+
+  @override
+  String get challengeShortWaqt => 'ওয়াক্ত';
+
+  @override
+  String get challengeShortQuran => 'কুরআন (মিনিট)';
+
+  @override
+  String get challenge2LbTotalPoints => 'মোট পয়েন্ট';
+
+  @override
+  String get challenge2LbOrderNote =>
+      'বেশি দিন পূর্ণ যার সে আগে; সমান হলে মোট পয়েন্ট দেখে। ভাই আর বোনদের বোর্ড আলাদা। নতুন করে দেখতে নিচে টানুন।';
+
+  @override
+  String challenge2LbMeLine(int done, int days, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$doneString/$daysString দিন · $totalString পয়েন্ট';
+  }
 
   @override
   String get whatsNewTitle => 'নতুন কী এলো';

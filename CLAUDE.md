@@ -29,6 +29,19 @@ the channels, the approved video and image styles, and the scheduling
 gotchas.
 
 ### Where things stand (2026-12-24)
+- **2.3.24+4123** (branch `feat/amal-challenge-2`): Amal Challenge 2 in
+  the app. `amalChallenge2` (`amal2_2026_12`, 27 Dec, 7 days) with
+  `groupParts` (brother / sister, `ChallengePart` with points,
+  `scoreChallengeDay`, same numbers as 0092). Join asks the board
+  (`joinWithGroup`, setting `challenge.<id>.group`) and makes tagged items
+  (`ensureChallengeTwoItems`): miswak per prayer (`miswak_fajr` ...; the
+  one-a-day "মিসওয়াক ব্যবহার" amal is archived with metadata
+  `challenge_set_aside` so it can come back), a Quran minutes reading item,
+  and for sisters a listening item and the "ওয়াক্তের দোয়া-জিকির" dhikr card
+  (5 times, 1 each). `challengeTwoDays` counts prayers, jamaat, a sister's
+  waqt (prayed or dua), miswak and minutes; the server gets counts only.
+  `ChallengeTwoSheet` ticks the whole day through the app's own write paths.
+  Needs migration 0092 on the server first. Next upload after it: **4124**.
 - Amal Challenge 2 moved to **27 Dec 2026 from Fajr** (18 Rajab, 7 days,
   to 2 Jan). Small release **2.3.23+4122** (branch
   `feat/challenge-2-countdown`): the Home card between challenges says

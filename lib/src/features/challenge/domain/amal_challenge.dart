@@ -41,6 +41,7 @@ class AmalChallenge {
     required this.days,
     required this.dhikr,
     DateTime? boardStart,
+    this.groupParts = const {},
   }) : _boardStart = boardStart;
 
   /// Also the synced setting key's suffix (`challenge.<id>`) and the
@@ -51,6 +52,17 @@ class AmalChallenge {
   final DateTime start;
   final int days;
   final List<ChallengeDhikr> dhikr;
+
+  /// Challenge 2 on: what each group's day holds, with points (the dhikr
+  /// above are counted as parts too). Empty for challenge 1.
+  final Map<ChallengeGroup, List<ChallengePart>> groupParts;
+
+  /// Brothers and sisters have their own amal, points and boards.
+  bool get grouped => groupParts.isNotEmpty;
+
+  /// [group]'s parts (both groups' share the dhikr and miswak).
+  List<ChallengePart> partsOf(ChallengeGroup group) =>
+      groupParts[group] ?? const [];
 
   final DateTime? _boardStart;
 
@@ -112,13 +124,174 @@ final niyamahChallenge = AmalChallenge(
   ],
 );
 
+/// Brothers or sisters: challenge 2's two sets of amal and two boards.
+enum ChallengeGroup {
+  brother('brother'),
+  sister('sister');
+
+  const ChallengeGroup(this.value);
+
+  /// The server's `challenge_participants.grp`.
+  final String value;
+}
+
+ChallengeGroup? challengeGroupFromValue(String? value) => switch (value) {
+  'brother' => ChallengeGroup.brother,
+  'sister' => ChallengeGroup.sister,
+  _ => null,
+};
+
+/// One counted part of a challenge 2 day: a count toward [target] (at most
+/// [max] counted) worth [points], partly for part of the target. With
+/// [altKey] (sisters' Quran: read 5 minutes or listen 10) the better of the
+/// two counts. The server (`challenges.rules`, migration 0092) has the same
+/// numbers.
+class ChallengePart {
+  const ChallengePart({
+    required this.key,
+    required this.target,
+    required this.max,
+    required this.points,
+    this.altKey,
+    this.altTarget,
+  });
+
+  final String key;
+  final int target;
+  final int max;
+  final int points;
+  final String? altKey;
+  final int? altTarget;
+
+  int _clamp(int value, int most) =>
+      value < 0 ? 0 : (value > most ? most : value);
+
+  /// 0..1 of the part done, from the day's [counts].
+  double share(Map<String, int> counts) {
+    final own = _clamp(counts[key] ?? 0, max);
+    var ratio = (own > target ? target : own) / (target < 1 ? 1 : target);
+    final alt = altKey;
+    final altGoal = altTarget;
+    if (alt != null && altGoal != null) {
+      final other = _clamp(counts[alt] ?? 0, max);
+      final altRatio =
+          (other > altGoal ? altGoal : other) / (altGoal < 1 ? 1 : altGoal);
+      if (altRatio > ratio) ratio = altRatio;
+    }
+    return ratio;
+  }
+
+  bool done(Map<String, int> counts) => share(counts) >= 1;
+}
+
+/// A day's points (whole points, rounded down like the server) and whether
+/// every part reached its target (100 points).
+({int points, bool complete}) scoreChallengeDay(
+  List<ChallengePart> parts,
+  Map<String, int> counts,
+) {
+  var points = 0.0;
+  var complete = parts.isNotEmpty;
+  for (final part in parts) {
+    final share = part.share(counts);
+    points += part.points * share;
+    if (share < 1) complete = false;
+  }
+  return (points: (points + 0.000001).floor(), complete: complete);
+}
+
+/// The five prayer times of challenge 2's rows, in order.
+const challengeWaqtSlots = [
+  RoutineSlot.afterFajr,
+  RoutineSlot.afterDhuhr,
+  RoutineSlot.afterAsr,
+  RoutineSlot.afterMaghrib,
+  RoutineSlot.afterIsha,
+];
+
+/// Challenge 2's miswak item key of each prayer time (one amal each, so a
+/// time's tick is its own; the amal page's "মিসওয়াক (ফজর)" ...).
+const challengeMiswakKeys = {
+  RoutineSlot.afterFajr: 'miswak_fajr',
+  RoutineSlot.afterDhuhr: 'miswak_dhuhr',
+  RoutineSlot.afterAsr: 'miswak_asr',
+  RoutineSlot.afterMaghrib: 'miswak_maghrib',
+  RoutineSlot.afterIsha: 'miswak_isha',
+};
+
+/// Tag keys of challenge 2's items besides its dhikr.
+const challengeWaqtDuaKey = 'waqt_dua';
+const challengeQuranKey = 'quran';
+const challengeQuranListenKey = 'quran_listen';
+
+const _commonParts = [
+  ChallengePart(key: 'astaghfirullah', target: 500, max: 10000, points: 15),
+  ChallengePart(key: 'durood_shareef', target: 500, max: 10000, points: 15),
+  ChallengePart(key: 'three_quls', target: 6, max: 6, points: 5),
+  ChallengePart(key: 'allahumma_ajirni', target: 14, max: 14, points: 5),
+  ChallengePart(key: 'bismillahilladhi', target: 6, max: 6, points: 5),
+  ChallengePart(key: 'hasbiyallahu', target: 14, max: 14, points: 5),
+  ChallengePart(key: 'miswak', target: 5, max: 5, points: 10),
+];
+
+/// Amal Challenge 2 (the owner, 2026-12-24): 27 Dec 2026 from Fajr to
+/// 2 Jan 2027, 100 points a day. Everyone (60): Istighfar and Durood 500
+/// each at any time (15 each), the four morning and evening dhikr (5
+/// each), miswak at the five prayers (10). Brothers (40): the five fard
+/// (15), in jamaat in at least three (15), Quran 5 minutes (10). Sisters
+/// (40): each prayer time prayed, or ten minutes of her own dua and dhikr
+/// at that time (25); Quran 5 minutes read or 10 minutes listened (15).
+final amalChallenge2 = AmalChallenge(
+  id: 'amal2_2026_12',
+  start: DateTime(2026, 12, 27),
+  days: 7,
+  dhikr: const [
+    ChallengeDhikr(key: 'astaghfirullah', perTime: 500),
+    ChallengeDhikr(key: 'durood_shareef', perTime: 500),
+    ChallengeDhikr(key: 'three_quls', perTime: 3, slots: _morningEvening),
+    ChallengeDhikr(key: 'allahumma_ajirni', perTime: 7, slots: _morningEvening),
+    ChallengeDhikr(key: 'bismillahilladhi', perTime: 3, slots: _morningEvening),
+    ChallengeDhikr(key: 'hasbiyallahu', perTime: 7, slots: _morningEvening),
+  ],
+  groupParts: const {
+    ChallengeGroup.brother: [
+      ..._commonParts,
+      ChallengePart(key: 'fard', target: 5, max: 5, points: 15),
+      ChallengePart(key: 'jamaat', target: 3, max: 5, points: 15),
+      ChallengePart(key: challengeQuranKey, target: 5, max: 600, points: 10),
+    ],
+    ChallengeGroup.sister: [
+      ..._commonParts,
+      ChallengePart(key: 'waqt', target: 5, max: 5, points: 25),
+      ChallengePart(
+        key: challengeQuranKey,
+        target: 5,
+        max: 600,
+        points: 15,
+        altKey: challengeQuranListenKey,
+        altTarget: 10,
+      ),
+    ],
+  },
+);
+
+/// The challenges the app knows, by id.
+AmalChallenge? amalChallengeById(String id) => switch (id) {
+  'niyamah_2026_12' => niyamahChallenge,
+  'amal2_2026_12' => amalChallenge2,
+  _ => null,
+};
+
 /// Join settings of earlier challenges, removed when the user joins
 /// (the owner, 2026-12-06: the 6-12 Dec week never ran).
 const oldChallengeIds = ['niyamah_w1'];
 
-/// The challenge running or about to run (null when none).
-AmalChallenge? currentAmalChallenge(DateTime today) =>
-    niyamahChallenge.showsOn(today) ? niyamahChallenge : null;
+/// The challenge running or about to run (null when none). Challenge 2
+/// shows from a few days before its start; challenge 1 only until then.
+AmalChallenge? currentAmalChallenge(DateTime today) {
+  if (amalChallenge2.showsOn(today)) return amalChallenge2;
+  return niyamahChallenge.showsOn(today) ? niyamahChallenge : null;
+}
 
 /// The next challenge's start: Amal Challenge 2 begins at Fajr on 18 Rajab,
 /// 27 Dec 2026 (the owner, 2026-12-24; first announced as 24 Dec). Its
@@ -174,26 +347,44 @@ class ChallengeDay {
     required this.date,
     required this.dhikrCounts,
     required this.challenge,
+    this.group,
   });
 
   final DateTime date;
 
-  /// Day count per dhikr key.
+  /// Day count per dhikr key; for challenge 2 every part's count (prayers,
+  /// miswak, Quran minutes too).
   final Map<String, int> dhikrCounts;
   final AmalChallenge challenge;
+
+  /// Challenge 2: whose parts count (null: not chosen yet).
+  final ChallengeGroup? group;
+
+  List<ChallengePart> get _parts =>
+      group == null ? const [] : challenge.partsOf(group!);
 
   int countOf(String key) => dhikrCounts[key] ?? 0;
 
   bool dhikrDone(ChallengeDhikr dhikr) => countOf(dhikr.key) >= dhikr.dayTarget;
 
-  bool get complete => challenge.dhikr.every(dhikrDone);
+  bool get complete => challenge.grouped
+      ? scoreChallengeDay(_parts, dhikrCounts).complete
+      : challenge.dhikr.every(dhikrDone);
 
-  /// Dhikr done, of [totalParts].
-  int get partsDone => challenge.dhikr.where(dhikrDone).length;
+  /// Challenge 2's points of the day (0-100).
+  int get points => scoreChallengeDay(_parts, dhikrCounts).points;
 
-  int get totalParts => challenge.dhikr.length;
+  /// Parts done, of [totalParts].
+  int get partsDone => challenge.grouped
+      ? _parts.where((part) => part.done(dhikrCounts)).length
+      : challenge.dhikr.where(dhikrDone).length;
 
-  /// Every counted dhikr of the day (the leaderboard's tie-break).
-  int get totalCount =>
-      challenge.dhikr.fold(0, (sum, dhikr) => sum + countOf(dhikr.key));
+  int get totalParts =>
+      challenge.grouped ? _parts.length : challenge.dhikr.length;
+
+  /// Every counted dhikr of the day (the leaderboard's tie-break); for
+  /// challenge 2 the day's points.
+  int get totalCount => challenge.grouped
+      ? points
+      : challenge.dhikr.fold(0, (sum, dhikr) => sum + countOf(dhikr.key));
 }

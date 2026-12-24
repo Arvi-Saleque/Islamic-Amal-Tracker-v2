@@ -33,6 +33,20 @@ Map<String, Object?> _metadata(TrackerItem item) {
 }
 
 /// The challenge dhikr key [item] is the card of in [challenge], or null.
+/// Metadata on an item the user had that a challenge put away while it
+/// runs (the one-a-day "মিসওয়াক ব্যবহার" amal, challenge 2): the
+/// challenge's id, so it can come back.
+const challengeSetAsideKey = 'challenge_set_aside';
+
+/// Any key [item] carries for [challenge] (its dhikr's or an extra item's,
+/// such as challenge 2's miswak), or null.
+String? challengeTagOf(TrackerItem item, AmalChallenge challenge) {
+  final metadata = _metadata(item);
+  if (metadata[challengeTagKey] != challenge.id) return null;
+  final key = metadata[challengeDhikrTagKey];
+  return key is String ? key : null;
+}
+
 String? challengeCardKey(TrackerItem item, AmalChallenge challenge) {
   final metadata = _metadata(item);
   if (metadata[challengeTagKey] != challenge.id) return null;

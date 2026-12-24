@@ -387,7 +387,9 @@ class _ChallengeLeaderboardViewState
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
                   child: Text(
-                    l10n.challengeLbOrderNote,
+                    widget.challenge.grouped
+                        ? l10n.challenge2LbOrderNote
+                        : l10n.challengeLbOrderNote,
                     textAlign: TextAlign.center,
                     style: text.bodySmall?.copyWith(
                       color: tokens.textMuted,
@@ -412,6 +414,7 @@ class _ChallengeLeaderboardViewState
             right: 12,
             bottom: barBottom,
             child: _MeBar(
+              points: widget.challenge.grouped,
               key: _meBarKey,
               me: me,
               days: challenge.days,
@@ -720,7 +723,9 @@ class _SummaryCard extends StatelessWidget {
               const SizedBox(width: 8),
               stat(
                 summary == null ? '–' : number.format(summary!.total),
-                l10n.challengeLbTotalDhikr,
+                challenge.grouped
+                    ? l10n.challenge2LbTotalPoints
+                    : l10n.challengeLbTotalDhikr,
               ),
             ],
           ),
@@ -1094,8 +1099,11 @@ class _MeBar extends StatelessWidget {
     required this.days,
     required this.todayIndex,
     required this.onShowMe,
+    this.points = false,
   });
 
+  /// Challenge 2: the total is points, not dhikr.
+  final bool points;
   final ChallengeLeaderboardRow me;
   final int days;
   final int? todayIndex;
@@ -1165,7 +1173,7 @@ class _MeBar extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${l10n.challengeLbMeLine(me.daysComplete, days, me.total)}'
+                  '${points ? l10n.challenge2LbMeLine(me.daysComplete, days, me.total) : l10n.challengeLbMeLine(me.daysComplete, days, me.total)}'
                   '$hint',
                   maxLines: 2,
                   style: text.labelSmall?.copyWith(color: tokens.textSecondary),

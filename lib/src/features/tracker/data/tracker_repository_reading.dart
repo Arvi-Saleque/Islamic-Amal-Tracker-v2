@@ -1,6 +1,23 @@
 part of 'tracker_repository.dart';
 
 extension TrackerRepositoryReadingExtension on TrackerRepository {
+  /// Non-deleted reading logs from [from] to [to] (calendar days, both
+  /// included; the amal challenge's days).
+  Stream<List<ReadingLog>> watchReadingLogsBetween(DateTime from, DateTime to) {
+    final query = _database.select(_database.readingLogs)
+      ..where(
+        (log) =>
+            log.logDate.isBiggerOrEqualCalendarDayValue(
+              AppDateUtils.dateOnly(from),
+            ) &
+            log.logDate.isSmallerOrEqualCalendarDayValue(
+              AppDateUtils.dateOnly(to),
+            ) &
+            log.deletedAt.isNull(),
+      );
+    return query.watch();
+  }
+
   Stream<List<ReadingLog>> watchReadingLogsForDate(DateTime date) {
     final logDate = AppDateUtils.dateOnly(date);
     final query = _database.select(_database.readingLogs)

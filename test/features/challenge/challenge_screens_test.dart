@@ -50,7 +50,8 @@ class _FakeServer extends ChallengeServer {
   }
 
   @override
-  Future<void> join(AmalChallenge challenge) async => joined.add(challenge.id);
+  Future<void> join(AmalChallenge challenge, {ChallengeGroup? group}) async =>
+      joined.add(challenge.id);
 }
 
 void main() {

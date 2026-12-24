@@ -16226,7 +16226,212 @@ class AppLocalizationsEn extends AppLocalizations {
   String get challengeCountdownSeconds => 'sec';
 
   @override
-  String get challengeStartedUpdate => 'The challenge has started. Update the app from the Play Store to join.';
+  String get challengeStartedUpdate =>
+      'The challenge has started. Update the app from the Play Store to join.';
+
+  @override
+  String get challengeQuranItemTitle => 'Quran recitation (minutes)';
+
+  @override
+  String get challengeWaqtDuaTitle => 'Dua and dhikr at prayer time (10 min)';
+
+  @override
+  String get challenge2Title => 'Amal Challenge 2';
+
+  @override
+  String get challenge2Intro =>
+      '7 days, from Fajr on 27 December to 2 January. Prayers, dhikr, miswak and Quran, 100 points a day, all ticked in one place.';
+
+  @override
+  String get challenge2RulesButton => 'Rules';
+
+  @override
+  String get challenge2TodayButton => 'Today\'s amal';
+
+  @override
+  String challenge2TodayPoints(String points) {
+    return 'Today $points/100 points';
+  }
+
+  @override
+  String get challenge2GroupQuestion => 'Which board will you be on?';
+
+  @override
+  String get challenge2Brother => 'Brother';
+
+  @override
+  String get challenge2Sister => 'Sister';
+
+  @override
+  String get challenge2GroupNote =>
+      'Brothers and sisters have their own amal and leaderboards. It can\'t change once the challenge starts.';
+
+  @override
+  String get challenge2Everyone => 'For everyone (60 points)';
+
+  @override
+  String get challenge2BrothersPart => 'For brothers (40 points)';
+
+  @override
+  String get challenge2SistersPart => 'For sisters (40 points)';
+
+  @override
+  String challenge2PartAnyTime(String name, String count) {
+    return '$name $count times, at any time of the day';
+  }
+
+  @override
+  String challenge2PartMorningEvening(String name, String count) {
+    return '$name $count times after Fajr, $count times after Maghrib';
+  }
+
+  @override
+  String get challenge2PartMiswak => 'Miswak at the five prayers';
+
+  @override
+  String get challenge2PartFard => 'The five fard prayers';
+
+  @override
+  String get challenge2PartJamaat => 'At least 3 prayers in jamaat';
+
+  @override
+  String get challenge2PartQuranBrother => '5 minutes of Quran recitation';
+
+  @override
+  String get challenge2PartWaqt =>
+      'Each prayer, or when you cannot pray, 10 minutes of your own dua and dhikr at that time';
+
+  @override
+  String get challenge2PartQuranSister =>
+      '5 minutes of Quran recitation, or 10 minutes of listening';
+
+  @override
+  String challenge2Points(String points) {
+    return '$points points';
+  }
+
+  @override
+  String get challenge2RulesDay =>
+      'You get points for as much as you do. Doing more than the target adds no points. 100 is a full day.';
+
+  @override
+  String get challenge2RulesRank =>
+      'The leaderboard ranks full days first, then total points.';
+
+  @override
+  String get challenge2RulesLate =>
+      'If you forget, you can tick it until midnight that day.';
+
+  @override
+  String get challenge2RulesPrivacy =>
+      'Only counts go to the server. For sisters, whether it was a prayer or dua and dhikr doesn\'t.';
+
+  @override
+  String get challenge2SheetPrayers => 'Five prayers';
+
+  @override
+  String get challenge2SheetMorningEvening => 'Morning and evening dhikr';
+
+  @override
+  String get challenge2SheetAnyTime => 'Any time of the day';
+
+  @override
+  String get challenge2SheetQuran => 'Quran';
+
+  @override
+  String get challenge2PrayedJamaat => 'Prayed in jamaat';
+
+  @override
+  String get challenge2PrayedAlone => 'Prayed alone';
+
+  @override
+  String get challenge2PrayedAwal => 'Prayed on time';
+
+  @override
+  String get challenge2PrayedLate => 'Prayed late';
+
+  @override
+  String get challenge2Miswak => 'Used miswak';
+
+  @override
+  String get challenge2WaqtDua => 'Did 10 minutes of dua and dhikr';
+
+  @override
+  String get challenge2QuranRead => 'Quran recitation';
+
+  @override
+  String get challenge2QuranListen => 'Listening to recitation';
+
+  @override
+  String challenge2Minutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String challenge2MinutesDone(String minutes) {
+    return '$minutes minutes done';
+  }
+
+  @override
+  String get challenge2LessMinute => 'One minute less';
+
+  @override
+  String get challenge2MoreMinute => 'One minute more';
+
+  @override
+  String get challenge2BeforeStart =>
+      'The challenge counts from Fajr on 27 December. Ticks before then go to your usual amal.';
+
+  @override
+  String get challenge2Leaderboard => 'Leaderboard';
+
+  @override
+  String get challenge2NeedGroup => 'Choose a board';
+
+  @override
+  String get challenge2Loading => 'Loading…';
+
+  @override
+  String get challenge2PointsRow => 'Points';
+
+  @override
+  String get challengeShortMiswak => 'Miswak';
+
+  @override
+  String get challengeShortFard => 'Fard prayers';
+
+  @override
+  String get challengeShortJamaat => 'Jamaat';
+
+  @override
+  String get challengeShortWaqt => 'Prayer times';
+
+  @override
+  String get challengeShortQuran => 'Quran (min)';
+
+  @override
+  String get challenge2LbTotalPoints => 'Total points';
+
+  @override
+  String get challenge2LbOrderNote =>
+      'Most full days first; on a tie, total points. Brothers and sisters have their own boards. Pull down to refresh.';
+
+  @override
+  String challenge2LbMeLine(int done, int days, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$doneString/$daysString days · $totalString points';
+  }
 
   @override
   String get whatsNewTitle => 'What\'s new';

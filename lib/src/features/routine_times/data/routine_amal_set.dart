@@ -568,6 +568,10 @@ class RoutineAmalSetService {
     return changed;
   }
 
+  /// [amal]'s category id, made when the user has none of that kind (an
+  /// item made outside [apply], such as an amal challenge's own card).
+  Future<String> categoryIdFor(RoutineAmalItem amal) => _ensureCategory(amal);
+
   Future<String> _ensureCategory(RoutineAmalItem amal) async {
     final categories = await _tracker.getCategories(amal.section);
     final defaultId = defaultTrackerCategoryId(
