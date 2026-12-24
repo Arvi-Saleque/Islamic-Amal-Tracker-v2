@@ -7,28 +7,29 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../quran/presentation/quran_l10n.dart';
 import '../../reminders/data/quran_journey_reminder_notifications.dart';
 import '../../reminders/data/reminder_notification_service.dart';
-import '../application/journey_audio.dart';
 import '../application/journey_controller.dart';
 import '../application/journey_reminder_sync.dart';
 import '../domain/journey_engine.dart';
 import '../domain/journey_models.dart';
 import '../domain/journey_reminder_plan.dart';
-import 'quran_journey_lab_screen.dart';
+import 'journey_session_screen.dart';
 
 /// What an answered journey reminder opens: the developer page, and for
 /// "listen" the recitation (the person's tap is the start). When other
 /// audio is playing, the page asks first, as its own button does.
 void openJourneyFromReminder(BuildContext context, JourneyReminderOpen open) {
   final container = ProviderScope.containerOf(context);
-  final bangla = context.isBangla;
   // The answered day no longer gets reminders: plan again.
   container.read(journeyReminderReplanProvider.notifier).bump();
-  unawaited(openQuranJourneyLab(context));
-  if (open.action == JourneyReminderAction.listen) {
-    unawaited(
-      container.read(journeyAudioProvider.notifier).listen(bangla: bangla),
-    );
-  }
+  // J5: straight into today's session (listening when that was tapped).
+  unawaited(
+    openJourneySession(
+      context,
+      mode: open.action == JourneyReminderAction.listen
+          ? JourneyMode.listenAlong
+          : null,
+    ),
+  );
 }
 
 const _prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];

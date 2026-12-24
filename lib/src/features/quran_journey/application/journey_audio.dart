@@ -152,7 +152,11 @@ class JourneyAudioView {
     this.takenOver = false,
     this.playingRef,
     this.lastHeard,
+    this.playing = false,
   });
+
+  /// The recitation is sounding now (not paused or stopped).
+  final bool playing;
 
   /// The journey is watching its own recitation now.
   final bool attached;
@@ -175,12 +179,14 @@ class JourneyAudioView {
     bool? takenOver,
     QuranRef? playingRef,
     QuranRef? lastHeard,
+    bool? playing,
   }) => JourneyAudioView(
     attached: attached ?? this.attached,
     stoppedAtTarget: stoppedAtTarget ?? this.stoppedAtTarget,
     takenOver: takenOver ?? this.takenOver,
     playingRef: playingRef ?? this.playingRef,
     lastHeard: lastHeard ?? this.lastHeard,
+    playing: playing ?? this.playing,
   );
 }
 
@@ -322,7 +328,7 @@ class JourneyAudio extends Notifier<JourneyAudioView> {
         (a) => a.copyWith(audioPlaying: false, audioBuffering: false),
       );
       _detach();
-      state = state.copyWith(attached: false, takenOver: true);
+      state = state.copyWith(attached: false, takenOver: true, playing: false);
       return;
     }
     final snap = JourneyAudioSnapshot.of(s, _mono());
@@ -332,6 +338,10 @@ class JourneyAudio extends Notifier<JourneyAudioView> {
     if (clip != null && !clip.isBismillah && clip.ref != state.playingRef) {
       state = state.copyWith(playingRef: clip.ref);
     }
+    final playing =
+        s.status == QuranAudioStatus.playing ||
+        s.status == QuranAudioStatus.buffering;
+    if (playing != state.playing) state = state.copyWith(playing: playing);
     if (heard.isNotEmpty) unawaited(_handleHeard(plan, heard, c));
   }
 
@@ -391,6 +401,13 @@ class JourneyAudio extends Notifier<JourneyAudioView> {
     }
   }
 
+  /// Pauses or plays the journey's recitation on the shared player.
+  Future<void> togglePlay() async {
+    final c = _controller;
+    if (c == null) return;
+    await c.playPause();
+  }
+
   /// Stops the journey's recitation (the session stays open to finish).
   Future<void> stop() async {
     final c = _controller;
@@ -401,6 +418,6 @@ class JourneyAudio extends Notifier<JourneyAudioView> {
     if (c != null && c.value.status == QuranAudioStatus.playing) {
       await c.playPause();
     }
-    state = state.copyWith(attached: false);
+    state = state.copyWith(attached: false, playing: false);
   }
 }
