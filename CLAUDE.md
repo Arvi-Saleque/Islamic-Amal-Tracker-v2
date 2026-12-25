@@ -28,6 +28,25 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
+### Where things stand (2026-12-25, 4129)
+- **2.3.24+4129**, the owner's fixes after the 4128 phone test:
+  - The i sheet shows only the user's own group's rules (no brother/sister
+    tabs; `showChallengeTwoRules` with the group, detailed list).
+  - "সম্মিলিত অর্জন" moved from the bottom of the day sheet to the top of
+    challenge 2's leaderboard (`challenge-board-community`). Its listening
+    row shows only while some old build still reports listening.
+  - A sister's Quran goes to the server as one count (`p_counts.quran` =
+    `challengeCombinedCount`: the better of read minutes and listen
+    minutes / 2, rounded down); `quran_listen` is no longer sent, so the
+    admin pages cannot tell who listened. The phone still keeps both.
+  - Tester only: "আগেভাগে দেখুন" in the tester sheet opens
+    `ChallengeTesterPreviewScreen`: the Home remaining card and the sheet
+    top with today's real counts as if today were day 3
+    (`challengeTwoPreviewDayProvider`, today's logs only, never reported),
+    sample board rows with % (`ChallengeBoardPreview`), and the end screen
+    with saving off (`ChallengeHabitsScreen(preview: true)`).
+  No server change. Next Play upload: **4129**.
+
 ### Where things stand (2026-12-25, 4128)
 - **2.3.24+4128**, Amal Challenge 2's remaining plan items (the owner's
   plan audit, items 1-17), one PR per group, merged in order after #341,

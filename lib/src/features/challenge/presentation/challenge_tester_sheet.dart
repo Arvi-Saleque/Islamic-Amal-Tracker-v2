@@ -8,6 +8,7 @@ import '../../reminders/data/dhikr_interval_service.dart';
 import '../data/amal_challenge_service.dart';
 import '../data/challenge_server.dart';
 import '../domain/amal_challenge.dart';
+import 'challenge_tester_preview.dart';
 
 /// The tester account's sheet (see `isChallengeTester`): change the board
 /// (brother / sister) at any time, or start the challenge over. The Home
@@ -170,6 +171,21 @@ class _ChallengeTesterPanelState extends ConsumerState<ChallengeTesterPanel> {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
+          // What shows only while it runs or after it, today (4129).
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonalIcon(
+              key: const ValueKey('challenge-tester-preview-open'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+              onPressed: () =>
+                  openChallengeTesterPreview(context, widget.challenge),
+              icon: const Icon(Icons.visibility_rounded),
+              label: Text(l10n.challenge2PreviewTitle),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(

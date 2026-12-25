@@ -69,6 +69,19 @@ void main() {
       );
     });
 
+    test('a sister\'s Quran goes to the server as one count', () {
+      final quran = amalChallenge2
+          .partsOf(ChallengeGroup.sister)
+          .singleWhere((part) => part.key == 'quran');
+      expect(challengeCombinedCount(quran, const {'quran': 3}), 3);
+      expect(challengeCombinedCount(quran, const {'quran_listen': 10}), 5);
+      expect(challengeCombinedCount(quran, const {'quran_listen': 7}), 3);
+      expect(
+        challengeCombinedCount(quran, const {'quran': 2, 'quran_listen': 8}),
+        4,
+      );
+    });
+
     testWidgets('the card shows the share, the count and the lines', (
       tester,
     ) async {

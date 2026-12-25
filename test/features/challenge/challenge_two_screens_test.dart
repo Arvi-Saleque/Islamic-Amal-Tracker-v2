@@ -24,6 +24,7 @@ import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_se
 import 'package:islamic_amal_tracker_v2/src/features/challenge/domain/amal_challenge.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/presentation/amal_challenge_card.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/presentation/challenge_detail_screen.dart';
+import 'package:islamic_amal_tracker_v2/src/features/challenge/presentation/challenge_tester_preview.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/presentation/challenge_two_sheet.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/home_date_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_gender_service.dart';
@@ -605,7 +606,7 @@ void main() {
     await finish(tester);
   });
 
-  testWidgets('the intro shows once; the rules sheet has two tabs', (
+  testWidgets('the intro shows once; the rules sheet shows the own group', (
     tester,
   ) async {
     final challenge = startingToday();
@@ -627,14 +628,54 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('challenge-two-rules')));
     await settle(tester);
+    // Only the user's own group (the owner, 2026-12-25).
     expect(find.byKey(const ValueKey('challenge-two-rules-brother')), findsOne);
     expect(find.text(l10n.challenge2RulesBrotherJamaat), findsOneWidget);
-    await tester.tap(
-      find.byKey(const ValueKey('challenge-two-rules-tab-sister')),
+    expect(
+      find.byKey(const ValueKey('challenge-two-rules-sister')),
+      findsNothing,
     );
+    expect(find.text(l10n.challenge2RulesSisterWaqt), findsNothing);
+    expect(tester.takeException(), isNull);
+    await finish(tester);
+  });
+
+  testWidgets('the tester preview shows today as day 3 and saves nothing', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(
+      () => service.joinWithGroup(
+        l10n,
+        amalChallenge2,
+        today,
+        ChallengeGroup.brother,
+      ),
+    );
+    await tester.pumpWidget(
+      app(ChallengeTesterPreviewScreen(challenge: amalChallenge2)),
+    );
+    await settle(tester, rounds: 30);
+    expect(find.byKey(const ValueKey('challenge-two-home-ring')), findsOne);
+    expect(find.text('দিন ৩/৭'), findsOneWidget);
+    expect(find.byKey(const ValueKey('challenge-two-points')), findsOne);
+    final habits = find.byKey(
+      const ValueKey('challenge-tester-preview-habits'),
+    );
+    expect(find.byKey(const ValueKey('challenge-board-preview')), findsOne);
+    await tester.tap(habits);
     await settle(tester);
-    expect(find.byKey(const ValueKey('challenge-two-rules-sister')), findsOne);
-    expect(find.text(l10n.challenge2RulesSisterWaqt), findsOneWidget);
+    expect(find.text(l10n.challenge2HabitsTitle), findsWidgets);
+    final keep = find.text(l10n.challenge2HabitsKeepButton);
+    await tester.ensureVisible(keep);
+    await tester.tap(keep);
+    await settle(tester);
+    final answer = await tester.runAsync(
+      () => settings.getSettingValue(challengeHabitsSettingKey(amalChallenge2)),
+    );
+    expect(answer, isNull);
     expect(tester.takeException(), isNull);
     await finish(tester);
   });

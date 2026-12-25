@@ -6316,5 +6316,16 @@
   "challenge2LbPercent": "{percent}%",
   "@challenge2LbPercent": {"placeholders": {"percent": {"type": "String"}}},
   "challenge2LbMeLinePercent": "{done}/{days} দিন · {percent}%",
-  "@challenge2LbMeLinePercent": {"placeholders": {"done": {"type": "String"}, "days": {"type": "String"}, "percent": {"type": "String"}}}
+  "@challenge2LbMeLinePercent": {"placeholders": {"done": {"type": "String"}, "days": {"type": "String"}, "percent": {"type": "String"}}},
+  "challenge2PreviewTitle": "আগেভাগে দেখুন (টেস্টার)",
+  "challenge2PreviewBody": "চ্যালেঞ্জ চলার সময় আর শেষে যা দেখা যায়, আজকের আসল টিক দিয়ে, যেন আজ দিন ৩। এখানে কিছু সেভ বা পাঠানো হয় না।",
+  "challenge2PreviewNeedsJoin": "নিজের সংখ্যা দেখতে আগে চ্যালেঞ্জে যোগ দিন।",
+  "challenge2PreviewHomeCard": "হোম কার্ড",
+  "challenge2PreviewSheetTop": "আজকের শিটের উপর",
+  "challenge2PreviewBoard": "লিডারবোর্ডের সারি (নমুনা)",
+  "challenge2PreviewEnd": "চ্যালেঞ্জ শেষে",
+  "challenge2PreviewOpenEnd": "শেষের পাতা খুলুন",
+  "challenge2PreviewNothingSaved": "শুধু দেখার জন্য: কিছু বদলানো হয়নি",
+  "challenge2PreviewSampleName": "নমুনা {n}",
+  "@challenge2PreviewSampleName": {"placeholders": {"n": {"type": "String"}}}
 }

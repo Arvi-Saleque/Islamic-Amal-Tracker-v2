@@ -47,11 +47,14 @@ class ChallengeCommunityCard extends ConsumerWidget {
           l10n.challenge2CommunityQuranRead,
           challengeMinutesText(l10n, value.quranReadMinutes, n),
         ),
-        (
-          Icons.headphones_rounded,
-          l10n.challenge2CommunityQuranListen,
-          challengeMinutesText(l10n, value.quranListenMinutes, n),
-        ),
+        // A sister's Quran goes as one count now (4129, privacy), so
+        // listening shows only while older builds still report it.
+        if (value.quranListenMinutes > 0)
+          (
+            Icons.headphones_rounded,
+            l10n.challenge2CommunityQuranListen,
+            challengeMinutesText(l10n, value.quranListenMinutes, n),
+          ),
         (
           Icons.verified_rounded,
           l10n.challenge2CommunityFullDays,

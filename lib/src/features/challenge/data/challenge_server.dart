@@ -225,11 +225,11 @@ Map<String, Object?> challengeDayParams(
   'p_counts': challenge.grouped
       ? {
           // Counts only: a sister's prayer time is one "waqt" count,
-          // never whether she prayed or made dua.
+          // never whether she prayed or made dua; her Quran is one count
+          // too ([challengeCombinedCount]), never whether she read or
+          // listened (the owner, 2026-12-25).
           for (final part in challenge.partsOf(day.group!))
-            part.key: day.countOf(part.key),
-          for (final part in challenge.partsOf(day.group!))
-            if (part.altKey != null) part.altKey!: day.countOf(part.altKey!),
+            part.key: challengeCombinedCount(part, day.dhikrCounts),
         }
       : {
           for (final dhikr in challenge.dhikr)
