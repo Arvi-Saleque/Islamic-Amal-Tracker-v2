@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../../prayer/data/prayer_repository.dart';
+import '../../prayer/data/prayer_time_service.dart';
 import '../../prayer/domain/prayer_gender.dart';
 import '../../prayer/presentation/providers/prayer_mutation_controller.dart';
 import '../../tracker/data/tracker_repository.dart';
@@ -16,6 +17,7 @@ import '../../tracker/presentation/dhikr/providers/dhikr_daily_progress_provider
 import '../../tracker/presentation/dhikr/widgets/dhikr_dashboard.dart';
 import '../data/amal_challenge_service.dart';
 import '../data/challenge_cards.dart';
+import '../data/challenge_waqt_now.dart';
 import '../domain/amal_challenge.dart';
 import 'challenge_community_card.dart';
 import 'challenge_detail_screen.dart';
@@ -67,6 +69,10 @@ class ChallengeTwoSheet extends ConsumerStatefulWidget {
 }
 
 class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
+  /// Prayer times opened (true) or folded (false) by hand; the rest follow
+  /// [challengeWaqtFolded].
+  final _opened = <RoutineSlot, bool>{};
+
   @override
   void initState() {
     super.initState();
@@ -136,6 +142,19 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
     );
 
     final points = todayDay?.points;
+    // The prayer time running now is open, done ones fold to one line and
+    // the ones still to come are dimmed (the plan's sheet, 2026-12-24).
+    final prayerTimes = ref.watch(prayerTimesProvider(today)).value?.times;
+    final clock = ref.watch(minuteTickerProvider);
+    final phases = challengeWaqtPhases(
+      prayerTimes == null || !DateUtils.isSameDay(clock, today)
+          ? null
+          : [
+              for (final entry in prayerTimes.entries())
+                entry.time.hour * 60 + entry.time.minute,
+            ],
+      clock.hour * 60 + clock.minute,
+    );
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.92,
       // Its own messenger, so a card's message shows on the sheet.
@@ -168,6 +187,33 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
                       ),
                     ),
                   ),
+                  // The board and the rules on top (the plan's top row).
+                  IconButton(
+                    key: const ValueKey('challenge-two-leaderboard'),
+                    tooltip: l10n.challenge2Leaderboard,
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    onPressed: () => openChallengeDetail(context, challenge),
+                    icon: Icon(
+                      Icons.leaderboard_rounded,
+                      color: tokens.primaryAccent,
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey('challenge-two-rules'),
+                    tooltip: l10n.challenge2RulesButton,
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    onPressed: () => showChallengeTwoRules(context, group),
+                    icon: Icon(
+                      Icons.info_outline_rounded,
+                      color: tokens.primaryAccent,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -175,9 +221,9 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
                 DateFormat('EEEE, d MMMM', l10n.localeName).format(today),
                 style: text.bodyMedium?.copyWith(color: tokens.textSecondary),
               ),
-              if (points != null) ...[
+              if (points != null && todayDay != null) ...[
                 const SizedBox(height: AppSpacing.md),
-                _PointsBar(points: points),
+                _TodayTop(challenge: challenge, day: todayDay),
               ] else if (today.isBefore(challenge.start)) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Text(
@@ -191,6 +237,9 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
                   slot: slot,
                   date: today,
                   group: group,
+                  phase: phases[slot] ?? ChallengeWaqtPhase.unknown,
+                  opened: _opened[slot],
+                  onFold: (open) => setState(() => _opened[slot] = open),
                   miswakItem: extras[challengeMiswakKeys[slot]],
                   duaItem: group == ChallengeGroup.sister
                       ? extras[challengeWaqtDuaKeys[slot]]
@@ -203,6 +252,28 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
               if (morningEvening.isNotEmpty)
                 DhikrCardList(date: today, itemIds: morningEvening),
               heading(l10n.challenge2SheetAnyTime, Icons.all_inclusive_rounded),
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Row(
+                  key: const ValueKey('challenge-two-hundred-hint'),
+                  children: [
+                    Icon(
+                      Icons.lightbulb_outline_rounded,
+                      size: 18,
+                      color: tokens.textSecondary,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: Text(
+                        l10n.challenge2HundredPerWaqt,
+                        style: text.bodyMedium?.copyWith(
+                          color: tokens.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               if (anyTime.isNotEmpty)
                 DhikrCardList(date: today, itemIds: anyTime),
               heading(l10n.challenge2SheetQuran, Icons.menu_book_rounded),
@@ -227,25 +298,6 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
                 ],
               heading(l10n.challenge2CommunityTitle, Icons.groups_rounded),
               ChallengeCommunityCard(challenge: challenge),
-              const SizedBox(height: AppSpacing.lg),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  OutlinedButton.icon(
-                    key: const ValueKey('challenge-two-leaderboard'),
-                    onPressed: () => openChallengeDetail(context, challenge),
-                    icon: const Icon(Icons.leaderboard_rounded),
-                    label: Text(l10n.challenge2Leaderboard),
-                  ),
-                  OutlinedButton.icon(
-                    key: const ValueKey('challenge-two-rules'),
-                    onPressed: () => showChallengeTwoRules(context, group),
-                    icon: const Icon(Icons.info_outline_rounded),
-                    label: Text(l10n.challenge2RulesButton),
-                  ),
-                ],
-              ),
             ],
           ),
         ),
@@ -254,42 +306,151 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
   }
 }
 
-class _PointsBar extends StatelessWidget {
-  const _PointsBar({required this.points});
+/// The sheet's top: today's points in a ring ("৬৫", "১০০-এর মধ্যে"), how
+/// many goals are left, and at 100 "আলহামদুলিল্লাহ, আজকের দিন পূর্ণ" (no
+/// fireworks, so older phones never stall).
+class _TodayTop extends StatelessWidget {
+  const _TodayTop({required this.challenge, required this.day});
 
-  final int points;
+  final AmalChallenge challenge;
+  final ChallengeDay day;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
-    final value = NumberFormat.decimalPattern(l10n.localeName).format(points);
-    return Column(
+    final digits = NumberFormat.decimalPattern(l10n.localeName);
+    final points = day.points.clamp(0, 100);
+    final group = day.group;
+    final left = group == null
+        ? const <ChallengeLeft>[]
+        : challengeLeftToday(challenge.partsOf(group), day.dhikrCounts);
+    final full = points >= 100 || (group != null && left.isEmpty);
+    final color = full ? tokens.successColor : tokens.primaryAccent;
+    return Container(
       key: const ValueKey('challenge-two-points'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.challenge2TodayPoints(value),
-          style: text.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: points >= 100 ? tokens.successColor : tokens.textPrimary,
-          ),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: full
+            ? tokens.successColor.withValues(alpha: 0.08)
+            : tokens.cardBackground,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(
+          color: full ? tokens.successColor : tokens.borderColor,
         ),
-        const SizedBox(height: AppSpacing.xs),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: LinearProgressIndicator(
-            value: points / 100,
-            minHeight: 10,
-            color: tokens.primaryAccent,
-            backgroundColor: tokens.progressTrack,
+      ),
+      child: Row(
+        children: [
+          Semantics(
+            label: l10n.challenge2TodayPoints(digits.format(points)),
+            child: SizedBox.square(
+              dimension: 88,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  SizedBox.square(
+                    dimension: 88,
+                    child: CircularProgressIndicator(
+                      value: points / 100,
+                      strokeWidth: 8,
+                      strokeCap: StrokeCap.round,
+                      color: color,
+                      backgroundColor: tokens.progressTrack,
+                    ),
+                  ),
+                  ExcludeSemantics(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          digits.format(points),
+                          style: text.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: color,
+                            height: 1.1,
+                          ),
+                        ),
+                        Text(
+                          l10n.challenge2OutOf100,
+                          style: text.labelSmall?.copyWith(
+                            color: tokens.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ],
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: full
+                ? Row(
+                    key: const ValueKey('challenge-two-day-full'),
+                    children: [
+                      Icon(
+                        Icons.check_circle_rounded,
+                        color: tokens.successColor,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          l10n.challenge2DayFull,
+                          style: text.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: tokens.successColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : Text(
+                    l10n.challenge2LeftCount(digits.format(left.length)),
+                    key: const ValueKey('challenge-two-left-count'),
+                    style: text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: tokens.textPrimary,
+                    ),
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
+
+/// "দাগ দেওয়া হয়েছে" with "ফেরত নিন" for five seconds after a tap in the
+/// sheet (the plan: a mistaken tap is taken back in one press). [undo]
+/// puts things back exactly as they were before the tap.
+void showChallengeUndo(
+  BuildContext context, {
+  required bool added,
+  required Future<void> Function() undo,
+}) {
+  final l10n = AppLocalizations.of(context);
+  ScaffoldMessenger.maybeOf(context)
+    ?..clearSnackBars()
+    ..showSnackBar(
+      SnackBar(
+        key: const ValueKey('challenge-two-undo'),
+        content: Text(
+          added ? l10n.challenge2UndoSaved : l10n.challenge2UndoRemoved,
+        ),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 5),
+        persist: false,
+        action: SnackBarAction(label: l10n.challenge2Undo, onPressed: undo),
+      ),
+    );
+}
+
+T? _byValue<T extends Enum>(
+  List<T> values,
+  String? value,
+  String Function(T) of,
+) => values.where((entry) => of(entry) == value).firstOrNull;
 
 /// One prayer time: the prayer's two buttons, miswak, and for a sister her
 /// dua and dhikr of that time.
@@ -300,6 +461,9 @@ class _WaqtRow extends ConsumerWidget {
     required this.group,
     required this.miswakItem,
     required this.duaItem,
+    this.phase = ChallengeWaqtPhase.unknown,
+    this.opened,
+    this.onFold,
   });
 
   final RoutineSlot slot;
@@ -307,6 +471,14 @@ class _WaqtRow extends ConsumerWidget {
   final ChallengeGroup group;
   final TrackerItem? miswakItem;
   final TrackerItem? duaItem;
+
+  /// Against the clock: now (open, "এখন"), still to come (dimmed), or past.
+  final ChallengeWaqtPhase phase;
+
+  /// Opened (true) or folded (false) by hand; null follows
+  /// [challengeWaqtFolded].
+  final bool? opened;
+  final ValueChanged<bool>? onFold;
 
   String _name(AppLocalizations l10n) => switch (slot) {
     RoutineSlot.afterFajr => l10n.fajr,
@@ -368,6 +540,23 @@ class _WaqtRow extends ConsumerWidget {
       final current = log;
       if (current == null) return;
       final off = selected(button);
+      // What "ফেরত নিন" puts back: the prayer's marks before this tap.
+      final before = (
+        fard:
+            _byValue(FardStatus.values, current.fardStatus, (e) => e.value) ??
+            FardStatus.notMarked,
+        punctuality: _byValue(
+          PunctualityStatus.values,
+          current.punctualityStatus,
+          (e) => e.value,
+        ),
+        jamaat: _byValue(
+          JamaatStatus.values,
+          current.jamaatStatus,
+          (e) => e.value,
+        ),
+      );
+      final repository = ref.read(prayerRepositoryProvider);
       final statuses = fardMarkStatuses(
         button,
         brother ? PrayerGender.male : PrayerGender.female,
@@ -387,6 +576,38 @@ class _WaqtRow extends ConsumerWidget {
                   jamaatStatus: off ? null : statuses.jamaat,
                 ),
           );
+      if (!context.mounted) return;
+      showChallengeUndo(
+        context,
+        added: !off,
+        undo: () => repository.updateFardStatus(
+          prayerLogId: current.id,
+          enforcePrayerPageEditWindow: true,
+          fardStatus: before.fard,
+          punctualityStatus: before.punctuality,
+          jamaatStatus: before.jamaat,
+        ),
+      );
+    }
+
+    /// An amal tick (miswak, a sister's dua) on or off, with "ফেরত নিন".
+    Future<void> toggleAmal(TrackerItem item, bool done) async {
+      final repository = ref.read(trackerRepositoryProvider);
+      await repository.setDailyAmalCompletion(
+        trackerItemId: item.id,
+        date: date,
+        isCompleted: !done,
+      );
+      if (!context.mounted) return;
+      showChallengeUndo(
+        context,
+        added: !done,
+        undo: () => repository.setDailyAmalCompletion(
+          trackerItemId: item.id,
+          date: date,
+          isCompleted: done,
+        ),
+      );
     }
 
     final prayed = mark != null;
@@ -394,7 +615,69 @@ class _WaqtRow extends ConsumerWidget {
     final prayerLocked = dua != null && duaDone;
     final duaLocked = dua != null && prayed;
     final complete = (prayed || duaDone) && (miswakDone || miswakItem == null);
-    return Card(
+    final folded = challengeWaqtFolded(
+      complete: complete,
+      phase: phase,
+      opened: opened,
+    );
+    if (folded) {
+      // One line, the same for brother and sister: "আসর · হয়ে গেছে ✓"
+      // says nothing of prayer or dua (the plan's privacy rule).
+      return Card(
+        key: ValueKey('challenge-two-waqt-${slot.value}'),
+        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+        color: tokens.cardBackground,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
+          side: BorderSide(
+            color: complete ? tokens.successColor : tokens.borderColor,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: ValueKey('challenge-two-${slot.value}-folded'),
+          onTap: onFold == null ? null : () => onFold!(true),
+          child: Semantics(
+            button: true,
+            label: l10n.challenge2OpenWaqt(_name(l10n)),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 56),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    complete
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    color: complete ? tokens.successColor : tokens.textMuted,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      complete
+                          ? l10n.challenge2WaqtDoneLine(_name(l10n))
+                          : _name(l10n),
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: complete
+                            ? tokens.successColor
+                            : tokens.textPrimary,
+                      ),
+                    ),
+                  ),
+                  Icon(Icons.expand_more_rounded, color: tokens.textSecondary),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    final now = phase == ChallengeWaqtPhase.now;
+    final card = Card(
       key: ValueKey('challenge-two-waqt-${slot.value}'),
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       color: tokens.cardBackground,
@@ -420,8 +703,41 @@ class _WaqtRow extends ConsumerWidget {
                     ),
                   ),
                 ),
+                if (now)
+                  Container(
+                    key: ValueKey('challenge-two-${slot.value}-now'),
+                    margin: const EdgeInsetsDirectional.only(
+                      end: AppSpacing.sm,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: tokens.primaryAccent.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: Text(
+                      l10n.challenge2Now,
+                      style: text.labelMedium?.copyWith(
+                        color: tokens.primaryAccent,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
                 if (complete)
                   Icon(Icons.check_circle_rounded, color: tokens.successColor),
+                // A done time can be folded again by hand.
+                if (complete && onFold != null)
+                  IconButton(
+                    key: ValueKey('challenge-two-${slot.value}-fold'),
+                    tooltip: l10n.challenge2CloseWaqt(_name(l10n)),
+                    onPressed: () => onFold!(false),
+                    icon: Icon(
+                      Icons.expand_less_rounded,
+                      color: tokens.textSecondary,
+                    ),
+                  ),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -475,13 +791,7 @@ class _WaqtRow extends ConsumerWidget {
                 icon: Icons.volunteer_activism_rounded,
                 onTap: duaLocked && !duaDone
                     ? null
-                    : () => ref
-                          .read(trackerRepositoryProvider)
-                          .setDailyAmalCompletion(
-                            trackerItemId: dua.id,
-                            date: date,
-                            isCompleted: !duaDone,
-                          ),
+                    : () => toggleAmal(dua, duaDone),
               ),
             ],
             if (dua != null && (prayed || duaDone)) ...[
@@ -499,19 +809,17 @@ class _WaqtRow extends ConsumerWidget {
                 label: l10n.challenge2Miswak,
                 selected: miswakDone,
                 icon: Icons.brush_rounded,
-                onTap: () => ref
-                    .read(trackerRepositoryProvider)
-                    .setDailyAmalCompletion(
-                      trackerItemId: miswak.id,
-                      date: date,
-                      isCompleted: !miswakDone,
-                    ),
+                onTap: () => toggleAmal(miswak, miswakDone),
               ),
             ],
           ],
         ),
       ),
     );
+    // A time still to come is dimmed, but can still be marked.
+    return phase == ChallengeWaqtPhase.later
+        ? Opacity(opacity: 0.6, child: card)
+        : card;
   }
 }
 
@@ -623,7 +931,7 @@ class _MinutesCard extends ConsumerWidget {
     final value = minutes.floor();
     final digits = NumberFormat.decimalPattern(l10n.localeName);
 
-    Future<void> set(int next) => ref
+    Future<void> save(int next) => ref
         .read(trackerRepositoryProvider)
         .setReadingProgress(
           trackerItemId: item.id,
@@ -633,6 +941,19 @@ class _MinutesCard extends ConsumerWidget {
           unit: ReadingUnit.minutes,
           durationMinutes: next < 0 ? 0 : next,
         );
+
+    // The day's minutes are saved as a whole, so "ফেরত নিন" saves the
+    // minutes shown before the tap.
+    Future<void> set(int next) async {
+      final before = value;
+      await save(next);
+      if (!context.mounted) return;
+      showChallengeUndo(
+        context,
+        added: next > before,
+        undo: () => save(before),
+      );
+    }
 
     final done = value >= goal;
     return Card(

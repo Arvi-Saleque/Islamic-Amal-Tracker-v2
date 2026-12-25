@@ -27,6 +27,8 @@ import 'package:islamic_amal_tracker_v2/src/features/challenge/presentation/chal
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/home_date_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_gender_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
+import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/domain/prayer_gender.dart';
 import 'package:islamic_amal_tracker_v2/src/features/routine_times/data/routine_amal_set.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/settings_repository.dart';
@@ -110,25 +112,33 @@ void main() {
 
   tearDown(() => database.close());
 
-  Widget app(Widget home, {PrayerGender? gender}) => ProviderScope(
-    overrides: [
-      appDatabaseProvider.overrideWithValue(database),
-      settingsRepositoryProvider.overrideWithValue(settings),
-      trackerRepositoryProvider.overrideWithValue(tracker),
-      prayerRepositoryProvider.overrideWithValue(prayers),
-      challengeServerProvider.overrideWithValue(server),
-      amalChallengeServiceProvider.overrideWithValue(service),
-      todayDateProvider.overrideWithValue(today),
-      prayerGenderProvider.overrideWith((ref) => Stream.value(gender)),
-    ],
-    child: MaterialApp(
-      locale: const Locale('bn'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: AppTheme.fromPreset(AppThemePreset.iamLight),
-      home: home,
-    ),
-  );
+  Widget app(Widget home, {PrayerGender? gender, DailyPrayerTimes? times}) =>
+      ProviderScope(
+        overrides: [
+          if (times != null)
+            prayerTimesProvider.overrideWith(
+              (ref, date) async => PrayerTimesLoadResult(
+                times: times,
+                source: PrayerTimesSource.calculated,
+              ),
+            ),
+          appDatabaseProvider.overrideWithValue(database),
+          settingsRepositoryProvider.overrideWithValue(settings),
+          trackerRepositoryProvider.overrideWithValue(tracker),
+          prayerRepositoryProvider.overrideWithValue(prayers),
+          challengeServerProvider.overrideWithValue(server),
+          amalChallengeServiceProvider.overrideWithValue(service),
+          todayDateProvider.overrideWithValue(today),
+          prayerGenderProvider.overrideWith((ref) => Stream.value(gender)),
+        ],
+        child: MaterialApp(
+          locale: const Locale('bn'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.fromPreset(AppThemePreset.iamLight),
+          home: home,
+        ),
+      );
 
   Future<void> settle(WidgetTester tester, {int rounds = 20}) async {
     for (var i = 0; i < rounds; i++) {
@@ -255,6 +265,132 @@ void main() {
       () => tracker.watchDailyAmalLogsForDate(today).first,
     );
     expect(amal!.where((log) => log.isCompleted), hasLength(1));
+    expect(tester.takeException(), isNull);
+    await finish(tester);
+  });
+
+  AmalChallenge startingToday() => AmalChallenge(
+    id: amalChallenge2.id,
+    start: today,
+    days: amalChallenge2.days,
+    dhikr: amalChallenge2.dhikr,
+    groupParts: amalChallenge2.groupParts,
+  );
+
+  testWidgets('a tap in the day sheet can be taken back for 5 seconds', (
+    tester,
+  ) async {
+    final challenge = startingToday();
+    await tester.runAsync(
+      () =>
+          service.joinWithGroup(l10n, challenge, today, ChallengeGroup.brother),
+    );
+    await tester.pumpWidget(
+      app(Scaffold(body: ChallengeTwoSheet(challenge: challenge))),
+    );
+    await settle(tester, rounds: 30);
+    // The board and rules sit on top.
+    expect(find.byKey(const ValueKey('challenge-two-leaderboard')), findsOne);
+    expect(find.byKey(const ValueKey('challenge-two-rules')), findsOne);
+
+    await tester.tap(
+      find.byKey(const ValueKey('challenge-two-after_fajr-miswak')),
+    );
+    await settle(tester);
+    expect(find.text(l10n.challenge2Undo), findsOne);
+    var amal = await tester.runAsync(
+      () => tracker.watchDailyAmalLogsForDate(today).first,
+    );
+    expect(amal!.where((log) => log.isCompleted), hasLength(1));
+
+    await tester.tap(find.text(l10n.challenge2Undo));
+    await settle(tester);
+    amal = await tester.runAsync(
+      () => tracker.watchDailyAmalLogsForDate(today).first,
+    );
+    expect(amal!.where((log) => log.isCompleted), isEmpty);
+
+    // A prayer mark goes back to exactly what it was.
+    await tester.tap(
+      find.byKey(const ValueKey('challenge-two-after_fajr-jamaah')),
+    );
+    await settle(tester);
+    await tester.tap(find.text(l10n.challenge2Undo));
+    await settle(tester);
+    final fajr = (await tester.runAsync(
+      () => prayers.getPrayerLogsForDate(today),
+    ))!.singleWhere((log) => log.prayerName == 'fajr');
+    expect(fajr.fardStatus, isNot(FardStatus.prayed.value));
+    expect(tester.takeException(), isNull);
+    await finish(tester);
+  });
+
+  testWidgets('a done prayer time folds to one line, the same for sisters', (
+    tester,
+  ) async {
+    final challenge = startingToday();
+    await tester.runAsync(
+      () =>
+          service.joinWithGroup(l10n, challenge, today, ChallengeGroup.sister),
+    );
+    // Every prayer has started (00:00), so Isha runs now, Fajr is past.
+    const midnight = TimeOfDay(hour: 0, minute: 0);
+    await tester.pumpWidget(
+      app(
+        Scaffold(body: ChallengeTwoSheet(challenge: challenge)),
+        times: DailyPrayerTimes(
+          date: today,
+          fajr: midnight,
+          sunrise: midnight,
+          dhuhr: midnight,
+          asr: midnight,
+          maghrib: midnight,
+          isha: midnight,
+          timezone: 'Asia/Dhaka',
+          methodName: 'test',
+        ),
+      ),
+    );
+    await settle(tester, rounds: 30);
+    expect(
+      find.byKey(const ValueKey('challenge-two-after_fajr-now')),
+      findsNothing,
+    );
+    await tester.tap(
+      find.byKey(const ValueKey('challenge-two-after_fajr-dua')),
+    );
+    await settle(tester);
+    await tester.tap(
+      find.byKey(const ValueKey('challenge-two-after_fajr-miswak')),
+    );
+    await settle(tester);
+    // Done and not now: one line that does not say prayer or dua.
+    expect(
+      find.byKey(const ValueKey('challenge-two-after_fajr-folded')),
+      findsOne,
+    );
+    expect(find.text(l10n.challenge2WaqtDoneLine(l10n.fajr)), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('challenge-two-after_fajr-dua')),
+      findsNothing,
+    );
+    // Opened by hand, then folded again.
+    await tester.tap(
+      find.byKey(const ValueKey('challenge-two-after_fajr-folded')),
+    );
+    await settle(tester);
+    expect(
+      find.byKey(const ValueKey('challenge-two-after_fajr-dua')),
+      findsOne,
+    );
+    await tester.tap(
+      find.byKey(const ValueKey('challenge-two-after_fajr-fold')),
+    );
+    await settle(tester);
+    expect(
+      find.byKey(const ValueKey('challenge-two-after_fajr-folded')),
+      findsOne,
+    );
     expect(tester.takeException(), isNull);
     await finish(tester);
   });

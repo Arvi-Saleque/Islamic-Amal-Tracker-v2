@@ -28,6 +28,24 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
+### Where things stand (2026-12-25, 4128)
+- **2.3.24+4128**, Amal Challenge 2's remaining plan items (the owner's
+  plan audit, items 1-17), one PR per group, merged in order after #341,
+  one build for all of them:
+  - **A, the day sheet** (`challenge_two_sheet.dart`): the top is a ring
+    with today's points ("৬৫", "১০০-এর মধ্যে") and "আর মাত্র Nটি লক্ষ্য
+    বাকি", or at 100 "আলহামদুলিল্লাহ, আজকের দিন পূর্ণ"; the board and rules
+    are icon buttons in the header (same keys as before). The prayer time
+    running now (last started, `challengeWaqtPhases` in
+    `challenge_waqt_now.dart`, from `prayerTimesProvider`) is open with
+    "এখন"; a done time that is not now folds to one line "ফজর · হয়ে গেছে
+    ✓" (`challengeWaqtFolded`), the same for brothers and sisters (no
+    prayer or dua shown); times still to come are dimmed but can be
+    marked. Without prayer times nothing folds. Every prayer, miswak, dua
+    and Quran-minute tap shows "ফেরত নিন" for 5 seconds
+    (`showChallengeUndo`, puts back exactly what was there). A line under
+    the any-time heading: "প্রতি ওয়াক্তে ১০০ করে পড়লে সহজে ৫০০ হয়".
+
 ### Where things stand (2026-12-25, 4127)
 - **2.3.24+4127**, Amal Challenge 2's three extra features (the owner's
   plan, part 10), on top of the challenge 1 results link (#340):

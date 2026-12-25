@@ -6255,5 +6255,18 @@
   "challenge2HabitsSaved": "আপনার দৈনিক রুটিন ঠিক করা হলো",
   "challenge2HabitsOpen": "অভ্যাস ধরে রাখুন",
   "challenge2HabitsFailed": "হলো না, আবার চেষ্টা করুন",
-  "challengeOneResults": "চ্যালেঞ্জ ১-এর ফল দেখুন"
+  "challengeOneResults": "চ্যালেঞ্জ ১-এর ফল দেখুন",
+  "challenge2Now": "এখন",
+  "challenge2WaqtDoneLine": "{name} · হয়ে গেছে ✓",
+  "@challenge2WaqtDoneLine": {"placeholders": {"name": {"type": "String"}}},
+  "challenge2OutOf100": "১০০-এর মধ্যে",
+  "challenge2DayFull": "আলহামদুলিল্লাহ, আজকের দিন পূর্ণ",
+  "challenge2Undo": "ফেরত নিন",
+  "challenge2UndoSaved": "দাগ দেওয়া হয়েছে",
+  "challenge2UndoRemoved": "দাগ তুলে নেওয়া হয়েছে",
+  "challenge2HundredPerWaqt": "প্রতি ওয়াক্তে ১০০ করে পড়লে সহজে ৫০০ হয়",
+  "challenge2OpenWaqt": "{name} খুলুন",
+  "@challenge2OpenWaqt": {"placeholders": {"name": {"type": "String"}}},
+  "challenge2CloseWaqt": "{name} গুটিয়ে রাখুন",
+  "@challenge2CloseWaqt": {"placeholders": {"name": {"type": "String"}}}
 }
