@@ -729,7 +729,52 @@ extension AmalChallengeGroups on AmalChallengeService {
     await _settings.clearSettingValuesAtomic([
       challengeGroupSettingKey(challenge),
       challengeSettingKey(challenge),
+      challengeIntroSettingKey(challenge),
     ]);
+  }
+
+  /// The day sheet's three-line intro was read ("বুঝেছি").
+  Future<void> markIntroSeen(AmalChallenge challenge) =>
+      _settings.setSettingValue(challengeIntroSettingKey(challenge), 'seen');
+
+  /// The join page's last step: for each of [group]'s parts, whether the
+  /// app already has what counts it (true: "আগে থেকেই আছে") or joining
+  /// adds it ("যোগ হবে"). Prayers are counted from the prayer page, so
+  /// they are always there; the miswak and a sister's dua need all five.
+  Future<Map<String, bool>> joinStates(
+    AppLocalizations l10n,
+    AmalChallenge challenge,
+    ChallengeGroup group,
+  ) async {
+    final items = [
+      ...await _tracker.getItems(TrackerSection.dailyAmal),
+      ...await _tracker.getItems(TrackerSection.dhikr),
+      ...await _tracker.getItems(TrackerSection.reading),
+    ];
+    final tagged = challengeExtraItems(items, challenge);
+    final dhikrStates = await states(l10n, challenge);
+    final extras = challengeTwoExtraItems(l10n, group);
+    final extraStates = await _amalSet.states([
+      for (final (_, amal) in extras) amal,
+    ], pageItemsOnly: true);
+    final miswakKeys = challengeMiswakKeys.values.toSet();
+    final present = <String, bool>{
+      for (final (key, amal) in extras)
+        key:
+            tagged.containsKey(key) ||
+            (miswakKeys.contains(key) && extraStates[amal.key]?.$2 != null),
+    };
+    return {
+      for (final dhikr in challenge.dhikr)
+        dhikr.key:
+            (dhikrStates[dhikr.key]?.$1 ?? RoutineAmalState.missing) !=
+            RoutineAmalState.missing,
+      'miswak': miswakKeys.every((key) => present[key] ?? false),
+      'fard': true,
+      'jamaat': true,
+      'waqt': challengeWaqtDuaKeys.values.every((key) => present[key] ?? false),
+      challengeQuranKey: present[challengeQuranKey] ?? false,
+    };
   }
 
   /// Makes or tags the group's extra items. Returns them by tag key.
@@ -1049,6 +1094,21 @@ final challengeTwoItemsProvider =
 
 /// The synced setting that records the end screen's answer: "saved" once
 /// the user chose which amal to keep, "later" when they closed it.
+/// Set once the day sheet's first-time intro was read.
+String challengeIntroSettingKey(AmalChallenge challenge) =>
+    'challenge.${challenge.id}.intro';
+
+/// Whether the day sheet's first-time intro was read.
+final challengeIntroSeenProvider = StreamProvider.family<bool, String>((
+  ref,
+  challengeId,
+) {
+  return ref
+      .watch(settingsRepositoryProvider)
+      .watchSettingValue('challenge.$challengeId.intro')
+      .map((value) => value != null && value.isNotEmpty);
+});
+
 String challengeHabitsSettingKey(AmalChallenge challenge) =>
     'challenge.${challenge.id}.habits';
 

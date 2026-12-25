@@ -16843,4 +16843,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challenge2DuaNotNow => 'Not now';
+
+  @override
+  String get challenge2RulesHowTitle => 'How it counts';
+
+  @override
+  String get challenge2RulesBrotherJamaat =>
+      'Jamaat\'s 15 points are full at 3 prayers; praying all 5 in jamaat is still 15.';
+
+  @override
+  String get challenge2RulesBrotherMasbuq =>
+      'Joining late (masbuq) still counts as jamaat.';
+
+  @override
+  String get challenge2RulesSisterWaqt =>
+      'Each prayer time counts once: prayed, or 10 minutes of your own dua and dhikr at that time. Not both for one time.';
+
+  @override
+  String get challenge2RulesSisterQuran =>
+      'Quran: 5 minutes reading or 10 minutes listening; whichever went further counts.';
+
+  @override
+  String get challenge2RulesPartial =>
+      'Part of a goal gives part of its points: 250 Istighfar is half of its 15. The day\'s total shows in whole points.';
+
+  @override
+  String get challenge2RulesTimes =>
+      'Morning dhikr counts in the morning after Fajr, evening dhikr from Maghrib. Reading the morning ones twice does not fill the evening.';
+
+  @override
+  String get challenge2RulesOver =>
+      'You can count past 500; the extra goes to your own record, the points stay at 15.';
+
+  @override
+  String challenge2JoinStep(String step, String total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get challenge2JoinNext => 'Next step';
+
+  @override
+  String get challenge2JoinBack => 'Back';
+
+  @override
+  String get challenge2JoinNameQuestion => 'Your name on the leaderboard';
+
+  @override
+  String get challenge2JoinAmalQuestion => 'Your amal for the 7 days';
+
+  @override
+  String get challenge2IntroTitle => 'How this page works';
+
+  @override
+  String get challenge2IntroLine1 =>
+      'Count every amal of the challenge from here.';
+
+  @override
+  String get challenge2IntroLine2 =>
+      'One card for each prayer time; the one running now is open.';
+
+  @override
+  String get challenge2IntroLine3 =>
+      'Today\'s tally is on top: the ring and what is left.';
+
+  @override
+  String get challenge2IntroOk => 'Got it';
 }

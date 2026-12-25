@@ -740,6 +740,12 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
   ChallengeGroup? _group;
   bool _groupMissing = false;
 
+  /// Challenge 2's join page, one question a step (the plan): 0 brother or
+  /// sister, 1 the leaderboard name, 2 the group's amal and "যোগ দিন".
+  /// Signing in is the step before, on the Home card.
+  int _step = 0;
+  Future<Map<String, bool>>? _joinStates;
+
   @override
   void dispose() {
     _handle.dispose();
@@ -769,20 +775,21 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
     // Empty or not allowed: say so under the field, nothing is sent.
     final local = checkChallengeHandle(_handle.text);
     if (local != null) {
-      setState(() => _problem = local);
+      setState(() {
+        _problem = local;
+        if (widget.challenge.grouped) _step = 1;
+      });
       return;
     }
+    // Challenge 2 opens its day sheet once joined, with the intro.
+    final root = Navigator.of(context, rootNavigator: true);
     final group = _group;
     if (widget.challenge.grouped && group == null) {
       setState(() => _groupMissing = true);
       return;
     }
-    // The board is final: say it once more before joining (the owner,
-    // 2026-12-25).
-    if (widget.challenge.grouped && group != null) {
-      final sure = await _confirmGroup(l10n, group);
-      if (sure != true || !mounted) return;
-    }
+    // The board is final: it was said once more on the first step, before
+    // going on (the owner, 2026-12-25).
     if (kChallengePreview) {
       // Video build: a real join on the phone (dhikr items, settings, synced
       // with the account like any other), but nothing goes to the challenge
@@ -823,6 +830,8 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
           setState(() {
             _problem = problem;
             _busy = false;
+            // The name is on step 2 of the join page.
+            if (widget.challenge.grouped) _step = 1;
           });
         }
         return;
@@ -841,6 +850,9 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
       await _joinOnPhone(l10n, group);
       navigator.pop();
       messenger.showSnackBar(SnackBar(content: Text(l10n.challengeJoined)));
+      if (widget.challenge.grouped && root.mounted) {
+        unawaited(showChallengeTwoSheet(root.context, widget.challenge));
+      }
     } catch (_) {
       if (mounted) setState(() => _busy = false);
       messenger.showSnackBar(SnackBar(content: Text(l10n.challengeJoinFailed)));
@@ -896,38 +908,87 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
       PrayerGender.female => ChallengeGroup.sister,
       _ => null,
     };
+
+    Widget card(ChallengeGroup group, String label, IconData icon) {
+      final selected = _group == group;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: selected,
+          child: Material(
+            color: selected
+                ? tokens.primaryAccent.withValues(alpha: 0.14)
+                : tokens.cardBackgroundSoft,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              key: ValueKey('challenge-two-group-${group.value}'),
+              borderRadius: BorderRadius.circular(16),
+              onTap: _busy
+                  ? null
+                  : () => setState(() {
+                      _group = group;
+                      _groupMissing = false;
+                    }),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 96),
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: selected ? tokens.primaryAccent : tokens.borderColor,
+                    width: selected ? 2 : 1,
+                  ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      selected ? Icons.check_circle_rounded : icon,
+                      size: 30,
+                      color: selected
+                          ? tokens.primaryAccent
+                          : tokens.textSecondary,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      label,
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: tokens.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           l10n.challenge2GroupQuestion,
-          style: text.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+          style: text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 8),
-        SizedBox(
-          width: double.infinity,
-          child: SegmentedButton<ChallengeGroup>(
-            key: const ValueKey('challenge-two-group'),
-            emptySelectionAllowed: true,
-            showSelectedIcon: true,
-            segments: [
-              ButtonSegment(
-                value: ChallengeGroup.brother,
-                label: Text(l10n.challenge2Brother),
-              ),
-              ButtonSegment(
-                value: ChallengeGroup.sister,
-                label: Text(l10n.challenge2Sister),
-              ),
-            ],
-            selected: {?_group},
-            onSelectionChanged: _busy
-                ? null
-                : (picked) => setState(() {
-                    _group = picked.firstOrNull;
-                    _groupMissing = false;
-                  }),
-          ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          key: const ValueKey('challenge-two-group'),
+          children: [
+            card(
+              ChallengeGroup.brother,
+              l10n.challenge2Brother,
+              Icons.person_rounded,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            card(
+              ChallengeGroup.sister,
+              l10n.challenge2Sister,
+              Icons.person_outline_rounded,
+            ),
+          ],
         ),
         if (_groupMissing) ...[
           const SizedBox(height: 4),
@@ -936,13 +997,207 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
             style: text.bodySmall?.copyWith(color: tokens.dangerColor),
           ),
         ],
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.sm),
         Text(
           l10n.challenge2GroupNote,
           style: text.bodySmall?.copyWith(color: tokens.textMuted),
         ),
-        if (_group case final group?) ChallengeTwoRulesList(group: group),
       ],
+    );
+  }
+
+  /// Step 1's "পরের ধাপ": the board said once more, then the name.
+  Future<void> _afterGroup(AppLocalizations l10n) async {
+    final group = _group;
+    if (group == null) {
+      setState(() => _groupMissing = true);
+      return;
+    }
+    final sure = await _confirmGroup(l10n, group);
+    if (sure != true || !mounted) return;
+    setState(() => _step = 1);
+  }
+
+  /// Step 2's "পরের ধাপ": the name checked on the phone first; whether it
+  /// is free is asked at "যোগ দিন", as in challenge 1.
+  void _afterName() {
+    final local = checkChallengeHandle(_handle.text);
+    if (local != null) {
+      setState(() => _problem = local);
+      return;
+    }
+    final group = _group;
+    setState(() {
+      _problem = null;
+      _step = 2;
+      if (group != null) {
+        _joinStates = ref
+            .read(amalChallengeServiceProvider)
+            .joinStates(AppLocalizations.of(context), widget.challenge, group);
+      }
+    });
+  }
+
+  /// Challenge 2's join page: one question a step, one big button below.
+  Widget _groupedBody(AppLocalizations l10n) {
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final digits = NumberFormat.decimalPattern(l10n.localeName);
+    final group = _group;
+    Widget bigButton(String label, VoidCallback? onPressed, {Key? key}) =>
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            key: key,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+            ),
+            onPressed: _busy ? null : onPressed,
+            child: _busy
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(label),
+          ),
+        );
+    Widget back() => SizedBox(
+      width: double.infinity,
+      child: TextButton(
+        key: const ValueKey('challenge-two-join-back'),
+        style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+        onPressed: _busy ? null : () => setState(() => _step -= 1),
+        child: Text(l10n.challenge2JoinBack),
+      ),
+    );
+
+    final body = switch (_step) {
+      0 => [
+        _groupChoice(l10n),
+        const SizedBox(height: AppSpacing.lg),
+        bigButton(
+          l10n.challenge2JoinNext,
+          () => _afterGroup(l10n),
+          key: const ValueKey('challenge-two-join-next'),
+        ),
+      ],
+      1 => [
+        Text(
+          l10n.challenge2JoinNameQuestion,
+          style: text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          l10n.challengeJoinBody,
+          style: text.bodySmall?.copyWith(color: tokens.textSecondary),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        TextField(
+          controller: _handle,
+          enabled: !_busy,
+          maxLength: challengeHandleMaxLength,
+          textInputAction: TextInputAction.next,
+          autocorrect: false,
+          decoration: InputDecoration(
+            labelText: l10n.challengeHandleLabel,
+            helperText: l10n.challengeHandleHelper,
+            helperMaxLines: 2,
+            errorText: _problemText(l10n),
+            errorMaxLines: 3,
+            border: const OutlineInputBorder(),
+          ),
+          onChanged: (_) {
+            if (_problem != null) setState(() => _problem = null);
+          },
+          onSubmitted: (_) => _busy ? null : _afterName(),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        bigButton(
+          l10n.challenge2JoinNext,
+          _afterName,
+          key: const ValueKey('challenge-two-join-next'),
+        ),
+        back(),
+      ],
+      _ => [
+        Text(
+          l10n.challenge2JoinAmalQuestion,
+          style: text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        if (group != null)
+          FutureBuilder(
+            future: _joinStates,
+            builder: (context, snapshot) {
+              final states = snapshot.data;
+              return ChallengeTwoRulesList(
+                group: group,
+                statusOf: states == null ? null : (part) => states[part.key],
+              );
+            },
+          ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          l10n.challengeConsent,
+          style: text.bodySmall?.copyWith(color: tokens.textMuted),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        bigButton(
+          l10n.challengeJoin,
+          _join,
+          key: const ValueKey('challenge-two-join-final'),
+        ),
+        back(),
+      ],
+    };
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        child: SingleChildScrollView(
+          child: Column(
+            key: ValueKey('challenge-two-join-step-$_step'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.challengeJoinTitle,
+                      style: text.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    l10n.challenge2JoinStep(
+                      digits.format(_step + 2),
+                      digits.format(4),
+                    ),
+                    style: text.labelLarge?.copyWith(
+                      color: tokens.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (_step + 2) / 4,
+                  minHeight: 6,
+                  color: tokens.primaryAccent,
+                  backgroundColor: tokens.progressTrack,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              ...body,
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -957,6 +1212,7 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
       _handleFilled = true;
       _handle.text = saved;
     }
+    if (widget.challenge.grouped) return _groupedBody(l10n);
 
     return SafeArea(
       child: Padding(
@@ -996,61 +1252,58 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
                 onSubmitted: (_) => _busy ? null : _join(),
               ),
               const SizedBox(height: 8),
-              if (widget.challenge.grouped)
-                _groupChoice(l10n)
-              else
-                FutureBuilder(
-                  future: _states,
-                  builder: (context, snapshot) {
-                    final states = snapshot.data;
-                    return Column(
-                      children: [
-                        for (final (dhikr, item) in pairs)
-                          ListTile(
-                            dense: true,
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(challengeItemShortName(item)),
-                            subtitle: Text(
-                              dhikr.anyTime
-                                  ? l10n.challengePerDay(dhikr.perTime)
-                                  : l10n.challengePerMorningEvening(
-                                      dhikr.perTime,
-                                    ),
-                            ),
-                            trailing: states == null
-                                ? null
-                                : Text(
-                                    states[dhikr.key]?.$1 ==
-                                            RoutineAmalState.missing
-                                        ? l10n.challengeItemAdd
-                                        : l10n.challengeItemPresent,
-                                    style: text.labelSmall?.copyWith(
-                                      color: tokens.textMuted,
-                                    ),
+              FutureBuilder(
+                future: _states,
+                builder: (context, snapshot) {
+                  final states = snapshot.data;
+                  return Column(
+                    children: [
+                      for (final (dhikr, item) in pairs)
+                        ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(challengeItemShortName(item)),
+                          subtitle: Text(
+                            dhikr.anyTime
+                                ? l10n.challengePerDay(dhikr.perTime)
+                                : l10n.challengePerMorningEvening(
+                                    dhikr.perTime,
                                   ),
                           ),
-                        for (final item in challengeExtraAmalItems(l10n))
-                          ListTile(
-                            dense: true,
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(challengeItemShortName(item)),
-                            subtitle: Text(l10n.challengeAfterFivePrayers),
-                            trailing: states == null
-                                ? null
-                                : Text(
-                                    states[item.key]?.$1 ==
-                                            RoutineAmalState.missing
-                                        ? l10n.challengeItemAdd
-                                        : l10n.challengeItemPresent,
-                                    style: text.labelSmall?.copyWith(
-                                      color: tokens.textMuted,
-                                    ),
+                          trailing: states == null
+                              ? null
+                              : Text(
+                                  states[dhikr.key]?.$1 ==
+                                          RoutineAmalState.missing
+                                      ? l10n.challengeItemAdd
+                                      : l10n.challengeItemPresent,
+                                  style: text.labelSmall?.copyWith(
+                                    color: tokens.textMuted,
                                   ),
-                          ),
-                      ],
-                    );
-                  },
-                ),
+                                ),
+                        ),
+                      for (final item in challengeExtraAmalItems(l10n))
+                        ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(challengeItemShortName(item)),
+                          subtitle: Text(l10n.challengeAfterFivePrayers),
+                          trailing: states == null
+                              ? null
+                              : Text(
+                                  states[item.key]?.$1 ==
+                                          RoutineAmalState.missing
+                                      ? l10n.challengeItemAdd
+                                      : l10n.challengeItemPresent,
+                                  style: text.labelSmall?.copyWith(
+                                    color: tokens.textMuted,
+                                  ),
+                                ),
+                        ),
+                    ],
+                  );
+                },
+              ),
               const SizedBox(height: 8),
               Text(
                 l10n.challengeConsent,

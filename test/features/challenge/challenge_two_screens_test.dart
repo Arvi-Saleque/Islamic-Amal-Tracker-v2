@@ -111,6 +111,11 @@ void main() {
     );
     server = _FakeServer(settings);
     await database.seedInitialData();
+    // The day sheet's first-time intro is read (its own test clears it).
+    await settings.setSettingValue(
+      challengeIntroSettingKey(amalChallenge2),
+      'seen',
+    );
   });
 
   tearDown(() => database.close());
@@ -197,26 +202,49 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await settle(tester);
+    // Step 2 of 4 (signing in was the first): brother or sister, preset
+    // from the prayer page.
+    expect(find.byKey(const ValueKey('challenge-two-join-step-0')), findsOne);
     expect(find.byKey(const ValueKey('challenge-two-group')), findsOneWidget);
-    expect(find.byKey(const ValueKey('challenge-two-rules-sister')), findsOne);
-    expect(find.text(l10n.challenge2PartWaqt), findsOneWidget);
-
-    await tester.enterText(find.byType(TextField), 'sumaiya_1');
-    final join = find.widgetWithText(FilledButton, l10n.challengeJoin);
-    await tester.ensureVisible(join);
-    await tester.tap(join);
+    // The board is said once more before going on; going back stays here.
+    await tester.tap(find.byKey(const ValueKey('challenge-two-join-next')));
     await settle(tester);
-    // The board is said once more before joining; going back joins nothing.
     expect(find.text(l10n.challenge2ConfirmGroupSister), findsOneWidget);
     await tester.tap(find.text(l10n.challenge2ConfirmGroupBack));
     await settle(tester);
-    expect(server.joined, isEmpty);
-    await tester.ensureVisible(join);
-    await tester.tap(join);
+    expect(find.byKey(const ValueKey('challenge-two-join-step-0')), findsOne);
+    await tester.tap(find.byKey(const ValueKey('challenge-two-join-next')));
     await settle(tester);
     await tester.tap(
       find.byKey(const ValueKey('challenge-two-confirm-group-yes')),
     );
+    await settle(tester);
+
+    // Step 3: the name; an empty one does not go on.
+    expect(find.byKey(const ValueKey('challenge-two-join-step-1')), findsOne);
+    await tester.tap(find.byKey(const ValueKey('challenge-two-join-next')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('challenge-two-join-step-1')), findsOne);
+    await tester.enterText(find.byType(TextField), 'sumaiya_1');
+    await tester.tap(find.byKey(const ValueKey('challenge-two-join-next')));
+    await settle(tester, rounds: 30);
+
+    // Step 4: her own amal, each with "already there" or "will be added".
+    expect(find.byKey(const ValueKey('challenge-two-join-step-2')), findsOne);
+    expect(find.byKey(const ValueKey('challenge-two-rules-sister')), findsOne);
+    expect(find.text(l10n.challenge2PartWaqt), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('challenge-two-join-fard-present')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey('challenge-two-join-waqt-add')),
+      findsOneWidget,
+    );
+    expect(server.joined, isEmpty);
+    final join = find.byKey(const ValueKey('challenge-two-join-final'));
+    await tester.ensureVisible(join);
+    await tester.tap(join);
     await settle(tester, rounds: 60);
     expect(server.joined, [(amalChallenge2.id, ChallengeGroup.sister)]);
     final group = await tester.runAsync(
@@ -573,6 +601,40 @@ void main() {
       () => tracker.watchDailyAmalLogsForDate(today).first,
     );
     expect(amal!.where((log) => log.isCompleted), isEmpty);
+    expect(tester.takeException(), isNull);
+    await finish(tester);
+  });
+
+  testWidgets('the intro shows once; the rules sheet has two tabs', (
+    tester,
+  ) async {
+    final challenge = startingToday();
+    await tester.runAsync(
+      () => settings.clearSettingValue(challengeIntroSettingKey(challenge)),
+    );
+    await tester.runAsync(
+      () =>
+          service.joinWithGroup(l10n, challenge, today, ChallengeGroup.brother),
+    );
+    await tester.pumpWidget(
+      app(Scaffold(body: ChallengeTwoSheet(challenge: challenge))),
+    );
+    await settle(tester, rounds: 30);
+    expect(find.byKey(const ValueKey('challenge-two-intro')), findsOne);
+    await tester.tap(find.byKey(const ValueKey('challenge-two-intro-ok')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('challenge-two-intro')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('challenge-two-rules')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('challenge-two-rules-brother')), findsOne);
+    expect(find.text(l10n.challenge2RulesBrotherJamaat), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey('challenge-two-rules-tab-sister')),
+    );
+    await settle(tester);
+    expect(find.byKey(const ValueKey('challenge-two-rules-sister')), findsOne);
+    expect(find.text(l10n.challenge2RulesSisterWaqt), findsOneWidget);
     expect(tester.takeException(), isNull);
     await finish(tester);
   });

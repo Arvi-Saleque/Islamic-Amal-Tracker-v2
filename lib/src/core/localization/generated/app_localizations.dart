@@ -28451,6 +28451,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get challenge2DuaNotNow;
+
+  /// No description provided for @challenge2RulesHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How it counts'**
+  String get challenge2RulesHowTitle;
+
+  /// No description provided for @challenge2RulesBrotherJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat\'s 15 points are full at 3 prayers; praying all 5 in jamaat is still 15.'**
+  String get challenge2RulesBrotherJamaat;
+
+  /// No description provided for @challenge2RulesBrotherMasbuq.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining late (masbuq) still counts as jamaat.'**
+  String get challenge2RulesBrotherMasbuq;
+
+  /// No description provided for @challenge2RulesSisterWaqt.
+  ///
+  /// In en, this message translates to:
+  /// **'Each prayer time counts once: prayed, or 10 minutes of your own dua and dhikr at that time. Not both for one time.'**
+  String get challenge2RulesSisterWaqt;
+
+  /// No description provided for @challenge2RulesSisterQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran: 5 minutes reading or 10 minutes listening; whichever went further counts.'**
+  String get challenge2RulesSisterQuran;
+
+  /// No description provided for @challenge2RulesPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of a goal gives part of its points: 250 Istighfar is half of its 15. The day\'s total shows in whole points.'**
+  String get challenge2RulesPartial;
+
+  /// No description provided for @challenge2RulesTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning dhikr counts in the morning after Fajr, evening dhikr from Maghrib. Reading the morning ones twice does not fill the evening.'**
+  String get challenge2RulesTimes;
+
+  /// No description provided for @challenge2RulesOver.
+  ///
+  /// In en, this message translates to:
+  /// **'You can count past 500; the extra goes to your own record, the points stay at 15.'**
+  String get challenge2RulesOver;
+
+  /// No description provided for @challenge2JoinStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String challenge2JoinStep(String step, String total);
+
+  /// No description provided for @challenge2JoinNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next step'**
+  String get challenge2JoinNext;
+
+  /// No description provided for @challenge2JoinBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get challenge2JoinBack;
+
+  /// No description provided for @challenge2JoinNameQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name on the leaderboard'**
+  String get challenge2JoinNameQuestion;
+
+  /// No description provided for @challenge2JoinAmalQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your amal for the 7 days'**
+  String get challenge2JoinAmalQuestion;
+
+  /// No description provided for @challenge2IntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How this page works'**
+  String get challenge2IntroTitle;
+
+  /// No description provided for @challenge2IntroLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'Count every amal of the challenge from here.'**
+  String get challenge2IntroLine1;
+
+  /// No description provided for @challenge2IntroLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'One card for each prayer time; the one running now is open.'**
+  String get challenge2IntroLine2;
+
+  /// No description provided for @challenge2IntroLine3.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s tally is on top: the ring and what is left.'**
+  String get challenge2IntroLine3;
+
+  /// No description provided for @challenge2IntroOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get challenge2IntroOk;
 }
 
 class _AppLocalizationsDelegate
