@@ -568,4 +568,40 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
     }
     return maxOrder;
   }
+
+  /// Writes back an item's day target, times and metadata exactly as they
+  /// were (an amal challenge 2 keeps them from before the join and puts
+  /// them back when the user does not keep that amal after it). Returns
+  /// whether it changed.
+  Future<bool> restoreItemTargetsAndTimes({
+    required String trackerItemId,
+    required double? targetValue,
+    required double? sessionTarget,
+    required String? routineSlot,
+    required String? metadataJson,
+  }) async {
+    final item = await _getTrackerItem(trackerItemId);
+    if (item == null || item.deletedAt != null) return false;
+    if (item.targetValue == targetValue &&
+        item.sessionTarget == sessionTarget &&
+        item.routineSlot == routineSlot &&
+        ItemMetadataSync.sameMetadata(metadataJson, item.metadataJson)) {
+      return false;
+    }
+    await _updateTrackerItemAndEnqueue(
+      trackerItemId: item.id,
+      update: (existing, now, syncIdentity) => existing.copyWith(
+        userId: Value(existing.userId ?? syncIdentity.userId),
+        targetValue: Value(targetValue),
+        sessionTarget: Value(sessionTarget),
+        routineSlot: Value(routineSlot),
+        metadataJson: Value(metadataJson),
+        syncStatus: syncIdentity.syncStatus,
+        updatedAt: now,
+        version: existing.version + 1,
+        sourceDeviceId: Value(syncIdentity.deviceId),
+      ),
+    );
+    return true;
+  }
 }

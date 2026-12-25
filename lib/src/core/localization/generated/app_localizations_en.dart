@@ -16572,4 +16572,172 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challengeWaqtDuaIsha => 'Dua and dhikr 10 min (Isha)';
+
+  @override
+  String challenge2LeftPercent(String percent) {
+    return 'Today\'s amal $percent% done';
+  }
+
+  @override
+  String challenge2LeftCount(String count) {
+    return 'Only $count goals left';
+  }
+
+  @override
+  String get challenge2LeftAllDone =>
+      'Alhamdulillah! All of today\'s amal is done';
+
+  @override
+  String challenge2LeftTimes(String name, String count) {
+    return '$name — $count times';
+  }
+
+  @override
+  String challenge2LeftWaqt(String name, String count) {
+    return '$name — $count prayer times';
+  }
+
+  @override
+  String challenge2LeftMinutes(String name, String count) {
+    return '$name — $count min';
+  }
+
+  @override
+  String challenge2LeftQuranEither(String name, String read, String listen) {
+    return '$name — $read min reading, or $listen min listening';
+  }
+
+  @override
+  String challenge2LeftMore(String count) {
+    return '$count more';
+  }
+
+  @override
+  String get challenge2LeftButton => 'Finish the remaining amal';
+
+  @override
+  String get challenge2LeftWaqtName => 'Prayer or dua and dhikr';
+
+  @override
+  String get challenge2LeftQuranName => 'Quran';
+
+  @override
+  String get challenge2CommunityTitle => 'Together so far';
+
+  @override
+  String get challenge2CommunitySubtitle =>
+      'What everyone in the challenge has done together';
+
+  @override
+  String get challenge2CommunityPeople => 'Participants';
+
+  @override
+  String get challenge2CommunityDurood => 'Total Durood';
+
+  @override
+  String get challenge2CommunityIstighfar => 'Total Istighfar';
+
+  @override
+  String get challenge2CommunityQuranRead => 'Total Quran recitation';
+
+  @override
+  String get challenge2CommunityQuranListen => 'Total Quran listening';
+
+  @override
+  String get challenge2CommunityFullDays => 'Total full amal days';
+
+  @override
+  String get challenge2CommunityPrivacy =>
+      'Only everyone\'s totals are shown. No names or personal details here.';
+
+  @override
+  String get challenge2CommunityOffline =>
+      'Everyone\'s totals show once you\'re online.';
+
+  @override
+  String challenge2CommunityTimes(String count) {
+    return '$count times';
+  }
+
+  @override
+  String challenge2CommunityPeopleCount(String count) {
+    return '$count people';
+  }
+
+  @override
+  String challenge2CommunityDays(String count) {
+    return '$count days';
+  }
+
+  @override
+  String challenge2HoursMinutes(String hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get challenge2HabitsTitle =>
+      'Alhamdulillah! Your 7-day journey is complete.';
+
+  @override
+  String get challenge2HabitsQuestion =>
+      'Which amal would you like to keep doing?';
+
+  @override
+  String get challenge2HabitIstighfar => 'Istighfar';
+
+  @override
+  String get challenge2HabitDurood => 'Durood Shareef';
+
+  @override
+  String get challenge2HabitMorningEvening => 'Morning and evening amal';
+
+  @override
+  String get challenge2HabitQuran => '5 minutes of Quran every day';
+
+  @override
+  String get challenge2HabitMiswak => 'Miswak';
+
+  @override
+  String get challenge2HabitWaqtDua => 'Dua and dhikr at each prayer time';
+
+  @override
+  String get challenge2HabitIstighfarNote => '500 a day, any time';
+
+  @override
+  String get challenge2HabitDuroodNote => '500 a day, any time';
+
+  @override
+  String get challenge2HabitMorningEveningNote =>
+      'Four dhikr after Fajr and Maghrib';
+
+  @override
+  String get challenge2HabitQuranNote => 'The Quran minutes amal';
+
+  @override
+  String get challenge2HabitMiswakNote => 'A tick at each of the five prayers';
+
+  @override
+  String get challenge2HabitWaqtDuaNote => '10 minutes at prayer time';
+
+  @override
+  String get challenge2HabitsKeepButton => 'Keep in my daily routine';
+
+  @override
+  String get challenge2HabitsNote =>
+      'Ticked amal stay in your daily routine. An amal made for the challenge that you don\'t tick is put away. Your own amal from before keep their goals and history.';
+
+  @override
+  String get challenge2HabitsLater => 'Decide later';
+
+  @override
+  String get challenge2HabitsSaved => 'Your daily routine is set';
+
+  @override
+  String get challenge2HabitsOpen => 'Keep the habits';
+
+  @override
+  String get challenge2HabitsFailed => 'That didn\'t work, please try again';
+
+  @override
+  String get challengeOneResults => 'See challenge 1\'s results';
 }

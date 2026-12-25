@@ -241,6 +241,14 @@ class AmalChallengeService {
     final pairs = challengeAmalItems(l10n, challenge);
     final items = [for (final (_, item) in pairs) item];
     final before = await _amalSet.states(items, pageItemsOnly: true);
+    // Challenge 2: what a dhikr the user already had looked like, so it can
+    // go back if they do not keep it after the challenge.
+    if (challenge.grouped) {
+      for (final (_, amal) in pairs) {
+        final item = before[amal.key]?.$2;
+        if (item != null) await _rememberBefore(item, challenge);
+      }
+    }
     await _amalSet.apply([
       ...items,
       // Challenge 2 has its own miswak, one amal per prayer time.
@@ -276,6 +284,18 @@ class AmalChallengeService {
       );
       await _tracker.setDhikrPerTime(item.id, perTime, slotTargets: slots);
     }
+    if (challenge.grouped) {
+      // A dhikr card the challenge made: put away if not kept after it.
+      final after = await _amalSet.states(items, pageItemsOnly: true);
+      for (final (_, amal) in pairs) {
+        if (before[amal.key]?.$2 != null) continue;
+        final made = after[amal.key]?.$2;
+        if (made == null) continue;
+        await _tracker.setItemMetadataValues(made.id, {
+          challengeMadeKey: challenge.id,
+        });
+      }
+    }
     await tagCards(l10n, challenge);
     for (final oldId in oldChallengeIds) {
       if (oldId != challenge.id) {
@@ -287,6 +307,37 @@ class AmalChallengeService {
       _isoDay(today),
     );
   }
+
+  /// Keeps [item]'s target, times and metadata from before [challenge]
+  /// ([challengeBeforeKey]); a copy already kept for it stays.
+  Future<void> _rememberBefore(
+    TrackerItem item,
+    AmalChallenge challenge,
+  ) async {
+    final metadata = _decodeItemMetadata(item.metadataJson);
+    final kept = metadata[challengeBeforeKey];
+    if (kept is Map && kept['id'] == challenge.id) return;
+    if (metadata[challengeMadeKey] == challenge.id) return;
+    metadata.remove(challengeBeforeKey);
+    await _tracker.setItemMetadataValues(item.id, {
+      challengeBeforeKey: {
+        'id': challenge.id,
+        'target_value': item.targetValue,
+        'session_target': item.sessionTarget,
+        'routine_slot': item.routineSlot,
+        'metadata': metadata.isEmpty ? null : jsonEncode(metadata),
+      },
+    });
+  }
+}
+
+Map<String, dynamic> _decodeItemMetadata(String? json) {
+  if (json == null || json.trim().isEmpty) return <String, dynamic>{};
+  try {
+    final decoded = jsonDecode(json);
+    if (decoded is Map<String, dynamic>) return decoded;
+  } catch (_) {}
+  return <String, dynamic>{};
 }
 
 extension AmalChallengeCards on AmalChallengeService {
@@ -725,6 +776,7 @@ extension AmalChallengeGroups on AmalChallengeService {
         metadataJson: jsonEncode({
           challengeTagKey: challenge.id,
           challengeDhikrTagKey: key,
+          challengeMadeKey: challenge.id,
         }),
       );
       if (amal.slots.isNotEmpty) {
@@ -762,6 +814,12 @@ extension AmalChallengeGroups on AmalChallengeService {
         challengeSetAsideKey: challenge.id,
       });
       await _tracker.archiveTrackerItem(item.id);
+      // Remembered, so a one-a-day miswak comes back if the five are not
+      // kept after the challenge.
+      await _settings.setSettingValue(
+        challengeMiswakSetAsideSettingKey(challenge),
+        '1',
+      );
     }
     return challengeExtraItems(await all(), challenge);
   }
@@ -988,3 +1046,169 @@ final challengeTwoItemsProvider =
         ], challenge),
       );
     });
+
+/// The synced setting that records the end screen's answer: "saved" once
+/// the user chose which amal to keep, "later" when they closed it.
+String challengeHabitsSettingKey(AmalChallenge challenge) =>
+    'challenge.${challenge.id}.habits';
+
+/// [challengeHabitsSettingKey]'s values.
+const challengeHabitsSaved = 'saved';
+const challengeHabitsLater = 'later';
+
+/// Set when challenge 2 put away the user's one-a-day miswak amal.
+String challengeMiswakSetAsideSettingKey(AmalChallenge challenge) =>
+    'challenge.${challenge.id}.miswak_set_aside';
+
+/// The end screen's answer ([challengeHabitsSettingKey]), or null.
+final challengeHabitsStateProvider = StreamProvider.family<String?, String>((
+  ref,
+  challengeId,
+) {
+  return ref
+      .watch(settingsRepositoryProvider)
+      .watchSettingValue('challenge.$challengeId.habits')
+      .map((value) => value == null || value.isEmpty ? null : value);
+});
+
+/// Pure: what to do with one challenge item the user did not keep: put it
+/// away when the challenge made it, put its old target and times back
+/// when it was theirs before (the kept copy, [challengeBeforeKey]), or
+/// leave it (theirs, no copy kept).
+sealed class ChallengeDropAction {
+  const ChallengeDropAction();
+}
+
+class ChallengeDropArchive extends ChallengeDropAction {
+  const ChallengeDropArchive();
+}
+
+class ChallengeDropRestore extends ChallengeDropAction {
+  const ChallengeDropRestore({
+    required this.targetValue,
+    required this.sessionTarget,
+    required this.routineSlot,
+    required this.metadataJson,
+  });
+
+  final double? targetValue;
+  final double? sessionTarget;
+  final String? routineSlot;
+  final String? metadataJson;
+}
+
+class ChallengeDropLeave extends ChallengeDropAction {
+  const ChallengeDropLeave();
+}
+
+/// See [ChallengeDropAction]. A restored item keeps its challenge tags, so
+/// the challenge's past days still count it.
+ChallengeDropAction challengeDropAction(
+  TrackerItem item,
+  AmalChallenge challenge,
+) {
+  final metadata = _decodeItemMetadata(item.metadataJson);
+  if (metadata[challengeMadeKey] == challenge.id) {
+    return const ChallengeDropArchive();
+  }
+  final kept = metadata[challengeBeforeKey];
+  if (kept is! Map || kept['id'] != challenge.id) {
+    return const ChallengeDropLeave();
+  }
+  final old = _decodeItemMetadata(kept['metadata'] as String?)
+    ..remove(challengeBeforeKey);
+  for (final key in [challengeTagKey, challengeDhikrTagKey]) {
+    final value = metadata[key];
+    if (value == null) {
+      old.remove(key);
+    } else {
+      old[key] = value;
+    }
+  }
+  double? number(Object? value) => value is num ? value.toDouble() : null;
+  return ChallengeDropRestore(
+    targetValue: number(kept['target_value']),
+    sessionTarget: number(kept['session_target']),
+    routineSlot: kept['routine_slot'] as String?,
+    metadataJson: old.isEmpty ? null : jsonEncode(old),
+  );
+}
+
+extension AmalChallengeHabits on AmalChallengeService {
+  /// The end screen's "আমার দৈনিক রুটিনে রাখুন" (the owner, 2026-12-25):
+  /// the amal in [keep] stay in the daily routine as they are. Of the
+  /// rest, an item the challenge made is put away, an item the user had
+  /// before gets its old target and times back ([challengeDropAction]);
+  /// nothing the user had before is put away, and no log is touched. If
+  /// miswak is not kept and the challenge had put away the one-a-day
+  /// miswak amal, that amal is made again. The answer is saved first, so
+  /// the day reporter stops before any item changes (a put-away item
+  /// would count zero on the past days).
+  Future<void> keepHabits(
+    AppLocalizations l10n,
+    AmalChallenge challenge,
+    ChallengeGroup group,
+    Set<ChallengeHabit> keep,
+  ) async {
+    await _settings.setSettingValue(
+      challengeHabitsSettingKey(challenge),
+      challengeHabitsSaved,
+    );
+    final dhikrItems = await _tracker.getItems(TrackerSection.dhikr);
+    final all = [
+      ...dhikrItems,
+      ...await _tracker.getItems(TrackerSection.dailyAmal),
+      ...await _tracker.getItems(TrackerSection.reading),
+    ];
+    final cards = challengeCards(dhikrItems, challenge);
+    final extras = challengeExtraItems(all, challenge);
+    var miswakArchived = false;
+    for (final habit in challengeHabitsFor(group)) {
+      if (keep.contains(habit)) continue;
+      for (final key in challengeHabitKeys(habit)) {
+        final item = cards[key] ?? extras[key];
+        if (item == null) continue;
+        switch (challengeDropAction(item, challenge)) {
+          case ChallengeDropArchive():
+            await _tracker.archiveTrackerItem(item.id);
+            if (habit == ChallengeHabit.miswak) miswakArchived = true;
+          case ChallengeDropRestore(
+            :final targetValue,
+            :final sessionTarget,
+            :final routineSlot,
+            :final metadataJson,
+          ):
+            await _tracker.restoreItemTargetsAndTimes(
+              trackerItemId: item.id,
+              targetValue: targetValue,
+              sessionTarget: sessionTarget,
+              routineSlot: routineSlot,
+              metadataJson: metadataJson,
+            );
+          case ChallengeDropLeave():
+            break;
+        }
+      }
+    }
+    if (miswakArchived &&
+        await _settings.getSettingValue(
+              challengeMiswakSetAsideSettingKey(challenge),
+            ) !=
+            null) {
+      await _amalSet.apply(challengeExtraAmalItems(l10n), pageItemsOnly: true);
+    }
+  }
+
+  /// The end screen closed without an answer: it does not open by itself
+  /// again (the Home card still offers it).
+  Future<void> putHabitsOff(AmalChallenge challenge) async {
+    if (await _settings.getSettingValue(challengeHabitsSettingKey(challenge)) !=
+        null) {
+      return;
+    }
+    await _settings.setSettingValue(
+      challengeHabitsSettingKey(challenge),
+      challengeHabitsLater,
+    );
+  }
+}

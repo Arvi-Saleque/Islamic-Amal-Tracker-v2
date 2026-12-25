@@ -25,6 +25,8 @@ import '../data/challenge_tester.dart';
 import '../domain/amal_challenge.dart';
 import 'challenge_detail_screen.dart';
 import 'challenge_dhikr_sheet.dart';
+import 'challenge_habits_screen.dart';
+import 'challenge_remaining_card.dart';
 import 'challenge_tester_sheet.dart';
 import 'challenge_two_rules.dart';
 import 'challenge_two_sheet.dart';
@@ -181,6 +183,11 @@ class AmalChallengeCard extends ConsumerWidget {
           handle,
           startText,
           tester: isChallengeTester(user),
+          // Read only after the challenge, when the end screen is offered.
+          habitsSaved:
+              challengeHabitsWindow(challenge, today) &&
+              ref.watch(challengeHabitsStateProvider(challenge.id)).value ==
+                  challengeHabitsSaved,
         ),
       );
     }
@@ -208,6 +215,7 @@ class AmalChallengeCard extends ConsumerWidget {
     String? handle,
     String startText, {
     bool tester = false,
+    bool habitsSaved = false,
   }) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
@@ -216,6 +224,17 @@ class AmalChallengeCard extends ConsumerWidget {
     final todayDay = days
         .where((day) => day.date.isAtSameMomentAs(today))
         .firstOrNull;
+
+    final group = todayDay?.group;
+    final leftButtonShown =
+        todayDay != null &&
+        challenge.grouped &&
+        !today.isBefore(challenge.start) &&
+        group != null &&
+        challengeLeftToday(
+          challenge.partsOf(group),
+          todayDay.dhikrCounts,
+        ).isNotEmpty;
 
     final left = <String>[];
     if (todayDay != null && !challenge.grouped) {
@@ -252,17 +271,10 @@ class AmalChallengeCard extends ConsumerWidget {
           ),
         ),
         if (todayDay != null && challenge.grouped) ...[
-          const SizedBox(height: 4),
-          Text(
-            l10n.challenge2TodayPoints(_digits(l10n, todayDay.points)),
-            key: const ValueKey('challenge-two-card-points'),
-            style: text.bodyMedium?.copyWith(
-              color: todayDay.complete
-                  ? tokens.successColor
-                  : tokens.textSecondary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          // Today's share, what is left and its own button to the day's
+          // sheet (the owner, 2026-12-25); it replaces the points line.
+          const SizedBox(height: 8),
+          ChallengeRemainingCard(challenge: challenge, day: todayDay),
         ] else if (todayDay != null) ...[
           const SizedBox(height: 4),
           if (left.isEmpty)
@@ -293,7 +305,18 @@ class AmalChallengeCard extends ConsumerWidget {
         spacing: 8,
         runSpacing: 4,
         children: [
-          if (!today.isAfter(challenge.lastDay))
+          // The challenge is over: which amal to keep (the owner,
+          // 2026-12-25), until it is answered.
+          if (challengeHabitsWindow(challenge, today) && !habitsSaved)
+            FilledButton.icon(
+              key: const ValueKey('challenge-habits-open'),
+              onPressed: () => openChallengeHabits(context, challenge),
+              icon: const Icon(Icons.repeat_rounded, size: 18),
+              label: Text(l10n.challenge2HabitsOpen),
+            ),
+          // While the remaining-amal card shows its own button, this one
+          // would open the same sheet twice over.
+          if (!today.isAfter(challenge.lastDay) && !leftButtonShown)
             FilledButton.icon(
               key: const ValueKey('challenge-today-dhikr'),
               onPressed: () => challenge.grouped
