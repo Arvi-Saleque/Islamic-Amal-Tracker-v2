@@ -8,6 +8,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
+import '../../prayer/data/excused_period_service.dart';
 import '../../prayer/data/prayer_repository.dart';
 import '../../prayer/data/prayer_time_service.dart';
 import '../../prayer/domain/prayer_gender.dart';
@@ -142,6 +143,9 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
     );
 
     final points = todayDay?.points;
+    final excused =
+        group == ChallengeGroup.sister &&
+        ref.watch(prayerExcusedPeriodStartProvider).value != null;
     // The prayer time running now is open, done ones fold to one line and
     // the ones still to come are dimmed (the plan's sheet, 2026-12-24).
     final prayerTimes = ref.watch(prayerTimesProvider(today)).value?.times;
@@ -238,6 +242,7 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
                   date: today,
                   group: group,
                   phase: phases[slot] ?? ChallengeWaqtPhase.unknown,
+                  excused: excused,
                   opened: _opened[slot],
                   onFold: (open) => setState(() => _opened[slot] = open),
                   miswakItem: extras[challengeMiswakKeys[slot]],
@@ -434,6 +439,118 @@ class _TodayTop extends StatelessWidget {
   }
 }
 
+/// Pure: the one-line suggestion of a prayer time's dua and dhikr (the
+/// plan, e.g. at Asr dua for parents and family).
+String challengeDuaSuggestion(AppLocalizations l10n, RoutineSlot slot) =>
+    switch (slot) {
+      RoutineSlot.afterFajr => l10n.challenge2DuaSuggestFajr,
+      RoutineSlot.afterDhuhr => l10n.challenge2DuaSuggestDhuhr,
+      RoutineSlot.afterAsr => l10n.challenge2DuaSuggestAsr,
+      RoutineSlot.afterMaghrib => l10n.challenge2DuaSuggestMaghrib,
+      _ => l10n.challenge2DuaSuggestIsha,
+    };
+
+/// The sheet before a sister ticks a prayer time's dua and dhikr: a
+/// suggestion for that time and "করেছি". True when she pressed it. It
+/// names no reason (the plan: no "ছাড়" anywhere on screen).
+Future<bool?> showChallengeDuaSuggestion(
+  BuildContext context,
+  RoutineSlot slot,
+) {
+  return showAppBottomSheet<bool>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (sheetContext) {
+      final l10n = AppLocalizations.of(sheetContext);
+      final tokens = sheetContext.tokens;
+      final text = Theme.of(sheetContext).textTheme;
+      final name = switch (slot) {
+        RoutineSlot.afterFajr => l10n.fajr,
+        RoutineSlot.afterDhuhr => l10n.dhuhr,
+        RoutineSlot.afterAsr => l10n.asr,
+        RoutineSlot.afterMaghrib => l10n.maghrib,
+        _ => l10n.isha,
+      };
+      return SingleChildScrollView(
+        key: const ValueKey('challenge-two-dua-sheet'),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          0,
+          AppSpacing.lg,
+          AppSpacing.xl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.challenge2DuaSheetTitle(name),
+              style: text.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: tokens.textPrimary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: tokens.primaryAccent.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(tokens.cardRadius),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.volunteer_activism_rounded,
+                    color: tokens.primaryAccent,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      challengeDuaSuggestion(l10n, slot),
+                      key: const ValueKey('challenge-two-dua-suggestion'),
+                      style: text.bodyLarge?.copyWith(
+                        color: tokens.textPrimary,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.challenge2DuaAnyTenMinutes,
+              style: text.bodyMedium?.copyWith(color: tokens.textSecondary),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            FilledButton.icon(
+              key: const ValueKey('challenge-two-dua-done'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              onPressed: () => Navigator.of(sheetContext).pop(true),
+              icon: const Icon(Icons.check_rounded),
+              label: Text(l10n.challenge2DuaDone),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            TextButton(
+              style: TextButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+              onPressed: () => Navigator.of(sheetContext).pop(false),
+              child: Text(l10n.challenge2DuaNotNow),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
 /// A small line of help under a heading.
 class _HintLine extends StatelessWidget {
   const _HintLine({required this.icon, required this.text, super.key});
@@ -603,7 +720,11 @@ class _WaqtRow extends ConsumerWidget {
     this.phase = ChallengeWaqtPhase.unknown,
     this.opened,
     this.onFold,
+    this.excused = false,
   });
+
+  /// A sister's "ছাড়" switch is on: her dua and dhikr button comes first.
+  final bool excused;
 
   final RoutineSlot slot;
   final DateTime date;
@@ -749,6 +870,13 @@ class _WaqtRow extends ConsumerWidget {
       );
     }
 
+    /// A sister's dua and dhikr: a short sheet with a suggestion for this
+    /// time and "করেছি" first (the plan); the tick only on "করেছি".
+    Future<void> askDua(TrackerItem item) async {
+      final done = await showChallengeDuaSuggestion(context, slot);
+      if (done == true && context.mounted) await toggleAmal(item, false);
+    }
+
     final prayed = mark != null;
     // A sister's prayer time counts once: prayed OR dua and dhikr.
     final prayerLocked = dua != null && duaDone;
@@ -815,6 +943,60 @@ class _WaqtRow extends ConsumerWidget {
         ),
       );
     }
+    final prayerRow = Row(
+      children: [
+        for (final button in [first, second]) ...[
+          if (button == second) const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: _BigToggle(
+              key: ValueKey('challenge-two-${slot.value}-${button.name}'),
+              label: label(button),
+              selected: selected(button),
+              // A sister: prayer OR that time's dua and dhikr, not
+              // both (the owner, 2026-12-25). A mark already there
+              // can always be taken off.
+              onTap: log == null || (prayerLocked && !prayed)
+                  ? null
+                  : () => markPrayer(button),
+            ),
+          ),
+        ],
+      ],
+    );
+    final duaParts = <Widget>[
+      if (dua != null) ...[
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          children: [
+            Expanded(child: Divider(color: tokens.borderColor)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              child: Text(
+                l10n.challenge2WaqtOr,
+                style: text.bodySmall?.copyWith(
+                  color: tokens.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Expanded(child: Divider(color: tokens.borderColor)),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        _BigToggle(
+          key: ValueKey('challenge-two-${slot.value}-dua'),
+          label: l10n.challenge2WaqtDua,
+          selected: duaDone,
+          icon: Icons.volunteer_activism_rounded,
+          onTap: duaLocked && !duaDone
+              ? null
+              : () => duaDone ? toggleAmal(dua, true) : askDua(dua),
+        ),
+      ],
+    ];
+    // While a sister's "ছাড়" switch is on, her dua and dhikr come first,
+    // else the prayer (the plan; nothing on screen says why).
+    final duaFirst = dua != null && excused;
     final now = phase == ChallengeWaqtPhase.now;
     final card = Card(
       key: ValueKey('challenge-two-waqt-${slot.value}'),
@@ -880,58 +1062,12 @@ class _WaqtRow extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                for (final button in [first, second]) ...[
-                  if (button == second) const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: _BigToggle(
-                      key: ValueKey(
-                        'challenge-two-${slot.value}-${button.name}',
-                      ),
-                      label: label(button),
-                      selected: selected(button),
-                      // A sister: prayer OR that time's dua and dhikr, not
-                      // both (the owner, 2026-12-25). A mark already there
-                      // can always be taken off.
-                      onTap: log == null || (prayerLocked && !prayed)
-                          ? null
-                          : () => markPrayer(button),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            if (dua != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Row(
-                children: [
-                  Expanded(child: Divider(color: tokens.borderColor)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                    ),
-                    child: Text(
-                      l10n.challenge2WaqtOr,
-                      style: text.bodySmall?.copyWith(
-                        color: tokens.textSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  Expanded(child: Divider(color: tokens.borderColor)),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              _BigToggle(
-                key: ValueKey('challenge-two-${slot.value}-dua'),
-                label: l10n.challenge2WaqtDua,
-                selected: duaDone,
-                icon: Icons.volunteer_activism_rounded,
-                onTap: duaLocked && !duaDone
-                    ? null
-                    : () => toggleAmal(dua, duaDone),
-              ),
+            if (duaFirst) ...[
+              ...duaParts.reversed,
+              prayerRow,
+            ] else ...[
+              prayerRow,
+              ...duaParts,
             ],
             if (dua != null && (prayed || duaDone)) ...[
               const SizedBox(height: AppSpacing.xs),
