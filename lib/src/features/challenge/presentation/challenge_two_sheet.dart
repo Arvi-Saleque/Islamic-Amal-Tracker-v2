@@ -249,33 +249,46 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
                 l10n.challenge2SheetMorningEvening,
                 Icons.wb_twilight_rounded,
               ),
-              if (morningEvening.isNotEmpty)
-                DhikrCardList(date: today, itemIds: morningEvening),
-              heading(l10n.challenge2SheetAnyTime, Icons.all_inclusive_rounded),
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: Row(
-                  key: const ValueKey('challenge-two-hundred-hint'),
-                  children: [
-                    Icon(
-                      Icons.lightbulb_outline_rounded,
-                      size: 18,
-                      color: tokens.textSecondary,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      child: Text(
-                        l10n.challenge2HundredPerWaqt,
-                        style: text.bodyMedium?.copyWith(
-                          color: tokens.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
+              if (morningEvening.isNotEmpty) ...[
+                _HintLine(
+                  icon: Icons.touch_app_rounded,
+                  text: l10n.challenge2TapForCounter,
                 ),
+                DhikrCardList(
+                  date: today,
+                  itemIds: morningEvening,
+                  onOpen: (item) => showChallengeCounter(
+                    context,
+                    date: today,
+                    itemIds: morningEvening,
+                    startId: item.id,
+                    anyTime: false,
+                  ),
+                ),
+              ],
+              heading(l10n.challenge2SheetAnyTime, Icons.all_inclusive_rounded),
+              _HintLine(
+                key: const ValueKey('challenge-two-hundred-hint'),
+                icon: Icons.lightbulb_outline_rounded,
+                text: l10n.challenge2HundredPerWaqt,
               ),
-              if (anyTime.isNotEmpty)
-                DhikrCardList(date: today, itemIds: anyTime),
+              if (anyTime.isNotEmpty) ...[
+                _HintLine(
+                  icon: Icons.touch_app_rounded,
+                  text: l10n.challenge2TapForCounterAnyTime,
+                ),
+                DhikrCardList(
+                  date: today,
+                  itemIds: anyTime,
+                  onOpen: (item) => showChallengeCounter(
+                    context,
+                    date: today,
+                    itemIds: anyTime,
+                    startId: item.id,
+                    anyTime: true,
+                  ),
+                ),
+              ],
               heading(l10n.challenge2SheetQuran, Icons.menu_book_rounded),
               if (extras[challengeQuranKey] case final item?)
                 _MinutesCard(
@@ -419,6 +432,132 @@ class _TodayTop extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A small line of help under a heading.
+class _HintLine extends StatelessWidget {
+  const _HintLine({required this.icon, required this.text, super.key});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: tokens.textSecondary),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The challenge's big counter over the day sheet (the plan's counter page):
+/// the app's tasbih counter for one dhikr of [itemIds], "−১" always, and
+/// for Istighfar and Durood ([anyTime]) +10, +33, +100, "লক্ষ্যের পরে: N
+/// বেশি" past 500 and the "100 at each prayer time" line. The morning and
+/// evening dhikr move on to the next one by themselves once one is full.
+Future<void> showChallengeCounter(
+  BuildContext context, {
+  required DateTime date,
+  required List<String> itemIds,
+  required String startId,
+  required bool anyTime,
+}) {
+  return showAppBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (sheetContext) {
+      final l10n = AppLocalizations.of(sheetContext);
+      final tokens = sheetContext.tokens;
+      final text = Theme.of(sheetContext).textTheme;
+      final digits = NumberFormat.decimalPattern(l10n.localeName);
+      return SizedBox(
+        height: MediaQuery.sizeOf(sheetContext).height * 0.9,
+        child: ScaffoldMessenger(
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            body: ListView(
+              key: const ValueKey('challenge-two-counter'),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.xxl,
+              ),
+              children: [
+                Text(
+                  l10n.challenge2CounterTitle,
+                  style: text.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: tokens.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DhikrFocusCounter(
+                  date: date,
+                  itemIds: itemIds,
+                  initialId: startId,
+                  quickAmounts: anyTime ? const [10, 33, 100] : const [],
+                  advanceOnTarget: !anyTime,
+                  footer: !anyTime
+                      ? null
+                      : (context, item, current, target) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (target > 0 && current >= target)
+                              Text(
+                                l10n.challenge2GoalReached,
+                                key: const ValueKey(
+                                  'challenge-two-goal-reached',
+                                ),
+                                textAlign: TextAlign.center,
+                                style: text.titleMedium?.copyWith(
+                                  color: tokens.successColor,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            if (target > 0 && current > target)
+                              Text(
+                                l10n.challenge2OverTarget(
+                                  digits.format(current - target),
+                                ),
+                                key: const ValueKey('challenge-two-over'),
+                                textAlign: TextAlign.center,
+                                style: text.bodyLarge?.copyWith(
+                                  color: tokens.textSecondary,
+                                ),
+                              ),
+                            const SizedBox(height: AppSpacing.sm),
+                            _HintLine(
+                              icon: Icons.lightbulb_outline_rounded,
+                              text: l10n.challenge2HundredPerWaqt,
+                            ),
+                          ],
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// "দাগ দেওয়া হয়েছে" with "ফেরত নিন" for five seconds after a tap in the

@@ -28343,6 +28343,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fold {name}'**
   String challenge2CloseWaqt(String name);
+
+  /// No description provided for @challenge2OverTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Past the goal: {count} more'**
+  String challenge2OverTarget(String count);
+
+  /// No description provided for @challenge2GoalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Alhamdulillah, today\'s goal is done'**
+  String get challenge2GoalReached;
+
+  /// No description provided for @challenge2TapForCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a card for the big counter; when one is done the next opens'**
+  String get challenge2TapForCounter;
+
+  /// No description provided for @challenge2TapForCounterAnyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a card for the big counter with +10, +33 and +100'**
+  String get challenge2TapForCounterAnyTime;
+
+  /// No description provided for @challenge2CounterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Count dhikr'**
+  String get challenge2CounterTitle;
+
+  /// No description provided for @challenge2CounterStep.
+  ///
+  /// In en, this message translates to:
+  /// **'{step} of {total}'**
+  String challenge2CounterStep(String step, String total);
+
+  /// No description provided for @challenge2CounterAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All of these are done for now'**
+  String get challenge2CounterAllDone;
+
+  /// No description provided for @challenge2CounterNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get challenge2CounterNext;
+
+  /// No description provided for @challenge2CounterPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get challenge2CounterPrevious;
 }
 
 class _AppLocalizationsDelegate

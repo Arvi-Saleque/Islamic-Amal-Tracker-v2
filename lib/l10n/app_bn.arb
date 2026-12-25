@@ -6268,5 +6268,16 @@
   "challenge2OpenWaqt": "{name} খুলুন",
   "@challenge2OpenWaqt": {"placeholders": {"name": {"type": "String"}}},
   "challenge2CloseWaqt": "{name} গুটিয়ে রাখুন",
-  "@challenge2CloseWaqt": {"placeholders": {"name": {"type": "String"}}}
+  "@challenge2CloseWaqt": {"placeholders": {"name": {"type": "String"}}},
+  "challenge2OverTarget": "লক্ষ্যের পরে: {count} বেশি",
+  "@challenge2OverTarget": {"placeholders": {"count": {"type": "String"}}},
+  "challenge2GoalReached": "আলহামদুলিল্লাহ, আজকের লক্ষ্য হয়ে গেছে",
+  "challenge2TapForCounter": "কার্ডে চাপলে বড় কাউন্টার খুলবে; একটা হলে পরেরটা নিজে থেকে আসবে",
+  "challenge2TapForCounterAnyTime": "কার্ডে চাপলে বড় কাউন্টার খুলবে, সেখানে +১০, +৩৩, +১০০ আছে",
+  "challenge2CounterTitle": "জিকির গুনুন",
+  "challenge2CounterStep": "{total}টির {step} নম্বর",
+  "@challenge2CounterStep": {"placeholders": {"step": {"type": "String"}, "total": {"type": "String"}}},
+  "challenge2CounterAllDone": "এখনকার সবগুলো হয়ে গেছে",
+  "challenge2CounterNext": "পরেরটা",
+  "challenge2CounterPrevious": "আগেরটা"
 }
