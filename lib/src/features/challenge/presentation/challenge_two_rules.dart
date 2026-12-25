@@ -7,9 +7,9 @@ import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../domain/amal_challenge.dart';
 import 'challenge_detail_screen.dart';
 
-/// Challenge 2's rules in a sheet (the "i" button): a tab for brothers
-/// and one for sisters, opening on [group], each with every amal, its
-/// target and points and the detailed rules (the plan's i sheet).
+/// Challenge 2's rules in a sheet (the "i" button): only [group]'s own
+/// amal, targets, points and detailed rules (the owner, 2026-12-25: a
+/// brother sees the brothers' rules, a sister the sisters').
 Future<void> showChallengeTwoRules(BuildContext context, ChallengeGroup group) {
   return showAppBottomSheet<void>(
     context: context,
@@ -17,82 +17,34 @@ Future<void> showChallengeTwoRules(BuildContext context, ChallengeGroup group) {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (context) => _ChallengeTwoRulesSheet(initial: group),
-  );
-}
-
-class _ChallengeTwoRulesSheet extends StatefulWidget {
-  const _ChallengeTwoRulesSheet({required this.initial});
-
-  final ChallengeGroup initial;
-
-  @override
-  State<_ChallengeTwoRulesSheet> createState() =>
-      _ChallengeTwoRulesSheetState();
-}
-
-class _ChallengeTwoRulesSheetState extends State<_ChallengeTwoRulesSheet>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(
-    length: 2,
-    vsync: this,
-    initialIndex: widget.initial == ChallengeGroup.sister ? 1 : 0,
-  )..addListener(() => setState(() {}));
-
-  @override
-  void dispose() {
-    _tabs.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final group = _tabs.index == 1
-        ? ChallengeGroup.sister
-        : ChallengeGroup.brother;
-    return SingleChildScrollView(
-      key: const ValueKey('challenge-two-rules-sheet'),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        0,
-        AppSpacing.lg,
-        AppSpacing.xl,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.challenge2Title,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: tokens.textPrimary,
+    builder: (context) {
+      final l10n = AppLocalizations.of(context);
+      final tokens = context.tokens;
+      return SingleChildScrollView(
+        key: const ValueKey('challenge-two-rules-sheet'),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          0,
+          AppSpacing.lg,
+          AppSpacing.xl,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.challenge2Title,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: tokens.textPrimary,
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          TabBar(
-            controller: _tabs,
-            labelColor: tokens.primaryAccent,
-            unselectedLabelColor: tokens.textSecondary,
-            indicatorColor: tokens.primaryAccent,
-            tabs: [
-              Tab(
-                key: const ValueKey('challenge-two-rules-tab-brother'),
-                text: l10n.challenge2Brother,
-              ),
-              Tab(
-                key: const ValueKey('challenge-two-rules-tab-sister'),
-                text: l10n.challenge2Sister,
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          ChallengeTwoRulesList(group: group, detailed: true),
-        ],
-      ),
-    );
-  }
+            const SizedBox(height: AppSpacing.sm),
+            ChallengeTwoRulesList(group: group, detailed: true),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// One line per part, with its points: everyone's part, then the group's.

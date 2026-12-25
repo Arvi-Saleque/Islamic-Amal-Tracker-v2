@@ -11,6 +11,7 @@ import '../data/challenge_leaderboard.dart';
 import '../data/challenge_preview.dart';
 import '../data/challenge_server.dart';
 import '../domain/amal_challenge.dart';
+import 'challenge_community_card.dart';
 
 /// The leaderboard tab for 100+ people (the owner, 2026-12-07; the second
 /// design): a summary card, the top three on a podium, filters and search,
@@ -201,6 +202,29 @@ class _ChallengeLeaderboardViewState
           today: today,
           summary: state.summary,
         ),
+        // Everyone's totals right at the top, where people look (the
+        // owner, 2026-12-25; it was at the bottom of the day sheet).
+        if (challenge.grouped) ...[
+          const SizedBox(height: 14),
+          Row(
+            key: const ValueKey('challenge-board-community'),
+            children: [
+              Icon(Icons.groups_rounded, size: 20, color: tokens.primaryAccent),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.challenge2CommunityTitle,
+                  style: text.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: tokens.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ChallengeCommunityCard(challenge: challenge),
+        ],
         if (_podium(state)) ...[
           const SizedBox(height: 14),
           _Podium(
@@ -1312,3 +1336,47 @@ class _MeBar extends StatelessWidget {
 
 String _n(AppLocalizations l10n, int value) =>
     NumberFormat.decimalPattern(l10n.localeName).format(value);
+
+/// The tester's look at challenge 2's board before it starts: a few made-up
+/// rows on day 3 (no server, no real people), as the real rows show them.
+class ChallengeBoardPreview extends StatelessWidget {
+  const ChallengeBoardPreview({required this.days, super.key});
+
+  final int days;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    const sample = [(3, 300), (3, 285), (2, 255), (2, 240), (1, 180)];
+    return Container(
+      key: const ValueKey('challenge-board-preview'),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: tokens.cardBackground,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: tokens.borderColor),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < sample.length; i++)
+            SizedBox(
+              height: challengeBoardRowExtent,
+              child: _BoardRow(
+                row: ChallengeLeaderboardRow(
+                  rank: i + 1,
+                  handle: l10n.challenge2PreviewSampleName(_n(l10n, i + 1)),
+                  daysComplete: sample[i].$1,
+                  total: sample[i].$2,
+                  isMe: i == 3,
+                  dayFlags: [for (var d = 0; d < 3; d++) d < sample[i].$1],
+                ),
+                days: days,
+                percentDays: 3,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

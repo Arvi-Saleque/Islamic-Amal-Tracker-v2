@@ -269,6 +269,10 @@ void main() {
       expect(day.points, 30);
       final counts = challengeDayParams(challenge, day)['p_counts']! as Map;
       expect(counts['waqt'], 3);
+      // Listening 10 goes as Quran 5, never as listening (the owner,
+      // 2026-12-25: the admin pages must not show who listened).
+      expect(counts['quran'], 5);
+      expect(counts.keys, isNot(contains('quran_listen')));
       expect(counts.keys, isNot(contains('fard')));
       for (final key in challengeWaqtDuaKeys.values) {
         expect(counts.keys, isNot(contains(key)));

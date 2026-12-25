@@ -28583,6 +28583,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{done}/{days} days · {percent}%'**
   String challenge2LbMeLinePercent(String done, String days, String percent);
+
+  /// No description provided for @challenge2PreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Look ahead (tester)'**
+  String get challenge2PreviewTitle;
+
+  /// No description provided for @challenge2PreviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What shows only while the challenge runs or after it, with today\'s real ticks as if today were day 3. Nothing here is saved or sent.'**
+  String get challenge2PreviewBody;
+
+  /// No description provided for @challenge2PreviewNeedsJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the challenge first to see your own numbers here.'**
+  String get challenge2PreviewNeedsJoin;
+
+  /// No description provided for @challenge2PreviewHomeCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Home card'**
+  String get challenge2PreviewHomeCard;
+
+  /// No description provided for @challenge2PreviewSheetTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top of today\'s sheet'**
+  String get challenge2PreviewSheetTop;
+
+  /// No description provided for @challenge2PreviewBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard rows (sample)'**
+  String get challenge2PreviewBoard;
+
+  /// No description provided for @challenge2PreviewEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'After the challenge'**
+  String get challenge2PreviewEnd;
+
+  /// No description provided for @challenge2PreviewOpenEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the end screen'**
+  String get challenge2PreviewOpenEnd;
+
+  /// No description provided for @challenge2PreviewNothingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview only: nothing was changed'**
+  String get challenge2PreviewNothingSaved;
+
+  /// No description provided for @challenge2PreviewSampleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample {n}'**
+  String challenge2PreviewSampleName(String n);
 }
 
 class _AppLocalizationsDelegate

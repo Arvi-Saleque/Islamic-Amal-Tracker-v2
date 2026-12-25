@@ -16929,4 +16929,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String challenge2LbMeLinePercent(String done, String days, String percent) {
     return '$done/$days days · $percent%';
   }
+
+  @override
+  String get challenge2PreviewTitle => 'Look ahead (tester)';
+
+  @override
+  String get challenge2PreviewBody =>
+      'What shows only while the challenge runs or after it, with today\'s real ticks as if today were day 3. Nothing here is saved or sent.';
+
+  @override
+  String get challenge2PreviewNeedsJoin =>
+      'Join the challenge first to see your own numbers here.';
+
+  @override
+  String get challenge2PreviewHomeCard => 'Home card';
+
+  @override
+  String get challenge2PreviewSheetTop => 'Top of today\'s sheet';
+
+  @override
+  String get challenge2PreviewBoard => 'Leaderboard rows (sample)';
+
+  @override
+  String get challenge2PreviewEnd => 'After the challenge';
+
+  @override
+  String get challenge2PreviewOpenEnd => 'Open the end screen';
+
+  @override
+  String get challenge2PreviewNothingSaved =>
+      'Preview only: nothing was changed';
+
+  @override
+  String challenge2PreviewSampleName(String n) {
+    return 'Sample $n';
+  }
 }

@@ -13,12 +13,14 @@ import '../domain/amal_challenge.dart';
 /// Opens the end screen of [challenge] (which amal to keep).
 Future<void> openChallengeHabits(
   BuildContext context,
-  AmalChallenge challenge,
-) {
+  AmalChallenge challenge, {
+  bool preview = false,
+}) {
   return Navigator.of(context, rootNavigator: true).push(
     MaterialPageRoute<void>(
       fullscreenDialog: true,
-      builder: (_) => ChallengeHabitsScreen(challenge: challenge),
+      builder: (_) =>
+          ChallengeHabitsScreen(challenge: challenge, preview: preview),
     ),
   );
 }
@@ -59,9 +61,16 @@ Future<bool> maybeShowChallengeHabits(
 /// over, which amal to keep doing; "আমার দৈনিক রুটিনে রাখুন" keeps the
 /// ticked ones ([AmalChallengeHabits.keepHabits]).
 class ChallengeHabitsScreen extends ConsumerStatefulWidget {
-  const ChallengeHabitsScreen({required this.challenge, super.key});
+  const ChallengeHabitsScreen({
+    required this.challenge,
+    this.preview = false,
+    super.key,
+  });
 
   final AmalChallenge challenge;
+
+  /// The tester's look before the end: nothing is saved or changed.
+  final bool preview;
 
   @override
   ConsumerState<ChallengeHabitsScreen> createState() =>
@@ -75,7 +84,7 @@ class _ChallengeHabitsScreenState extends ConsumerState<ChallengeHabitsScreen> {
   bool _saved = false;
 
   Future<void> _later() async {
-    if (_saved) return;
+    if (_saved || widget.preview) return;
     try {
       await ref
           .read(amalChallengeServiceProvider)
@@ -87,6 +96,13 @@ class _ChallengeHabitsScreenState extends ConsumerState<ChallengeHabitsScreen> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    if (widget.preview) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.challenge2PreviewNothingSaved)),
+      );
+      if (navigator.canPop()) navigator.pop();
+      return;
+    }
     setState(() => _saving = true);
     try {
       await ref

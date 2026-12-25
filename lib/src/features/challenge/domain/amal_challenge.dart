@@ -501,3 +501,17 @@ int challengeBoardPercent(int total, int daysSoFar) {
   final percent = total ~/ daysSoFar;
   return percent > 100 ? 100 : percent;
 }
+
+/// Pure: what the day report sends for [part]. A part with a second way
+/// (a sister's Quran: read 5 minutes or listen 10) is sent as one count in
+/// the part's own unit, the better of the two (listening minutes count
+/// half), so the server and the admin pages never see which way it was.
+/// Whole minutes, rounded down, like the server.
+int challengeCombinedCount(ChallengePart part, Map<String, int> counts) {
+  final own = counts[part.key] ?? 0;
+  final alt = part.altKey;
+  final altTarget = part.altTarget;
+  if (alt == null || altTarget == null || altTarget < 1) return own;
+  final fromAlt = ((counts[alt] ?? 0) * part.target) ~/ altTarget;
+  return fromAlt > own ? fromAlt : own;
+}

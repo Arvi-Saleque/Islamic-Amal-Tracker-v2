@@ -20,7 +20,6 @@ import '../data/amal_challenge_service.dart';
 import '../data/challenge_cards.dart';
 import '../data/challenge_waqt_now.dart';
 import '../domain/amal_challenge.dart';
-import 'challenge_community_card.dart';
 import 'challenge_detail_screen.dart';
 import 'challenge_two_rules.dart';
 
@@ -233,7 +232,7 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
               ],
               if (points != null && todayDay != null) ...[
                 const SizedBox(height: AppSpacing.md),
-                _TodayTop(challenge: challenge, day: todayDay),
+                ChallengeTodayTop(challenge: challenge, day: todayDay),
               ] else if (today.isBefore(challenge.start)) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Text(
@@ -320,8 +319,6 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
                     goal: 10,
                   ),
                 ],
-              heading(l10n.challenge2CommunityTitle, Icons.groups_rounded),
-              ChallengeCommunityCard(challenge: challenge),
             ],
           ),
         ),
@@ -333,8 +330,12 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
 /// The sheet's top: today's points in a ring ("৬৫", "১০০-এর মধ্যে"), how
 /// many goals are left, and at 100 "আলহামদুলিল্লাহ, আজকের দিন পূর্ণ" (no
 /// fireworks, so older phones never stall).
-class _TodayTop extends StatelessWidget {
-  const _TodayTop({required this.challenge, required this.day});
+class ChallengeTodayTop extends StatelessWidget {
+  const ChallengeTodayTop({
+    required this.challenge,
+    required this.day,
+    super.key,
+  });
 
   final AmalChallenge challenge;
   final ChallengeDay day;

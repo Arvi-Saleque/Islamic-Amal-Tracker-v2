@@ -945,6 +945,96 @@ final _challengeTwoDaysProvider =
       );
     });
 
+/// The tester's preview only (`challenge_tester_preview.dart`): today's
+/// real counts as if the challenge had started two days ago (so today is
+/// day 3), for the screens that show only while it runs. Nothing is sent:
+/// the day reporter reads [challengeDaysProvider], never this.
+final challengeTwoPreviewDayProvider =
+    Provider.family<AsyncValue<(AmalChallenge, ChallengeDay)?>, String>((
+      ref,
+      id,
+    ) {
+      final real = _challengeById(id);
+      if (real == null || !real.grouped) return const AsyncValue.data(null);
+      final today = ref.watch(todayDateProvider);
+      final shifted = AmalChallenge(
+        id: real.id,
+        start: DateTime(today.year, today.month, today.day - 2),
+        days: real.days,
+        dhikr: real.dhikr,
+        groupParts: real.groupParts,
+      );
+      final group = ref.watch(challengeGroupProvider(id));
+      final sources = [
+        ref.watch(_previewDhikrLogsProvider(today)),
+        ref.watch(_previewPrayerLogsProvider(today)),
+        ref.watch(_previewAmalLogsProvider(today)),
+        ref.watch(_previewReadingLogsProvider(today)),
+        ref.watch(_challengeDhikrItemsProvider),
+        ref.watch(_challengeAmalItemsProvider),
+        ref.watch(_challengeReadingItemsProvider),
+        group,
+      ];
+      for (final source in sources) {
+        if (source.hasError) {
+          return AsyncValue.error(source.error!, source.stackTrace!);
+        }
+        if (!source.hasValue) return const AsyncValue.loading();
+      }
+      final days = challengeTwoDays(
+        challenge: shifted,
+        group: group.value,
+        today: today,
+        dhikrLogs: ref.watch(_previewDhikrLogsProvider(today)).value!,
+        prayerLogs: ref.watch(_previewPrayerLogsProvider(today)).value!,
+        amalLogs: ref.watch(_previewAmalLogsProvider(today)).value!,
+        readingLogs: ref.watch(_previewReadingLogsProvider(today)).value!,
+        items: [
+          ...ref.watch(_challengeDhikrItemsProvider).value!,
+          ...ref.watch(_challengeAmalItemsProvider).value!,
+          ...ref.watch(_challengeReadingItemsProvider).value!,
+        ],
+      );
+      final day = days
+          .where(
+            (day) =>
+                day.date.year == today.year &&
+                day.date.month == today.month &&
+                day.date.day == today.day,
+          )
+          .firstOrNull;
+      return AsyncValue.data(day == null ? null : (shifted, day));
+    });
+
+/// The preview's own logs: today only (the challenge's are its 7 days).
+final _previewDhikrLogsProvider =
+    StreamProvider.family<List<DhikrLog>, DateTime>(
+      (ref, today) => ref
+          .watch(trackerRepositoryProvider)
+          .watchDhikrLogsBetween(today, today),
+    );
+
+final _previewPrayerLogsProvider =
+    StreamProvider.family<List<PrayerLog>, DateTime>(
+      (ref, today) => ref
+          .watch(prayerRepositoryProvider)
+          .watchPrayerLogsBetween(today, today),
+    );
+
+final _previewAmalLogsProvider =
+    StreamProvider.family<List<DailyAmalLog>, DateTime>(
+      (ref, today) => ref
+          .watch(trackerRepositoryProvider)
+          .watchDailyAmalLogsBetween(today, today),
+    );
+
+final _previewReadingLogsProvider =
+    StreamProvider.family<List<ReadingLog>, DateTime>(
+      (ref, today) => ref
+          .watch(trackerRepositoryProvider)
+          .watchReadingLogsBetween(today, today),
+    );
+
 const _waqtPrayerNames = {
   RoutineSlot.afterFajr: 'fajr',
   RoutineSlot.afterDhuhr: 'dhuhr',
