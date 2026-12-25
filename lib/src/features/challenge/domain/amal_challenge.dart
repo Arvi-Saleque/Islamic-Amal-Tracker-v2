@@ -482,3 +482,22 @@ List<String> challengeHabitKeys(ChallengeHabit habit) => switch (habit) {
   ChallengeHabit.miswak => challengeMiswakKeys.values.toList(),
   ChallengeHabit.waqtDua => challengeWaqtDuaKeys.values.toList(),
 };
+
+/// Days of [challenge] so far on [today], today included: 0 before the
+/// start, all of them after the last day. Challenge 2's board share is
+/// counted against these days' points (the plan: "এখন পর্যন্ত যত দিন
+/// গেছে", 700 at the end).
+int challengeDaysSoFar(AmalChallenge challenge, DateTime today) {
+  final day = DateTime(today.year, today.month, today.day);
+  if (day.isAfter(challenge.lastDay)) return challenge.days;
+  final index = challenge.indexOf(day);
+  return index == null ? 0 : index + 1;
+}
+
+/// Pure: a challenge 2 board row's share, [total] points of the
+/// [daysSoFar] days' 100 each, rounded down (0 to 100).
+int challengeBoardPercent(int total, int daysSoFar) {
+  if (daysSoFar <= 0 || total <= 0) return 0;
+  final percent = total ~/ daysSoFar;
+  return percent > 100 ? 100 : percent;
+}

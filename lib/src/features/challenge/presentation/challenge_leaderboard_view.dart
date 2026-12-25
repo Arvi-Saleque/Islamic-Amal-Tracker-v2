@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../data/challenge_leaderboard.dart';
 import '../data/challenge_preview.dart';
 import '../data/challenge_server.dart';
@@ -170,6 +171,10 @@ class _ChallengeLeaderboardViewState
     );
     final today = ref.watch(challengeTodayProvider);
     final todayIndex = challenge.indexOf(today);
+    // Challenge 2 shows each person's share, not a raw total (the plan).
+    final percentDays = challenge.grouped
+        ? challengeDaysSoFar(challenge, today)
+        : null;
     final me = state.me;
     final list = _listRows(state);
 
@@ -198,7 +203,11 @@ class _ChallengeLeaderboardViewState
         ),
         if (_podium(state)) ...[
           const SizedBox(height: 14),
-          _Podium(rows: state.rows.take(3).toList(), days: challenge.days),
+          _Podium(
+            rows: state.rows.take(3).toList(),
+            days: challenge.days,
+            percentDays: percentDays,
+          ),
         ],
         const SizedBox(height: 14),
         SingleChildScrollView(
@@ -322,8 +331,11 @@ class _ChallengeLeaderboardViewState
             sliver: SliverFixedExtentList(
               itemExtent: challengeBoardRowExtent,
               delegate: SliverChildBuilderDelegate(
-                (context, index) =>
-                    _BoardRow(row: list[index], days: challenge.days),
+                (context, index) => _BoardRow(
+                  row: list[index],
+                  days: challenge.days,
+                  percentDays: percentDays,
+                ),
                 childCount: list.length,
               ),
             ),
@@ -415,6 +427,7 @@ class _ChallengeLeaderboardViewState
             bottom: barBottom,
             child: _MeBar(
               points: widget.challenge.grouped,
+              percentDays: percentDays,
               key: _meBarKey,
               me: me,
               days: challenge.days,
@@ -738,10 +751,11 @@ class _SummaryCard extends StatelessWidget {
 }
 
 class _Podium extends StatelessWidget {
-  const _Podium({required this.rows, required this.days});
+  const _Podium({required this.rows, required this.days, this.percentDays});
 
   final List<ChallengeLeaderboardRow> rows;
   final int days;
+  final int? percentDays;
 
   @override
   Widget build(BuildContext context) {
@@ -759,6 +773,7 @@ class _Podium extends StatelessWidget {
             : _PodiumSpot(
                 row: row,
                 days: days,
+                percentDays: percentDays,
                 height: height,
                 color: color,
                 crown: place == 1,
@@ -794,10 +809,14 @@ class _PodiumSpot extends StatelessWidget {
     required this.height,
     required this.color,
     required this.crown,
+    this.percentDays,
   });
 
   final ChallengeLeaderboardRow row;
   final int days;
+
+  /// Challenge 2: the share of these days' points instead of the total.
+  final int? percentDays;
   final double height;
   final Color color;
   final bool crown;
@@ -853,7 +872,7 @@ class _PodiumSpot extends StatelessWidget {
         ),
         Text(
           '${l10n.challengeLbDays(row.daysComplete, days)} · '
-          '${number.format(row.total)}',
+          '${percentDays == null ? number.format(row.total) : l10n.challenge2LbPercent(number.format(challengeBoardPercent(row.total, percentDays!)))}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: text.labelSmall?.copyWith(color: tokens.textSecondary),
@@ -1000,10 +1019,15 @@ class _DayBars extends StatelessWidget {
 }
 
 class _BoardRow extends StatelessWidget {
-  const _BoardRow({required this.row, required this.days});
+  const _BoardRow({required this.row, required this.days, this.percentDays});
 
   final ChallengeLeaderboardRow row;
   final int days;
+
+  /// Challenge 2 (the plan's simpler row): rank, name, full days and the
+  /// share; the seven day bars open on a tap, so the text stays large on a
+  /// small phone.
+  final int? percentDays;
 
   @override
   Widget build(BuildContext context) {
@@ -1012,7 +1036,13 @@ class _BoardRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final number = NumberFormat.decimalPattern(l10n.localeName);
     final avatar = row.isMe ? tokens.primaryAccent : tokens.progressTrack;
-    return Container(
+    final percent = percentDays == null
+        ? null
+        : challengeBoardPercent(row.total, percentDays!);
+    final name = row.isMe
+        ? '${row.handle} (${l10n.challengeLeaderboardYou})'
+        : row.handle;
+    final content = Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: row.isMe ? tokens.mutedAccent : null,
@@ -1054,18 +1084,19 @@ class _BoardRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  row.isMe
-                      ? '${row.handle} (${l10n.challengeLeaderboardYou})'
-                      : row.handle,
+                  name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: text.bodyMedium?.copyWith(
-                    color: tokens.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: (percent == null ? text.bodyMedium : text.bodyLarge)
+                      ?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
                 ),
-                const SizedBox(height: 5),
-                _DayBars(flags: row.dayFlags, days: days),
+                if (percent == null) ...[
+                  const SizedBox(height: 5),
+                  _DayBars(flags: row.dayFlags, days: days),
+                ],
               ],
             ),
           ),
@@ -1075,11 +1106,17 @@ class _BoardRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                number.format(row.total),
-                style: text.bodyMedium?.copyWith(
-                  color: tokens.textPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
+                percent == null
+                    ? number.format(row.total)
+                    : l10n.challenge2LbPercent(number.format(percent)),
+                key: percent == null
+                    ? null
+                    : ValueKey('challenge-board-percent-${row.rank}'),
+                style: (percent == null ? text.bodyMedium : text.titleMedium)
+                    ?.copyWith(
+                      color: tokens.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
               ),
               Text(
                 l10n.challengeLbDays(row.daysComplete, days),
@@ -1090,7 +1127,68 @@ class _BoardRow extends StatelessWidget {
         ],
       ),
     );
+    if (percent == null) return content;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: ValueKey('challenge-board-row-${row.rank}'),
+        onTap: () => _showRowDays(context, row, days, percent),
+        child: content,
+      ),
+    );
   }
+}
+
+/// A challenge 2 row's days, on a tap: the seven day bars and the points.
+Future<void> _showRowDays(
+  BuildContext context,
+  ChallengeLeaderboardRow row,
+  int days,
+  int percent,
+) {
+  return showAppBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (sheetContext) {
+      final l10n = AppLocalizations.of(sheetContext);
+      final tokens = sheetContext.tokens;
+      final text = Theme.of(sheetContext).textTheme;
+      final number = NumberFormat.decimalPattern(l10n.localeName);
+      return Padding(
+        key: const ValueKey('challenge-board-row-days'),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              row.handle,
+              style: text.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: tokens.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${l10n.challengeLbRank(row.rank)} · '
+              '${l10n.challenge2LbPercent(number.format(percent))} · '
+              '${l10n.challenge2LbMeLine(row.daysComplete, days, row.total)}',
+              style: text.bodyMedium?.copyWith(color: tokens.textSecondary),
+            ),
+            const SizedBox(height: 16),
+            Transform.scale(
+              scale: 2.5,
+              alignment: AlignmentDirectional.centerStart,
+              child: _DayBars(flags: row.dayFlags, days: days),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// The user's place, always at the bottom, with "show me".
@@ -1102,10 +1200,14 @@ class _MeBar extends StatelessWidget {
     required this.todayIndex,
     required this.onShowMe,
     this.points = false,
+    this.percentDays,
   });
 
   /// Challenge 2: the total is points, not dhikr.
   final bool points;
+
+  /// Challenge 2: the share of these days' points is shown too.
+  final int? percentDays;
   final ChallengeLeaderboardRow me;
   final int days;
   final int? todayIndex;
@@ -1175,7 +1277,11 @@ class _MeBar extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${points ? l10n.challenge2LbMeLine(me.daysComplete, days, me.total) : l10n.challengeLbMeLine(me.daysComplete, days, me.total)}'
+                  '${percentDays != null
+                      ? l10n.challenge2LbMeLinePercent(_n(l10n, me.daysComplete), _n(l10n, days), _n(l10n, challengeBoardPercent(me.total, percentDays!)))
+                      : points
+                      ? l10n.challenge2LbMeLine(me.daysComplete, days, me.total)
+                      : l10n.challengeLbMeLine(me.daysComplete, days, me.total)}'
                   '$hint',
                   maxLines: 2,
                   style: text.labelSmall?.copyWith(color: tokens.textSecondary),
@@ -1203,3 +1309,6 @@ class _MeBar extends StatelessWidget {
     );
   }
 }
+
+String _n(AppLocalizations l10n, int value) =>
+    NumberFormat.decimalPattern(l10n.localeName).format(value);

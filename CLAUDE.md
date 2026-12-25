@@ -80,6 +80,13 @@ gotchas.
     (`challenge-two-home-ring`, `challenge-two-day-of`). Before joining,
     while the challenge runs, the card says "আজ দিন N চলছে, এখনো যোগ
     দেওয়া যায়" (`challenge-two-still-open`).
+  - **F, the board**: challenge 2's rows show the share instead of the
+    total: `challengeBoardPercent(total, challengeDaysSoFar(...))` (the
+    points of the days so far, today included; 700 at the end; rounded
+    down). Rows are simpler (rank, name, full days, %), larger text, no
+    day bars; a tap opens the person's days (`_showRowDays`). The podium
+    and the own bar show % too. Challenge 1's board is unchanged. No
+    server change: the rank order is still full days, then points.
 
 ### Where things stand (2026-12-25, 4127)
 - **2.3.24+4127**, Amal Challenge 2's three extra features (the owner's

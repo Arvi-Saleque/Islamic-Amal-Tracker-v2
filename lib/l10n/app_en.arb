@@ -7695,5 +7695,9 @@
   "challenge2DayOf": "Day {day}/{days}",
   "@challenge2DayOf": {"placeholders": {"day": {"type": "String"}, "days": {"type": "String"}}},
   "challenge2JoinStillOpen": "Day {day} is on; you can still join",
-  "@challenge2JoinStillOpen": {"placeholders": {"day": {"type": "String"}}}
+  "@challenge2JoinStillOpen": {"placeholders": {"day": {"type": "String"}}},
+  "challenge2LbPercent": "{percent}%",
+  "@challenge2LbPercent": {"placeholders": {"percent": {"type": "String"}}},
+  "challenge2LbMeLinePercent": "{done}/{days} days · {percent}%",
+  "@challenge2LbMeLinePercent": {"placeholders": {"done": {"type": "String"}, "days": {"type": "String"}, "percent": {"type": "String"}}}
 }
