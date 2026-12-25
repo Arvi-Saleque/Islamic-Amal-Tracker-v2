@@ -14347,11 +14347,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challengeCardLocked =>
-      'This is an amal challenge card. Its count and times can\'t be changed until the challenge ends.';
+      'This is an amal challenge item. Its count, target and times can\'t be changed until the challenge ends.';
 
   @override
   String get challengeCardNoRemove =>
-      'This is an amal challenge card. You can remove it after the challenge ends on 16 December.';
+      'This is an amal challenge item. You can remove it after the challenge ends.';
 
   @override
   String get challengeTodayDhikrButton => 'Today\'s dhikr';

@@ -14326,11 +14326,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challengeCardLocked =>
-      'এটা আমল চ্যালেঞ্জের কার্ড। চ্যালেঞ্জ শেষ না হওয়া পর্যন্ত এর সংখ্যা আর সময় বদলানো যাবে না।';
+      'এটা আমল চ্যালেঞ্জের আমল। চ্যালেঞ্জ শেষ না হওয়া পর্যন্ত এর সংখ্যা, লক্ষ্য আর সময় বদলানো যাবে না।';
 
   @override
   String get challengeCardNoRemove =>
-      'এটা আমল চ্যালেঞ্জের কার্ড। ১৬ ডিসেম্বর চ্যালেঞ্জ শেষ হওয়ার পর সরাতে পারবেন।';
+      'এটা আমল চ্যালেঞ্জের আমল। চ্যালেঞ্জ শেষ হওয়ার পর সরাতে পারবেন।';
 
   @override
   String get challengeTodayDhikrButton => 'আজকের জিকির';

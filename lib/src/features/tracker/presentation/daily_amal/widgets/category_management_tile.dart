@@ -11,6 +11,10 @@ import '../models/daily_amal_item_action.dart';
 import '../sheets/add_edit_daily_amal_category_sheet.dart';
 import 'timeline/timeline_amal_item.dart';
 import '../../../../../shared/widgets/layout/app_bottom_sheet.dart';
+import '../../../../challenge/data/challenge_cards.dart';
+import '../../../../challenge/presentation/challenge_card_badge.dart';
+import '../../../data/tracker_repository.dart';
+import '../../../../../core/database/database_enums.dart';
 
 class CategoryManagementTile extends ConsumerWidget {
   const CategoryManagementTile({required this.category, super.key});
@@ -45,6 +49,21 @@ class CategoryManagementTile extends ConsumerWidget {
                     AddEditDailyAmalCategorySheet(category: category),
               );
             case DailyAmalItemAction.remove:
+              // Removing a category removes its items: not while it holds
+              // one of the challenge's items.
+              final today = DateTime.now();
+              final items = await ref
+                  .read(trackerRepositoryProvider)
+                  .getItems(TrackerSection.dailyAmal);
+              if (items.any(
+                (item) =>
+                    item.categoryId == category.id &&
+                    isProtectedChallengeCard(item, today),
+              )) {
+                if (context.mounted) showChallengeCardNoRemove(context);
+                return;
+              }
+              if (!context.mounted) return;
               final confirmed = await _showConfirmDialog(
                 context: context,
                 title: l10n.archiveCategoryTitle,

@@ -329,6 +329,47 @@ void main() {
       expect(after, before);
     });
 
+    test('the challenge\'s miswak, Quran and waqt dua items are locked '
+        'while it runs, and free after it', () async {
+      await service.joinWithGroup(
+        l10n,
+        challenge,
+        today,
+        ChallengeGroup.sister,
+      );
+      final extras = challengeExtraItems(await allItems(), challenge);
+      expect(extras, isNotEmpty);
+      expect(extras.containsKey(challengeQuranKey), isTrue);
+      for (final key in challengeMiswakKeys.values) {
+        expect(extras.containsKey(key), isTrue);
+      }
+      final before = amalChallenge2.start.subtract(const Duration(days: 2));
+      final running = amalChallenge2.start.add(const Duration(days: 1));
+      final after = amalChallenge2.lastDay.add(const Duration(days: 1));
+      for (final item in extras.values) {
+        for (final day in [before, running, amalChallenge2.lastDay]) {
+          expect(isProtectedChallengeCard(item, day), isTrue);
+          expect(isLockedChallengeCard(item, day), isTrue);
+        }
+        expect(isProtectedChallengeCard(item, after), isFalse);
+        expect(isLockedChallengeCard(item, after), isFalse);
+      }
+      // The user's own items stay free.
+      final ownId = await tracker.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: extras.values.first.categoryId,
+        title: 'নিজের আমল',
+        trackerType: TrackerType.boolean,
+        targetValue: 1,
+        unit: 'times',
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+      final own = (await allItems()).singleWhere((item) => item.id == ownId);
+      expect(isProtectedChallengeCard(own, running), isFalse);
+      expect(isLockedChallengeCard(own, running), isFalse);
+    });
+
     test('closing without an answer is "later", once', () async {
       await service.putHabitsOff(challenge);
       expect(

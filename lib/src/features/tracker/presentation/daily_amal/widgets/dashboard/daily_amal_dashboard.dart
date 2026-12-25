@@ -33,6 +33,8 @@ import '../../../widgets/time_entries.dart';
 import '../../../widgets/time_section_card.dart';
 import '../../../widgets/time_section_chips.dart';
 import '../../../../../../shared/widgets/layout/app_bottom_sheet.dart';
+import '../../../../../challenge/data/challenge_cards.dart';
+import '../../../../../challenge/presentation/challenge_card_badge.dart';
 
 class DailyAmalDashboard extends ConsumerWidget {
   const DailyAmalDashboard({
@@ -436,6 +438,12 @@ class DailyAmalDashboard extends ConsumerWidget {
   }
 
   Future<void> _showEditItemSheet(BuildContext context, TrackerItem item) {
+    // Challenge 2's miswak and waqt dua items keep their times until it
+    // ends (the owner, 2026-12-25).
+    if (isLockedChallengeCard(item, DateTime.now())) {
+      showChallengeCardLocked(context);
+      return Future.value();
+    }
     return showAppBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -464,6 +472,10 @@ class DailyAmalDashboard extends ConsumerWidget {
     WidgetRef ref,
     TrackerItem item,
   ) async {
+    if (isLockedChallengeCard(item, DateTime.now())) {
+      showChallengeCardLocked(context);
+      return;
+    }
     final current = RoutineTimeKey.listFromValue(item.routineSlot);
     final pickResult = await showRoutineSlotPickerDialog(
       context: context,
@@ -485,6 +497,11 @@ class DailyAmalDashboard extends ConsumerWidget {
     WidgetRef ref,
     TrackerItem item,
   ) async {
+    // None of the challenge's items can be removed until it ends.
+    if (isProtectedChallengeCard(item, DateTime.now())) {
+      showChallengeCardNoRemove(context);
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final localizedTitle = DailyAmalL10nHelper.localizeItemTitle(
       context,
