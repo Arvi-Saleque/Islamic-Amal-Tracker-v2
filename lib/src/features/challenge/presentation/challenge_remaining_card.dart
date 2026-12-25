@@ -50,23 +50,64 @@ class ChallengeRemainingCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.challenge2LeftPercent(n(points)),
-            key: const ValueKey('challenge-two-left-percent'),
-            style: text.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: done ? tokens.successColor : tokens.textPrimary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: points / 100,
-              minHeight: 8,
-              color: done ? tokens.successColor : tokens.primaryAccent,
-              backgroundColor: tokens.progressTrack,
-            ),
+          // A small ring with today's points and the day of the
+          // challenge, "দিন ৩/৭" (the plan's Home card).
+          Row(
+            children: [
+              SizedBox.square(
+                dimension: 60,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox.square(
+                      dimension: 60,
+                      child: CircularProgressIndicator(
+                        key: const ValueKey('challenge-two-home-ring'),
+                        value: points / 100,
+                        strokeWidth: 6,
+                        strokeCap: StrokeCap.round,
+                        color: done
+                            ? tokens.successColor
+                            : tokens.primaryAccent,
+                        backgroundColor: tokens.progressTrack,
+                      ),
+                    ),
+                    Text(
+                      n(points),
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: done ? tokens.successColor : tokens.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.challenge2LeftPercent(n(points)),
+                      key: const ValueKey('challenge-two-left-percent'),
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: done ? tokens.successColor : tokens.textPrimary,
+                      ),
+                    ),
+                    if (challenge.indexOf(day.date) case final index?)
+                      Text(
+                        l10n.challenge2DayOf(n(index + 1), n(challenge.days)),
+                        key: const ValueKey('challenge-two-day-of'),
+                        style: text.labelLarge?.copyWith(
+                          color: tokens.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
           if (done)

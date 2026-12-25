@@ -104,6 +104,12 @@ void main() {
       // 100 - 2.25 - 3 - 4 = 90.75 -> 90.
       expect(find.text('আজকের আমল ৯০% সম্পন্ন'), findsOneWidget);
       expect(find.text('আর মাত্র ৩টি লক্ষ্য বাকি'), findsOneWidget);
+      // The ring and the day of the challenge (its first day).
+      expect(
+        find.byKey(const ValueKey('challenge-two-home-ring')),
+        findsOneWidget,
+      );
+      expect(find.text('দিন ১/৭'), findsOneWidget);
       expect(find.text('ইস্তিগফার — ৭৫ বার'), findsOneWidget);
       expect(find.text('দরুদ — ১০০ বার'), findsOneWidget);
       expect(find.text('কুরআন — ২ মিনিট'), findsOneWidget);

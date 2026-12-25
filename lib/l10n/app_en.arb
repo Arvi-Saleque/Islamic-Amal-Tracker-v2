@@ -7691,5 +7691,9 @@
   "challenge2IntroLine3": "Today's tally is on top: the ring and what is left.",
   "@challenge2IntroLine3": {},
   "challenge2IntroOk": "Got it",
-  "@challenge2IntroOk": {}
+  "@challenge2IntroOk": {},
+  "challenge2DayOf": "Day {day}/{days}",
+  "@challenge2DayOf": {"placeholders": {"day": {"type": "String"}, "days": {"type": "String"}}},
+  "challenge2JoinStillOpen": "Day {day} is on; you can still join",
+  "@challenge2JoinStillOpen": {"placeholders": {"day": {"type": "String"}}}
 }

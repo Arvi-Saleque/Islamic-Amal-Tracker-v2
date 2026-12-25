@@ -28559,6 +28559,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Got it'**
   String get challenge2IntroOk;
+
+  /// No description provided for @challenge2DayOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}/{days}'**
+  String challenge2DayOf(String day, String days);
+
+  /// No description provided for @challenge2JoinStillOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} is on; you can still join'**
+  String challenge2JoinStillOpen(String day);
 }
 
 class _AppLocalizationsDelegate

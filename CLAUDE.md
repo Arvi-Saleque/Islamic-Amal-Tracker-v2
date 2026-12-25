@@ -75,6 +75,11 @@ gotchas.
     OR listen, partial points, morning/evening times, counting past 500).
     The day sheet shows a 3-line intro until "বুঝেছি" (setting
     `challenge.<id>.intro`, cleared by the tester's reset).
+  - **E, Home card**: the joined card's remaining-amal block opens with a
+    small ring of today's points and "দিন ৩/৭"
+    (`challenge-two-home-ring`, `challenge-two-day-of`). Before joining,
+    while the challenge runs, the card says "আজ দিন N চলছে, এখনো যোগ
+    দেওয়া যায়" (`challenge-two-still-open`).
 
 ### Where things stand (2026-12-25, 4127)
 - **2.3.24+4127**, Amal Challenge 2's three extra features (the owner's

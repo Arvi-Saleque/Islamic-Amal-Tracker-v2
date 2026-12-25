@@ -6308,5 +6308,9 @@
   "challenge2IntroLine1": "চ্যালেঞ্জের সব আমল এখান থেকেই গুনবেন।",
   "challenge2IntroLine2": "প্রতি ওয়াক্তে একটা কার্ড; এখনকার ওয়াক্তেরটা খোলা থাকে।",
   "challenge2IntroLine3": "উপরে আজকের হিসাব: রিং আর কী বাকি।",
-  "challenge2IntroOk": "বুঝেছি"
+  "challenge2IntroOk": "বুঝেছি",
+  "challenge2DayOf": "দিন {day}/{days}",
+  "@challenge2DayOf": {"placeholders": {"day": {"type": "String"}, "days": {"type": "String"}}},
+  "challenge2JoinStillOpen": "আজ দিন {day} চলছে, এখনো যোগ দেওয়া যায়",
+  "@challenge2JoinStillOpen": {"placeholders": {"day": {"type": "String"}}}
 }
