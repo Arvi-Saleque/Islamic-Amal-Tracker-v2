@@ -7,7 +7,9 @@ import '../../../shared/widgets/layout/app_bottom_sheet.dart';
 import '../domain/amal_challenge.dart';
 import 'challenge_detail_screen.dart';
 
-/// Challenge 2's rules in a sheet, for [group] (the "i" button).
+/// Challenge 2's rules in a sheet (the "i" button): a tab for brothers
+/// and one for sisters, opening on [group], each with every amal, its
+/// target and points and the detailed rules (the plan's i sheet).
 Future<void> showChallengeTwoRules(BuildContext context, ChallengeGroup group) {
   return showAppBottomSheet<void>(
     context: context,
@@ -15,7 +17,43 @@ Future<void> showChallengeTwoRules(BuildContext context, ChallengeGroup group) {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (context) => SingleChildScrollView(
+    builder: (context) => _ChallengeTwoRulesSheet(initial: group),
+  );
+}
+
+class _ChallengeTwoRulesSheet extends StatefulWidget {
+  const _ChallengeTwoRulesSheet({required this.initial});
+
+  final ChallengeGroup initial;
+
+  @override
+  State<_ChallengeTwoRulesSheet> createState() =>
+      _ChallengeTwoRulesSheetState();
+}
+
+class _ChallengeTwoRulesSheetState extends State<_ChallengeTwoRulesSheet>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabs = TabController(
+    length: 2,
+    vsync: this,
+    initialIndex: widget.initial == ChallengeGroup.sister ? 1 : 0,
+  )..addListener(() => setState(() {}));
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final group = _tabs.index == 1
+        ? ChallengeGroup.sister
+        : ChallengeGroup.brother;
+    return SingleChildScrollView(
+      key: const ValueKey('challenge-two-rules-sheet'),
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         0,
@@ -26,25 +64,55 @@ Future<void> showChallengeTwoRules(BuildContext context, ChallengeGroup group) {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppLocalizations.of(context).challenge2Title,
+            l10n.challenge2Title,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
-              color: context.tokens.textPrimary,
+              color: tokens.textPrimary,
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          ChallengeTwoRulesList(group: group),
+          const SizedBox(height: AppSpacing.sm),
+          TabBar(
+            controller: _tabs,
+            labelColor: tokens.primaryAccent,
+            unselectedLabelColor: tokens.textSecondary,
+            indicatorColor: tokens.primaryAccent,
+            tabs: [
+              Tab(
+                key: const ValueKey('challenge-two-rules-tab-brother'),
+                text: l10n.challenge2Brother,
+              ),
+              Tab(
+                key: const ValueKey('challenge-two-rules-tab-sister'),
+                text: l10n.challenge2Sister,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ChallengeTwoRulesList(group: group, detailed: true),
         ],
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// One line per part, with its points: everyone's part, then the group's.
 class ChallengeTwoRulesList extends StatelessWidget {
-  const ChallengeTwoRulesList({required this.group, super.key});
+  const ChallengeTwoRulesList({
+    required this.group,
+    this.detailed = false,
+    this.statusOf,
+    super.key,
+  });
 
   final ChallengeGroup group;
+
+  /// The i sheet: the group's own rules, partial points, the morning and
+  /// evening times, under the list.
+  final bool detailed;
+
+  /// The join page: whether the app already has what counts a part (true:
+  /// "আগে থেকেই আছে", false: "যোগ হবে", null: nothing shown).
+  final bool? Function(ChallengePart part)? statusOf;
 
   @override
   Widget build(BuildContext context) {
@@ -100,9 +168,28 @@ class ChallengeTwoRulesList extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
-            child: Text(
-              lineOf(part),
-              style: text.bodyMedium?.copyWith(color: tokens.textPrimary),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  lineOf(part),
+                  style: text.bodyMedium?.copyWith(color: tokens.textPrimary),
+                ),
+                if (statusOf?.call(part) case final present?)
+                  Text(
+                    present ? l10n.challengeItemPresent : l10n.challengeItemAdd,
+                    key: ValueKey(
+                      'challenge-two-join-${part.key}-'
+                      '${present ? 'present' : 'add'}',
+                    ),
+                    style: text.labelMedium?.copyWith(
+                      color: present
+                          ? tokens.successColor
+                          : tokens.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -150,6 +237,19 @@ class ChallengeTwoRulesList extends StatelessWidget {
         ),
         for (final part in parts)
           if (!common.contains(part.key)) row(part),
+        if (detailed) ...[
+          title(l10n.challenge2RulesHowTitle),
+          if (group == ChallengeGroup.brother) ...[
+            note(l10n.challenge2RulesBrotherJamaat),
+            note(l10n.challenge2RulesBrotherMasbuq),
+          ] else ...[
+            note(l10n.challenge2RulesSisterWaqt),
+            note(l10n.challenge2RulesSisterQuran),
+          ],
+          note(l10n.challenge2RulesPartial),
+          note(l10n.challenge2RulesTimes),
+          note(l10n.challenge2RulesOver),
+        ],
         const SizedBox(height: AppSpacing.sm),
         note(l10n.challenge2RulesDay),
         note(l10n.challenge2RulesRank),

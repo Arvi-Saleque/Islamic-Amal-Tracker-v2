@@ -62,6 +62,19 @@ gotchas.
     না" (nothing). Taking a tick off needs no sheet. While her "ছাড়"
     switch is on (`prayerExcusedPeriodStartProvider`) the dua button sits
     above the prayer buttons; nothing on screen says why.
+  - **D, join, rules, intro**: challenge 2's join sheet is a 4-step page
+    (`_groupedBody`, step 1 = sign in on the Home card): 2 brother/sister
+    as two big cards (keys `challenge-two-group-brother/sister`), "পরের
+    ধাপ" asks the "can't change later" confirm; 3 the leaderboard name
+    (checked on the phone; a taken name at join brings this step back); 4
+    the group's amal with "আগে থেকেই আছে"/"যোগ হবে" per part
+    (`AmalChallengeGroups.joinStates`) and "যোগ দিন"
+    (`challenge-two-join-final`). After joining, the day sheet opens. The
+    i sheet has ভাই/বোন tabs (opens on the user's group) with detailed
+    rules (jamaat 3 of 5, masbuq counts, sister prayer OR dua, Quran read
+    OR listen, partial points, morning/evening times, counting past 500).
+    The day sheet shows a 3-line intro until "বুঝেছি" (setting
+    `challenge.<id>.intro`, cleared by the tester's reset).
 
 ### Where things stand (2026-12-25, 4127)
 - **2.3.24+4127**, Amal Challenge 2's three extra features (the owner's

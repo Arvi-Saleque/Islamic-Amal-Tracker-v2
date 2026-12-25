@@ -225,6 +225,12 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
                 DateFormat('EEEE, d MMMM', l10n.localeName).format(today),
                 style: text.bodyMedium?.copyWith(color: tokens.textSecondary),
               ),
+              // The first time: three lines on how the page works.
+              if (ref.watch(challengeIntroSeenProvider(challenge.id)).value ==
+                  false) ...[
+                const SizedBox(height: AppSpacing.md),
+                _IntroCard(challenge: challenge),
+              ],
               if (points != null && todayDay != null) ...[
                 const SizedBox(height: AppSpacing.md),
                 _TodayTop(challenge: challenge, day: todayDay),
@@ -549,6 +555,72 @@ Future<bool?> showChallengeDuaSuggestion(
       );
     },
   );
+}
+
+/// The day sheet's first-time intro (the plan): three lines and "বুঝেছি".
+class _IntroCard extends ConsumerWidget {
+  const _IntroCard({required this.challenge});
+
+  final AmalChallenge challenge;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    Widget line(IconData icon, String value) => Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: tokens.primaryAccent),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              value,
+              style: text.bodyMedium?.copyWith(color: tokens.textPrimary),
+            ),
+          ),
+        ],
+      ),
+    );
+    return Container(
+      key: const ValueKey('challenge-two-intro'),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: tokens.primaryAccent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: tokens.primaryAccent.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.challenge2IntroTitle,
+            style: text.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: tokens.textPrimary,
+            ),
+          ),
+          line(Icons.touch_app_rounded, l10n.challenge2IntroLine1),
+          line(Icons.view_agenda_rounded, l10n.challenge2IntroLine2),
+          line(Icons.donut_large_rounded, l10n.challenge2IntroLine3),
+          const SizedBox(height: AppSpacing.sm),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton.tonal(
+              key: const ValueKey('challenge-two-intro-ok'),
+              style: FilledButton.styleFrom(minimumSize: const Size(96, 48)),
+              onPressed: () => ref
+                  .read(amalChallengeServiceProvider)
+                  .markIntroSeen(challenge),
+              child: Text(l10n.challenge2IntroOk),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// A small line of help under a heading.

@@ -16805,4 +16805,68 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challenge2DuaNotNow => 'এখন না';
+
+  @override
+  String get challenge2RulesHowTitle => 'কীভাবে গোনা হয়';
+
+  @override
+  String get challenge2RulesBrotherJamaat =>
+      'জামাতের ১৫ পয়েন্ট ৩ ওয়াক্তেই পূর্ণ; ৫ ওয়াক্ত জামাতে পড়লেও ১৫।';
+
+  @override
+  String get challenge2RulesBrotherMasbuq =>
+      'দেরিতে যোগ দিলেও (মাসবুক) জামাত ধরা হবে।';
+
+  @override
+  String get challenge2RulesSisterWaqt =>
+      'প্রতি ওয়াক্ত একবারই গোনা হয়: নামাজ, অথবা সেই সময়ে ১০ মিনিট নিজের মতো দোয়া-জিকির। এক ওয়াক্তে দুটো নয়।';
+
+  @override
+  String get challenge2RulesSisterQuran =>
+      'কুরআন: ৫ মিনিট পড়া অথবা ১০ মিনিট শোনা; যেটা বেশি এগিয়েছে সেটাই গোনা হবে।';
+
+  @override
+  String get challenge2RulesPartial =>
+      'লক্ষ্যের কিছুটা করলে পয়েন্টের কিছুটা: ইস্তিগফার ২৫০ হলে ১৫-এর অর্ধেক। দিনের মোট পয়েন্ট পূর্ণ সংখ্যায় দেখায়।';
+
+  @override
+  String get challenge2RulesTimes =>
+      'সকালের জিকির ফজরের পর সকালে, সন্ধ্যার জিকির মাগরিবের পর থেকে গোনা হয়। সকালে দুবার পড়লে সন্ধ্যার অংশ পূরণ হয় না।';
+
+  @override
+  String get challenge2RulesOver =>
+      '৫০০-এর বেশিও গোনা যায়; বাড়তিটা নিজের হিসাবে থাকে, পয়েন্ট ১৫-তেই থাকে।';
+
+  @override
+  String challenge2JoinStep(String step, String total) {
+    return 'ধাপ $step/$total';
+  }
+
+  @override
+  String get challenge2JoinNext => 'পরের ধাপ';
+
+  @override
+  String get challenge2JoinBack => 'ফিরে যাই';
+
+  @override
+  String get challenge2JoinNameQuestion => 'লিডারবোর্ডে আপনার নাম';
+
+  @override
+  String get challenge2JoinAmalQuestion => '৭ দিনের আপনার আমল';
+
+  @override
+  String get challenge2IntroTitle => 'এই পাতা কীভাবে চলে';
+
+  @override
+  String get challenge2IntroLine1 => 'চ্যালেঞ্জের সব আমল এখান থেকেই গুনবেন।';
+
+  @override
+  String get challenge2IntroLine2 =>
+      'প্রতি ওয়াক্তে একটা কার্ড; এখনকার ওয়াক্তেরটা খোলা থাকে।';
+
+  @override
+  String get challenge2IntroLine3 => 'উপরে আজকের হিসাব: রিং আর কী বাকি।';
+
+  @override
+  String get challenge2IntroOk => 'বুঝেছি';
 }
