@@ -100,6 +100,18 @@ class AmalChallengeCard extends ConsumerWidget {
           style: text.bodyMedium?.copyWith(color: tokens.textSecondary),
         ),
         if (today.isBefore(challenge.start)) const ChallengeCountdown(),
+        // Running: which day it is, and that joining is still open.
+        if (challenge.indexOf(today) case final index?) ...[
+          const SizedBox(height: 6),
+          Text(
+            l10n.challenge2JoinStillOpen(_digits(l10n, index + 1)),
+            key: const ValueKey('challenge-two-still-open'),
+            style: text.bodyMedium?.copyWith(
+              color: tokens.primaryAccent,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
         const SizedBox(height: 10),
         if (!today.isAfter(challenge.lastDay))
           Row(

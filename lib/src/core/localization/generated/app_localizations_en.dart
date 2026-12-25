@@ -16909,4 +16909,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challenge2IntroOk => 'Got it';
+
+  @override
+  String challenge2DayOf(String day, String days) {
+    return 'Day $day/$days';
+  }
+
+  @override
+  String challenge2JoinStillOpen(String day) {
+    return 'Day $day is on; you can still join';
+  }
 }

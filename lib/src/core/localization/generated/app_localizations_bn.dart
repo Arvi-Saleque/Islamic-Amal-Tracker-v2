@@ -16869,4 +16869,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get challenge2IntroOk => 'বুঝেছি';
+
+  @override
+  String challenge2DayOf(String day, String days) {
+    return 'দিন $day/$days';
+  }
+
+  @override
+  String challenge2JoinStillOpen(String day) {
+    return 'আজ দিন $day চলছে, এখনো যোগ দেওয়া যায়';
+  }
 }

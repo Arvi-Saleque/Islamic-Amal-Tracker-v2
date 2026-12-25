@@ -221,6 +221,8 @@ void main() {
       await tester.pump();
       expect(find.byKey(const ValueKey('challenge-countdown')), findsNothing);
       expect(find.byKey(const ValueKey('challenge-two-join')), findsOne);
+      // Running: the day, and that joining is still open.
+      expect(find.text('আজ দিন ১ চলছে, এখনো যোগ দেওয়া যায়'), findsOne);
     });
 
     testWidgets('no countdown without prayer times', (tester) async {
