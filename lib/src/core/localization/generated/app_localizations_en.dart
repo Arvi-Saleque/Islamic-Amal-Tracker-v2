@@ -16919,4 +16919,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String challenge2JoinStillOpen(String day) {
     return 'Day $day is on; you can still join';
   }
+
+  @override
+  String challenge2LbPercent(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String challenge2LbMeLinePercent(String done, String days, String percent) {
+    return '$done/$days days · $percent%';
+  }
 }

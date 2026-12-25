@@ -80,6 +80,19 @@ gotchas.
     (`challenge-two-home-ring`, `challenge-two-day-of`). Before joining,
     while the challenge runs, the card says "আজ দিন N চলছে, এখনো যোগ
     দেওয়া যায়" (`challenge-two-still-open`).
+  - **F, the board**: challenge 2's rows show the share instead of the
+    total: `challengeBoardPercent(total, challengeDaysSoFar(...))` (the
+    points of the days so far, today included; 700 at the end; rounded
+    down). Rows are simpler (rank, name, full days, %), larger text, no
+    day bars; a tap opens the person's days (`_showRowDays`). The podium
+    and the own bar show % too. Challenge 1's board is unchanged. No
+    server change: the rank order is still full days, then points.
+  - **G, after the end and the database**: plan item 16 (put back the
+    one-a-day miswak, put away what the challenge made) is #341's end
+    screen (`keepHabits`); nothing more here. Plan item 17 is a read-only
+    check, `supabase/db_health_check_2026_12.sql` (database and log sizes,
+    oldest sync log row, whether 0089's hourly trim can run, challenge 1
+    archived), for the owner to run in the SQL editor before 27 Dec.
 
 ### Where things stand (2026-12-25, 4127)
 - **2.3.24+4127**, Amal Challenge 2's three extra features (the owner's

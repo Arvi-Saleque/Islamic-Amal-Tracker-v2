@@ -28571,6 +28571,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Day {day} is on; you can still join'**
   String challenge2JoinStillOpen(String day);
+
+  /// No description provided for @challenge2LbPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String challenge2LbPercent(String percent);
+
+  /// No description provided for @challenge2LbMeLinePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{days} days · {percent}%'**
+  String challenge2LbMeLinePercent(String done, String days, String percent);
 }
 
 class _AppLocalizationsDelegate

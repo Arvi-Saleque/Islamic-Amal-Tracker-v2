@@ -16879,4 +16879,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String challenge2JoinStillOpen(String day) {
     return 'আজ দিন $day চলছে, এখনো যোগ দেওয়া যায়';
   }
+
+  @override
+  String challenge2LbPercent(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String challenge2LbMeLinePercent(String done, String days, String percent) {
+    return '$done/$days দিন · $percent%';
+  }
 }
