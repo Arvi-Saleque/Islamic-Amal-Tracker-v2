@@ -24381,13 +24381,13 @@ abstract class AppLocalizations {
   /// No description provided for @challengeCardLocked.
   ///
   /// In en, this message translates to:
-  /// **'This is an amal challenge card. Its count and times can\'t be changed until the challenge ends.'**
+  /// **'This is an amal challenge item. Its count, target and times can\'t be changed until the challenge ends.'**
   String get challengeCardLocked;
 
   /// No description provided for @challengeCardNoRemove.
   ///
   /// In en, this message translates to:
-  /// **'This is an amal challenge card. You can remove it after the challenge ends on 16 December.'**
+  /// **'This is an amal challenge item. You can remove it after the challenge ends.'**
   String get challengeCardNoRemove;
 
   /// No description provided for @challengeTodayDhikrButton.

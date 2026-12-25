@@ -72,32 +72,33 @@ bool isCurrentChallengeCard(TrackerItem item, DateTime today) {
   return challenge != null && challengeCardKey(item, challenge) != null;
 }
 
-/// The challenge dhikr [item] is the card of, while the challenge runs or
-/// is about to run on [today] (until its last day), or null.
-ChallengeDhikr? _runningChallengeDhikrOf(TrackerItem item, DateTime today) {
+/// The challenge key [item] is tagged with (one of its dhikr cards, or
+/// challenge 2's miswak, Quran and waqt dua items), while the challenge runs
+/// or is about to run on [today] (until its last day), or null.
+String? _runningChallengeKeyOf(TrackerItem item, DateTime today) {
   final challenge = currentAmalChallenge(today);
   if (challenge == null) return null;
   final day = DateTime(today.year, today.month, today.day);
   if (day.isAfter(challenge.lastDay)) return null;
-  final key = challengeCardKey(item, challenge);
-  if (key == null) return null;
-  return challenge.dhikr.firstWhere((dhikr) => dhikr.key == key);
+  return challengeTagOf(item, challenge);
 }
 
-/// Whether [item] is one of the challenge's 6 cards while the challenge
-/// runs or is about to run on [today]: it can't be removed (archived, its
-/// category removed) until the challenge ends (the owner, 2026-12-11: a
-/// removed card stopped counting).
+/// Whether [item] is one of the challenge's items (its dhikr cards and,
+/// since 2026-12-25, challenge 2's miswak, Quran and waqt dua items) while
+/// the challenge runs or is about to run on [today]: it can't be removed
+/// (archived, deleted, its category removed) until the challenge ends (the
+/// owner, 2026-12-11: a removed card stopped counting).
 bool isProtectedChallengeCard(TrackerItem item, DateTime today) =>
-    _runningChallengeDhikrOf(item, today) != null;
+    _runningChallengeKeyOf(item, today) != null;
 
-/// Whether [item] is a card of the challenge running or about to run on
-/// [today], whose count and times are fixed until the challenge ends: the
-/// morning/evening cards ("3 is 3, 7 is 7"; the owner, 2026-12-11) and,
-/// since 2026-12-25, Istighfar and Durood too (the owner: the challenge's
-/// cards are not editable).
+/// Whether [item] is an item of the challenge running or about to run on
+/// [today], whose count, target and times are fixed until the challenge
+/// ends: the morning/evening cards ("3 is 3, 7 is 7"; the owner,
+/// 2026-12-11), since 2026-12-25 Istighfar and Durood too (the owner: the
+/// challenge's cards are not editable), and challenge 2's miswak, Quran and
+/// waqt dua items (the owner, 2026-12-25: not to be moved or removed).
 bool isLockedChallengeCard(TrackerItem item, DateTime today) =>
-    _runningChallengeDhikrOf(item, today) != null;
+    _runningChallengeKeyOf(item, today) != null;
 
 int _byAge(TrackerItem a, TrackerItem b) {
   final byDate = a.createdAt.compareTo(b.createdAt);

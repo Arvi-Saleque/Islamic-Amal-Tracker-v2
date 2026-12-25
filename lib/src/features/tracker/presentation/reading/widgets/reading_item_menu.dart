@@ -12,6 +12,8 @@ import '../models/reading_item_action.dart';
 import '../sheets/add_edit_reading_sheet.dart';
 import '../../../../routine_times/presentation/item_reminder_sheet.dart';
 import '../../../../../shared/widgets/layout/app_bottom_sheet.dart';
+import '../../../../challenge/data/challenge_cards.dart';
+import '../../../../challenge/presentation/challenge_card_badge.dart';
 
 class ReadingItemMenu extends StatelessWidget {
   const ReadingItemMenu({
@@ -30,6 +32,19 @@ class ReadingItemMenu extends StatelessWidget {
     return PopupMenuButton<ReadingItemAction>(
       tooltip: '',
       onSelected: (action) async {
+        // Challenge 2's Quran items keep their target and times, and stay,
+        // until it ends (the owner, 2026-12-25).
+        if ((action == ReadingItemAction.edit ||
+                action == ReadingItemAction.routine) &&
+            isLockedChallengeCard(item, DateTime.now())) {
+          showChallengeCardLocked(context);
+          return;
+        }
+        if (action == ReadingItemAction.remove &&
+            isProtectedChallengeCard(item, DateTime.now())) {
+          showChallengeCardNoRemove(context);
+          return;
+        }
         switch (action) {
           case ReadingItemAction.edit:
             await showAppBottomSheet<void>(

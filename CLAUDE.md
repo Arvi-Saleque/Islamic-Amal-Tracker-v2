@@ -28,6 +28,17 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
+### Where things stand (2026-12-25, 4130)
+- **2.3.24+4130** (on top of 4129): challenge 2's own items are locked
+  like its dhikr cards while it runs or is about to run (the owner,
+  2026-12-25). `isProtectedChallengeCard` / `isLockedChallengeCard` now
+  cover every item tagged with the running challenge
+  (`challengeTagOf`), so the miswak x5, Quran, Quran listen and waqt dua
+  x5 can't be archived, deleted, have their category removed, be moved to
+  another time or have their target edited on the amal page, the reading
+  page, the routine menu or the amal category list. The messages no
+  longer name 16 December. Next Play upload: **4130**.
+
 ### Where things stand (2026-12-25, 4129)
 - **2.3.24+4129**, the owner's fixes after the 4128 phone test:
   - The i sheet shows only the user's own group's rules (no brother/sister
@@ -45,7 +56,7 @@ gotchas.
     (`challengeTwoPreviewDayProvider`, today's logs only, never reported),
     sample board rows with % (`ChallengeBoardPreview`), and the end screen
     with saving off (`ChallengeHabitsScreen(preview: true)`).
-  No server change. Next Play upload: **4129**.
+  No server change.
 
 ### Where things stand (2026-12-25, 4128)
 - **2.3.24+4128**, Amal Challenge 2's remaining plan items (the owner's
