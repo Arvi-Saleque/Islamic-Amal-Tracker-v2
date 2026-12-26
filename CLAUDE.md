@@ -38,10 +38,11 @@ gotchas.
   today's real ticks (`challengeShownProvider`, `challengeShownDaysProvider`,
   `challengeShiftedStart`), and a made-up
   day-1 board around the tester's own row (`challengeLiveViewBoard`, no
-  server), for the owner's promo video. A thin banner on the Home
-  card says it is on, with "বন্ধ করুন". The day reporter still reads
+  server), for the owner's promo video. No banner (4132, the owner: the
+  screens must look exactly as users see them for a video); it is turned
+  off from the Settings switch or by restarting the app. The day reporter still reads
   `challengeDaysProvider` only, so nothing is sent. Next Play upload:
-  **4131**.
+  **4132**.
 
 ### Where things stand (2026-12-25, 4130)
 - **2.3.24+4130** (on top of 4129): challenge 2's own items are locked
