@@ -28,6 +28,16 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
+### Where things stand (2026-12-26, 4133)
+- **2.3.24+4133** (the owner, 2026-12-26): challenge 2's board follows the
+  profile's ভাই / বোন (`profile.gender`). When it is set, join step 2
+  offers only that board, with a line to change it in Settings → নামাজ →
+  নামাজের হিসাব. When it is empty, the person picks, and the pick is saved
+  to the profile too (`PrayerGenderService.save`), so the prayer page and a
+  sister's excused-days switch follow it. A board already joined stays as
+  it is; no server change. The tester's board switch in the tester sheet
+  is unchanged. Next Play upload: **4133**.
+
 ### Where things stand (2026-12-26, 4131)
 - **2.3.24+4131**, UI only (the owner, 2026-12-26): the challenge 2
   tester tools moved off the Home card into Settings ("আমল চ্যালেঞ্জ ২
@@ -41,8 +51,7 @@ gotchas.
   server), for the owner's promo video. No banner (4132, the owner: the
   screens must look exactly as users see them for a video); it is turned
   off from the Settings switch or by restarting the app. The day reporter still reads
-  `challengeDaysProvider` only, so nothing is sent. Next Play upload:
-  **4132**.
+  `challengeDaysProvider` only, so nothing is sent.
 
 ### Where things stand (2026-12-25, 4130)
 - **2.3.24+4130** (on top of 4129): challenge 2's own items are locked

@@ -260,6 +260,71 @@ void main() {
     await finish(tester);
   });
 
+  Widget joinOpener() => Builder(
+    builder: (context) => Scaffold(
+      body: Center(
+        child: TextButton(
+          onPressed: () => showChallengeJoinSheet(context, amalChallenge2),
+          child: const Text('open'),
+        ),
+      ),
+    ),
+  );
+
+  testWidgets('a set profile decides the board: only that one is offered', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(joinOpener(), gender: PrayerGender.male));
+    await tester.tap(find.text('open'));
+    await settle(tester);
+    expect(
+      find.byKey(const ValueKey('challenge-two-group-brother')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('challenge-two-group-sister')),
+      findsNothing,
+    );
+    expect(find.text(l10n.challenge2GroupFromProfileBrother), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets('no profile: the pick is the board and goes to the profile', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(joinOpener()));
+    await tester.tap(find.text('open'));
+    await settle(tester);
+    expect(
+      find.byKey(const ValueKey('challenge-two-group-brother')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('challenge-two-group-sister')));
+    await settle(tester);
+    expect(find.text(l10n.challenge2GroupSavedToProfile), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('challenge-two-join-next')));
+    await settle(tester);
+    await tester.tap(
+      find.byKey(const ValueKey('challenge-two-confirm-group-yes')),
+    );
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), 'maryam_1');
+    await tester.tap(find.byKey(const ValueKey('challenge-two-join-next')));
+    await settle(tester, rounds: 30);
+    final join = find.byKey(const ValueKey('challenge-two-join-final'));
+    await tester.ensureVisible(join);
+    await tester.tap(join);
+    await settle(tester, rounds: 60);
+    expect(server.joined, [(amalChallenge2.id, ChallengeGroup.sister)]);
+    expect(
+      await tester.runAsync(
+        () => settings.getSettingValue(prayerGenderSettingKey),
+      ),
+      'female',
+    );
+    await finish(tester);
+  });
+
   testWidgets('the day sheet marks prayer and miswak through the app', (
     tester,
   ) async {

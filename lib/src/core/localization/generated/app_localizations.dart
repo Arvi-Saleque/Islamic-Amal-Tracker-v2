@@ -28685,6 +28685,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tester account only: see it as users will, change board, start over'**
   String get settingsChallengeTesterSubtitle;
+
+  /// No description provided for @challenge2GroupFromProfileBrother.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile says brother, so you join the brothers\' board. To change it, go to Settings → Prayer → Prayer tracking (brother / sister).'**
+  String get challenge2GroupFromProfileBrother;
+
+  /// No description provided for @challenge2GroupFromProfileSister.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile says sister, so you join the sisters\' board. To change it, go to Settings → Prayer → Prayer tracking (brother / sister).'**
+  String get challenge2GroupFromProfileSister;
+
+  /// No description provided for @challenge2GroupSavedToProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice is also saved to your profile.'**
+  String get challenge2GroupSavedToProfile;
 }
 
 class _AppLocalizationsDelegate
