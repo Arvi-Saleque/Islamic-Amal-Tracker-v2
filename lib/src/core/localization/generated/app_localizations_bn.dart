@@ -16949,4 +16949,16 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get settingsChallengeTesterSubtitle =>
       'শুধু টেস্টার অ্যাকাউন্টে: ইউজারের মতো দেখা, দল বদল, আবার শুরু';
+
+  @override
+  String get challenge2GroupFromProfileBrother =>
+      'আপনার প্রোফাইলে \"ভাই\" দেওয়া আছে, তাই ভাইদের বোর্ডে যোগ দেবেন। বদলাতে চাইলে সেটিংস → নামাজ → নামাজের হিসাব (ভাই / বোন)।';
+
+  @override
+  String get challenge2GroupFromProfileSister =>
+      'আপনার প্রোফাইলে \"বোন\" দেওয়া আছে, তাই বোনদের বোর্ডে যোগ দেবেন। বদলাতে চাইলে সেটিংস → নামাজ → নামাজের হিসাব (ভাই / বোন)।';
+
+  @override
+  String get challenge2GroupSavedToProfile =>
+      'আপনার বাছাই প্রোফাইলেও রাখা হবে।';
 }

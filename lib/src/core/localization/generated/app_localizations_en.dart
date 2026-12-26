@@ -16988,4 +16988,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsChallengeTesterSubtitle =>
       'Tester account only: see it as users will, change board, start over';
+
+  @override
+  String get challenge2GroupFromProfileBrother =>
+      'Your profile says brother, so you join the brothers\' board. To change it, go to Settings → Prayer → Prayer tracking (brother / sister).';
+
+  @override
+  String get challenge2GroupFromProfileSister =>
+      'Your profile says sister, so you join the sisters\' board. To change it, go to Settings → Prayer → Prayer tracking (brother / sister).';
+
+  @override
+  String get challenge2GroupSavedToProfile =>
+      'Your choice is also saved to your profile.';
 }

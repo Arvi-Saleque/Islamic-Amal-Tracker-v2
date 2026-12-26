@@ -4,6 +4,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/amal_challenge_service.dart';
+import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_handle.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/data/challenge_leaderboard.dart';
 import 'package:islamic_amal_tracker_v2/src/features/challenge/domain/amal_challenge.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/home_date_provider.dart';
@@ -95,8 +96,16 @@ void main() {
     });
 
     test('the board reads no server while the switch applies', () async {
+      // No database here: the tester's own day and name are given.
       final container = ProviderContainer(
-        overrides: [todayDateProvider.overrideWithValue(dayBefore)],
+        overrides: [
+          todayDateProvider.overrideWithValue(dayBefore),
+          challengeShownDaysProvider(
+            amalChallenge2.id,
+          ).overrideWithValue(const AsyncValue.data(<ChallengeDay>[])),
+          challengeHandleProvider.overrideWith((ref) => Stream.value('me')),
+          challengeGroupProvider.overrideWith((ref, id) => Stream.value(null)),
+        ],
       );
       addTearDown(container.dispose);
       container.read(challengeLiveViewProvider.notifier).set(true);
@@ -106,5 +115,24 @@ void main() {
       expect(source, isA<MemoryChallengeLeaderboardSource>());
       expect((await source.summary()).people, 13);
     });
+  });
+
+  test('the join list reads as for someone new: only prayers are there', () {
+    expect(
+      challengeJoinStatesAsNew({
+        'astaghfirullah': true,
+        'miswak': true,
+        'fard': true,
+        'jamaat': true,
+        'quran': false,
+      }),
+      {
+        'astaghfirullah': false,
+        'miswak': false,
+        'fard': true,
+        'jamaat': true,
+        'quran': false,
+      },
+    );
   });
 }

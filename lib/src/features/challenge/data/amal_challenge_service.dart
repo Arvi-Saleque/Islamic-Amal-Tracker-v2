@@ -1053,6 +1053,13 @@ bool challengeLiveViewApplies(
   required bool on,
 }) => on && real.grouped && today.isBefore(real.start);
 
+/// The join page's list as someone new sees it: every part "যোগ হবে"
+/// except the prayers, which the prayer page always counts.
+Map<String, bool> challengeJoinStatesAsNew(Map<String, bool> states) => {
+  for (final entry in states.entries)
+    entry.key: entry.key == 'fard' || entry.key == 'jamaat',
+};
+
 /// The challenge as the screens show it: [real], or while the tester's
 /// switch applies, [real] started today.
 final challengeShownProvider = Provider.family<AmalChallenge?, String>((

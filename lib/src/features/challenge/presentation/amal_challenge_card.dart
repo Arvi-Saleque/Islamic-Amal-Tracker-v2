@@ -894,10 +894,26 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
     );
   }
 
-  Future<void> _joinOnPhone(AppLocalizations l10n, ChallengeGroup? group) {
+  Future<void> _joinOnPhone(
+    AppLocalizations l10n,
+    ChallengeGroup? group,
+  ) async {
     final service = ref.read(amalChallengeServiceProvider);
     final today = ref.read(todayDateProvider);
     if (widget.challenge.grouped && group != null) {
+      // Nothing set on the profile: the pick goes there too, so the prayer
+      // page and a sister's excused days follow it (the owner, 2026-12-26).
+      if (ref.read(prayerGenderProvider).value == null) {
+        try {
+          await ref
+              .read(prayerGenderServiceProvider)
+              .save(
+                group == ChallengeGroup.sister
+                    ? PrayerGender.female
+                    : PrayerGender.male,
+              );
+        } catch (_) {}
+      }
       return service.joinWithGroup(l10n, widget.challenge, today, group);
     }
     return service.join(l10n, widget.challenge, today);
@@ -906,12 +922,18 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
   Widget _groupChoice(AppLocalizations l10n) {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
-    final gender = ref.watch(prayerGenderProvider).value;
-    _group ??= switch (gender) {
+    // The board follows the profile's ভাই / বোন when it is set (the owner,
+    // 2026-12-26): only that one is offered, changed in Settings. With
+    // nothing set, the person picks, and the pick goes to the profile.
+    final fromProfile = switch (ref.watch(prayerGenderProvider).value) {
       PrayerGender.male => ChallengeGroup.brother,
       PrayerGender.female => ChallengeGroup.sister,
       _ => null,
     };
+    if (fromProfile != null) {
+      _group = fromProfile;
+      _groupMissing = false;
+    }
 
     Widget card(ChallengeGroup group, String label, IconData icon) {
       final selected = _group == group;
@@ -981,19 +1003,37 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
         Row(
           key: const ValueKey('challenge-two-group'),
           children: [
-            card(
-              ChallengeGroup.brother,
-              l10n.challenge2Brother,
-              Icons.person_rounded,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            card(
-              ChallengeGroup.sister,
-              l10n.challenge2Sister,
-              Icons.person_outline_rounded,
-            ),
+            if (fromProfile != ChallengeGroup.sister)
+              card(
+                ChallengeGroup.brother,
+                l10n.challenge2Brother,
+                Icons.person_rounded,
+              ),
+            if (fromProfile == null) const SizedBox(width: AppSpacing.md),
+            if (fromProfile != ChallengeGroup.brother)
+              card(
+                ChallengeGroup.sister,
+                l10n.challenge2Sister,
+                Icons.person_outline_rounded,
+              ),
           ],
         ),
+        if (fromProfile != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            fromProfile == ChallengeGroup.brother
+                ? l10n.challenge2GroupFromProfileBrother
+                : l10n.challenge2GroupFromProfileSister,
+            key: const ValueKey('challenge-two-group-from-profile'),
+            style: text.bodySmall?.copyWith(color: tokens.textSecondary),
+          ),
+        ] else if (_group != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.challenge2GroupSavedToProfile,
+            style: text.bodySmall?.copyWith(color: tokens.textSecondary),
+          ),
+        ],
         if (_groupMissing) ...[
           const SizedBox(height: 4),
           Text(
@@ -1035,9 +1075,22 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
       _problem = null;
       _step = 2;
       if (group != null) {
-        _joinStates = ref
+        final states = ref
             .read(amalChallengeServiceProvider)
             .joinStates(AppLocalizations.of(context), widget.challenge, group);
+        // The tester's "see it as users will" switch (for a video): the
+        // list reads as for someone new, whose amal joining adds. Display
+        // only; joining itself still uses the items already there.
+        final real = amalChallengeById(widget.challenge.id);
+        _joinStates =
+            real != null &&
+                challengeLiveViewApplies(
+                  real,
+                  ref.read(todayDateProvider),
+                  on: ref.read(challengeLiveViewProvider),
+                )
+            ? states.then(challengeJoinStatesAsNew)
+            : states;
       }
     });
   }
