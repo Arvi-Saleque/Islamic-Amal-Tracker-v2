@@ -16924,4 +16924,29 @@ class AppLocalizationsBn extends AppLocalizations {
   String challenge2PreviewSampleName(String n) {
     return 'নমুনা $n';
   }
+
+  @override
+  String get challenge2LiveViewTitle => 'ইউজারের মতো দেখুন';
+
+  @override
+  String get challenge2LiveViewBody =>
+      'চ্যালেঞ্জ আজ শুরু হয়েছে ধরে হোম কার্ড, আজকের আমল, পুরো হিসাব আর লিডারবোর্ড দেখায়, আজকের আসল টিক দিয়ে। শুধু এই ফোনে, কিছু সেভ বা পাঠানো হয় না। অ্যাপ আবার খুললে নিজে থেকে বন্ধ হয়ে যায়।';
+
+  @override
+  String get challenge2LiveViewStarted =>
+      'চ্যালেঞ্জ শুরু হয়ে গেছে, এখন সবাই আসলটাই দেখছে।';
+
+  @override
+  String get challenge2LiveViewBanner =>
+      'টেস্টার: আজ থেকে শুরু ধরে দেখানো হচ্ছে';
+
+  @override
+  String get challenge2LiveViewOff => 'বন্ধ করুন';
+
+  @override
+  String get settingsChallengeTesterTitle => 'আমল চ্যালেঞ্জ ২ টেস্টার';
+
+  @override
+  String get settingsChallengeTesterSubtitle =>
+      'শুধু টেস্টার অ্যাকাউন্টে: ইউজারের মতো দেখা, দল বদল, আবার শুরু';
 }

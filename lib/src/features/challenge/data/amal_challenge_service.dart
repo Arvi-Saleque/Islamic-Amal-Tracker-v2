@@ -945,65 +945,153 @@ final _challengeTwoDaysProvider =
       );
     });
 
+/// Challenge 2's days counted as if it had started [daysBack] days before
+/// today, from today's logs only (the tester's views; nothing is sent: the
+/// day reporter reads [challengeDaysProvider], never this).
+AsyncValue<(AmalChallenge, List<ChallengeDay>)?> _shiftedTwoDays(
+  Ref ref,
+  String id,
+  int daysBack,
+) {
+  final real = _challengeById(id);
+  if (real == null || !real.grouped) return const AsyncValue.data(null);
+  final today = ref.watch(todayDateProvider);
+  final shifted = challengeShiftedStart(real, today, daysBack: daysBack);
+  final group = ref.watch(challengeGroupProvider(id));
+  final sources = [
+    ref.watch(_previewDhikrLogsProvider(today)),
+    ref.watch(_previewPrayerLogsProvider(today)),
+    ref.watch(_previewAmalLogsProvider(today)),
+    ref.watch(_previewReadingLogsProvider(today)),
+    ref.watch(_challengeDhikrItemsProvider),
+    ref.watch(_challengeAmalItemsProvider),
+    ref.watch(_challengeReadingItemsProvider),
+    group,
+  ];
+  for (final source in sources) {
+    if (source.hasError) {
+      return AsyncValue.error(source.error!, source.stackTrace!);
+    }
+    if (!source.hasValue) return const AsyncValue.loading();
+  }
+  final days = challengeTwoDays(
+    challenge: shifted,
+    group: group.value,
+    today: today,
+    dhikrLogs: ref.watch(_previewDhikrLogsProvider(today)).value!,
+    prayerLogs: ref.watch(_previewPrayerLogsProvider(today)).value!,
+    amalLogs: ref.watch(_previewAmalLogsProvider(today)).value!,
+    readingLogs: ref.watch(_previewReadingLogsProvider(today)).value!,
+    items: [
+      ...ref.watch(_challengeDhikrItemsProvider).value!,
+      ...ref.watch(_challengeAmalItemsProvider).value!,
+      ...ref.watch(_challengeReadingItemsProvider).value!,
+    ],
+  );
+  return AsyncValue.data((shifted, days));
+}
+
+/// [real] as if it had started [daysBack] days before [today].
+AmalChallenge challengeShiftedStart(
+  AmalChallenge real,
+  DateTime today, {
+  int daysBack = 0,
+}) => AmalChallenge(
+  id: real.id,
+  start: DateTime(today.year, today.month, today.day - daysBack),
+  days: real.days,
+  dhikr: real.dhikr,
+  groupParts: real.groupParts,
+);
+
 /// The tester's preview only (`challenge_tester_preview.dart`): today's
 /// real counts as if the challenge had started two days ago (so today is
-/// day 3), for the screens that show only while it runs. Nothing is sent:
-/// the day reporter reads [challengeDaysProvider], never this.
+/// day 3), for the screens that show only while it runs.
 final challengeTwoPreviewDayProvider =
     Provider.family<AsyncValue<(AmalChallenge, ChallengeDay)?>, String>((
       ref,
       id,
     ) {
-      final real = _challengeById(id);
-      if (real == null || !real.grouped) return const AsyncValue.data(null);
       final today = ref.watch(todayDateProvider);
-      final shifted = AmalChallenge(
-        id: real.id,
-        start: DateTime(today.year, today.month, today.day - 2),
-        days: real.days,
-        dhikr: real.dhikr,
-        groupParts: real.groupParts,
-      );
-      final group = ref.watch(challengeGroupProvider(id));
-      final sources = [
-        ref.watch(_previewDhikrLogsProvider(today)),
-        ref.watch(_previewPrayerLogsProvider(today)),
-        ref.watch(_previewAmalLogsProvider(today)),
-        ref.watch(_previewReadingLogsProvider(today)),
-        ref.watch(_challengeDhikrItemsProvider),
-        ref.watch(_challengeAmalItemsProvider),
-        ref.watch(_challengeReadingItemsProvider),
-        group,
-      ];
-      for (final source in sources) {
-        if (source.hasError) {
-          return AsyncValue.error(source.error!, source.stackTrace!);
-        }
-        if (!source.hasValue) return const AsyncValue.loading();
+      final shifted = _shiftedTwoDays(ref, id, 2);
+      if (!shifted.hasValue) {
+        return shifted.hasError
+            ? AsyncValue.error(shifted.error!, shifted.stackTrace!)
+            : const AsyncValue.loading();
       }
-      final days = challengeTwoDays(
-        challenge: shifted,
-        group: group.value,
-        today: today,
-        dhikrLogs: ref.watch(_previewDhikrLogsProvider(today)).value!,
-        prayerLogs: ref.watch(_previewPrayerLogsProvider(today)).value!,
-        amalLogs: ref.watch(_previewAmalLogsProvider(today)).value!,
-        readingLogs: ref.watch(_previewReadingLogsProvider(today)).value!,
-        items: [
-          ...ref.watch(_challengeDhikrItemsProvider).value!,
-          ...ref.watch(_challengeAmalItemsProvider).value!,
-          ...ref.watch(_challengeReadingItemsProvider).value!,
-        ],
-      );
-      final day = days
-          .where(
-            (day) =>
-                day.date.year == today.year &&
-                day.date.month == today.month &&
-                day.date.day == today.day,
-          )
+      final value = shifted.value;
+      if (value == null) return const AsyncValue.data(null);
+      final day = value.$2
+          .where((day) => day.date.isAtSameMomentAs(today))
           .firstOrNull;
-      return AsyncValue.data(day == null ? null : (shifted, day));
+      return AsyncValue.data(day == null ? null : (value.$1, day));
+    });
+
+/// The tester's "see it as users will" switch (Settings, tester account
+/// only; the owner, 2026-12-26): while on, and only before challenge 2
+/// starts, the Home card, the day sheet, the record and the board show it
+/// as if it had started today (day 1), with today's real ticks. Kept in
+/// memory only: it is off again when the app restarts, and nothing of it
+/// is saved or sent.
+class ChallengeLiveViewController extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool on) => state = on;
+}
+
+final challengeLiveViewProvider =
+    NotifierProvider<ChallengeLiveViewController, bool>(
+      ChallengeLiveViewController.new,
+    );
+
+/// Whether [real] is shown as started today on [today] ([on] is the
+/// tester's switch).
+bool challengeLiveViewApplies(
+  AmalChallenge real,
+  DateTime today, {
+  required bool on,
+}) => on && real.grouped && today.isBefore(real.start);
+
+/// The challenge as the screens show it: [real], or while the tester's
+/// switch applies, [real] started today.
+final challengeShownProvider = Provider.family<AmalChallenge?, String>((
+  ref,
+  id,
+) {
+  final real = _challengeById(id);
+  if (real == null) return null;
+  final today = ref.watch(todayDateProvider);
+  return challengeLiveViewApplies(
+        real,
+        today,
+        on: ref.watch(challengeLiveViewProvider),
+      )
+      ? challengeShiftedStart(real, today)
+      : real;
+});
+
+/// The days the screens show: [challengeDaysProvider], or while the
+/// tester's switch applies, today as day 1. The day reporter never reads
+/// this.
+final challengeShownDaysProvider =
+    Provider.family<AsyncValue<List<ChallengeDay>>, String>((ref, id) {
+      final real = _challengeById(id);
+      if (real == null) return const AsyncValue.data([]);
+      final today = ref.watch(todayDateProvider);
+      if (!challengeLiveViewApplies(
+        real,
+        today,
+        on: ref.watch(challengeLiveViewProvider),
+      )) {
+        return ref.watch(challengeDaysProvider(id));
+      }
+      final shifted = _shiftedTwoDays(ref, id, 0);
+      if (shifted.hasError) {
+        return AsyncValue.error(shifted.error!, shifted.stackTrace!);
+      }
+      if (!shifted.hasValue) return const AsyncValue.loading();
+      return AsyncValue.data(shifted.value?.$2 ?? const []);
     });
 
 /// The preview's own logs: today only (the challenge's are its 7 days).

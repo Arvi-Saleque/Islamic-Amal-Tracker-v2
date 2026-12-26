@@ -41,7 +41,7 @@ class ChallengeDetailScreen extends ConsumerWidget {
     final today = ref.watch(challengeTodayProvider);
     final handle = ref.watch(challengeHandleProvider).value;
     final days =
-        ref.watch(challengeDaysProvider(challenge.id)).value ??
+        ref.watch(challengeShownDaysProvider(challenge.id)).value ??
         const <ChallengeDay>[];
     final completed = days.where((day) => day.complete).length;
     final joinedChallengeOne =
