@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/layout/app_bottom_sheet.dart';
+import '../../home/presentation/providers/home_date_provider.dart';
 import '../../reminders/data/dhikr_interval_service.dart';
 import '../data/amal_challenge_service.dart';
 import '../data/challenge_server.dart';
 import '../domain/amal_challenge.dart';
 import 'challenge_tester_preview.dart';
 
-/// The tester account's sheet (see `isChallengeTester`): change the board
-/// (brother / sister) at any time, or start the challenge over. The Home
-/// card shows its button only to that account, and the server (0093)
-/// refuses everyone else.
+/// The tester account's sheet (see `isChallengeTester`): see the challenge
+/// as users will once it runs, change the board (brother / sister) at any
+/// time, or start the challenge over. Opened from Settings, shown only to
+/// that account (the owner, 2026-12-26: off the Home card); the server
+/// (0093) refuses everyone else.
 Future<void> showChallengeTesterSheet(
   BuildContext context,
   AmalChallenge challenge,
@@ -141,6 +144,8 @@ class _ChallengeTesterPanelState extends ConsumerState<ChallengeTesterPanel> {
             style: text.bodySmall?.copyWith(color: tokens.textMuted),
           ),
           const SizedBox(height: AppSpacing.md),
+          _LiveViewSwitch(challenge: widget.challenge),
+          const SizedBox(height: AppSpacing.lg),
           Text(
             l10n.challenge2GroupQuestion,
             style: text.titleSmall?.copyWith(fontWeight: FontWeight.bold),
@@ -200,6 +205,65 @@ class _ChallengeTesterPanelState extends ConsumerState<ChallengeTesterPanel> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "See it as users will": the challenge as if it had started today.
+class _LiveViewSwitch extends ConsumerWidget {
+  const _LiveViewSwitch({required this.challenge});
+
+  final AmalChallenge challenge;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final today = ref.watch(todayDateProvider);
+    final started = !today.isBefore(challenge.start);
+    final on = ref.watch(challengeLiveViewProvider) && !started;
+    return Container(
+      decoration: BoxDecoration(
+        color: tokens.primaryAccent.withValues(alpha: on ? 0.12 : 0.06),
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(
+          color: tokens.primaryAccent.withValues(alpha: on ? 0.5 : 0.25),
+        ),
+      ),
+      child: SwitchListTile(
+        key: const ValueKey('challenge-live-view-switch'),
+        contentPadding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
+        secondary: Icon(
+          Icons.phone_android_rounded,
+          color: tokens.primaryAccent,
+        ),
+        title: Text(
+          l10n.challenge2LiveViewTitle,
+          style: text.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            started
+                ? l10n.challenge2LiveViewStarted
+                : l10n.challenge2LiveViewBody,
+            style: text.bodySmall?.copyWith(color: tokens.textSecondary),
+          ),
+        ),
+        value: on,
+        onChanged: started
+            ? null
+            : (value) {
+                ref.read(challengeLiveViewProvider.notifier).set(value);
+                // Straight to Home, where the card now shows day 1.
+                if (value) {
+                  final router = GoRouter.of(context);
+                  Navigator.of(context).pop();
+                  router.go('/');
+                }
+              },
       ),
     );
   }

@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../home/presentation/providers/home_date_provider.dart';
 import '../domain/amal_challenge.dart';
+import 'amal_challenge_service.dart';
 import 'challenge_handle.dart';
 import 'challenge_preview.dart';
 import 'challenge_server.dart';
@@ -144,11 +146,107 @@ final challengeLeaderboardSourceProvider =
           pastDays: (challenge.indexOf(today) ?? 0).clamp(0, challenge.days),
         );
       }
+      // The tester's "see it as users will" switch only (the owner's
+      // account, for a video): a day-1 board of made-up people around the
+      // tester's own row; the server has no rows before the start.
+      final shownToday = ref.watch(todayDateProvider);
+      if (challengeLiveViewApplies(
+        challenge,
+        shownToday,
+        on: ref.watch(challengeLiveViewProvider),
+      )) {
+        final days =
+            ref.watch(challengeShownDaysProvider(id)).value ??
+            const <ChallengeDay>[];
+        final mine = days
+            .where((day) => day.date.isAtSameMomentAs(shownToday))
+            .firstOrNull;
+        return MemoryChallengeLeaderboardSource(
+          challengeLiveViewBoard(
+            myHandle: ref.watch(challengeHandleProvider).value,
+            myPoints: mine?.points ?? 0,
+            myDayDone: mine?.complete ?? false,
+            sisters:
+                ref.watch(challengeGroupProvider(id)).value ==
+                ChallengeGroup.sister,
+          ),
+          pastDays: 0,
+        );
+      }
       return ServerChallengeLeaderboardSource(
         ref.watch(challengeServerProvider),
         challenge,
       );
     });
+
+/// Day 1 of challenge 2 for the tester's switch: made-up people and the
+/// tester, in board order (days complete, then points; equal ranks for
+/// ties, as the server's `rank()`).
+List<ChallengeLeaderboardRow> challengeLiveViewBoard({
+  required String? myHandle,
+  required int myPoints,
+  required bool myDayDone,
+  bool sisters = false,
+}) {
+  const brothers = [
+    ('abdullah_r', 100),
+    ('tahmid', 100),
+    ('hasan.m', 100),
+    ('nafis', 95),
+    ('rafi_islam', 90),
+    ('sakib07', 85),
+    ('imran', 80),
+    ('mahir', 70),
+    ('zayan', 65),
+    ('arif.h', 55),
+    ('tanvir', 45),
+    ('rakib', 30),
+  ];
+  const sisterNames = [
+    ('ayesha', 100),
+    ('maryam_k', 100),
+    ('fatima.z', 100),
+    ('sumaiya', 95),
+    ('nusrat', 90),
+    ('tasnim', 85),
+    ('raisa', 80),
+    ('humaira', 70),
+    ('sadia', 65),
+    ('afia', 55),
+    ('labiba', 45),
+    ('maliha', 30),
+  ];
+  final people = <(String, int, bool, bool)>[
+    for (final (name, points) in sisters ? sisterNames : brothers)
+      (name, points, points >= 100, false),
+    (myHandle ?? 'me', myPoints, myDayDone, true),
+  ];
+  people.sort((a, b) {
+    final byDays = (b.$3 ? 1 : 0).compareTo(a.$3 ? 1 : 0);
+    return byDays != 0 ? byDays : b.$2.compareTo(a.$2);
+  });
+  final rows = <ChallengeLeaderboardRow>[];
+  for (var i = 0; i < people.length; i++) {
+    final person = people[i];
+    final previous = i == 0 ? null : people[i - 1];
+    final rank =
+        previous != null && previous.$3 == person.$3 && previous.$2 == person.$2
+        ? rows[i - 1].rank
+        : i + 1;
+    rows.add(
+      ChallengeLeaderboardRow(
+        rank: rank,
+        place: i + 1,
+        handle: person.$1,
+        daysComplete: person.$3 ? 1 : 0,
+        total: person.$2,
+        isMe: person.$4,
+        dayFlags: [person.$3],
+      ),
+    );
+  }
+  return rows;
+}
 
 /// What the leaderboard screen shows: one numbered page of the board.
 class ChallengeLeaderboardState {

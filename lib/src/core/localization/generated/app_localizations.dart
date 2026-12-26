@@ -28643,6 +28643,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sample {n}'**
   String challenge2PreviewSampleName(String n);
+
+  /// No description provided for @challenge2LiveViewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See it as users will'**
+  String get challenge2LiveViewTitle;
+
+  /// No description provided for @challenge2LiveViewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the Home card, today\'s amal, the full record and the leaderboard as if the challenge started today, with today\'s real ticks. Only on this phone: nothing is saved or sent. It turns off when the app restarts.'**
+  String get challenge2LiveViewBody;
+
+  /// No description provided for @challenge2LiveViewStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'The challenge has started: everyone sees the real one now.'**
+  String get challenge2LiveViewStarted;
+
+  /// No description provided for @challenge2LiveViewBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Tester: shown as if it started today'**
+  String get challenge2LiveViewBanner;
+
+  /// No description provided for @challenge2LiveViewOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get challenge2LiveViewOff;
+
+  /// No description provided for @settingsChallengeTesterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal challenge 2 tester'**
+  String get settingsChallengeTesterTitle;
+
+  /// No description provided for @settingsChallengeTesterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tester account only: see it as users will, change board, start over'**
+  String get settingsChallengeTesterSubtitle;
 }
 
 class _AppLocalizationsDelegate

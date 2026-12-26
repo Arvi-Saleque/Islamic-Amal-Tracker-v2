@@ -28,6 +28,21 @@ rules ("show before you publish", trust his numbers, flag flaws first),
 the channels, the approved video and image styles, and the scheduling
 gotchas.
 
+### Where things stand (2026-12-26, 4131)
+- **2.3.24+4131**, UI only (the owner, 2026-12-26): the challenge 2
+  tester tools moved off the Home card into Settings ("আমল চ্যালেঞ্জ ২
+  টেস্টার", the tester account only). The tester sheet has a switch
+  "ইউজারের মতো দেখুন" (`challengeLiveViewProvider`, in memory, off on
+  restart): before the start it shows challenge 2 as if it started today
+  (day 1) on the Home card, the day sheet, the record and the board, with
+  today's real ticks (`challengeShownProvider`, `challengeShownDaysProvider`,
+  `challengeShiftedStart`), and a made-up
+  day-1 board around the tester's own row (`challengeLiveViewBoard`, no
+  server), for the owner's promo video. A thin banner on the Home
+  card says it is on, with "বন্ধ করুন". The day reporter still reads
+  `challengeDaysProvider` only, so nothing is sent. Next Play upload:
+  **4131**.
+
 ### Where things stand (2026-12-25, 4130)
 - **2.3.24+4130** (on top of 4129): challenge 2's own items are locked
   like its dhikr cards while it runs or is about to run (the owner,
@@ -37,7 +52,7 @@ gotchas.
   x5 can't be archived, deleted, have their category removed, be moved to
   another time or have their target edited on the amal page, the reading
   page, the routine menu or the amal category list. The messages no
-  longer name 16 December. Next Play upload: **4130**.
+  longer name 16 December.
 
 ### Where things stand (2026-12-25, 4129)
 - **2.3.24+4129**, the owner's fixes after the 4128 phone test:

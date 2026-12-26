@@ -16964,4 +16964,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String challenge2PreviewSampleName(String n) {
     return 'Sample $n';
   }
+
+  @override
+  String get challenge2LiveViewTitle => 'See it as users will';
+
+  @override
+  String get challenge2LiveViewBody =>
+      'Shows the Home card, today\'s amal, the full record and the leaderboard as if the challenge started today, with today\'s real ticks. Only on this phone: nothing is saved or sent. It turns off when the app restarts.';
+
+  @override
+  String get challenge2LiveViewStarted =>
+      'The challenge has started: everyone sees the real one now.';
+
+  @override
+  String get challenge2LiveViewBanner => 'Tester: shown as if it started today';
+
+  @override
+  String get challenge2LiveViewOff => 'Turn off';
+
+  @override
+  String get settingsChallengeTesterTitle => 'Amal challenge 2 tester';
+
+  @override
+  String get settingsChallengeTesterSubtitle =>
+      'Tester account only: see it as users will, change board, start over';
 }

@@ -21,13 +21,12 @@ import '../data/amal_challenge_service.dart';
 import '../data/challenge_handle.dart';
 import '../data/challenge_preview.dart';
 import '../data/challenge_server.dart';
-import '../data/challenge_tester.dart';
 import '../domain/amal_challenge.dart';
 import 'challenge_detail_screen.dart';
 import 'challenge_dhikr_sheet.dart';
 import 'challenge_habits_screen.dart';
 import 'challenge_remaining_card.dart';
-import 'challenge_tester_sheet.dart';
+import 'challenge_live_view_banner.dart';
 import 'challenge_two_rules.dart';
 import 'challenge_two_sheet.dart';
 import '../../prayer/data/prayer_gender_service.dart';
@@ -42,7 +41,11 @@ class AmalChallengeCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(challengeTodayProvider);
-    final challenge = currentAmalChallenge(today);
+    final real = currentAmalChallenge(today);
+    // The tester's "see it as users will" switch shows it as started today.
+    final challenge = real == null
+        ? null
+        : ref.watch(challengeShownProvider(real.id)) ?? real;
     if (challenge == null) {
       // Between two challenges: only when the next one starts.
       return nextAmalChallengeAnnounced(today)
@@ -183,7 +186,7 @@ class AmalChallengeCard extends ConsumerWidget {
       ]);
     } else {
       final days =
-          ref.watch(challengeDaysProvider(challenge.id)).value ??
+          ref.watch(challengeShownDaysProvider(challenge.id)).value ??
           const <ChallengeDay>[];
       final handle = ref.watch(challengeHandleProvider).value;
       children.addAll(
@@ -194,7 +197,7 @@ class AmalChallengeCard extends ConsumerWidget {
           today,
           handle,
           startText,
-          tester: isChallengeTester(user),
+          liveView: real != null && !identical(challenge, real),
           // Read only after the challenge, when the end screen is offered.
           habitsSaved:
               challengeHabitsWindow(challenge, today) &&
@@ -226,7 +229,7 @@ class AmalChallengeCard extends ConsumerWidget {
     DateTime today,
     String? handle,
     String startText, {
-    bool tester = false,
+    bool liveView = false,
     bool habitsSaved = false,
   }) {
     final tokens = context.tokens;
@@ -261,6 +264,10 @@ class AmalChallengeCard extends ConsumerWidget {
     }
 
     return [
+      if (liveView) ...[
+        const ChallengeLiveViewBanner(),
+        const SizedBox(height: 8),
+      ],
       Text(
         [l10n.challengeJoined, ?handle].join(' · '),
         style: text.bodySmall?.copyWith(color: tokens.textSecondary),
@@ -347,14 +354,6 @@ class AmalChallengeCard extends ConsumerWidget {
             icon: const Icon(Icons.chevron_right_rounded, size: 18),
             label: Text(l10n.challengeSeeDetails),
           ),
-          // The owner's own account only, for testing (0093).
-          if (challenge.grouped && tester)
-            TextButton.icon(
-              key: const ValueKey('challenge-tester'),
-              onPressed: () => showChallengeTesterSheet(context, challenge),
-              icon: const Icon(Icons.science_outlined, size: 18),
-              label: Text(l10n.challenge2TesterButton),
-            ),
         ],
       ),
     ];

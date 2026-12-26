@@ -33,6 +33,10 @@ import 'widgets/settings_showcase.dart';
 import 'widgets/debug_data_card.dart';
 import 'widgets/sign_out_flow.dart';
 import '../../../core/feature_flags.dart';
+import '../../challenge/data/challenge_tester.dart';
+import '../../challenge/domain/amal_challenge.dart';
+import '../../challenge/presentation/challenge_tester_sheet.dart';
+import '../../home/presentation/providers/home_date_provider.dart';
 import '../../../core/platform/app_platform.dart';
 import '../../mentor/presentation/mentor_screen.dart';
 import '../../prayer/data/jamaah_settings_repository.dart';
@@ -330,6 +334,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   /// Every row, in order. Subtitles show the current state where the app
   /// knows it.
+  /// Challenge 2 while it shows, for the tester account only.
+  AmalChallenge? _testerChallenge() {
+    final auth = ref.watch(authNotifierProvider);
+    final user = auth is AuthAuthenticated ? auth.user : null;
+    if (!isChallengeTester(user)) return null;
+    final challenge = currentAmalChallenge(ref.watch(todayDateProvider));
+    return challenge != null && challenge.grouped ? challenge : null;
+  }
+
   List<_SettingsEntry> _entries(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
@@ -587,6 +600,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           keywords: 'mentor মেন্টর',
           accent: tokens.primaryAccent,
           onTap: () => _openDetail(context, const MentorScreen()),
+        ),
+      // Challenge 2's tester tools, the owner's own account only (the
+      // owner, 2026-12-26: moved here from the Home card).
+      if (_testerChallenge() case final challenge?)
+        _SettingsEntry(
+          group: l10n.settingsGroupAccount,
+          icon: Icons.science_outlined,
+          title: l10n.settingsChallengeTesterTitle,
+          subtitle: l10n.settingsChallengeTesterSubtitle,
+          keywords: 'tester challenge টেস্টার চ্যালেঞ্জ',
+          accent: tokens.infoColor,
+          onTap: () => showChallengeTesterSheet(context, challenge),
         ),
       // App guide + web guide in one row (UX audit P2, 2026-12-14).
       _SettingsEntry(

@@ -133,7 +133,7 @@ class _ChallengeHabitsScreenState extends ConsumerState<ChallengeHabitsScreen> {
     final text = Theme.of(context).textTheme;
     final group = ref.watch(challengeGroupProvider(challenge.id)).value;
     final days =
-        ref.watch(challengeDaysProvider(challenge.id)).value ??
+        ref.watch(challengeShownDaysProvider(challenge.id)).value ??
         const <ChallengeDay>[];
     final completed = days.where((day) => day.complete).length;
     final habits = group == null

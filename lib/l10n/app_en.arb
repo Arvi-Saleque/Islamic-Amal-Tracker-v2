@@ -7719,5 +7719,19 @@
   "challenge2PreviewNothingSaved": "Preview only: nothing was changed",
   "@challenge2PreviewNothingSaved": {},
   "challenge2PreviewSampleName": "Sample {n}",
-  "@challenge2PreviewSampleName": {"placeholders": {"n": {"type": "String"}}}
+  "@challenge2PreviewSampleName": {"placeholders": {"n": {"type": "String"}}},
+  "challenge2LiveViewTitle": "See it as users will",
+  "@challenge2LiveViewTitle": {},
+  "challenge2LiveViewBody": "Shows the Home card, today's amal, the full record and the leaderboard as if the challenge started today, with today's real ticks. Only on this phone: nothing is saved or sent. It turns off when the app restarts.",
+  "@challenge2LiveViewBody": {},
+  "challenge2LiveViewStarted": "The challenge has started: everyone sees the real one now.",
+  "@challenge2LiveViewStarted": {},
+  "challenge2LiveViewBanner": "Tester: shown as if it started today",
+  "@challenge2LiveViewBanner": {},
+  "challenge2LiveViewOff": "Turn off",
+  "@challenge2LiveViewOff": {},
+  "settingsChallengeTesterTitle": "Amal challenge 2 tester",
+  "@settingsChallengeTesterTitle": {},
+  "settingsChallengeTesterSubtitle": "Tester account only: see it as users will, change board, start over",
+  "@settingsChallengeTesterSubtitle": {}
 }

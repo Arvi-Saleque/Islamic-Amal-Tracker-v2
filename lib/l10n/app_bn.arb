@@ -6327,5 +6327,12 @@
   "challenge2PreviewOpenEnd": "শেষের পাতা খুলুন",
   "challenge2PreviewNothingSaved": "শুধু দেখার জন্য: কিছু বদলানো হয়নি",
   "challenge2PreviewSampleName": "নমুনা {n}",
-  "@challenge2PreviewSampleName": {"placeholders": {"n": {"type": "String"}}}
+  "@challenge2PreviewSampleName": {"placeholders": {"n": {"type": "String"}}},
+  "challenge2LiveViewTitle": "ইউজারের মতো দেখুন",
+  "challenge2LiveViewBody": "চ্যালেঞ্জ আজ শুরু হয়েছে ধরে হোম কার্ড, আজকের আমল, পুরো হিসাব আর লিডারবোর্ড দেখায়, আজকের আসল টিক দিয়ে। শুধু এই ফোনে, কিছু সেভ বা পাঠানো হয় না। অ্যাপ আবার খুললে নিজে থেকে বন্ধ হয়ে যায়।",
+  "challenge2LiveViewStarted": "চ্যালেঞ্জ শুরু হয়ে গেছে, এখন সবাই আসলটাই দেখছে।",
+  "challenge2LiveViewBanner": "টেস্টার: আজ থেকে শুরু ধরে দেখানো হচ্ছে",
+  "challenge2LiveViewOff": "বন্ধ করুন",
+  "settingsChallengeTesterTitle": "আমল চ্যালেঞ্জ ২ টেস্টার",
+  "settingsChallengeTesterSubtitle": "শুধু টেস্টার অ্যাকাউন্টে: ইউজারের মতো দেখা, দল বদল, আবার শুরু"
 }

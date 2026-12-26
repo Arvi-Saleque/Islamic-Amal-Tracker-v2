@@ -121,33 +121,38 @@ void main() {
 
   tearDown(() => database.close());
 
-  Widget app(Widget home, {PrayerGender? gender, DailyPrayerTimes? times}) =>
-      ProviderScope(
-        overrides: [
-          if (times != null)
-            prayerTimesProvider.overrideWith(
-              (ref, date) async => PrayerTimesLoadResult(
-                times: times,
-                source: PrayerTimesSource.calculated,
-              ),
-            ),
-          appDatabaseProvider.overrideWithValue(database),
-          settingsRepositoryProvider.overrideWithValue(settings),
-          trackerRepositoryProvider.overrideWithValue(tracker),
-          prayerRepositoryProvider.overrideWithValue(prayers),
-          challengeServerProvider.overrideWithValue(server),
-          amalChallengeServiceProvider.overrideWithValue(service),
-          todayDateProvider.overrideWithValue(today),
-          prayerGenderProvider.overrideWith((ref) => Stream.value(gender)),
-        ],
-        child: MaterialApp(
-          locale: const Locale('bn'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: AppTheme.fromPreset(AppThemePreset.iamLight),
-          home: home,
+  Widget app(
+    Widget home, {
+    PrayerGender? gender,
+    DailyPrayerTimes? times,
+    bool liveView = false,
+  }) => ProviderScope(
+    overrides: [
+      if (liveView) challengeLiveViewProvider.overrideWith(_LiveViewOn.new),
+      if (times != null)
+        prayerTimesProvider.overrideWith(
+          (ref, date) async => PrayerTimesLoadResult(
+            times: times,
+            source: PrayerTimesSource.calculated,
+          ),
         ),
-      );
+      appDatabaseProvider.overrideWithValue(database),
+      settingsRepositoryProvider.overrideWithValue(settings),
+      trackerRepositoryProvider.overrideWithValue(tracker),
+      prayerRepositoryProvider.overrideWithValue(prayers),
+      challengeServerProvider.overrideWithValue(server),
+      amalChallengeServiceProvider.overrideWithValue(service),
+      todayDateProvider.overrideWithValue(today),
+      prayerGenderProvider.overrideWith((ref) => Stream.value(gender)),
+    ],
+    child: MaterialApp(
+      locale: const Locale('bn'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: AppTheme.fromPreset(AppThemePreset.iamLight),
+      home: home,
+    ),
+  );
 
   Future<void> settle(WidgetTester tester, {int rounds = 20}) async {
     for (var i = 0; i < rounds; i++) {
@@ -680,6 +685,43 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets(
+    'the tester\'s switch: the day sheet as on day 1',
+    (tester) async {
+      tester.view.physicalSize = const Size(800, 2600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(
+        () => service.joinWithGroup(
+          l10n,
+          amalChallenge2,
+          today,
+          ChallengeGroup.brother,
+        ),
+      );
+      final shown = challengeShiftedStart(amalChallenge2, today);
+      await tester.pumpWidget(
+        app(ChallengeTwoSheet(challenge: shown), liveView: true),
+      );
+      await settle(tester, rounds: 30);
+      expect(find.byKey(const ValueKey('challenge-two-points')), findsOne);
+      expect(find.text(l10n.challenge2BeforeStart), findsNothing);
+
+      await tester.pumpWidget(
+        app(ChallengeDetailScreen(challenge: shown), liveView: true),
+      );
+      await settle(tester, rounds: 10);
+      await tester.tap(find.text(l10n.challengeTabLeaderboard));
+      await settle(tester, rounds: 30);
+      expect(find.text('abdullah_r'), findsWidgets);
+      expect(server.boards, isEmpty);
+      // Nothing of it is saved: the real days start on 27 Dec as before.
+      expect(amalChallenge2.indexOf(today), isNull);
+      await finish(tester);
+    },
+    skip: !today.isBefore(amalChallenge2.start),
+  );
+
   testWidgets('challenge 1 results open from challenge 2 for its people', (
     tester,
   ) async {
@@ -712,4 +754,9 @@ void main() {
     expect(find.byKey(const ValueKey('challenge-one-results')), findsNothing);
     await finish(tester);
   });
+}
+
+class _LiveViewOn extends ChallengeLiveViewController {
+  @override
+  bool build() => true;
 }

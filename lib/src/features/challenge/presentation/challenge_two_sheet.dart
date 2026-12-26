@@ -102,7 +102,7 @@ class _ChallengeTwoSheetState extends ConsumerState<ChallengeTwoSheet> {
     final group =
         ref.watch(challengeGroupProvider(challenge.id)).value ??
         ChallengeGroup.brother;
-    final days = ref.watch(challengeDaysProvider(challenge.id)).value;
+    final days = ref.watch(challengeShownDaysProvider(challenge.id)).value;
     final todayDay = days
         ?.where((day) => day.date.isAtSameMomentAs(today))
         .firstOrNull;
