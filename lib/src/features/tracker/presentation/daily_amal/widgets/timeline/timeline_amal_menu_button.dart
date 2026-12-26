@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../../core/localization/generated/app_localizations.dart';
+import '../../../../../../core/platform/app_platform.dart';
 import '../../models/daily_amal_item_action.dart';
 
 class TimelineAmalMenuButton extends StatelessWidget {
@@ -42,10 +43,11 @@ class TimelineAmalMenuButton extends StatelessWidget {
       },
       itemBuilder: (context) => [
         PopupMenuItem(value: DailyAmalItemAction.edit, child: Text(l10n.edit)),
-        PopupMenuItem(
-          value: DailyAmalItemAction.reminder,
-          child: Text(l10n.reminder),
-        ),
+        if (hasDeviceReminders)
+          PopupMenuItem(
+            value: DailyAmalItemAction.reminder,
+            child: Text(l10n.reminder),
+          ),
         PopupMenuItem(
           value: DailyAmalItemAction.assignToRoutine,
           child: Text(l10n.assignToRoutine),

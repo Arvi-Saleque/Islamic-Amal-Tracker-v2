@@ -5,6 +5,7 @@ import '../../../core/onboarding/domain/showcase_tour_config.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../../core/onboarding/domain/showcase_tour_step.dart';
 import '../../../core/onboarding/presentation/iam_showcase_target.dart';
+import '../../../core/platform/app_platform.dart';
 
 /// Centralized GlobalKeys and configuration for the Reading page showcase tour.
 class ReadingShowcase {
@@ -44,11 +45,13 @@ class ReadingShowcase {
             title: l10n.readingShowcaseRoutineLinkedTitle,
             description: l10n.readingShowcaseRoutineLinkedDesc,
           ),
-          ShowcaseTourStep(
-            key: readingSilentRemindersKey,
-            title: l10n.readingShowcaseSilentRemindersTitle,
-            description: l10n.readingShowcaseSilentRemindersDesc,
-          ),
+          // About reminders, which the browser build lacks.
+          if (hasDeviceReminders)
+            ShowcaseTourStep(
+              key: readingSilentRemindersKey,
+              title: l10n.readingShowcaseSilentRemindersTitle,
+              description: l10n.readingShowcaseSilentRemindersDesc,
+            ),
         ],
         ShowcaseTourStep(
           key: readingFabKey,

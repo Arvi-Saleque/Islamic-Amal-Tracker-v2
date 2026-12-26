@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
+import '../../../../../core/platform/app_platform.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../controllers/tracker_archive_controller.dart';
 import '../models/dhikr_item_action.dart';
@@ -97,10 +98,11 @@ class DhikrItemMenu extends StatelessWidget {
       },
       itemBuilder: (context) => [
         PopupMenuItem(value: DhikrItemAction.edit, child: Text(l10n.edit)),
-        PopupMenuItem(
-          value: DhikrItemAction.reminder,
-          child: Text(l10n.reminder),
-        ),
+        if (hasDeviceReminders)
+          PopupMenuItem(
+            value: DhikrItemAction.reminder,
+            child: Text(l10n.reminder),
+          ),
         PopupMenuItem(
           value: DhikrItemAction.routine,
           child: Text(l10n.assignToRoutine),

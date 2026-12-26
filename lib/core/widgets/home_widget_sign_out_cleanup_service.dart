@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
@@ -35,7 +36,7 @@ class PlatformHomeWidgetSignOutCleanup implements HomeWidgetSignOutCleanup {
 
   @override
   Future<void> clear() async {
-    if (!Platform.isAndroid) return;
+    if (kIsWeb || !Platform.isAndroid) return;
 
     Object? firstError;
     StackTrace? firstStackTrace;

@@ -56,7 +56,7 @@ class HomeQuickActionsRow extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        const DhikrReminderHomeCard(),
+        if (AppShortcut.durood.availableHere) const DhikrReminderHomeCard(),
         if (shortcuts.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
           ToneSurfaceCard(

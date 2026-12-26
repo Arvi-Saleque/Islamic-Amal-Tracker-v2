@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
+import '../../../core/platform/app_platform.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../settings/data/settings_repository.dart';
 import '../domain/feature_guide.dart';
@@ -23,7 +24,7 @@ class AppGuideRepository {
     AppLocalizations l10n,
     AppThemeTokens tokens,
   ) {
-    return [
+    return _categoriesForThisBuild([
       FeatureCategory(
         id: 'home',
         icon: Icons.home_rounded,
@@ -108,7 +109,7 @@ class AppGuideRepository {
         description: l10n.appGuideFeatureCategorySharingDesc,
         colorAccent: tokens.infoColor,
       ),
-    ];
+    ]);
   }
 
   FeatureCategoryDetail? getFeatureDetail(
@@ -665,7 +666,7 @@ class AppGuideRepository {
   List<TutorialVideo> getTutorials(AppLocalizations l10n) {
     final isBn = l10n.localeName == 'bn';
     // One full guide video (2026-12-02); each card starts at its chapter.
-    return [
+    return _tutorialsForThisBuild([
       TutorialVideo(
         id: 't_intro',
         categoryId: 'intro',
@@ -893,7 +894,7 @@ class AppGuideRepository {
         timestampLabel: '34:48',
         showcaseTourId: ShowcaseTourId.settings,
       ),
-    ];
+    ]);
   }
 
   Stream<Set<String>> watchViewedFeatures() {
@@ -919,3 +920,19 @@ class AppGuideRepository {
     }
   }
 }
+
+/// Guide parts about what only the phone has (reminders, alarms, locks,
+/// home screen widgets); the browser build leaves them out.
+const _phoneOnlyGuideParts = {'reminders', 'locks'};
+
+List<FeatureCategory> _categoriesForThisBuild(List<FeatureCategory> all) => [
+  for (final c in all)
+    if (!isWebApp || !_phoneOnlyGuideParts.contains(c.id)) c,
+];
+
+List<TutorialVideo> _tutorialsForThisBuild(List<TutorialVideo> all) => [
+  for (final t in all)
+    if (!isWebApp ||
+        !(_phoneOnlyGuideParts.contains(t.categoryId) || t.id == 't_widgets'))
+      t,
+];

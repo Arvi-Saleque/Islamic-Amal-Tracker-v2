@@ -5,6 +5,7 @@ import 'package:islamic_amal_tracker_v2/core/sync/domain/item_metadata_sync.dart
 import '../../../../../../core/database/app_database.dart';
 import '../../../../../../core/database/database_enums.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
+import '../../../../../../core/platform/app_platform.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../data/dhikr_per_time.dart';
 import '../../../../data/tracker_repository.dart';
@@ -106,7 +107,8 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: AppSpacing.lg),
-              if (!_isEditing) ...[
+              // The hint is about the reminders, which the browser build lacks.
+              if (!_isEditing && hasDeviceReminders) ...[
                 _DuroodIstighfarHint(l10n: l10n),
                 const SizedBox(height: AppSpacing.md),
               ],

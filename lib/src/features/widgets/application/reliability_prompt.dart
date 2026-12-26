@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -192,7 +194,7 @@ typedef ReliabilityDeviceProbe = Future<ReliabilityDeviceState?> Function();
 
 final reliabilityDeviceProbeProvider = Provider<ReliabilityDeviceProbe>((ref) {
   return () async {
-    if (!Platform.isAndroid) return null;
+    if (kIsWeb || !Platform.isAndroid) return null;
     final notifications = ref.read(reminderNotificationServiceProvider);
     final installed = await HomeWidget.getInstalledWidgets();
     final reminders = ref.read(reminderRepositoryProvider);

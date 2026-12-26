@@ -491,19 +491,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         accent: tokens.prayerAccent,
         onTap: () => _openDetail(context, const PrayerTimeSettingsPage()),
       ),
-      _SettingsEntry(
-        group: l10n.settingsGroupReminders,
-        icon: Icons.notifications_active_rounded,
-        // Only the Durood/Istighfar reminders live here now; the rest of
-        // the reminder setup is in the Reminder hub's Setup tab (the
-        // owner, 2026-12-08).
-        title: l10n.settingsDuroodIstighfarTitle,
-        subtitle: reminderSummary,
-        keywords:
-            'reminder notification alarm durood istighfar full screen রিমাইন্ডার নোটিফিকেশন অ্যালার্ম দরুদ দরূদ ইস্তিগফার ইস্তেগফার',
-        accent: tokens.warningColor,
-        onTap: () => _openDetail(context, const RemindersSettingsPage()),
-      ),
+      // The browser build has no reminders (app_platform.dart).
+      if (hasDeviceReminders)
+        _SettingsEntry(
+          group: l10n.settingsGroupReminders,
+          icon: Icons.notifications_active_rounded,
+          // Only the Durood/Istighfar reminders live here now; the rest of
+          // the reminder setup is in the Reminder hub's Setup tab (the
+          // owner, 2026-12-08).
+          title: l10n.settingsDuroodIstighfarTitle,
+          subtitle: reminderSummary,
+          keywords:
+              'reminder notification alarm durood istighfar full screen রিমাইন্ডার নোটিফিকেশন অ্যালার্ম দরুদ দরূদ ইস্তিগফার ইস্তেগফার',
+          accent: tokens.warningColor,
+          onTap: () => _openDetail(context, const RemindersSettingsPage()),
+        ),
       // Strict alarm (moved here from the locks page, 2026-12-14: it is an
       // alarm setting, not a lock).
       if (alarmGuard != null)

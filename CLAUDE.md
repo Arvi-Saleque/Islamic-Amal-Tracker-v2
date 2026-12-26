@@ -5007,6 +5007,23 @@ challenge card says the next one starts 15 Rajab, 24 Dec.
 - Test: `test/features/whats_new/whats_new_test.dart` (all 12 themes, 1.3x
   text, bn and en).
 
+### 140. Web version (2026-12-26, branch feat/web-version)
+The owner: the whole app in the browser, looking exactly like the phone
+app; reminders, alarms, locks, screen time and widgets are not needed
+there. Everything, with the owner's steps: `docs/notes/web-version.md`
+(read it before any web work).
+- Switches: `isWebApp` / `hasDeviceReminders` (`app_platform.dart`), constant
+  on the phone, so the Play app is unchanged.
+- Database opener split by platform (`lib/src/core/database/connection/`),
+  browser = SQLite WebAssembly (`web/sqlite3.wasm`, `web/drift_worker.js`
+  from `tool/web/drift_worker.dart`); replace both after a drift/sqlite3
+  upgrade.
+- Google sign-in in the browser = Supabase OAuth redirect; the web address
+  must be in Supabase's Redirect URLs (owner's step).
+- After `flutter build web`, run `dart run tool/web/slim_web_build.dart`
+  (fonts).
+- Not run in a browser yet by Claude; no server change, no migration.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

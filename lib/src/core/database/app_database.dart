@@ -1,18 +1,13 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
+import 'connection/connection.dart';
 import 'database_enums.dart';
 import 'type_converters/calendar_day_converter.dart';
 
 export 'type_converters/calendar_day_converter.dart';
 
 part 'app_database.g.dart';
-part 'database_connection.dart';
 part 'tables/prayer_tables.dart';
 part 'tables/tracker_tables.dart';
 part 'tables/dua_tables.dart';
@@ -61,7 +56,7 @@ part 'tables/goal_tables.dart';
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+  AppDatabase() : super(openAppDatabaseConnection());
 
   AppDatabase.forTesting(super.executor);
 

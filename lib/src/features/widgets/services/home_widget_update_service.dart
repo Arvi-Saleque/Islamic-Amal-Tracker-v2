@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 
@@ -26,7 +26,7 @@ final homeWidgetUpdateServiceProvider = Provider<HomeWidgetUpdateService>(
 );
 
 final homeWidgetRefreshBindingsProvider = Provider<void>((ref) {
-  if (!Platform.isAndroid) return;
+  if (kIsWeb || !Platform.isAndroid) return;
 
   void scheduleRefresh() {
     unawaited(ref.read(homeWidgetUpdateServiceProvider).syncAndRefresh());
@@ -53,7 +53,7 @@ final homeWidgetRefreshBindingsProvider = Provider<void>((ref) {
 
 class HomeWidgetUpdateService {
   HomeWidgetUpdateService(this._ref, {@visibleForTesting bool? isAndroid})
-    : _isAndroid = isAndroid ?? Platform.isAndroid;
+    : _isAndroid = isAndroid ?? (!kIsWeb && Platform.isAndroid);
 
   static const _channel = MethodChannel('iam/prayer_widget');
 

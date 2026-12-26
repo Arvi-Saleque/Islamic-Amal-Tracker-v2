@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/web_lazy_fonts.dart';
 import '../../../settings/data/text_reading_settings_repository.dart';
 import 'dua_highlight_text.dart';
 
@@ -112,6 +113,8 @@ class QuranArabicText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fontFamily = fontFamilyFor(fontMode);
+    // The browser build downloads some Arabic fonts only when first drawn.
+    ensureWebFont(fontFamily);
     final textColor = color ?? Theme.of(context).colorScheme.onSurface;
     final text = displayTextFor(this.text, fontFamily);
 

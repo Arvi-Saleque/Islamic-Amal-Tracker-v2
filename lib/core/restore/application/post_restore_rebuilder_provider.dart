@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../src/features/home/presentation/providers/home_dashboard_provider.dart';
@@ -29,7 +31,7 @@ final postRestoreRebuilderProvider = Provider<PostRestoreRebuilder>((ref) {
     prayerAlarmsRescheduler: null,
     widgetRefresher: () =>
         ref.read(homeWidgetUpdateServiceProvider).refreshOnly(),
-    shouldRefreshWidgets: () => Platform.isAndroid,
+    shouldRefreshWidgets: () => !kIsWeb && Platform.isAndroid,
   );
 });
 
@@ -262,4 +264,4 @@ Future<void> _rebuildDashboardAndStats(Ref ref) async {
   await ref.read(statsSnapshotBackfillProvider.future);
 }
 
-bool _defaultWidgetGuard() => Platform.isAndroid;
+bool _defaultWidgetGuard() => !kIsWeb && Platform.isAndroid;

@@ -644,11 +644,12 @@ class _RoutineSlotSection extends ConsumerWidget {
               ),
               child: Text(l10n.routineEditTime),
             ),
-            PopupMenuItem<void>(
-              onTap: () => _openReminder(context, ref),
-              child: Text(l10n.routineTimeReminder),
-            ),
-            if (nudgesOn)
+            if (hasDeviceReminders)
+              PopupMenuItem<void>(
+                onTap: () => _openReminder(context, ref),
+                child: Text(l10n.routineTimeReminder),
+              ),
+            if (nudgesOn && hasDeviceReminders)
               PopupMenuItem<void>(
                 onTap: () => toggleRoutineNudgeFor(ref, time.key),
                 child: Text(

@@ -10,6 +10,7 @@ import 'core/supabase/supabase_config.dart';
 import 'core/utils/log_sanitizer.dart';
 import 'src/app/amal_tracker_app.dart';
 import 'src/core/onboarding/application/showcase_tour_providers.dart';
+import 'src/features/prayer/data/prayer_time_zone.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -60,6 +61,13 @@ Future<void> main() async {
       'WARNING: SUPABASE_URL or SUPABASE_ANON_KEY is missing. '
       'Running app in local-only offline mode.',
     );
+  }
+
+  // The browser build starts no reminder service, which is what sets the
+  // local time zone on the phone: set it here.
+  if (kIsWeb) {
+    final zone = await currentDeviceTimeZone();
+    if (zone != null) applyDeviceTimeZone(zone);
   }
 
   final sharedPreferences = await SharedPreferences.getInstance();

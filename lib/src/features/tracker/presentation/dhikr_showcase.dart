@@ -5,6 +5,7 @@ import '../../../core/onboarding/domain/showcase_tour_config.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../../core/onboarding/domain/showcase_tour_step.dart';
 import '../../../core/onboarding/presentation/iam_showcase_target.dart';
+import '../../../core/platform/app_platform.dart';
 
 /// Centralized GlobalKeys and configuration for the Dhikr page showcase tour.
 class DhikrShowcase {
@@ -50,11 +51,13 @@ class DhikrShowcase {
             title: l10n.dhikrShowcaseRoutineLinkedTitle,
             description: l10n.dhikrShowcaseRoutineLinkedDesc,
           ),
-          ShowcaseTourStep(
-            key: dhikrSilentRemindersKey,
-            title: l10n.dhikrShowcaseSilentRemindersTitle,
-            description: l10n.dhikrShowcaseSilentRemindersDesc,
-          ),
+          // About reminders, which the browser build lacks.
+          if (hasDeviceReminders)
+            ShowcaseTourStep(
+              key: dhikrSilentRemindersKey,
+              title: l10n.dhikrShowcaseSilentRemindersTitle,
+              description: l10n.dhikrShowcaseSilentRemindersDesc,
+            ),
         ],
         ShowcaseTourStep(
           key: dhikrFabKey,

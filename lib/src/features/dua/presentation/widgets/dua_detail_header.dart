@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../../core/platform/app_platform.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../utils/dua_icon_helper.dart';
 import 'search_highlight_text.dart';
@@ -141,21 +142,22 @@ class DuaDetailHeader extends StatelessWidget {
                   size: 22,
                 ),
               ),
-              // Reminder Toggle Button
-              IconButton(
-                tooltip: reminderTooltip,
-                onPressed: () {
-                  HapticFeedback.lightImpact();
-                  onReminderTap();
-                },
-                icon: Icon(
-                  hasReminder
-                      ? Icons.notifications_active_rounded
-                      : Icons.notifications_none_rounded,
-                  color: hasReminder ? tokens.warning : tokens.textSecondary,
-                  size: 22,
+              // Reminder Toggle Button (none in the browser build)
+              if (hasDeviceReminders)
+                IconButton(
+                  tooltip: reminderTooltip,
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    onReminderTap();
+                  },
+                  icon: Icon(
+                    hasReminder
+                        ? Icons.notifications_active_rounded
+                        : Icons.notifications_none_rounded,
+                    color: hasReminder ? tokens.warning : tokens.textSecondary,
+                    size: 22,
+                  ),
                 ),
-              ),
             ],
           ),
         ],
