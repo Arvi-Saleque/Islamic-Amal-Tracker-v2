@@ -26,7 +26,6 @@ import 'challenge_detail_screen.dart';
 import 'challenge_dhikr_sheet.dart';
 import 'challenge_habits_screen.dart';
 import 'challenge_remaining_card.dart';
-import 'challenge_live_view_banner.dart';
 import 'challenge_two_rules.dart';
 import 'challenge_two_sheet.dart';
 import '../../prayer/data/prayer_gender_service.dart';
@@ -197,7 +196,6 @@ class AmalChallengeCard extends ConsumerWidget {
           today,
           handle,
           startText,
-          liveView: real != null && !identical(challenge, real),
           // Read only after the challenge, when the end screen is offered.
           habitsSaved:
               challengeHabitsWindow(challenge, today) &&
@@ -229,7 +227,6 @@ class AmalChallengeCard extends ConsumerWidget {
     DateTime today,
     String? handle,
     String startText, {
-    bool liveView = false,
     bool habitsSaved = false,
   }) {
     final tokens = context.tokens;
@@ -264,10 +261,6 @@ class AmalChallengeCard extends ConsumerWidget {
     }
 
     return [
-      if (liveView) ...[
-        const ChallengeLiveViewBanner(),
-        const SizedBox(height: 8),
-      ],
       Text(
         [l10n.challengeJoined, ?handle].join(' · '),
         style: text.bodySmall?.copyWith(color: tokens.textSecondary),
