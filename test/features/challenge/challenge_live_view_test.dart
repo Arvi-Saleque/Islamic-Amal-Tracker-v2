@@ -116,23 +116,4 @@ void main() {
       expect((await source.summary()).people, 13);
     });
   });
-
-  test('the join list reads as for someone new: only prayers are there', () {
-    expect(
-      challengeJoinStatesAsNew({
-        'astaghfirullah': true,
-        'miswak': true,
-        'fard': true,
-        'jamaat': true,
-        'quran': false,
-      }),
-      {
-        'astaghfirullah': false,
-        'miswak': false,
-        'fard': true,
-        'jamaat': true,
-        'quran': false,
-      },
-    );
-  });
 }

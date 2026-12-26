@@ -51,9 +51,7 @@ gotchas.
   server), for the owner's promo video. No banner (4132, the owner: the
   screens must look exactly as users see them for a video); it is turned
   off from the Settings switch or by restarting the app. The day reporter still reads
-  `challengeDaysProvider` only, so nothing is sent. In this mode the join page's last step lists the parts as for someone new
-  (`challengeJoinStatesAsNew`: all "যোগ হবে" but the prayers; 4133),
-  display only. Next Play upload: **4133**.
+  `challengeDaysProvider` only, so nothing is sent.
 
 ### Where things stand (2026-12-25, 4130)
 - **2.3.24+4130** (on top of 4129): challenge 2's own items are locked

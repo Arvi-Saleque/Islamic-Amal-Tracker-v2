@@ -1075,22 +1075,9 @@ class _ChallengeJoinSheetState extends ConsumerState<_ChallengeJoinSheet> {
       _problem = null;
       _step = 2;
       if (group != null) {
-        final states = ref
+        _joinStates = ref
             .read(amalChallengeServiceProvider)
             .joinStates(AppLocalizations.of(context), widget.challenge, group);
-        // The tester's "see it as users will" switch (for a video): the
-        // list reads as for someone new, whose amal joining adds. Display
-        // only; joining itself still uses the items already there.
-        final real = amalChallengeById(widget.challenge.id);
-        _joinStates =
-            real != null &&
-                challengeLiveViewApplies(
-                  real,
-                  ref.read(todayDateProvider),
-                  on: ref.read(challengeLiveViewProvider),
-                )
-            ? states.then(challengeJoinStatesAsNew)
-            : states;
       }
     });
   }
