@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:islamic_amal_tracker_v2/core/widgets/home_widget_data_contract.dart';
@@ -51,7 +53,7 @@ class RoutineWidgetSnapshotService {
   final Ref _ref;
 
   Future<void> refreshSnapshot() async {
-    if (!Platform.isAndroid) return;
+    if (kIsWeb || !Platform.isAndroid) return;
     final database = _ref.read(appDatabaseProvider);
     final l10n = await loadBackgroundL10n(database);
     final localeCode = l10n.localeName.isEmpty ? 'en' : l10n.localeName;

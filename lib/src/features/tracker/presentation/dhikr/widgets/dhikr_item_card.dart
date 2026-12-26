@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
+import '../../../../../core/platform/app_platform.dart';
 import '../utils/dhikr_tap_target.dart';
 import '../../../../challenge/data/challenge_cards.dart';
 import '../../../../challenge/presentation/challenge_card_badge.dart';
@@ -472,7 +473,8 @@ class _ReminderScheduleLine extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final kind = dhikrIntervalKindOf(item);
-    if (kind == null) return const SizedBox.shrink();
+    // The reminder rings on the phone, never in the browser build.
+    if (kind == null || !hasDeviceReminders) return const SizedBox.shrink();
     final settings = ref.watch(dhikrIntervalSettingsProvider(kind)).value;
     if (settings == null || !settings.enabled) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);

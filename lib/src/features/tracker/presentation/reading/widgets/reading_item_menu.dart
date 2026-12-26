@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/database/routine_time_key.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
+import '../../../../../core/platform/app_platform.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../routines/presentation/routines_screen.dart';
 import '../../../data/tracker_repository.dart';
@@ -93,10 +94,11 @@ class ReadingItemMenu extends StatelessWidget {
       },
       itemBuilder: (context) => [
         PopupMenuItem(value: ReadingItemAction.edit, child: Text(l10n.edit)),
-        PopupMenuItem(
-          value: ReadingItemAction.reminder,
-          child: Text(l10n.reminder),
-        ),
+        if (hasDeviceReminders)
+          PopupMenuItem(
+            value: ReadingItemAction.reminder,
+            child: Text(l10n.reminder),
+          ),
         PopupMenuItem(
           value: ReadingItemAction.routine,
           child: Text(l10n.assignToRoutine),

@@ -6,6 +6,7 @@ import 'package:islamic_amal_tracker_v2/core/auth/application/password_recovery_
 import 'package:islamic_amal_tracker_v2/core/supabase/supabase_config.dart';
 
 import '../core/analytics/usage_time_provider.dart';
+import '../core/platform/app_platform.dart';
 import '../features/auth/presentation/auth_screens.dart';
 import '../features/auth/presentation/update_password_screen.dart';
 import '../features/home/presentation/app_shell.dart';
@@ -86,6 +87,10 @@ final appRouterProvider = Provider.autoDispose
             return onboardingPath;
           }
           if (params.onboardingCompleted && (onOnboarding || onSplash)) {
+            return AppRoute.today.path;
+          }
+          // The browser build has no reminders (app_platform.dart).
+          if (isWebApp && state.matchedLocation == AppRoute.reminders.path) {
             return AppRoute.today.path;
           }
           return null;

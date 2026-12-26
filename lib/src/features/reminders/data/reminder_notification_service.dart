@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -287,7 +288,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
   }) : _plugin = plugin ?? sharedPlugin,
        _database = database,
        _prayerSettingsReader = prayerSettingsReader,
-       _persistScheduleFence = persistScheduleFence ?? Platform.isAndroid;
+       _persistScheduleFence =
+           persistScheduleFence ?? (!kIsWeb && Platform.isAndroid);
 
   static final FlutterLocalNotificationsPlugin sharedPlugin =
       FlutterLocalNotificationsPlugin();
@@ -620,7 +622,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     );
   }
 
-  static bool get _isIos => Platform.isIOS;
+  static bool get _isIos => !kIsWeb && Platform.isIOS;
 
   /// iOS keeps the button texts it was given when the plugin started, so a
   /// language change registers them again. Nothing to do on Android.
@@ -3463,10 +3465,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final database = _database;
     if (database == null) return false;
     try {
-      final rows = await (database.select(database.appSettings)..where(
-            (setting) => setting.key.equals('prayer.jumuah_tracking_enabled'),
-          ))
-          .get();
+      final rows =
+          await (database.select(database.appSettings)..where(
+                (setting) =>
+                    setting.key.equals('prayer.jumuah_tracking_enabled'),
+              ))
+              .get();
       final row = rows.where((setting) => setting.deletedAt == null);
       return row.firstOrNull?.value == 'true';
     } catch (_) {

@@ -5,6 +5,8 @@ import 'package:islamic_amal_tracker_v2/src/core/onboarding/domain/showcase_tour
 import 'package:islamic_amal_tracker_v2/src/core/onboarding/domain/showcase_tour_step.dart';
 import 'package:islamic_amal_tracker_v2/src/core/onboarding/presentation/iam_showcase_target.dart';
 
+import '../../../core/platform/app_platform.dart';
+
 class RoutineShowcase {
   static final summaryKey = GlobalKey();
   static final newTimeKey = GlobalKey();
@@ -37,11 +39,13 @@ class RoutineShowcase {
           title: l10n.showcaseRoutineNewTimeTitle,
           description: l10n.showcaseRoutineNewTimeDesc,
         ),
-        ShowcaseTourStep(
-          key: nudgeKey,
-          title: l10n.showcaseRoutineNudgeTitle,
-          description: l10n.showcaseRoutineNudgeDesc,
-        ),
+        // The browser build has no reminders, so no reminder switch.
+        if (hasDeviceReminders)
+          ShowcaseTourStep(
+            key: nudgeKey,
+            title: l10n.showcaseRoutineNudgeTitle,
+            description: l10n.showcaseRoutineNudgeDesc,
+          ),
         ShowcaseTourStep(
           key: slotHeaderKey,
           title: l10n.showcaseRoutineSlotHeaderTitle,

@@ -61,8 +61,10 @@ class MoreScreen extends ConsumerWidget {
         const _LeaderboardRow(),
         for (final group in moreGroups) _GroupSection(group: group),
         const SizedBox(height: AppSpacing.md),
-        const _DuroodRow(),
-        const SizedBox(height: AppSpacing.md),
+        if (AppShortcut.durood.availableHere) ...[
+          const _DuroodRow(),
+          const SizedBox(height: AppSpacing.md),
+        ],
         const _FriendsRow(),
         const SizedBox(height: AppSpacing.md),
         const _HowToUseLink(),
@@ -652,7 +654,10 @@ class _GroupSection extends StatelessWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final items = group.shortcuts;
+    final items = [
+      for (final s in group.shortcuts)
+        if (s.availableHere) s,
+    ];
     final rows = <List<AppShortcut>>[
       for (var i = 0; i < items.length; i += 3)
         items.sublist(i, (i + 3).clamp(0, items.length)),

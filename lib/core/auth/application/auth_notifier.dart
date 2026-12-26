@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../sync/data/device_registration_service.dart';
@@ -9,6 +9,7 @@ import '../../sync/data/sync_metadata_repository.dart';
 import '../../sync/application/sync_startup_coordinator.dart';
 import '../../sync/application/sync_account_generation.dart';
 import '../data/supabase_auth_repository.dart';
+import '../data/web_auth_redirect.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_user.dart';
 import '../../sync/application/phase6_manual_push_controller.dart';
@@ -117,9 +118,14 @@ class AuthNotifier extends Notifier<AuthState> {
       // SupabaseAuthRepository falls back to the local session when offline.
       final user =
           await _repository.refreshSession() ?? _repository.currentUser;
+      // The browser build comes back from Google as a fresh page start.
+      final backFromGoogle = kIsWeb && await takeWebGoogleSignInPending();
       if (user != null) {
         // Validate account attachment on app startup (Requirement 4)
-        await _handleLoginSuccess(user);
+        await _handleLoginSuccess(
+          user,
+          preferCloudRestoreBeforeAdoption: backFromGoogle,
+        );
       } else {
         state = const AuthUnauthenticated();
       }
@@ -329,7 +335,8 @@ class AuthNotifier extends Notifier<AuthState> {
     try {
       final user = await _repository.signInWithGoogle();
       if (user == null) {
-        state = const AuthUnauthenticated();
+        // In the browser the page is leaving for Google: stay busy.
+        if (!kIsWeb) state = const AuthUnauthenticated();
         return;
       }
       await _handleLoginSuccess(user, preferCloudRestoreBeforeAdoption: true);

@@ -1,3 +1,4 @@
+import '../../../../core/platform/app_platform.dart';
 import '../../../challenge/data/challenge_cards.dart';
 import '../../../challenge/presentation/challenge_card_badge.dart';
 import 'package:flutter/material.dart';
@@ -92,12 +93,14 @@ class RoutineItemMenu extends ConsumerWidget {
       onSelected: (action) => _run(context, ref, action),
       itemBuilder: (ctx) => [
         // Every item can have its own reminder here (2026-12-04, the user:
-        // the time's automatic reminder is not enough for one task).
-        entry(
-          _RoutineItemAction.reminder,
-          Icons.notifications_active_outlined,
-          l10n.reminder,
-        ),
+        // the time's automatic reminder is not enough for one task). None
+        // in the browser build.
+        if (hasDeviceReminders)
+          entry(
+            _RoutineItemAction.reminder,
+            Icons.notifications_active_outlined,
+            l10n.reminder,
+          ),
         if (isHabit) ...[
           entry(
             _RoutineItemAction.rename,

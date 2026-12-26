@@ -10,6 +10,7 @@ import 'package:islamic_amal_tracker_v2/core/auth/data/google_auth_config.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/data/logout_privacy_guard.dart';
 
 import '../core/feature_flags.dart';
+import '../core/platform/app_platform.dart';
 import '../core/localization/generated/app_localizations.dart';
 import '../core/localization/locale_controller.dart';
 import '../core/theme/app_text_scaler.dart';
@@ -48,6 +49,7 @@ import '../features/strict/presentation/salah_lock_providers.dart';
 import '../features/strict/presentation/sleep_lock_providers.dart';
 import 'meta_app_events_startup.dart';
 import 'usage_report_startup.dart';
+import 'web_phone_frame.dart';
 import '../core/analytics/usage_time_provider.dart';
 
 class AmalTrackerApp extends ConsumerStatefulWidget {
@@ -78,11 +80,13 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     WidgetsBinding.instance.addObserver(this);
     // Time in the app (usage_time_tracker.dart).
     ref.read(usageTimeTrackerProvider)?.start();
-    _checkInitialWidgetLaunch();
-
-    _widgetClickSubscription = HomeWidget.widgetClicked.listen(
-      _handleWidgetClick,
-    );
+    // Home screen widgets exist only on the phone.
+    if (!isWebApp) {
+      _checkInitialWidgetLaunch();
+      _widgetClickSubscription = HomeWidget.widgetClicked.listen(
+        _handleWidgetClick,
+      );
+    }
   }
 
   Future<void> _checkInitialWidgetLaunch() async {
@@ -190,7 +194,7 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
           Timer(_stageOneDelay, () {
             if (!mounted) return;
             setState(() => _startupStage = 1);
-            unawaited(_syncHomeWidget());
+            if (!isWebApp) unawaited(_syncHomeWidget());
           }),
         )
         ..add(
@@ -221,7 +225,7 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     }
     if (state == AppLifecycleState.resumed) {
       usageTime?.resumed();
-      unawaited(_syncHomeWidget());
+      if (!isWebApp) unawaited(_syncHomeWidget());
       unawaited(_syncPartnerStatsSnapshots());
       // Days finished while the app stayed open.
       ref.invalidate(usageReportStartupProvider);
@@ -300,11 +304,15 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     // They start in stages after the first app frame (_startupStage), so the
     // first screen is drawn before them on slow phones.
     if (!signingOut && _startupStage >= 1) {
+      ref.watch(prayerMissedDaysBackfillProvider);
+    }
+    // Reminders, alarms, widgets and locks are the phone's: the browser
+    // build starts none of them (app_platform.dart, isWebApp).
+    if (!signingOut && _startupStage >= 1 && !isWebApp) {
       // Run reminder verification, channel migration, and rolling-window prayer
       // scheduling globally without waiting for the Reminders screen to open.
       ref.watch(reminderStartupProvider);
       ref.watch(prayerReminderWindowAutoRefreshProvider);
-      ref.watch(prayerMissedDaysBackfillProvider);
       ref.watch(localeReminderRescheduleProvider);
       ref.watch(strongAlarmReadinessProvider);
       ref.watch(homeWidgetRefreshBindingsProvider);
@@ -339,7 +347,7 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
       // history must not reach Meta or the usage dashboard.
       if (!kDemoDataBuild) {
         // Meta install-ad measurement (Android; nothing personal is sent).
-        ref.watch(metaAppEventsStartupProvider);
+        if (!isWebApp) ref.watch(metaAppEventsStartupProvider);
         // Daily usage counts, nothing personal (usage_report.dart).
         ref.watch(usageReportStartupProvider);
       }
@@ -348,10 +356,12 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
       if (onboardingCompleted.asData?.value == true) {
         // Screen-recording build only: a month of demo history, once.
         if (kDemoDataBuild) ref.watch(demoRecordingSeedProvider);
-        // Automatic routine reminders (off until the user turns them on).
-        ref.watch(routineNudgeSyncProvider);
-        // Weekly review notification (on by default, only for goal users).
-        ref.watch(weeklyReviewSyncProvider);
+        if (!isWebApp) {
+          // Automatic routine reminders (off until the user turns them on).
+          ref.watch(routineNudgeSyncProvider);
+          // Weekly review notification (on by default, only for goal users).
+          ref.watch(weeklyReviewSyncProvider);
+        }
         // Mentor (held back, see FeatureFlags.mentor): summary upload and
         // the student's mentors' code seeds for hard mode.
         if (FeatureFlags.mentor) {
@@ -384,16 +394,21 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           builder: (context, child) {
             final tokens = _startupTokens(context);
-            return withAppTextScale(
-              context,
-              Stack(
-                children: [
-                  child ?? const SizedBox.shrink(),
-                  ActiveAlarmOverlayWatcher(accentColor: tokens.primaryAccent),
-                  if (signingOut) const _SigningOutOverlay(),
-                ],
+            return WebPhoneFrame(
+              child: withAppTextScale(
+                context,
+                Stack(
+                  children: [
+                    child ?? const SizedBox.shrink(),
+                    if (!isWebApp)
+                      ActiveAlarmOverlayWatcher(
+                        accentColor: tokens.primaryAccent,
+                      ),
+                    if (signingOut) const _SigningOutOverlay(),
+                  ],
+                ),
+                textFactor,
               ),
-              textFactor,
             );
           },
         );

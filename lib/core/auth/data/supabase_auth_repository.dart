@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as net;
@@ -6,6 +7,7 @@ import '../../supabase/supabase_client_provider.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_user.dart';
 import 'google_auth_config.dart';
+import 'web_auth_redirect.dart';
 
 /// Riverpod provider for the [AuthRepository] interface.
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -123,6 +125,17 @@ class SupabaseAuthRepository implements AuthRepository {
         description: 'GOOGLE_WEB_CLIENT_ID is not set for this build.',
       );
     }
+    if (kIsWeb) {
+      // The browser build: the google_sign_in plugin's account picker gives
+      // no ID token there, so the page goes to Google through Supabase and
+      // comes back signed in (AuthNotifier picks the session up at start).
+      await markWebGoogleSignInPending();
+      await client.auth.signInWithOAuth(
+        net.OAuthProvider.google,
+        redirectTo: webAuthRedirectUrl(),
+      );
+      return null;
+    }
     await _ensureGoogleSignInInitialized();
     final GoogleSignInAccount account;
     try {
@@ -160,7 +173,7 @@ class SupabaseAuthRepository implements AuthRepository {
     final providers = client.auth.currentUser?.appMetadata['providers'];
     final usedGoogle = providers is List && providers.contains('google');
     await client.auth.signOut();
-    if (usedGoogle && GoogleAuthConfig.isConfigured) {
+    if (usedGoogle && GoogleAuthConfig.isConfigured && !kIsWeb) {
       // Best effort: lets the next Google sign-in pick another account.
       try {
         await _ensureGoogleSignInInitialized();
@@ -195,7 +208,9 @@ class SupabaseAuthRepository implements AuthRepository {
     final client = _ensureClient;
     await client.auth.resetPasswordForEmail(
       email,
-      redirectTo: 'io.supabase.amaltracker://login-callback/',
+      redirectTo: kIsWeb
+          ? webAuthRedirectUrl()
+          : 'io.supabase.amaltracker://login-callback/',
     );
   }
 
@@ -210,7 +225,8 @@ class SupabaseAuthRepository implements AuthRepository {
       id: user.id,
       email: user.email ?? '',
       // Email sign-up stores display_name; Google gives full_name / name.
-      displayName: _metadataString(user, 'display_name') ??
+      displayName:
+          _metadataString(user, 'display_name') ??
           _metadataString(user, 'full_name') ??
           _metadataString(user, 'name'),
     );

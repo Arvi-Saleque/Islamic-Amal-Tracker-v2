@@ -9,6 +9,7 @@ import '../../../core/database/routine_time_key.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
+import '../../../core/platform/app_platform.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
@@ -655,7 +656,7 @@ class _DayContent extends ConsumerWidget {
         // Tasks without a time stay on every time's page, after it.
         if (!wholeDay) ...[const SizedBox(height: AppSpacing.md), dayTasks],
         const SizedBox(height: AppSpacing.lg),
-        nudgeBanner,
+        if (hasDeviceReminders) nudgeBanner,
         const RoutineSupportPanel(),
         const SleepTimeCard(),
       ],

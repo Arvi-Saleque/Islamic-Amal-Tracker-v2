@@ -5,6 +5,7 @@ import '../../../core/onboarding/domain/showcase_tour_config.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../../core/onboarding/domain/showcase_tour_step.dart';
 import '../../../core/onboarding/presentation/iam_showcase_target.dart';
+import '../../../core/platform/app_platform.dart';
 
 /// Centralized GlobalKeys and configuration for the Amal page showcase tour.
 class AmalShowcase {
@@ -50,11 +51,13 @@ class AmalShowcase {
           title: l10n.amalShowcaseRoutineLinkedTitle,
           description: l10n.amalShowcaseRoutineLinkedDesc,
         ),
-        ShowcaseTourStep(
-          key: silentRemindersKey,
-          title: l10n.amalShowcaseSilentRemindersTitle,
-          description: l10n.amalShowcaseSilentRemindersDesc,
-        ),
+        // About reminders, which the browser build lacks.
+        if (hasDeviceReminders)
+          ShowcaseTourStep(
+            key: silentRemindersKey,
+            title: l10n.amalShowcaseSilentRemindersTitle,
+            description: l10n.amalShowcaseSilentRemindersDesc,
+          ),
         ShowcaseTourStep(
           key: amalFabKey,
           title: l10n.amalShowcaseFabTitle,

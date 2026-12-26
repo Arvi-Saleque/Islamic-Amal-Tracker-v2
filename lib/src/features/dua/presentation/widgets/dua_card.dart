@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/platform/app_platform.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 
@@ -435,16 +436,18 @@ class DuaCard extends ConsumerWidget {
                 ),
               ),
               const Spacer(),
-              IconButton(
-                tooltip: l10n.reminder,
-                onPressed: handleReminderTap,
-                icon: Icon(
-                  reminder?.isEnabled ?? false
-                      ? Icons.notifications_active_rounded
-                      : Icons.notifications_none_rounded,
-                  color: colorScheme.onSurfaceVariant,
+              // The browser build has no reminders (app_platform.dart).
+              if (hasDeviceReminders)
+                IconButton(
+                  tooltip: l10n.reminder,
+                  onPressed: handleReminderTap,
+                  icon: Icon(
+                    reminder?.isEnabled ?? false
+                        ? Icons.notifications_active_rounded
+                        : Icons.notifications_none_rounded,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
               IconButton(
                 tooltip: l10n.assignToRoutine,
                 onPressed: handleAddToRoutineTap,

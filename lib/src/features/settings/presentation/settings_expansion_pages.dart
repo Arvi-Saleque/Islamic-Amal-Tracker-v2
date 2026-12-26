@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,7 +53,7 @@ class HomeWidgetPluginGateway extends HomeWidgetPinGateway {
 
   @override
   Future<bool> isPinSupported() async {
-    if (!Platform.isAndroid) {
+    if (kIsWeb || !Platform.isAndroid) {
       return false;
     }
     final supported = await HomeWidget.isRequestPinWidgetSupported();
@@ -61,7 +62,7 @@ class HomeWidgetPluginGateway extends HomeWidgetPinGateway {
 
   @override
   Future<List<String>> installedAndroidClassNames() async {
-    if (!Platform.isAndroid) {
+    if (kIsWeb || !Platform.isAndroid) {
       return const [];
     }
 
@@ -1252,7 +1253,7 @@ class SupportAppPage extends StatelessWidget {
     final webUri = Uri.parse(_playStoreUrl);
 
     try {
-      if (Platform.isAndroid && await canLaunchUrl(marketUri)) {
+      if (!kIsWeb && Platform.isAndroid && await canLaunchUrl(marketUri)) {
         await launchUrl(marketUri, mode: LaunchMode.externalApplication);
         return;
       }
@@ -1472,8 +1473,8 @@ Future<void> _sendSupportEmail(
     '---',
     'App: Islamic Amal Tracker',
     'Version: ${packageInfo.version} (${packageInfo.buildNumber})',
-    'Platform: ${Platform.operatingSystem}',
-    'OS version: ${Platform.operatingSystemVersion}',
+    'Platform: ${kIsWeb ? 'web' : Platform.operatingSystem}',
+    'OS version: ${kIsWeb ? '' : Platform.operatingSystemVersion}',
     'Language: $localeName',
   ].join('\n');
 

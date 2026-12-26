@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/platform/app_platform.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/theme/app_tones.dart';
 import '../../../focus/presentation/focus_start_sheet.dart';
@@ -71,6 +72,13 @@ enum AppShortcut {
   /// The colour for this place's icon on a plain surface.
   Color color(AppThemeTokens tokens) => tokens.tones.of(toneGroup).solid;
 
+  /// Whether this place exists in this build: the browser build has no
+  /// reminders, so neither their page nor the Durood & Istighfar reminder
+  /// card (app_platform.dart).
+  bool get availableHere =>
+      !isWebApp ||
+      (this != AppShortcut.reminders && this != AppShortcut.durood);
+
   String label(AppLocalizations l10n) => switch (this) {
     AppShortcut.dua => l10n.dua,
     AppShortcut.routine => l10n.routines,
@@ -88,7 +96,12 @@ enum AppShortcut {
 
 /// What Home's quick actions can show (Durood & Istighfar has its own big
 /// card above them).
-const homeShortcutChoices = <AppShortcut>[
+final homeShortcutChoices = <AppShortcut>[
+  for (final s in _allHomeShortcutChoices)
+    if (s.availableHere) s,
+];
+
+const _allHomeShortcutChoices = <AppShortcut>[
   AppShortcut.dua,
   AppShortcut.routine,
   AppShortcut.reminders,

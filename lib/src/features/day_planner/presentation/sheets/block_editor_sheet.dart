@@ -5,6 +5,7 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/database/routine_time_key.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/platform/app_platform.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
@@ -443,17 +444,20 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
                 ),
               ],
               if (!_isBuiltin) ...[
-                sectionLabel(l10n.plannerReminder),
-                _ReminderSection(
-                  blockId: widget.initial?.id,
-                  draft: () => _draft(widget.initial?.id ?? ''),
-                  repeat: _repeat,
-                  start: _start,
-                  accent: accent,
-                  enabled: !_saving,
-                  onSaveAndRemind: () => _save(thenRemind: true),
-                ),
-                const SizedBox(height: AppSpacing.lg),
+                // The browser build has no reminders (app_platform.dart).
+                if (hasDeviceReminders) ...[
+                  sectionLabel(l10n.plannerReminder),
+                  _ReminderSection(
+                    blockId: widget.initial?.id,
+                    draft: () => _draft(widget.initial?.id ?? ''),
+                    repeat: _repeat,
+                    start: _start,
+                    accent: accent,
+                    enabled: !_saving,
+                    onSaveAndRemind: () => _save(thenRemind: true),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
                 PremiumTextField(
                   controller: _note,
                   labelText: l10n.plannerNote,

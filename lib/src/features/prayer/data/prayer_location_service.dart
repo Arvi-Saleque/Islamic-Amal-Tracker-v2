@@ -1,7 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+
+import 'bangladesh_locations.dart';
 
 class PrayerLocationResult {
   const PrayerLocationResult({required this.position, this.locationName});
@@ -49,6 +53,18 @@ class PrayerLocationService {
       throw const PrayerLocationException(PrayerLocationError.locationTimeout);
     }
 
+    // The browser has no reverse geocoding: name the nearest town of the
+    // app's own Bangladesh list instead (none when it is far away).
+    if (kIsWeb) {
+      return PrayerLocationResult(
+        position: position,
+        locationName: nearestBangladeshCityName(
+          position.latitude,
+          position.longitude,
+        ),
+      );
+    }
+
     // Try reverse geocoding to get a human-readable city/area name.
     String? locationName;
     try {
@@ -70,6 +86,47 @@ class PrayerLocationService {
 
     return PrayerLocationResult(position: position, locationName: locationName);
   }
+}
+
+/// The nearest town of [bangladeshLocations] within [maxKm], or null.
+String? nearestBangladeshCityName(
+  double latitude,
+  double longitude, {
+  double maxKm = 40,
+}) {
+  String? best;
+  var bestKm = maxKm;
+  for (final division in bangladeshLocations) {
+    for (final district in division.districts) {
+      for (final city in district.cities) {
+        final km = _distanceKm(
+          latitude,
+          longitude,
+          city.latitude,
+          city.longitude,
+        );
+        if (km <= bestKm) {
+          bestKm = km;
+          best = city.name;
+        }
+      }
+    }
+  }
+  return best;
+}
+
+double _distanceKm(double lat1, double lon1, double lat2, double lon2) {
+  const earthKm = 6371.0;
+  double rad(double d) => d * math.pi / 180;
+  final dLat = rad(lat2 - lat1);
+  final dLon = rad(lon2 - lon1);
+  final a =
+      math.sin(dLat / 2) * math.sin(dLat / 2) +
+      math.cos(rad(lat1)) *
+          math.cos(rad(lat2)) *
+          math.sin(dLon / 2) *
+          math.sin(dLon / 2);
+  return earthKm * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
 }
 
 enum PrayerLocationError {
